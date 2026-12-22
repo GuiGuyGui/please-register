@@ -28,7 +28,6 @@
       <div class="title-actions">
         <button id="btn-new-game" class="pixel-btn primary">INICIAR EXPEDIENTE</button>
         <button id="btn-continue-game" class="pixel-btn hidden">CONTINUAR (DIA <span id="saved-day-num">1</span>)</button>
-        <button id="btn-title-ai" class="pixel-btn">🤖 CONFIGURAR IA</button>
       </div>
       <div class="title-footer">
         GLÓRIA AO REGISTRO! · [ESPAÇO] CONFERIR · [M] MANUAL · [C] CARIMBOS
@@ -112,7 +111,6 @@
         <span id="hud-event-badge" class="event-badge hidden"></span>
       </div>
       <div class="top-group">
-        <button id="btn-ai-config" class="pixel-btn small" title="Configurar Agente de IA">🤖 IA: OFF</button>
         <button id="btn-music" class="pixel-btn small" title="Ligar/Desligar Trilha Sonora">MÚS: ON</button>
         <button id="btn-audio" class="pixel-btn small" title="Ligar/Desligar Efeitos">SFX: ON</button>
         <button id="btn-help" class="pixel-btn small" title="Como jogar">?</button>
@@ -480,68 +478,6 @@
     </div>
   </div>
 
-  <!-- MODAL DE CONFIGURAÇÃO DO AGENTE DE IA -->
-  <div id="screen-ai-config" class="modal-screen">
-    <div class="briefing-card ai-config-card">
-      <div class="briefing-header">
-        <span class="briefing-stamp">AGENTE DE IA — MODO HÍBRIDO</span>
-        <h2>🤖 CONFIGURAR IA GERADORA</h2>
-      </div>
-      <div class="ai-form">
-        <label class="ai-toggle-row">
-          <input type="checkbox" id="ai-enabled-toggle" />
-          <span><strong>ATIVAR AGENTE DE IA</strong> (gera diálogos, bilhetes, jornal e interrogatório ao vivo; cai no modo offline se falhar)</span>
-        </label>
-
-        <div class="ai-presets">
-          <button type="button" class="pixel-btn small primary ai-preset-btn" data-preset="hiwaifu">⚡ GROQ / HIWAIFU</button>
-          <button type="button" class="pixel-btn small ai-preset-btn" data-preset="gemini">GEMINI API</button>
-          <button type="button" class="pixel-btn small ai-preset-btn" data-preset="ollama">OLLAMA LOCAL</button>
-          <button type="button" class="pixel-btn small ai-preset-btn" data-preset="lmstudio">LM STUDIO</button>
-          <button type="button" class="pixel-btn small ai-preset-btn" data-preset="openrouter">OPENROUTER</button>
-          <button type="button" class="pixel-btn small ai-preset-btn" data-preset="openai">OPENAI</button>
-        </div>
-
-        <div class="ai-field">
-          <label for="ai-endpoint">Endpoint da API</label>
-          <input type="text" id="ai-endpoint" class="ai-input" />
-        </div>
-
-        <div class="ai-field-row">
-          <div class="ai-field">
-            <label for="ai-model">Modelo</label>
-            <input type="text" id="ai-model" class="ai-input" />
-          </div>
-          <div class="ai-field">
-            <label for="ai-tone">Tom do Humor</label>
-            <select id="ai-tone" class="ai-input">
-              <option value="dark_spicy">Humor Negro + Duplo Sentido</option>
-              <option value="extreme_satire">Sátira Extrema / Ácida</option>
-              <option value="bureaucratic">Burocrático Clássico</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="ai-field">
-          <label for="ai-apikey">API Key (deixe vazio para Ollama / LM Studio local)</label>
-          <input type="password" id="ai-apikey" class="ai-input" placeholder="Cole sua chave aqui..." />
-        </div>
-
-        <div id="ai-test-status" class="ai-test-status">
-          Dica: para Ollama local no navegador, inicie com <code>OLLAMA_ORIGINS=*</code>.
-        </div>
-      </div>
-
-      <div class="briefing-actions" style="display:flex;justify-content:space-between;gap:8px;">
-        <button id="btn-ai-test" type="button" class="pixel-btn accent">TESTAR CONEXÃO</button>
-        <div style="display:flex;gap:8px;">
-          <button id="btn-ai-close" type="button" class="pixel-btn">FECHAR</button>
-          <button id="btn-ai-save" type="button" class="pixel-btn primary">SALVAR</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL DE AJUDA -->
   <div id="screen-help" class="modal-screen">
     <div class="briefing-card help-card">
@@ -563,11 +499,11 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=6"></script>
-  <script src="js/portrait.js?v=6"></script>
-  <script src="js/data.js?v=6"></script>
-  <script src="js/ai.js?v=6"></script>
-  <script src="js/generator.js?v=6"></script>
-  <script src="js/game.js?v=6"></script>
+  <script src="js/audio.js?v=7"></script>
+  <script src="js/portrait.js?v=7"></script>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/ai.js?v=7"></script>
+  <script src="js/generator.js?v=7"></script>
+  <script src="js/game.js?v=7"></script>
 </body>
 </html>

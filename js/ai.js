@@ -69,21 +69,20 @@ window.AIEngine = (() => {
   }
 
   function loadConfig() {
-    try {
-      const raw = localStorage.getItem(CFG_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        config = { ...config, ...parsed };
-      }
-    } catch (_) {}
+    // IA sempre ativa automaticamente via proxy seguro (/api/ai), sem opção de desativar no navegador
+    config = {
+      enabled: true,
+      preset: 'hiwaifu',
+      provider: 'hiwaifu_proxy',
+      endpoint: '/api/ai',
+      model: 'hiwaifu-auto',
+      apiKey: '',
+      tone: 'dark_spicy'
+    };
     return { ...config };
   }
 
-  function saveConfig(next) {
-    config = { ...config, ...next };
-    try {
-      localStorage.setItem(CFG_KEY, JSON.stringify(config));
-    } catch (_) {}
+  function saveConfig() {
     return { ...config };
   }
 
@@ -92,14 +91,7 @@ window.AIEngine = (() => {
   }
 
   function isReady() {
-    if (!config.enabled) return false;
-    if (config.provider === 'hiwaifu_proxy' || config.endpoint === '/api/ai') {
-      return proxyDetectedReady || window.location.protocol.startsWith('http');
-    }
-    if (config.provider === 'gemini' && !config.apiKey.trim()) return false;
-    const presetInfo = PRESETS[config.preset];
-    if (presetInfo && presetInfo.needsKey && !config.apiKey.trim()) return false;
-    return Boolean(config.endpoint && config.model);
+    return window.location.protocol.startsWith('http');
   }
 
   function toneInstruction() {
