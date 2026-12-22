@@ -673,9 +673,9 @@
     els.patienceBar.className = 'patience-bar';
 
     const week = (state.dayConfig && state.dayConfig.week) || 1;
-    const weekPenalty = week > 10 ? (week - 10) * 1.5 : 0;
-    const baseSec = Math.max(18, (cit.isExtortionist ? 34 : 46) - weekPenalty);
-    const totalSec = hasUpgrade('muzak') ? baseSec * 1.8 : baseSec;
+    const weekPenalty = Math.max(0, (week - 2) * 2.5);
+    const baseSec = Math.max(12, (cit.isExtortionist ? 30 : 42) - weekPenalty);
+    const totalSec = hasUpgrade('muzak') ? baseSec * 1.75 : baseSec;
     const stepPct = 100 / (totalSec * 2);
 
     state.patienceTimer = setInterval(() => {
@@ -690,8 +690,9 @@
       if (state.patiencePct <= 0) {
         stopPatienceTimer();
         window.RetroAudio.playDiscrepancy();
-        changeSanity(-6);
-        setStatus('<strong>⏳ A FILA PERDEU A PACIÊNCIA!</strong> Vaias no corredor (-6% Sanidade)!', 'match-found');
+        const sanLoss = 6 + Math.floor(week / 3);
+        changeSanity(-sanLoss);
+        setStatus(`<strong>⏳ A FILA PERDEU A PACIÊNCIA!</strong> Vaias no corredor (-${sanLoss}% Sanidade)!`, 'match-found');
         if (cit.willShoot && hasUpgrade('gun_drawer')) {
           startDuel();
         }
@@ -702,7 +703,9 @@
   function scheduleNextDistraction() {
     stopDistractionTimer();
     if (!state.currentCitizen || state.dayEnded) return;
-    const delay = 8500 + Math.floor(Math.random() * 5500);
+    const week = (state.dayConfig && state.dayConfig.week) || 1;
+    const baseDelay = Math.max(4500, 9000 - (week - 1) * 350);
+    const delay = baseDelay + Math.floor(Math.random() * 4500);
     state.distractionTimer = setTimeout(() => {
       if (!state.currentCitizen || state.dayEnded) return;
       const cit = state.currentCitizen;
@@ -728,14 +731,14 @@
     document.querySelectorAll('.manual-tab').forEach(btn => {
       const t = btn.dataset.tab;
       const unlockedTab = t === 'rules'
-        || (t === 'cities' && state.day >= 2)
+        || (t === 'cities' && state.day >= 6)
         || (t === 'seals' && state.day >= 4)
         || (t === 'wanted' && state.day >= 5);
       btn.classList.toggle('hidden', !unlockedTab);
     });
 
     if (
-      (state.manualTab === 'cities' && state.day < 2) ||
+      (state.manualTab === 'cities' && state.day < 6) ||
       (state.manualTab === 'seals' && state.day < 4) ||
       (state.manualTab === 'wanted' && state.day < 5)
     ) {
@@ -784,15 +787,26 @@
         ${warBlock}
       `;
     } else if (tab === 'cities') {
-      const citiesHtml = window.GameData.VALID_CITIES
-        .map(c => `<li><strong>${c.name}</strong> (${c.uf}) — CEP: <code>${c.cep}</code></li>`)
+      const allowedList = (cfg.allowedCities && cfg.allowedCities.length) ? cfg.allowedCities : window.GameData.VALID_CITIES;
+      const blockedList = cfg.blockedCities || [];
+      const allowedHtml = allowedList
+        .map(c => `<li>✅ <strong>${c.name}</strong> (${c.uf})${state.day >= 17 ? ` — CEP: <code>${c.cep}</code>` : ''}</li>`)
+        .join('');
+      const blockedHtml = blockedList
+        .map(c => `<li>⛔ <strong>${c.name}</strong> (${c.uf})</li>`)
         .join('');
       els.manualContent.innerHTML = `
-        <h4>MUNICÍPIOS &amp; CEPs OFICIAIS</h4>
-        <p style="margin:0 0 8px;">Apenas RGs emitidos nestas cidades (e seus CEPs) são válidos:</p>
-        <div class="inspectable" data-inspect-type="manual_cities" data-inspect-label="Lista de Cidades e CEPs Oficiais" style="padding:6px;border:2px solid #59503d;background:#ddd3b8;">
-          <ul class="manual-list">${citiesHtml}</ul>
+        <h4>🛂 TRAVESSIA DE CIDADES — DIA ${state.day}</h4>
+        <p style="margin:0 0 6px;font-size:16px;">A lista muda <strong>todo dia</strong>! Cidades bloqueadas ou fora da lista = <strong>INDEFERIDO</strong>.</p>
+        <div class="inspectable" data-inspect-type="manual_cities" data-inspect-label="Cidades Liberadas Hoje" style="padding:6px;border:2px solid #2b4a3d;background:#d6e0d4;margin-bottom:8px;">
+          <strong style="color:#1b4d2b;">✅ LIBERADAS PARA TRAVESSIA HOJE:</strong>
+          <ul class="manual-list" style="margin-top:4px;">${allowedHtml}</ul>
         </div>
+        ${blockedHtml ? `
+        <div class="inspectable" data-inspect-type="manual_cities" data-inspect-label="Cidades Bloqueadas Hoje" style="padding:6px;border:2px solid #8c221d;background:#e6cfc8;">
+          <strong style="color:#7d1c17;">⛔ BLOQUEADAS PARA TRAVESSIA HOJE:</strong>
+          <ul class="manual-list" style="margin-top:4px;">${blockedHtml}</ul>
+        </div>` : ''}
       `;
     } else if (tab === 'seals') {
       els.manualContent.innerHTML = `
@@ -1028,7 +1042,9 @@
     setStatus('Expediente aberto! Clique em <strong>PRÓXIMO!</strong> para chamar o cidadão.');
 
     if (state.clockInterval) clearInterval(state.clockInterval);
-    const tickMs = unlocked.has('radioactive_coffee') ? 5400 : 4000;
+    const curWeek = (state.dayConfig && state.dayConfig.week) || 1;
+    const baseTickMs = Math.max(2200, 4100 - (curWeek - 1) * 180);
+    const tickMs = unlocked.has('radioactive_coffee') ? Math.round(baseTickMs * 1.35) : baseTickMs;
     state.clockInterval = setInterval(() => {
       if (state.dayEnded) return;
       state.clockMinutes += 10;
@@ -1085,10 +1101,12 @@
     state.detectedDiscrepancy = false;
     state.toolsUsedOnCitizen = 0;
     state.checkedLuggageOnCitizen = false;
-    // Semana 15+ (Dia 71+): 28% de chance de um equipamento superaquecer e precisar recalibrar!
+    // Semana 15+ (Dia 71+): chance crescente de equipamento superaquecer e precisar recalibrar!
     state.jammedGadget = null;
     state.recalibrating = false;
-    if (state.day >= 71 && Math.random() < 0.28) {
+    const jamWeek = (state.dayConfig && state.dayConfig.week) || 1;
+    const jamChance = Math.min(0.55, 0.28 + Math.max(0, jamWeek - 15) * 0.04);
+    if (state.day >= 71 && Math.random() < jamChance) {
       const candidates = ['xray', 'scale', 'uv', 'thermometer'].filter(id => hasUpgrade(id));
       if (candidates.length) {
         state.jammedGadget = candidates[Math.floor(Math.random() * candidates.length)];
@@ -1214,9 +1232,9 @@
          </div>`
       : '';
 
-    const cityRgHtml = state.day >= 2
-      ? `<div class="doc-field inspectable" data-inspect-type="rg_city" data-inspect-label="Cidade no RG">
-           <span class="doc-field-label">Município Emissor</span>
+    const cityRgHtml = week >= 2
+      ? `<div class="doc-field inspectable" data-inspect-type="rg_city" data-inspect-label="Cidade no Passaporte">
+           <span class="doc-field-label">Cidade (Travessia)</span>
            <span class="doc-field-value">${citizen.rg.city}</span>
          </div>`
       : '';
@@ -1237,7 +1255,7 @@
 
     rgEl.innerHTML = `
       <div class="doc-header">
-        <span>CARTEIRA DE IDENTIDADE (RG)</span>
+        <span>${week >= 2 ? 'PASSAPORTE / IDENTIDADE (RG)' : 'CARTEIRA DE IDENTIDADE (RG)'}</span>
         <span>OFICIAL</span>
       </div>
       <div class="rg-body">
@@ -2573,9 +2591,12 @@
         : { discrepancy: false, message: 'A foto corresponde ao cidadão.' };
     }
     if (pairIs(a, b, 'rg_city', 'manual_cities')) {
-      return issue === 'invalid_city'
-        ? { discrepancy: true, message: 'Cidade emissora não consta na lista oficial!' }
-        : { discrepancy: false, message: 'Cidade emissora confirmada como oficial.' };
+      if (issue === 'invalid_city') {
+        return citizen.rg.cityStatus === 'blocked'
+          ? { discrepancy: true, message: `CIDADE BLOQUEADA HOJE! "${citizen.rg.city}" está proibida para travessia!` }
+          : { discrepancy: true, message: `CIDADE CLANDESTINA! "${citizen.rg.city}" não existe na lista oficial!` };
+      }
+      return { discrepancy: false, message: `Cidade "${citizen.rg.city}" está LIBERADA para travessia hoje.` };
     }
     if (pairIs(a, b, 'rg_seal', 'manual_seal') || pairIs(a, b, 'rg_uv', 'manual_seal')) {
       return (issue === 'forged_seal' || issue === 'uv_forged')
@@ -2785,13 +2806,16 @@
       }
     } else {
       state.citationsToday++;
+      const curWeek = (state.dayConfig && state.dayConfig.week) || 1;
       let fine;
       if (state.day >= 106) {
         // Semana 22+: Multa exponencial (-10 -> -20 -> -40 -> -80)!
         fine = 10 * Math.pow(2, Math.min(3, state.citationsToday - 1));
       } else {
-        const baseFine = state.citationsToday > 2 ? 10 : 0;
-        fine = isAuditDay ? Math.max(10, baseFine * 2) : baseFine;
+        const freeWarnings = curWeek === 1 ? 2 : (curWeek <= 4 ? 1 : 0);
+        const weekBaseFine = 10 + Math.floor((curWeek - 1) / 2) * 5;
+        const baseFine = state.citationsToday > freeWarnings ? weekBaseFine : 0;
+        fine = isAuditDay ? Math.max(weekBaseFine, baseFine * 2) : baseFine;
       }
       state.finesToday += fine;
       changeSanity(-8);

@@ -45,13 +45,24 @@ window.GameData = (() => {
     'Medeiros', 'Meireles'
   ];
 
+  // Cidades inventadas e bizarras do Passaporte (rotacionam diariamente entre LIBERADAS e BLOQUEADAS a partir da Semana 2!)
   const VALID_CITIES = [
-    { name: 'Nova Ordem', uf: 'BO', cep: '100-BO' },
-    { name: 'Porto Selo', uf: 'PS', cep: '204-PS' },
-    { name: 'Vila Carimbo', uf: 'VC', cep: '318-VC' },
-    { name: 'São Protocolo', uf: 'SP', cep: '422-SP' },
-    { name: 'Monte Arquivo', uf: 'MA', cep: '509-MA' },
-    { name: 'Campo Ficha', uf: 'CF', cep: '615-CF' }
+    { name: 'Buraco do Imposto', uf: 'BI', cep: '101-BI' },
+    { name: 'Vila do Carimbo Torto', uf: 'CT', cep: '204-CT' },
+    { name: 'Porto da Fila Infinita', uf: 'PF', cep: '318-PF' },
+    { name: 'Alto do Boleto Vencido', uf: 'BV', cep: '422-BV' },
+    { name: 'Brejo da Propina', uf: 'BP', cep: '509-BP' },
+    { name: 'Curral do Protocolo', uf: 'CP', cep: '615-CP' },
+    { name: 'Serra do Café Frio', uf: 'CF', cep: '702-CF' },
+    { name: 'Vala do Estagiário', uf: 'VE', cep: '811-VE' },
+    { name: 'Pântano do Atestado', uf: 'PA', cep: '904-PA' },
+    { name: 'Ilha do Suborno', uf: 'IS', cep: '119-IS' },
+    { name: 'Beco da Sonegação', uf: 'BS', cep: '233-BS' },
+    { name: 'Lagoa da Dentadura', uf: 'LD', cep: '347-LD' },
+    { name: 'Morro do Despachante', uf: 'MD', cep: '458-MD' },
+    { name: 'Encruzilhada do INSS', uf: 'EI', cep: '562-EI' },
+    { name: 'Pindamonhangaba do Subsolo', uf: 'PS', cep: '674-PS' },
+    { name: 'Nova Burocrátia do Sul', uf: 'NB', cep: '789-NB' }
   ];
 
   const MARITAL_STATUSES = ['SOLTEIRO', 'CASADO', 'VIÚVO'];
@@ -151,7 +162,7 @@ window.GameData = (() => {
     const obj = CRISIS_OBJECTS[Math.floor(Math.random() * CRISIS_OBJECTS.length)];
     const comp = CRISIS_COMPLICATIONS[Math.floor(Math.random() * CRISIS_COMPLICATIONS.length)];
     const sol = CRISIS_SOLUTIONS[Math.floor(Math.random() * CRISIS_SOLUTIONS.length)];
-    const cost = 15 + Math.floor(Math.random() * 4) * 10 + (week - 1) * 5;
+    const cost = 18 + Math.floor(Math.random() * 4) * 12 + (week - 1) * 8;
     return {
       memberId: member.id,
       memberLabel: `${member.icon} ${member.role} ${member.name}`,
@@ -183,13 +194,14 @@ window.GameData = (() => {
   ];
 
   const INVALID_CITIES = [
-    { name: 'Vila Fantasma', uf: 'VF' },
-    { name: 'Porto Clandestino', uf: 'PC' },
-    { name: 'Nova Fraude', uf: 'NF' },
-    { name: 'Distrito Zero', uf: 'DZ' },
-    { name: 'Baía Perdida', uf: 'BP' },
-    { name: 'Ponta Grossa do Sul', uf: 'PG' },
-    { name: 'Curralinho do Submundo', uf: 'CS' }
+    { name: 'Cidade Fantasma 404', uf: 'XX' },
+    { name: 'Gráfica do Porão', uf: 'GP' },
+    { name: 'República do Pepino', uf: 'RP' },
+    { name: 'Buraco Negro Fiscal', uf: 'BN' },
+    { name: 'Distrito do Nada', uf: 'DN' },
+    { name: 'Subsolo do Zé', uf: 'SZ' },
+    { name: 'Vila da Fraude Feliz', uf: 'VF' },
+    { name: 'Curralinho Clandestino', uf: 'CC' }
   ];
 
   const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'O+', 'O-'];
@@ -828,20 +840,43 @@ window.GameData = (() => {
     return VACCINES[(weekNumber - 1) % VACCINES.length];
   }
 
-  // --- CONFIGURAÇÃO DINÂMICA POR DIA E SEMANA (ESCALA INFINITA) ---
+  // Rotação diária determinística das cidades estranhas do Passaporte (Semana 2+ / Dia 6+)
+  // A cada dia, algumas cidades ficam LIBERADAS e outras BLOQUEADAS para travessia!
+  function getDailyPassportCities(dayNumber) {
+    const total = VALID_CITIES.length;
+    const step = 5; // coprimo com 16 -> embaralhamento determinístico limpo
+    const offset = (dayNumber * 3 + 7) % total;
+    const ordered = [];
+    for (let i = 0; i < total; i++) {
+      ordered.push(VALID_CITIES[(offset + i * step) % total]);
+    }
+    const allowedCount = 6 + (dayNumber % 2); // 6 ou 7 cidades liberadas
+    const blockedCount = 5 + ((dayNumber + 1) % 2); // 5 ou 6 cidades bloqueadas
+    return {
+      allowedCities: ordered.slice(0, allowedCount),
+      blockedCities: ordered.slice(allowedCount, allowedCount + blockedCount)
+    };
+  }
+
+  // --- CONFIGURAÇÃO DINÂMICA POR DIA E SEMANA (CURVA INCLINADA + ESCALA INFINITA) ---
   function getDayConfig(dayNumber) {
     const week = Math.floor((dayNumber - 1) / 5) + 1;
     const dayInWeek = ((dayNumber - 1) % 5) + 1;
     const protocolPrefix = getWeekProtocolPrefix(week);
     const requiredVaccine = getWeekVaccine(week);
     const decrees = getWeeklyDecrees(week);
+    const { allowedCities, blockedCities } = week >= 2
+      ? getDailyPassportCities(dayNumber)
+      : { allowedCities: VALID_CITIES, blockedCities: [] };
 
-    // Fila cresce a cada nova semana! (Sem 1: 6-8, Sem 2: 9-11, Sem 3: 11-13, Sem 4: 13-15...)
+    // Fila com curva de dificuldade inclinada! (Sem 1: 6-10; Sem 2: 11-13; Sem 3: 14-16; Sem 4: 17-19...)
     const event = rollDailyEvent(dayNumber);
     const secondEvent = rollSecondEvent(dayNumber, event.id);
     const activeEvents = [event, secondEvent].filter(e => e && e.id !== 'normal');
     const extraQueue = activeEvents.some(e => e.id === 'overtime_rush') ? 3 : 0;
-    const citizenCount = Math.min(26, 5 + (week - 1) * 2 + Math.min(3, dayInWeek) + extraQueue);
+    const citizenCount = week === 1
+      ? 5 + dayInWeek + extraQueue
+      : Math.min(32, 7 + (week - 1) * 3 + Math.min(3, dayInWeek) + extraQueue);
 
     // Data fictícia avançando continuamente
     const totalDays = dayNumber - 1;
@@ -856,8 +891,8 @@ window.GameData = (() => {
     const allowedIssues = ['expired_rg', 'name_mismatch', 'name_typo'];
 
     if (dayNumber >= 2) {
-      rules.push('Confira <strong>Foto vs Rosto</strong> e <strong>Cidade Oficial</strong> (Manual).');
-      allowedIssues.push('photo_mismatch', 'invalid_city');
+      rules.push('Confira <strong>Foto vs Rosto</strong> no guichê (e cuidado com extorsionários e auditores disfarçados!).');
+      allowedIssues.push('photo_mismatch');
     }
     if (dayNumber >= 3) {
       rules.push('<strong>Abertura de Firma / Certidão</strong> exigem <strong>Guia de Taxa (DAR) PAGA</strong>. Use <strong>☢️ RAIO-X</strong> e <strong>🔫 REVÓLVER [G]</strong>.');
@@ -874,8 +909,9 @@ window.GameData = (() => {
 
     // --- NOVAS INFORMAÇÕES A CADA NOVA SEMANA (SEM FIM!) ---
     if (week >= 2) {
+      rules.push('<strong>[SEMANA 2+]</strong> <strong>🛂 PASSAPORTE / CIDADES DE TRAVESSIA:</strong> Confira na aba <strong>CIDADES</strong> do Manual quais cidades inventadas estão <strong>LIBERADAS</strong> ou <strong>BLOQUEADAS</strong> hoje (muda todo dia!).');
       rules.push('<strong>[SEMANA 2+]</strong> Confira <strong>🧬 DIGITAIS</strong>, <strong>Tipo Sanguíneo</strong> (RG vs Formulário) e <strong>Data do Formulário</strong> (deve ser HOJE).');
-      allowedIssues.push('fingerprint_mismatch', 'blood_mismatch', 'wrong_form_date');
+      allowedIssues.push('invalid_city', 'fingerprint_mismatch', 'blood_mismatch', 'wrong_form_date');
     }
     if (dayNumber >= 7) {
       rules.push('<strong>[DIA 7+]</strong> Use o <strong>☎️ TELEFONE</strong> para ligar no trabalho declarado e confirmar se o cidadão ainda trabalha lá!');
@@ -937,15 +973,15 @@ window.GameData = (() => {
       rules.unshift(`<strong>[ANISTIA PEGADINHA]</strong> ${amnesty.label}`);
     }
 
-    const minQuota = week >= 10 ? Math.min(12, Math.max(5, Math.floor(citizenCount * 0.55))) : 0;
+    const minQuota = week >= 2 ? Math.min(18, Math.max(5, Math.floor(citizenCount * 0.6))) : 0;
     if (minQuota > 0) {
       rules.push(`<strong>[META MÍNIMA]</strong> Atenda pelo menos <strong>${minQuota} cidadãos</strong> antes das 17:00 (ou leve multa de -R$ 30 por baixa produtividade!).`);
     }
 
-    // Inflação semanal da República de Burocrátia
-    const rentCost = 20 + (week - 1) * 5;
-    const foodCost = 15 + (week - 1) * 4;
-    const heatCost = week >= 14 ? 15 + (week - 14) * 3 : 0;
+    // Inflação semanal inclinada da República de Burocrátia
+    const rentCost = 20 + (week - 1) * 9;
+    const foodCost = 15 + (week - 1) * 7;
+    const heatCost = week >= 14 ? 18 + (week - 14) * 5 : 0;
 
     // --- SEMANAS ENDGAME (SEMANA 11 A 16+ ∞) ---
     if (week >= 11) {
@@ -1039,15 +1075,17 @@ window.GameData = (() => {
       rentCost,
       foodCost,
       heatCost,
+      allowedCities,
+      blockedCities,
       warCountries,
       decrees,
       event,
       secondEvent,
       activeEvents,
-      fraudRate: Math.min(0.75, 0.48 + (week - 1) * 0.05 + dayInWeek * 0.02),
-      bribeRate: Math.min(0.45, 0.28 + week * 0.03),
-      auditorTrapRate: dayNumber >= 2 ? Math.min(0.22, 0.1 + week * 0.02) : 0.08,
-      extortionRate: dayNumber >= 2 ? Math.min(0.38, 0.22 + (week - 1) * 0.04) : 0
+      fraudRate: Math.min(0.84, 0.44 + (week - 1) * 0.07 + dayInWeek * 0.025),
+      bribeRate: Math.min(0.52, 0.26 + week * 0.04),
+      auditorTrapRate: dayNumber >= 2 ? Math.min(0.30, 0.10 + week * 0.03) : 0.08,
+      extortionRate: dayNumber >= 2 ? Math.min(0.48, 0.22 + (week - 1) * 0.05) : 0
     };
   }
 

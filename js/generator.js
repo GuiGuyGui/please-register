@@ -168,12 +168,27 @@ window.CitizenGenerator = (() => {
       ? window.PortraitRenderer.generateMismatchedAppearance(faceAppearance)
       : { ...faceAppearance, expression: 'neutral' };
 
-    // Cidade (respeitando decreto de embargo para válidos)
+    // Cidade no Passaporte (Semana 2+ rotaciona diariamente entre LIBERADAS e BLOQUEADAS para travessia!)
     const bannedCityDecree = hasDecree('banned_city');
+    const dailyAllowed = (dayConfig.allowedCities && dayConfig.allowedCities.length) ? dayConfig.allowedCities : VALID_CITIES;
+    const dailyBlocked = (dayConfig.blockedCities && dayConfig.blockedCities.length) ? dayConfig.blockedCities : [];
     const allowedValidCities = bannedCityDecree
-      ? VALID_CITIES.filter(c => `${c.name} - ${c.uf}` !== bannedCityDecree.value)
-      : VALID_CITIES;
-    let cityObj = issueType === 'invalid_city' ? pick(INVALID_CITIES) : pick(allowedValidCities.length ? allowedValidCities : VALID_CITIES);
+      ? dailyAllowed.filter(c => `${c.name} - ${c.uf}` !== bannedCityDecree.value)
+      : dailyAllowed;
+
+    let cityObj;
+    let cityStatus = 'allowed';
+    if (issueType === 'invalid_city') {
+      if (dailyBlocked.length > 0 && Math.random() < 0.65) {
+        cityObj = pick(dailyBlocked);
+        cityStatus = 'blocked';
+      } else {
+        cityObj = pick(INVALID_CITIES);
+        cityStatus = 'fake';
+      }
+    } else {
+      cityObj = pick(allowedValidCities.length ? allowedValidCities : VALID_CITIES);
+    }
     let cityText = `${cityObj.name} - ${cityObj.uf}`;
 
     // Nascimento e validade (+ Anistia Pegadinha da Semana 10+: RG vencido em 1983 é VÁLIDO!)
@@ -471,7 +486,9 @@ window.CitizenGenerator = (() => {
       name_mismatch: 'Nome divergente entre RG e Formulário',
       name_typo: `Armadilha de grafia: "${realName}" vs "${formName}"`,
       photo_mismatch: 'Foto do RG não corresponde ao cidadão',
-      invalid_city: 'Cidade emissora não consta na lista oficial',
+      invalid_city: cityStatus === 'blocked'
+        ? `Cidade "${cityText}" está BLOQUEADA para travessia hoje (Manual -> Cidades)`
+        : `Cidade clandestina/inexistente no Passaporte ("${cityText}")`,
       missing_tax: `Falta Guia de Taxa (DAR) para ${purpose.label}`,
       tax_unpaid: 'Guia de Taxa (DAR) com pagamento PENDENTE',
       tax_name_mismatch: 'Guia de Taxa (DAR) em nome de terceiros',
@@ -542,6 +559,7 @@ window.CitizenGenerator = (() => {
         regNumber,
         dob: dobText,
         city: cityText,
+        cityStatus,
         expiry: expiryText,
         weight: rgWeight,
         height: rgHeight,
@@ -580,6 +598,8 @@ window.CitizenGenerator = (() => {
         queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'name_typo', forceBribe: true }));
       } else if (dayConfig.day === 2 && i === 1) {
         queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'photo_mismatch', forceExtortion: true }));
+      } else if (dayConfig.day === 6 && i === 0) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'invalid_city' }));
       } else if (dayConfig.day === 7 && i === 0) {
         queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'fake_job' }));
       } else if (dayConfig.day === 11 && i === 0) {
