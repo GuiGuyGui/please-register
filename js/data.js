@@ -72,6 +72,15 @@ window.GameData = (() => {
     '31/02/1987', '30/02/1988', '31/04/1987', '31/06/1988', '31/09/1987', '31/11/1988'
   ];
 
+  // --- PAÍSES VIZINHOS FALIDOS (SEMANA 21+ — ALIADOS VS EM GUERRA) ---
+  const FOREIGN_COUNTRIES = [
+    'Ducado da Fila Infinita',
+    'Império do Carimbo Torto',
+    'República do Boleto Vencido',
+    'Principado da Tinta Seca',
+    'Baronato do Café Frio'
+  ];
+
   // --- FAMÍLIA ALEATÓRIA & MILHÕES DE SITUAÇÕES BIZARRAS ENTRE OS DIAS ---
   const FAMILY_ARCHETYPES = [
     { role: 'Sogra', icon: '👵', gender: 'F', quirk: 'Julga seu salário em voz alta' },
@@ -354,6 +363,7 @@ window.GameData = (() => {
   // --- CONSUMÍVEIS REPETÍVEIS DA LOJA ---
   const CONSUMABLES_CATALOG = [
     { id: 'ammo', name: '🔫 Munição (+3 Balas)', cost: 45, desc: 'Recarrega o Revólver Cal. 38 da gaveta.' },
+    { id: 'ink', name: '🖋️ Refil de Tinta (+12 Carimbos)', cost: 40, desc: 'Recarrega a almofada dos carimbos (Semana 22+).' },
     { id: 'medkit', name: '🩹 Kit Médico (+40 Saúde)', cost: 55, desc: 'Tapa buracos de bala e arranhões de vidro.' },
     { id: 'sedative', name: '💊 Calmante Estatal (+40 Sanidade)', cost: 45, desc: 'Faz você esquecer o que viu na mala do último cidadão.' }
   ];
@@ -729,6 +739,10 @@ window.GameData = (() => {
       'Banco do Beco não é oficial?! Mas a taxa de juros deles era tão amigável (400% ao dia)!',
       'O caixa me deu recibo e um aperto de mão firme, achei que valia!'
     ],
+    war_country: [
+      'Estamos em guerra?! Eu só vim comprar pão — lá no meu Ducado acabou até a farinha!',
+      'Guerra? Os dois presidentes brigaram ontem no bar e ninguém me avisou!'
+    ],
     decree_violation: [
       'Decreto novo dessa semana?! O governo inventa regra mais rápido que eu troco de cueca!',
       'Ninguém lê esse boletim maldito! Libera só dessa vez, vai!'
@@ -955,6 +969,31 @@ window.GameData = (() => {
       rules.push('<strong>[SEMANA 16+ ∞]</strong> <strong>🌀 MODO PESADELO:</strong> Dois eventos simultâneos ativos + paciência mais curta a cada semana!');
     }
 
+    // --- SEMANAS EXTREME (SEMANA 17 A 22+ ∞) ---
+    if (week >= 17) {
+      rules.push('<strong>[SEMANA 17+]</strong> <strong>🔒 FUNDO FALSO NAS MALAS:</strong> Na Esteira, cheque o <em>Fundo Falso</em> — contrabando pode estar escondido embaixo!');
+    }
+    if (week >= 18) {
+      rules.push('<strong>[SEMANA 18+]</strong> <strong>📞 COMPARSA NO TELEFONE:</strong> Golpistas usam amigos fingindo ser chefes — leia se o nome da empresa/cargo realmente bate!');
+    }
+    if (week >= 19) {
+      rules.push('<strong>[SEMANA 19+]</strong> <strong>🕵️‍♂️ CORREGEDORIA:</strong> Fiscais disfarçados multam em -R$ 25 se você aprovar sem fazer vistoria (abrir mala / usar ferramentas)!');
+    }
+    if (week >= 20) {
+      rules.push('<strong>[SEMANA 20+]</strong> <strong>⚡ RACIONAMENTO DE ENERGIA:</strong> Equipamentos eletrônicos gastam bateria — gire a <strong>⚡ MANIVELA</strong> para recarregar!');
+    }
+
+    const warCountries = week >= 21
+      ? [FOREIGN_COUNTRIES[week % FOREIGN_COUNTRIES.length], FOREIGN_COUNTRIES[(week + 2) % FOREIGN_COUNTRIES.length]]
+      : [];
+    if (week >= 21) {
+      rules.push(`<strong>[SEMANA 21+]</strong> <strong>🌍 PAÍSES EM GUERRA:</strong> Estrangeiros de <strong>${warCountries.join('</strong> e <strong>')}</strong> estão PROIBIDOS (INDEFERIR ou GUARDA)!`);
+      allowedIssues.push('war_country');
+    }
+    if (week >= 22) {
+      rules.push('<strong>[SEMANA 22+ ∞]</strong> <strong>🖋️ TINTA LIMITADA &amp; MULTA EXPONENCIAL:</strong> Carimbos gastam tinta e cada erro no mesmo dia dobra a multa (-R$10 → -R$20 → -R$40 → -R$80)!');
+    }
+
     if (decrees.length > 0) {
       decrees.forEach(dec => rules.push(`<strong>[DECRETO]</strong> ${dec.label}`));
       allowedIssues.push('decree_violation');
@@ -1000,6 +1039,7 @@ window.GameData = (() => {
       rentCost,
       foodCost,
       heatCost,
+      warCountries,
       decrees,
       event,
       secondEvent,
@@ -1028,6 +1068,7 @@ window.GameData = (() => {
     VALID_BANKS,
     FAKE_BANKS,
     IMPOSSIBLE_DATES,
+    FOREIGN_COUNTRIES,
     FAMILY_ARCHETYPES,
     generateRandomFamily,
     generateFamilyCrisis,

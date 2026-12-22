@@ -10,6 +10,7 @@ window.CitizenGenerator = (() => {
     VALID_BANKS,
     FAKE_BANKS,
     IMPOSSIBLE_DATES,
+    FOREIGN_COUNTRIES,
     BLOOD_TYPES,
     VACCINES,
     EMPLOYERS,
@@ -371,16 +372,45 @@ window.CitizenGenerator = (() => {
     }
 
     // Profissão e Empregador (Dia 7+ ou Telefone comprado)
+    // Semana 18+ (Dia 86+): comparsa fingindo ser chefe (diz empresa errada!)
     const emp = pick(EMPLOYERS);
     const jobEmployed = issueType !== 'fake_job';
-    const rawStory = pick(jobEmployed ? PHONE_STORIES_VALID : PHONE_STORIES_FAKE);
+    const fakeBossAccomplice = !jobEmployed && week >= 18 && Math.random() < 0.55;
+    let fallbackStory;
+    if (fakeBossAccomplice) {
+      const wrongEmp = pick(EMPLOYERS.filter(e => e.company !== emp.company));
+      fallbackStory = `Alô?! Claro que ${realName} trabalha aqui na ${wrongEmp.company} como ${wrongEmp.role}! Melhor funcionário do mundo, pode carimbar logo!`;
+    } else {
+      const rawStory = pick(jobEmployed ? PHONE_STORIES_VALID : PHONE_STORIES_FAKE);
+      fallbackStory = rawStory.replace(/\{name\}/g, realName).replace(/\{company\}/g, emp.company);
+    }
     const job = {
       role: emp.role,
       company: emp.company,
       phone: emp.phone,
       employed: jobEmployed,
-      fallbackStory: rawStory.replace(/\{name\}/g, realName).replace(/\{company\}/g, emp.company)
+      fakeBossAccomplice,
+      fallbackStory
     };
+
+    // Semana 19+ (Dia 91+): Fiscal de Conduta da Corregedoria (cidadão válido que testa se você fez vistoria!)
+    const isConductInspector = !isFraud && week >= 19 && Math.random() < 0.24;
+
+    // Semana 21+ (Dia 101+): Permissão Diplomática (Países Vizinhos Aliados vs Em Guerra)
+    let diplomaticDoc = null;
+    const warCountries = dayConfig.warCountries || [];
+    if (week >= 21 && (issueType === 'war_country' || Math.random() < 0.42)) {
+      const allyPool = FOREIGN_COUNTRIES.filter(c => !warCountries.includes(c));
+      const country = issueType === 'war_country'
+        ? pick(warCountries.length ? warCountries : FOREIGN_COUNTRIES)
+        : pick(allyPool.length ? allyPool : FOREIGN_COUNTRIES);
+      diplomaticDoc = {
+        name: realName,
+        country,
+        code: `DIP-${randInt(100, 999)}`,
+        isWarCountry: issueType === 'war_country'
+      };
+    }
 
     // Mala & Raio-X — apenas alguns cidadãos trazem bagagem (100% se tiver contrabando de mala)
     const hasLuggage = issueType === 'luggage_contraband' || Math.random() < 0.58;
@@ -468,6 +498,7 @@ window.CitizenGenerator = (() => {
       forged_signature: 'Assinatura falsificada (caligrafia do Formulário não bate com o RG)',
       impossible_date: `Data impossível no calendário (${expiryText})`,
       fake_bank: `DAR emitida por banco clandestino (${taxDoc ? taxDoc.bank : 'ilegal'})`,
+      war_country: `Estrangeiro de país EM GUERRA (${diplomaticDoc ? diplomaticDoc.country : 'inimigo'})`,
       decree_violation: decreeViolationText || 'Violação de Decreto Semanal'
     };
 
@@ -485,6 +516,7 @@ window.CitizenGenerator = (() => {
       issueReason: issueType ? reasonMap[issueType] : null,
       isExtortionist,
       isAuditorTrap,
+      isConductInspector,
       isRebel,
       willShoot,
       forgotTaxInPocket,
@@ -502,6 +534,7 @@ window.CitizenGenerator = (() => {
       xrayFinding,
       vaccine: vaccineDoc,
       record: recordDoc,
+      diplomatic: diplomaticDoc,
       hasBombPackage,
       job,
       rg: {

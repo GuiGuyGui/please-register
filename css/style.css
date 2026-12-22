@@ -2016,6 +2016,22 @@ body.inspect-mode .inspectable:hover {
   padding: 9px;
 }
 
+/* PERMISSÃO DIPLOMÁTICA (SEMANA 21+) */
+.doc-diplomatic {
+  width: 270px;
+  background: #d2dbe6;
+  border-color: #1f2d3d;
+}
+
+.doc-diplomatic .doc-header {
+  background: #243b57;
+  color: #e6f0fa;
+}
+
+.diplomatic-body {
+  padding: 9px;
+}
+
 /* PACOTE SUSPEITO TIC-TAC (SEMANA 9+) */
 .doc-bomb {
   width: 250px;

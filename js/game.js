@@ -8,6 +8,10 @@
     health: 100,
     sanity: 100,
     ammo: 3,
+    power: 100, // Semana 20+: Racionamento de energia
+    ink: 12,    // Semana 22+: Tinta do carimbo
+    toolsUsedOnCitizen: 0,
+    checkedLuggageOnCitizen: false,
     boughtUpgrades: [],
     trinkets: [], // [{ id, x, y }] bugigangas colecionadas na mesa
     family: [], // membros aleatórios morando no apartamento
@@ -130,6 +134,10 @@
     hudCitations: document.getElementById('hud-citations'),
     hudHealth: document.getElementById('hud-health'),
     hudSanity: document.getElementById('hud-sanity'),
+    hudPowerBadge: document.getElementById('hud-power-badge'),
+    hudPower: document.getElementById('hud-power'),
+    hudInkBadge: document.getElementById('hud-ink-badge'),
+    hudInk: document.getElementById('hud-ink'),
     hudMoney: document.getElementById('hud-money'),
     hudEventBadge: document.getElementById('hud-event-badge'),
     hudQueueCount: document.getElementById('hud-queue-count'),
@@ -182,6 +190,7 @@
     btnGadgetPhone: document.getElementById('btn-gadget-phone'),
     btnGadgetThermo: document.getElementById('btn-gadget-thermo'),
     btnGadgetCivic: document.getElementById('btn-gadget-civic'),
+    btnGadgetCrank: document.getElementById('btn-gadget-crank'),
     btnGadgetGuard: document.getElementById('btn-gadget-guard'),
 
     btnInspect: document.getElementById('btn-inspect'),
@@ -212,6 +221,8 @@
     luggagePanelSub: document.getElementById('luggage-panel-sub'),
     luggageGrid: document.getElementById('luggage-grid'),
     beltActions: document.getElementById('belt-actions'),
+    beltFalseBottomWrap: document.getElementById('belt-false-bottom-wrap'),
+    btnBeltFalseBottom: document.getElementById('btn-belt-false-bottom'),
     btnBeltApprove: document.getElementById('btn-belt-approve'),
     btnBeltConfiscate: document.getElementById('btn-belt-confiscate'),
     btnCloseLuggage: document.getElementById('btn-close-luggage'),
@@ -283,6 +294,26 @@
     if (!state.dayConfig) return false;
     const list = state.dayConfig.activeEvents || (state.dayConfig.event ? [state.dayConfig.event] : []);
     return list.some(e => e && e.id === eventId);
+  }
+
+  function consumePower(cost) {
+    if (state.day < 96) return true; // Semana 20+: Racionamento de energia
+    if (state.power < cost) {
+      window.RetroAudio.playEmptyClick();
+      setStatus(`<strong>⚡ SEM ENERGIA (${state.power}%)!</strong> Clique em <strong>⚡ MANIVELA</strong> para recarregar o gerador!`, 'match-found');
+      return false;
+    }
+    state.power = Math.max(0, state.power - cost);
+    updateHUD();
+    return true;
+  }
+
+  function crankGenerator() {
+    if (state.day < 96 || state.dayEnded) return;
+    window.RetroAudio.playScale();
+    state.power = Math.min(100, state.power + 22);
+    updateHUD();
+    setStatus(`<strong>⚡ GERADOR MANUAL:</strong> Energia recarregada para <strong>${state.power}%</strong>!`, 'no-match');
   }
 
   function tryRecalibrateGadget(id) {
@@ -363,6 +394,14 @@
       els.btnGadgetCivic.textContent = '🕵️ CÍVICO';
       const spyAlert = civicUnlocked && hasCit && unlocked.has('spy_radar') && state.currentCitizen.issueType === 'spy_infiltrator';
       els.btnGadgetCivic.classList.toggle('spy-alert', spyAlert);
+    }
+
+    // Manivela do Gerador (Semana 20+ / Dia 96+)
+    if (els.btnGadgetCrank) {
+      const powerMode = state.day >= 96;
+      els.btnGadgetCrank.classList.toggle('hidden', !powerMode);
+      els.btnGadgetCrank.disabled = !powerMode || state.dayEnded;
+      els.btnGadgetCrank.classList.toggle('spy-alert', powerMode && state.power <= 25);
     }
 
     // Guarda: só aparece a partir do Dia 2 (quando entram extorsionários/contrabando)
@@ -450,6 +489,7 @@
         health: state.health,
         sanity: state.sanity,
         ammo: state.ammo,
+        ink: state.ink,
         boughtUpgrades: state.boughtUpgrades,
         trinkets: state.trinkets,
         family: state.family,
@@ -501,6 +541,14 @@
     els.hudCitations.textContent = state.citationsToday;
     els.hudHealth.textContent = Math.max(0, state.health);
     els.hudSanity.textContent = Math.max(0, state.sanity);
+    if (els.hudPowerBadge && els.hudPower) {
+      els.hudPowerBadge.classList.toggle('hidden', state.day < 96);
+      els.hudPower.textContent = state.power;
+    }
+    if (els.hudInkBadge && els.hudInk) {
+      els.hudInkBadge.classList.toggle('hidden', state.day < 106);
+      els.hudInk.textContent = state.ink;
+    }
     els.hudMoney.textContent = `R$ ${state.money}`;
     if (els.hudQueueCount) els.hudQueueCount.textContent = state.queue.length;
     document.body.classList.toggle('low-sanity', state.sanity <= 25);
@@ -721,12 +769,19 @@
              ${window.GameData.VALID_BANKS.map(b => `• ${b}`).join('<br />')}
            </div>`
         : '';
+      const warBlock = cfg.week >= 21 && cfg.warCountries && cfg.warCountries.length
+        ? `<div class="doc-field inspectable" data-inspect-type="manual_war" data-inspect-label="Países em Guerra na Semana" style="margin-top:8px;border:2px solid #8c221d;padding:6px;background:#e6cfc8;">
+             <strong>🌍 PAÍSES EM GUERRA (PROIBIDOS):</strong><br />
+             ${cfg.warCountries.map(c => `⛔ ${c}`).join('<br />')}
+           </div>`
+        : '';
       els.manualContent.innerHTML = `
         <h4>SEMANA ${cfg.week} — DIA ${state.day}</h4>
         <ul class="manual-list">${rulesHtml}</ul>
         ${taxRuleBlock}
         ${weekMetaBlock}
         ${banksBlock}
+        ${warBlock}
       `;
     } else if (tab === 'cities') {
       const citiesHtml = window.GameData.VALID_CITIES
@@ -924,6 +979,9 @@
     state.correctCount = 0;
     state.baggageDoneToday = 0;
     state.currentBeltBag = null;
+    state.power = 100;
+    state.toolsUsedOnCitizen = 0;
+    state.checkedLuggageOnCitizen = false;
     state.bonusToday = 0;
     state.citationsToday = 0;
     state.finesToday = 0;
@@ -1025,6 +1083,8 @@
     const citizen = state.queue.shift();
     state.currentCitizen = citizen;
     state.detectedDiscrepancy = false;
+    state.toolsUsedOnCitizen = 0;
+    state.checkedLuggageOnCitizen = false;
     // Semana 15+ (Dia 71+): 28% de chance de um equipamento superaquecer e precisar recalibrar!
     state.jammedGadget = null;
     state.recalibrating = false;
@@ -1451,6 +1511,34 @@
       startBombTimer(bombEl);
     }
 
+    // 3E. PERMISSÃO DIPLOMÁTICA (SEMANA 21+ — PAÍSES EM GUERRA VS ALIADOS!)
+    if (citizen.diplomatic) {
+      const dipEl = document.createElement('div');
+      dipEl.className = 'doc-card doc-diplomatic';
+      dipEl.dataset.docType = 'diplomatic';
+      dipEl.style.left = `${Math.max(125, formLeft - 45)}px`;
+      dipEl.style.top = `${Math.min(deskH - 170, 355)}px`;
+      dipEl.style.zIndex = ++state.zCounter;
+      dipEl.innerHTML = `
+        <div class="doc-header">
+          <span>🌍 PERMISSÃO DIPLOMÁTICA</span>
+          <span>${citizen.diplomatic.code}</span>
+        </div>
+        <div class="diplomatic-body">
+          <div class="doc-field">
+            <span class="doc-field-label">Portador</span>
+            <span class="doc-field-value">${citizen.diplomatic.name}</span>
+          </div>
+          <div class="doc-field inspectable" data-inspect-type="dip_country" data-inspect-label="País de Origem">
+            <span class="doc-field-label">País de Origem</span>
+            <span class="doc-field-value">${citizen.diplomatic.country}</span>
+          </div>
+        </div>
+      `;
+      els.deskDocuments.appendChild(dipEl);
+      makeDraggable(dipEl);
+    }
+
     // 4. BILHETE ESTRANHO ESCONDIDO (HUMOR NEGRO + TINTA UV)
     if (citizen.hiddenNote) {
       const noteEl = document.createElement('div');
@@ -1589,6 +1677,8 @@
   function openLuggageInspector() {
     const citizen = state.currentCitizen;
     if (!citizen || !hasUpgrade('luggage') || !citizen.hasLuggage || !citizen.luggage) return;
+    state.toolsUsedOnCitizen++;
+    state.checkedLuggageOnCitizen = true;
     window.RetroAudio.playSuitcase();
     els.fpPanel.classList.add('hidden');
     if (els.phonePanel) els.phonePanel.classList.add('hidden');
@@ -1596,6 +1686,7 @@
     if (els.luggagePanelTitle) els.luggagePanelTitle.textContent = '💼 MALA DO CIDADÃO';
     if (els.luggagePanelSub) els.luggagePanelSub.textContent = 'Clique em qualquer objeto suspeito ou proibido para registrar infração:';
     if (els.beltActions) els.beltActions.classList.add('hidden');
+    if (els.beltFalseBottomWrap) els.beltFalseBottomWrap.classList.add('hidden');
     state.currentBeltBag = null;
 
     els.luggageGrid.innerHTML = '';
@@ -1637,20 +1728,30 @@
     if (els.phonePanel) els.phonePanel.classList.add('hidden');
 
     if (!state.currentBeltBag) {
-      const hasContraband = Math.random() < 0.48;
+      const week = (state.dayConfig && state.dayConfig.week) || 1;
+      const hasContraband = Math.random() < 0.5;
+      const hiddenInFalseBottom = week >= 17 && hasContraband && Math.random() < 0.55;
       const normals = [...window.GameData.NORMAL_LUGGAGE_ITEMS]
         .sort(() => Math.random() - 0.5)
-        .slice(0, hasContraband ? 3 : 4)
+        .slice(0, hasContraband && !hiddenInFalseBottom ? 3 : 4)
         .map(item => ({ ...item, isContraband: false }));
+      let falseBottomItem = null;
       if (hasContraband) {
-        const illegal = window.GameData.CONTRABAND_LUGGAGE_ITEMS[
-          Math.floor(Math.random() * window.GameData.CONTRABAND_LUGGAGE_ITEMS.length)
-        ];
-        normals.push({ ...illegal, isContraband: true });
+        const illegal = {
+          ...window.GameData.CONTRABAND_LUGGAGE_ITEMS[
+            Math.floor(Math.random() * window.GameData.CONTRABAND_LUGGAGE_ITEMS.length)
+          ],
+          isContraband: true
+        };
+        if (hiddenInFalseBottom) falseBottomItem = illegal;
+        else normals.push(illegal);
       }
       state.currentBeltBag = {
         tag: `BAG-${Math.floor(1000 + Math.random() * 9000)}`,
         hasContraband,
+        hasFalseBottomCheck: week >= 17,
+        falseBottomChecked: false,
+        falseBottomItem,
         items: normals.sort(() => Math.random() - 0.5)
       };
     }
@@ -1662,6 +1763,9 @@
     }
     if (els.luggagePanelSub) {
       els.luggagePanelSub.textContent = 'Verifique se há contrabando e escolha LIBERAR MALA ou CONFISCAR (+R$ 8 por acerto):';
+    }
+    if (els.beltFalseBottomWrap) {
+      els.beltFalseBottomWrap.classList.toggle('hidden', !(bag.hasFalseBottomCheck && !bag.falseBottomChecked));
     }
     if (els.beltActions) els.beltActions.classList.remove('hidden');
 
@@ -1729,6 +1833,8 @@
     const citizen = state.currentCitizen;
     if (!citizen || !hasUpgrade('xray')) return;
     if (tryRecalibrateGadget('xray')) return;
+    if (!consumePower(25)) return;
+    state.toolsUsedOnCitizen++;
     window.RetroAudio.playXRay();
     els.xrayOverlay.classList.remove('hidden');
     window.PortraitRenderer.drawXRay(els.xrayCanvas, citizen.xrayFinding);
@@ -1764,6 +1870,8 @@
   function toggleUVLamp() {
     if (!hasUpgrade('uv')) return;
     if (tryRecalibrateGadget('uv')) return;
+    if (!state.uvMode && !consumePower(15)) return;
+    state.toolsUsedOnCitizen++;
     window.RetroAudio.playUVSwitch();
     setUVMode(!state.uvMode);
     if (state.uvMode) {
@@ -1793,6 +1901,8 @@
   function openFingerprintScanner() {
     const citizen = state.currentCitizen;
     if (!citizen || !hasUpgrade('fingerprint')) return;
+    if (!consumePower(20)) return;
+    state.toolsUsedOnCitizen++;
     window.RetroAudio.playClick();
     els.luggagePanel.classList.add('hidden');
     els.fpPanel.classList.remove('hidden');
@@ -1829,11 +1939,20 @@
     els.phoneVerdict.className = 'fp-verdict';
     els.phoneVerdict.textContent = '';
 
-    const story = await window.AIEngine.generateEmployerCall(citizen);
+    const story = job.fakeBossAccomplice
+      ? job.fallbackStory
+      : await window.AIEngine.generateEmployerCall(citizen);
     if (state.currentCitizen !== citizen || state.dayEnded) return;
+    state.toolsUsedOnCitizen++;
 
     els.phoneTranscript.textContent = `"${story}"`;
-    if (job.employed) {
+    if (job.fakeBossAccomplice) {
+      window.RetroAudio.playClick();
+      els.phoneVerdict.className = 'fp-verdict';
+      els.phoneVerdict.style.color = '#f2c94c';
+      els.phoneVerdict.textContent = '⚠ ATENÇÃO: CONFIRA SE A EMPRESA/CARGO DITO NO TELEFONE BATE COM O FORMULÁRIO!';
+      setStatus('<strong>☎️ TELEFONE SUSPEITO:</strong> Leia com atenção o que o "chefe" disse — pode ser um comparsa mentindo!');
+    } else if (job.employed) {
       window.RetroAudio.playMatchOk();
       els.phoneVerdict.className = 'fp-verdict match';
       els.phoneVerdict.textContent = '✓ EMPREGO CONFIRMADO PELO CHEFE';
@@ -1903,6 +2022,8 @@
     const citizen = state.currentCitizen;
     if (!citizen || !hasUpgrade('thermometer')) return;
     if (tryRecalibrateGadget('thermometer')) return;
+    if (!consumePower(15)) return;
+    state.toolsUsedOnCitizen++;
     window.RetroAudio.playScale();
     const temp = citizen.temperature || 36.5;
     if (temp > 38.5) {
@@ -2441,6 +2562,11 @@
         ? { discrepancy: true, message: `BANCO CLANDESTINO! "${citizen.tax.bank}" não é autorizado pelo Ministério!` }
         : { discrepancy: false, message: 'Banco emissor confirmado como oficial.' };
     }
+    if (pairIs(a, b, 'dip_country', 'manual_war')) {
+      return issue === 'war_country'
+        ? { discrepancy: true, message: `PAÍS EM GUERRA! "${citizen.diplomatic.country}" está sob bloqueio militar!` }
+        : { discrepancy: false, message: 'País aliado — permissão diplomática válida.' };
+    }
     if (pairIs(a, b, 'rg_photo', 'face')) {
       return issue === 'photo_mismatch'
         ? { discrepancy: true, message: 'A foto do RG não corresponde ao rosto no guichê!' }
@@ -2539,11 +2665,23 @@
     els.btnInterrogate.classList.add('hidden');
   }
 
-  // --- CARIMBAR FORMULÁRIO ---
+  // --- CARIMBAR FORMULÁRIO (+ TINTA LIMITADA NA SEMANA 22+) ---
   function stampForm(decision) {
     if (!state.currentCitizen) return;
     const stampZone = document.getElementById('form-stamp-zone');
     if (!stampZone) return;
+
+    if (state.day >= 106) {
+      if (state.ink <= 0) {
+        // Recarga de emergência na mesa para nunca travar o jogador (-R$ 15 -> +4 cargas)
+        state.money -= 15;
+        state.ink += 4;
+        window.RetroAudio.playCash();
+        setStatus('<strong>🖋️ TINTA ACABOU!</strong> Recarga de emergência comprada (-R$ 15 → +4 carimbos). Compre refil na Loja!', 'match-found');
+      }
+      state.ink = Math.max(0, state.ink - 1);
+      updateHUD();
+    }
 
     window.RetroAudio.playStamp();
     state.currentCitizen.form.stamp = decision;
@@ -2622,6 +2760,16 @@
       printCitation('OMISSÃO DE CAPTURA! Criminoso grave foi liberado na rua em vez de preso pela 🚨 GUARDA! Multa: -R$ 25.', 25);
     }
 
+    // Semana 19+ (Dia 91+): Fiscal de Conduta da Corregedoria (multa se aprovou sem vistoria!)
+    if (approved && citizen.isConductInspector) {
+      const skippedLuggage = hasUpgrade('luggage') && citizen.hasLuggage && !state.checkedLuggageOnCitizen;
+      if (skippedLuggage || state.toolsUsedOnCitizen < 1) {
+        state.citationsToday++;
+        state.finesToday += 25;
+        printCitation('CORREGEDORIA (VISTORIA INCOMPLETA)! Fiscal disfarçado aprovou seu carimbo, mas multou em -R$ 25 por não inspecionar mala/ferramentas!', 25);
+      }
+    }
+
     if (isCorrect) {
       state.correctCount++;
       if (approved && Math.random() < 0.25) {
@@ -2637,8 +2785,14 @@
       }
     } else {
       state.citationsToday++;
-      const baseFine = state.citationsToday > 2 ? 10 : 0;
-      const fine = isAuditDay ? Math.max(10, baseFine * 2) : baseFine;
+      let fine;
+      if (state.day >= 106) {
+        // Semana 22+: Multa exponencial (-10 -> -20 -> -40 -> -80)!
+        fine = 10 * Math.pow(2, Math.min(3, state.citationsToday - 1));
+      } else {
+        const baseFine = state.citationsToday > 2 ? 10 : 0;
+        fine = isAuditDay ? Math.max(10, baseFine * 2) : baseFine;
+      }
       state.finesToday += fine;
       changeSanity(-8);
       const reason = approved
@@ -2844,6 +2998,7 @@
     // 1. Consumíveis repetíveis (só mostra Munição se já tiver a Gaveta do Revólver!)
     const visibleConsumables = window.GameData.CONSUMABLES_CATALOG.filter(item => {
       if (item.id === 'ammo' && !unlockedNext.has('gun_drawer')) return false;
+      if (item.id === 'ink' && nextDay < 106) return false;
       if (item.id === 'medkit' && nextDay < 2 && state.health >= 100) return false;
       return true;
     });
@@ -2872,6 +3027,7 @@
         if (state.money < item.cost) return;
         state.money -= item.cost;
         if (item.id === 'ammo') state.ammo += 3;
+        if (item.id === 'ink') state.ink += 12;
         if (item.id === 'medkit') state.health = Math.min(100, state.health + 40);
         if (item.id === 'sedative') state.sanity = Math.min(100, state.sanity + 40);
         window.RetroAudio.playBuy();
@@ -3136,6 +3292,8 @@
     state.health = 100;
     state.sanity = 100;
     state.ammo = 3;
+    state.power = 100;
+    state.ink = 12;
     state.boughtUpgrades = [];
     state.trinkets = [];
     state.family = window.GameData.generateRandomFamily();
@@ -3286,6 +3444,7 @@
         state.health = saved.health ?? 100;
         state.sanity = saved.sanity ?? 100;
         state.ammo = saved.ammo ?? 3;
+        state.ink = saved.ink ?? 12;
         state.boughtUpgrades = Array.isArray(saved.boughtUpgrades) ? saved.boughtUpgrades : [];
         state.trinkets = Array.isArray(saved.trinkets) ? saved.trinkets : [];
         state.family = Array.isArray(saved.family) && saved.family.length ? saved.family : window.GameData.generateRandomFamily();
@@ -3425,6 +3584,23 @@
 
     els.btnGadgetLuggage.addEventListener('click', openLuggageInspector);
     if (els.btnGadgetBelt) els.btnGadgetBelt.addEventListener('click', openBaggageBelt);
+    if (els.btnBeltFalseBottom) {
+      els.btnBeltFalseBottom.addEventListener('click', () => {
+        const bag = state.currentBeltBag;
+        if (!bag || bag.falseBottomChecked) return;
+        bag.falseBottomChecked = true;
+        els.beltFalseBottomWrap.classList.add('hidden');
+        if (bag.falseBottomItem) {
+          bag.items.push(bag.falseBottomItem);
+          window.RetroAudio.playDiscrepancy();
+          openBaggageBelt();
+          setStatus(`<strong>🔒 FUNDO FALSO ABERTO:</strong> CONTRABANDO ESCONDIDO (${bag.falseBottomItem.name})! Clique em <strong>🚨 CONFISCAR</strong>!`, 'match-found');
+        } else {
+          window.RetroAudio.playMatchOk();
+          setStatus('<strong>🔒 FUNDO FALSO VAZIO:</strong> Nenhum objeto escondido embaixo.', 'no-match');
+        }
+      });
+    }
     if (els.btnBeltApprove) els.btnBeltApprove.addEventListener('click', () => resolveBeltBag(false));
     if (els.btnBeltConfiscate) els.btnBeltConfiscate.addEventListener('click', () => resolveBeltBag(true));
     els.btnCloseLuggage.addEventListener('click', () => {
@@ -3452,6 +3628,7 @@
     });
     if (els.btnGadgetThermo) els.btnGadgetThermo.addEventListener('click', useThermometer);
     if (els.btnGadgetCivic) els.btnGadgetCivic.addEventListener('click', runCivicTest);
+    if (els.btnGadgetCrank) els.btnGadgetCrank.addEventListener('click', crankGenerator);
     els.btnGadgetGuard.addEventListener('click', callGuard);
 
     els.btnHelp.addEventListener('click', () => {
