@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=6" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
 </head>
 <body>
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -111,11 +111,18 @@
         <span id="hud-event-badge" class="event-badge hidden"></span>
       </div>
       <div class="top-group">
+        <button id="btn-mobile-mode" class="pixel-btn small" title="Alternar Modo Celular / PC">📱 MODO</button>
         <button id="btn-music" class="pixel-btn small" title="Ligar/Desligar Trilha Sonora">MÚS: ON</button>
         <button id="btn-audio" class="pixel-btn small" title="Ligar/Desligar Efeitos">SFX: ON</button>
         <button id="btn-help" class="pixel-btn small" title="Como jogar">?</button>
       </div>
     </header>
+
+    <!-- BARRA DE ABAS DO MODO CELULAR (GUICHÊ / MESA) -->
+    <nav id="mobile-view-tabs" class="mobile-view-tabs hidden">
+      <button type="button" id="tab-mobile-booth" class="mobile-tab-btn active">🏢 GUICHÊ</button>
+      <button type="button" id="tab-mobile-desk" class="mobile-tab-btn">🗂️ MESA &amp; DOCS</button>
+    </nav>
 
     <!-- ÁREA PRINCIPAL DIVIDIDA -->
     <main class="workspace">
@@ -499,11 +506,11 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=7"></script>
-  <script src="js/portrait.js?v=7"></script>
-  <script src="js/data.js?v=7"></script>
-  <script src="js/ai.js?v=7"></script>
-  <script src="js/generator.js?v=7"></script>
-  <script src="js/game.js?v=7"></script>
+  <script src="js/audio.js?v=8"></script>
+  <script src="js/portrait.js?v=8"></script>
+  <script src="js/data.js?v=8"></script>
+  <script src="js/ai.js?v=8"></script>
+  <script src="js/generator.js?v=8"></script>
+  <script src="js/game.js?v=8"></script>
 </body>
 </html>

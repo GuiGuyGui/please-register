@@ -128,6 +128,10 @@
     hudMoney: document.getElementById('hud-money'),
     hudEventBadge: document.getElementById('hud-event-badge'),
     hudQueueCount: document.getElementById('hud-queue-count'),
+    btnMobileMode: document.getElementById('btn-mobile-mode'),
+    mobileViewTabs: document.getElementById('mobile-view-tabs'),
+    tabMobileBooth: document.getElementById('tab-mobile-booth'),
+    tabMobileDesk: document.getElementById('tab-mobile-desk'),
     btnMusic: document.getElementById('btn-music'),
     btnAudio: document.getElementById('btn-audio'),
     btnHelp: document.getElementById('btn-help'),
@@ -3055,6 +3059,40 @@
     }
   }
 
+  // --- MODO CELULAR CONFORTÁVEL (TOGGLE 📱 + ABAS GUICHÊ/MESA) ---
+  let mobileMode = false;
+  let mobileActiveTab = 'booth';
+
+  function setMobileTab(tab) {
+    mobileActiveTab = tab;
+    document.body.classList.toggle('mobile-tab-booth', mobileMode && tab === 'booth');
+    document.body.classList.toggle('mobile-tab-desk', mobileMode && tab === 'desk');
+    if (els.tabMobileBooth) els.tabMobileBooth.classList.toggle('active', tab === 'booth');
+    if (els.tabMobileDesk) els.tabMobileDesk.classList.toggle('active', tab === 'desk');
+  }
+
+  function setMobileMode(active, savePref = true) {
+    mobileMode = Boolean(active);
+    document.body.classList.toggle('mobile-mode', mobileMode);
+    if (els.mobileViewTabs) els.mobileViewTabs.classList.toggle('hidden', !mobileMode);
+    if (els.btnMobileMode) {
+      els.btnMobileMode.textContent = mobileMode ? '🖥️ PC' : '📱 CEL';
+      els.btnMobileMode.classList.toggle('active-mobile', mobileMode);
+    }
+    setMobileTab(mobileActiveTab);
+    if (savePref) {
+      try { localStorage.setItem('please_register_mobile_mode', mobileMode ? '1' : '0'); } catch (_) {}
+    }
+  }
+
+  function initMobileMode() {
+    let pref = null;
+    try { pref = localStorage.getItem('please_register_mobile_mode'); } catch (_) {}
+    if (pref === '1') setMobileMode(true, false);
+    else if (pref === '0') setMobileMode(false, false);
+    else setMobileMode(window.innerWidth <= 820, false);
+  }
+
   // --- EVENT LISTENERS ---
   function initEvents() {
     els.btnNewGame.addEventListener('click', () => {
@@ -3112,6 +3150,25 @@
       els.blackoutOverlay.style.setProperty('--mx', `${e.clientX - rect.left}px`);
       els.blackoutOverlay.style.setProperty('--my', `${e.clientY - rect.top}px`);
     });
+
+    if (els.btnMobileMode) {
+      els.btnMobileMode.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        setMobileMode(!mobileMode, true);
+      });
+    }
+    if (els.tabMobileBooth) {
+      els.tabMobileBooth.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        setMobileTab('booth');
+      });
+    }
+    if (els.tabMobileDesk) {
+      els.tabMobileDesk.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        setMobileTab('desk');
+      });
+    }
 
     els.btnMusic.addEventListener('click', () => {
       const on = window.RetroAudio.toggleMusic();
@@ -3328,6 +3385,7 @@
 
   function init() {
     initEvents();
+    initMobileMode();
     if (window.AIEngine && window.AIEngine.probeLocalProxy) {
       window.AIEngine.probeLocalProxy(() => updateGadgetButtons());
     }
