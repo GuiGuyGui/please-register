@@ -1,0 +1,3354 @@
+// Engine principal de PLEASE, REGISTER! (Humor Negro, Ferramentas, Suborno, Extorsão e Loja)
+(() => {
+  const SAVE_KEY = 'please_register_save_v3';
+
+  const state = {
+    day: 1,
+    money: 50,
+    health: 100,
+    sanity: 100,
+    ammo: 3,
+    boughtUpgrades: [],
+    trinkets: [], // [{ id, x, y }] bugigangas colecionadas na mesa
+    family: [], // membros aleatórios morando no apartamento
+    familyCrisesToday: [],
+    rebelRep: 0,
+    totalBribesAccepted: 0,
+    totalKills: 0,
+    prevStats: {
+      killsYesterday: 0,
+      bribesYesterday: 0,
+      rebelsHelpedYesterday: 0,
+      citationsYesterday: 0,
+      processedYesterday: 0
+    },
+    dayConfig: null,
+    queue: [],
+    currentCitizen: null,
+    processedCount: 0,
+    correctCount: 0,
+    bonusToday: 0,
+    citationsToday: 0,
+    finesToday: 0,
+    damageToday: 0,
+    killsToday: 0,
+    bribesToday: 0,
+    rebelsHelpedToday: 0,
+    glassCracked: false,
+
+    clockMinutes: 8 * 60,
+    clockInterval: null,
+    dayEnded: false,
+    dayEndingPending: false,
+
+    zCounter: 20,
+    inspectMode: false,
+    uvMode: false,
+    gunArmed: false,
+    duelActive: false,
+    duelTimer: null,
+    duelRemainingMs: 0,
+    inspectFirst: null,
+    detectedDiscrepancy: false,
+    manualTab: 'rules',
+    typewriterTimer: null,
+    distractionTimer: null,
+    patienceTimer: null,
+    patiencePct: 100,
+    bombTimer: null,
+    bombRemainingMs: 0,
+    liveRadioWanted: null,
+    jammedGadget: null,
+    recalibrating: false,
+    endDayBaseNet: 0,
+    pendingFoodCost: 15,
+    pendingHeatCost: 0
+  };
+
+  const els = {
+    screenTitle: document.getElementById('screen-title'),
+    screenNewspaper: document.getElementById('screen-newspaper'),
+    screenBriefing: document.getElementById('screen-briefing'),
+    screenEndday: document.getElementById('screen-endday'),
+    screenEnding: document.getElementById('screen-ending'),
+    screenAiConfig: document.getElementById('screen-ai-config'),
+    screenHelp: document.getElementById('screen-help'),
+
+    btnTitleAi: document.getElementById('btn-title-ai'),
+    btnAiConfig: document.getElementById('btn-ai-config'),
+    aiEnabledToggle: document.getElementById('ai-enabled-toggle'),
+    aiEndpoint: document.getElementById('ai-endpoint'),
+    aiModel: document.getElementById('ai-model'),
+    aiTone: document.getElementById('ai-tone'),
+    aiApikey: document.getElementById('ai-apikey'),
+    aiTestStatus: document.getElementById('ai-test-status'),
+    btnAiTest: document.getElementById('btn-ai-test'),
+    btnAiSave: document.getElementById('btn-ai-save'),
+    btnAiClose: document.getElementById('btn-ai-close'),
+
+    citizenChatForm: document.getElementById('citizen-chat-form'),
+    citizenChatInput: document.getElementById('citizen-chat-input'),
+    btnChatSend: document.getElementById('btn-chat-send'),
+
+    newsEdition: document.getElementById('news-edition'),
+    newsDate: document.getElementById('news-date'),
+    newsHeadline: document.getElementById('news-headline'),
+    newsSubhead: document.getElementById('news-subhead'),
+    newsPoliticsText: document.getElementById('news-politics-text'),
+    newsEventBox: document.getElementById('news-event-box'),
+    btnNewsContinue: document.getElementById('btn-news-continue'),
+
+    endingBadge: document.getElementById('ending-badge'),
+    endingTitle: document.getElementById('ending-title'),
+    endingDesc: document.getElementById('ending-desc'),
+    endingStats: document.getElementById('ending-stats'),
+    btnEndingContinue: document.getElementById('btn-ending-continue'),
+    btnEndingRestart: document.getElementById('btn-ending-restart'),
+
+    btnNewGame: document.getElementById('btn-new-game'),
+    btnContinueGame: document.getElementById('btn-continue-game'),
+    savedDayNum: document.getElementById('saved-day-num'),
+
+    briefingDayTitle: document.getElementById('briefing-day-title'),
+    briefingIntro: document.getElementById('briefing-intro'),
+    briefingRulesList: document.getElementById('briefing-rules-list'),
+    briefingNote: document.getElementById('briefing-note'),
+    btnStartDay: document.getElementById('btn-start-day'),
+
+    hudWeek: document.getElementById('hud-week'),
+    hudDay: document.getElementById('hud-day'),
+    hudDate: document.getElementById('hud-date'),
+    hudClock: document.getElementById('hud-clock'),
+    hudProcessed: document.getElementById('hud-processed'),
+    hudQuotaBadge: document.getElementById('hud-quota-badge'),
+    hudQuotaNum: document.getElementById('hud-quota-num'),
+    hudCitations: document.getElementById('hud-citations'),
+    hudHealth: document.getElementById('hud-health'),
+    hudSanity: document.getElementById('hud-sanity'),
+    hudMoney: document.getElementById('hud-money'),
+    hudEventBadge: document.getElementById('hud-event-badge'),
+    hudQueueCount: document.getElementById('hud-queue-count'),
+    btnMusic: document.getElementById('btn-music'),
+    btnAudio: document.getElementById('btn-audio'),
+    btnHelp: document.getElementById('btn-help'),
+    btnCloseHelp: document.getElementById('btn-close-help'),
+
+    queueSilhouettes: document.getElementById('queue-silhouettes'),
+    btnCallNext: document.getElementById('btn-call-next'),
+    boothWindow: document.getElementById('booth-window'),
+    boothArmorBadge: document.getElementById('booth-armor-badge'),
+    boothLuggageBadge: document.getElementById('booth-luggage-badge'),
+    heightRulerOverlay: document.getElementById('height-ruler-overlay'),
+    rulerLiveBadge: document.getElementById('ruler-live-badge'),
+    patienceTrack: document.getElementById('patience-track'),
+    patienceBar: document.getElementById('patience-bar'),
+    deskTrinkets: document.getElementById('desk-trinkets'),
+    citizenStage: document.getElementById('citizen-stage'),
+    citizenCanvas: document.getElementById('citizen-canvas'),
+    xrayOverlay: document.getElementById('xray-overlay'),
+    xrayCanvas: document.getElementById('xray-canvas'),
+    xrayReadout: document.getElementById('xray-readout'),
+    btnCloseXray: document.getElementById('btn-close-xray'),
+    glassCrackOverlay: document.getElementById('glass-crack-overlay'),
+    duelOverlay: document.getElementById('duel-overlay'),
+    duelTimerBar: document.getElementById('duel-timer-bar'),
+    muzzleFlash: document.getElementById('muzzle-flash'),
+    boothShutter: document.getElementById('booth-shutter'),
+    dialogueBox: document.getElementById('dialogue-box'),
+    dialogueSpeaker: document.getElementById('dialogue-speaker'),
+    polygraphBadge: document.getElementById('polygraph-badge'),
+    dialogueText: document.getElementById('dialogue-text'),
+
+    gadgetsBar: document.getElementById('gadgets-bar'),
+    btnGadgetLuggage: document.getElementById('btn-gadget-luggage'),
+    btnGadgetXray: document.getElementById('btn-gadget-xray'),
+    btnGadgetUv: document.getElementById('btn-gadget-uv'),
+    btnGadgetScale: document.getElementById('btn-gadget-scale'),
+    btnGadgetFp: document.getElementById('btn-gadget-fp'),
+    btnGadgetPhone: document.getElementById('btn-gadget-phone'),
+    btnGadgetThermo: document.getElementById('btn-gadget-thermo'),
+    btnGadgetCivic: document.getElementById('btn-gadget-civic'),
+    btnGadgetGuard: document.getElementById('btn-gadget-guard'),
+
+    btnInspect: document.getElementById('btn-inspect'),
+    btnInterrogate: document.getElementById('btn-interrogate'),
+    btnAskDoc: document.getElementById('btn-ask-doc'),
+    btnReturnDocs: document.getElementById('btn-return-docs'),
+    inspectStatus: document.getElementById('inspect-status'),
+    citationPrinter: document.getElementById('citation-printer'),
+
+    deskPanel: document.getElementById('desk-panel'),
+    radioAlertBanner: document.getElementById('radio-alert-banner'),
+    uvLampOverlay: document.getElementById('uv-lamp-overlay'),
+    blackoutOverlay: document.getElementById('blackout-overlay'),
+    gunDrawer: document.getElementById('gun-drawer'),
+    btnToggleDrawer: document.getElementById('btn-toggle-drawer'),
+    gunAmmoCount: document.getElementById('gun-ammo-count'),
+    btnEquipGun: document.getElementById('btn-equip-gun'),
+    deskDocuments: document.getElementById('desk-documents'),
+    dropzoneReturn: document.getElementById('dropzone-return'),
+    calDayNum: document.getElementById('cal-day-num'),
+    calYearNum: document.getElementById('cal-year-num'),
+    scaleReadout: document.getElementById('scale-readout'),
+    scaleKgValue: document.getElementById('scale-kg-value'),
+    inspectLine: document.getElementById('inspect-line'),
+
+    luggagePanel: document.getElementById('luggage-panel'),
+    luggageGrid: document.getElementById('luggage-grid'),
+    btnCloseLuggage: document.getElementById('btn-close-luggage'),
+
+    fpPanel: document.getElementById('fp-panel'),
+    fpRgCanvas: document.getElementById('fp-rg-canvas'),
+    fpLiveCanvas: document.getElementById('fp-live-canvas'),
+    fpVerdict: document.getElementById('fp-verdict'),
+    btnCloseFp: document.getElementById('btn-close-fp'),
+
+    phonePanel: document.getElementById('phone-panel'),
+    phoneTarget: document.getElementById('phone-target'),
+    phoneTranscript: document.getElementById('phone-transcript'),
+    phoneVerdict: document.getElementById('phone-verdict'),
+    btnClosePhone: document.getElementById('btn-close-phone'),
+
+    btnToggleManual: document.getElementById('btn-toggle-manual'),
+    manualBook: document.getElementById('manual-book'),
+    manualDayNum: document.getElementById('manual-day-num'),
+    btnCloseManual: document.getElementById('btn-close-manual'),
+    manualContent: document.getElementById('manual-content'),
+
+    stampTray: document.getElementById('stamp-tray'),
+    btnToggleStamps: document.getElementById('btn-toggle-stamps'),
+    btnStampApprove: document.getElementById('btn-stamp-approve'),
+    btnStampDeny: document.getElementById('btn-stamp-deny'),
+
+    enddayTitle: document.getElementById('endday-title'),
+    enddaySubtitle: document.getElementById('endday-subtitle'),
+    ledgerPrev: document.getElementById('ledger-prev'),
+    ledgerCorrectCount: document.getElementById('ledger-correct-count'),
+    ledgerSalary: document.getElementById('ledger-salary'),
+    ledgerBonus: document.getElementById('ledger-bonus'),
+    ledgerFineCount: document.getElementById('ledger-fine-count'),
+    ledgerFines: document.getElementById('ledger-fines'),
+    ledgerDamageRow: document.getElementById('ledger-damage-row'),
+    ledgerDamage: document.getElementById('ledger-damage'),
+    ledgerRent: document.getElementById('ledger-rent'),
+    ledgerFood: document.getElementById('ledger-food'),
+    chkPayFood: document.getElementById('chk-pay-food'),
+    ledgerHeatRow: document.getElementById('ledger-heat-row'),
+    ledgerHeat: document.getElementById('ledger-heat'),
+    chkPayHeat: document.getElementById('chk-pay-heat'),
+    ledgerTotal: document.getElementById('ledger-total'),
+    enddayStatusMsg: document.getElementById('endday-status-msg'),
+    btnNextDay: document.getElementById('btn-next-day'),
+    btnRestartFromEnd: document.getElementById('btn-restart-from-end'),
+    familyMembersList: document.getElementById('family-members-list'),
+    familyCrisesList: document.getElementById('family-crises-list'),
+    shopItemsList: document.getElementById('shop-items-list')
+  };
+
+  // --- FERRAMENTAS DESBLOQUEADAS (AUTO + COMPRADAS) ---
+  function getUnlockedUpgrades(dayNum = state.day) {
+    const set = new Set(state.boughtUpgrades);
+    window.GameData.SHOP_CATALOG.forEach(item => {
+      if (item.autoDay !== null && dayNum >= item.autoDay) {
+        set.add(item.id);
+      }
+    });
+    return set;
+  }
+
+  function hasUpgrade(id) {
+    return getUnlockedUpgrades().has(id);
+  }
+
+  function hasEvent(eventId) {
+    if (!state.dayConfig) return false;
+    const list = state.dayConfig.activeEvents || (state.dayConfig.event ? [state.dayConfig.event] : []);
+    return list.some(e => e && e.id === eventId);
+  }
+
+  function tryRecalibrateGadget(id) {
+    if (state.jammedGadget !== id) return false;
+    if (state.recalibrating) return true;
+    state.recalibrating = true;
+    window.RetroAudio.playClick();
+    setStatus('<strong>🔧 RECALIBRANDO EQUIPAMENTO...</strong> Aguarde 2,8s (a fila continua perdendo paciência!)', 'match-found');
+    updateGadgetButtons();
+    setTimeout(() => {
+      state.jammedGadget = null;
+      state.recalibrating = false;
+      window.RetroAudio.playMatchOk();
+      setStatus('<strong>✓ EQUIPAMENTO RECALIBRADO!</strong> Pronto para uso.', 'no-match');
+      updateGadgetButtons();
+    }, 2800);
+    return true;
+  }
+
+  function updateGadgetButtons() {
+    const hasCit = Boolean(state.currentCitizen) && !state.dayEnded;
+    const unlocked = getUnlockedUpgrades();
+
+    // Revelação progressiva: só mostra botões que o jogador JÁ desbloqueou/comprou!
+    const configure = (btn, id, baseLabel) => {
+      if (!btn) return;
+      if (unlocked.has(id)) {
+        btn.classList.remove('hidden');
+        const isJammed = state.jammedGadget === id;
+        btn.disabled = !hasCit || (isJammed && state.recalibrating);
+        btn.classList.toggle('jammed', isJammed);
+        btn.textContent = isJammed ? (state.recalibrating ? '🔧 ...' : '🔧 TRAVADO') : baseLabel;
+        btn.title = isJammed ? 'Equipamento superaquecido! Clique para recalibrar (2,8s)' : baseLabel;
+      } else {
+        btn.classList.add('hidden');
+        btn.disabled = true;
+        btn.classList.remove('jammed');
+      }
+    };
+
+    // Mala: só aparece quando desbloqueada (Sem 3 / Dia 11 ou Loja)
+    if (unlocked.has('luggage')) {
+      els.btnGadgetLuggage.classList.remove('hidden');
+      const citHasBag = hasCit && state.currentCitizen.hasLuggage;
+      els.btnGadgetLuggage.disabled = !citHasBag;
+      els.btnGadgetLuggage.textContent = hasCit ? (citHasBag ? '💼 MALA' : 'SEM MALA') : '💼 MALA';
+      els.btnGadgetLuggage.title = citHasBag ? 'Inspecionar bagagem do cidadão' : 'Este cidadão não trouxe mala';
+    } else {
+      els.btnGadgetLuggage.classList.add('hidden');
+      els.btnGadgetLuggage.disabled = true;
+    }
+    if (els.boothLuggageBadge) {
+      els.boothLuggageBadge.classList.toggle('hidden', !(unlocked.has('luggage') && hasCit && state.currentCitizen.hasLuggage));
+    }
+
+    configure(els.btnGadgetXray, 'xray', '☢️ RAIO-X');
+    configure(els.btnGadgetUv, 'uv', '🔦 UV [U]');
+    configure(els.btnGadgetScale, 'scale', '⚖️ PESAR');
+    configure(els.btnGadgetFp, 'fingerprint', '🧬 DIGITAL');
+    configure(els.btnGadgetPhone, 'phone', '☎️ LIGAR');
+    configure(els.btnGadgetThermo, 'thermometer', '🌡️ FEBRE');
+
+    // Teste Cívico (só aparece a partir do Dia 22 / Semana 5)
+    if (els.btnGadgetCivic) {
+      const civicUnlocked = state.day >= 22;
+      els.btnGadgetCivic.classList.toggle('hidden', !civicUnlocked);
+      els.btnGadgetCivic.disabled = !civicUnlocked || !hasCit;
+      els.btnGadgetCivic.textContent = '🕵️ CÍVICO';
+      const spyAlert = civicUnlocked && hasCit && unlocked.has('spy_radar') && state.currentCitizen.issueType === 'spy_infiltrator';
+      els.btnGadgetCivic.classList.toggle('spy-alert', spyAlert);
+    }
+
+    // Guarda: só aparece a partir do Dia 2 (quando entram extorsionários/contrabando)
+    const guardUnlocked = state.day >= 2;
+    els.btnGadgetGuard.classList.toggle('hidden', !guardUnlocked);
+    const isGuardStrike = hasEvent('guard_strike');
+    if (guardUnlocked) {
+      if (isGuardStrike) {
+        els.btnGadgetGuard.disabled = true;
+        els.btnGadgetGuard.textContent = '🪧 GREVE!';
+        els.btnGadgetGuard.title = 'A Guarda está em greve hoje — use o Revólver [G]!';
+      } else {
+        els.btnGadgetGuard.disabled = !hasCit;
+        els.btnGadgetGuard.textContent = '🚨 GUARDA';
+        els.btnGadgetGuard.title = 'Chamar a Guarda contra Extorsão / Contrabando';
+      }
+    }
+
+    // Oculta a barra inteira se nenhum equipamento estiver visível ainda (Dia 1 limpo!)
+    if (els.gadgetsBar) {
+      const anyVisible = Array.from(els.gadgetsBar.querySelectorAll('.gadget-btn'))
+        .some(b => !b.classList.contains('hidden'));
+      els.gadgetsBar.classList.toggle('hidden', !anyVisible);
+    }
+
+    // Régua de Altura na parede (só quando desbloqueada)
+    if (els.heightRulerOverlay) {
+      els.heightRulerOverlay.classList.toggle('hidden', !unlocked.has('height_ruler'));
+    }
+
+    els.boothArmorBadge.classList.toggle('hidden', !unlocked.has('armored_glass'));
+
+    // Gaveta do Revólver
+    const hasGun = unlocked.has('gun_drawer');
+    els.gunDrawer.classList.toggle('hidden', !hasGun);
+    els.gunAmmoCount.textContent = `BALAS: ${state.ammo}`;
+    els.btnEquipGun.disabled = !hasGun || !hasCit;
+    els.btnEquipGun.textContent = state.gunArmed ? '🔫 GUARDAR ARMA' : '🔫 SACAR ARMA';
+    els.btnEquipGun.classList.toggle('armed', state.gunArmed);
+
+    // Chat de interrogatório livre
+    if (els.citizenChatInput && els.btnChatSend) {
+      els.citizenChatInput.disabled = !hasCit;
+      els.btnChatSend.disabled = !hasCit;
+    }
+
+    // Badge do botão IA no topo
+    if (els.btnAiConfig && window.AIEngine) {
+      const ready = window.AIEngine.isReady();
+      els.btnAiConfig.textContent = ready ? '🤖 IA: ON' : '🤖 IA: OFF';
+      els.btnAiConfig.classList.toggle('ai-active', ready);
+    }
+  }
+
+  // --- PERSISTÊNCIA ---
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.day === 'number' && typeof parsed.money === 'number') {
+        return parsed;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        day: state.day,
+        money: state.money,
+        health: state.health,
+        sanity: state.sanity,
+        ammo: state.ammo,
+        boughtUpgrades: state.boughtUpgrades,
+        trinkets: state.trinkets,
+        family: state.family,
+        rebelRep: state.rebelRep,
+        totalBribesAccepted: state.totalBribesAccepted,
+        totalKills: state.totalKills,
+        prevStats: state.prevStats
+      }));
+    } catch (_) {}
+  }
+
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+  }
+
+  // --- UTILITÁRIOS DE UI ---
+  function showScreen(screenEl) {
+    [els.screenTitle, els.screenNewspaper, els.screenBriefing, els.screenEndday, els.screenEnding, els.screenAiConfig, els.screenHelp].forEach(el => {
+      if (el) el.classList.remove('active');
+    });
+    if (screenEl) screenEl.classList.add('active');
+  }
+
+  function updateHUD() {
+    const cfg = state.dayConfig || window.GameData.getDayConfig(state.day);
+    if (els.hudWeek) els.hudWeek.textContent = cfg.week || 1;
+    els.hudDay.textContent = state.day;
+    els.hudDate.textContent = window.GameData.formatDate(cfg.date);
+    els.calDayNum.textContent = `${String(cfg.date.d).padStart(2, '0')}/${String(cfg.date.m).padStart(2, '0')}`;
+    if (els.calYearNum) els.calYearNum.textContent = cfg.date.y;
+    els.manualDayNum.textContent = `${state.day} (SEM ${cfg.week || 1})`;
+
+    const hh = String(Math.floor(state.clockMinutes / 60)).padStart(2, '0');
+    const mm = String(state.clockMinutes % 60).padStart(2, '0');
+    els.hudClock.textContent = `${hh}:${mm}`;
+
+    els.hudProcessed.textContent = state.processedCount;
+    if (els.hudQuotaBadge && els.hudQuotaNum) {
+      const q = cfg.minQuota || 0;
+      els.hudQuotaBadge.classList.toggle('hidden', q <= 0);
+      els.hudQuotaNum.textContent = q;
+    }
+    els.hudCitations.textContent = state.citationsToday;
+    els.hudHealth.textContent = Math.max(0, state.health);
+    els.hudSanity.textContent = Math.max(0, state.sanity);
+    els.hudMoney.textContent = `R$ ${state.money}`;
+    if (els.hudQueueCount) els.hudQueueCount.textContent = state.queue.length;
+    document.body.classList.toggle('low-sanity', state.sanity <= 25);
+
+    const activeEvts = (cfg.activeEvents || (cfg.event && cfg.event.badge ? [cfg.event] : [])).filter(e => e && e.badge);
+    if (activeEvts.length > 0) {
+      els.hudEventBadge.textContent = activeEvts.map(e => e.badge).join(' + ');
+      els.hudEventBadge.classList.remove('hidden');
+    } else {
+      els.hudEventBadge.classList.add('hidden');
+    }
+  }
+
+  function changeSanity(delta) {
+    state.sanity = Math.max(0, Math.min(100, state.sanity + delta));
+    updateHUD();
+    if (state.sanity <= 0 && !state.dayEnded) {
+      triggerEnding('insane');
+    }
+  }
+
+  function changeHealth(delta) {
+    state.health = Math.max(0, Math.min(100, state.health + delta));
+    updateHUD();
+    if (state.health <= 0 && !state.dayEnded) {
+      triggerEnding('shot_dead');
+    }
+  }
+
+  function setStatus(html, variant = '') {
+    els.inspectStatus.innerHTML = html;
+    els.inspectStatus.className = 'inspect-status';
+    if (variant) els.inspectStatus.classList.add(variant);
+  }
+
+  function showDialogue(speaker, text, pitch = 170, options = {}) {
+    if (state.typewriterTimer) {
+      clearInterval(state.typewriterTimer);
+      state.typewriterTimer = null;
+    }
+    els.dialogueBox.classList.remove('hidden');
+    els.dialogueBox.classList.toggle('menacing', Boolean(options.menacing));
+    els.dialogueSpeaker.textContent = speaker;
+    els.dialogueText.textContent = '';
+
+    if (options.polygraph !== undefined) {
+      els.polygraphBadge.classList.remove('hidden', 'lie', 'truth');
+      if (options.polygraph === 'lie') {
+        els.polygraphBadge.classList.add('lie');
+        els.polygraphBadge.textContent = '🎙️ MENTIRA 94%';
+      } else {
+        els.polygraphBadge.classList.add('truth');
+        els.polygraphBadge.textContent = '🎙️ VERDADE 88%';
+      }
+    } else {
+      els.polygraphBadge.classList.add('hidden');
+    }
+
+    let idx = 0;
+    state.typewriterTimer = setInterval(() => {
+      if (idx < text.length) {
+        els.dialogueText.textContent += text[idx];
+        if (idx % 3 === 0 && text[idx] !== ' ') {
+          window.RetroAudio.playSpeechBlip(pitch);
+        }
+        idx++;
+      } else {
+        clearInterval(state.typewriterTimer);
+        state.typewriterTimer = null;
+      }
+    }, 20);
+  }
+
+  function hideDialogue() {
+    if (state.typewriterTimer) {
+      clearInterval(state.typewriterTimer);
+      state.typewriterTimer = null;
+    }
+    els.dialogueBox.classList.add('hidden');
+    els.dialogueBox.classList.remove('menacing');
+    els.polygraphBadge.classList.add('hidden');
+  }
+
+  function renderQueue() {
+    els.queueSilhouettes.innerHTML = '';
+    if (els.hudQueueCount) els.hudQueueCount.textContent = state.queue.length;
+    for (let i = 0; i < state.queue.length; i++) {
+      const div = document.createElement('div');
+      div.className = 'queue-person' + (i === 0 ? ' next' : '');
+      els.queueSilhouettes.appendChild(div);
+    }
+  }
+
+  function stopDistractionTimer() {
+    if (state.distractionTimer) {
+      clearTimeout(state.distractionTimer);
+      state.distractionTimer = null;
+    }
+  }
+
+  function stopPatienceTimer() {
+    if (state.patienceTimer) {
+      clearInterval(state.patienceTimer);
+      state.patienceTimer = null;
+    }
+    if (els.patienceTrack) els.patienceTrack.classList.add('hidden');
+  }
+
+  function startPatienceTimer() {
+    stopPatienceTimer();
+    const cit = state.currentCitizen;
+    if (!cit || state.day < 6 || state.dayEnded) return;
+
+    state.patiencePct = 100;
+    els.patienceTrack.classList.remove('hidden');
+    els.patienceBar.style.width = '100%';
+    els.patienceBar.className = 'patience-bar';
+
+    const week = (state.dayConfig && state.dayConfig.week) || 1;
+    const weekPenalty = week > 10 ? (week - 10) * 1.5 : 0;
+    const baseSec = Math.max(18, (cit.isExtortionist ? 34 : 46) - weekPenalty);
+    const totalSec = hasUpgrade('muzak') ? baseSec * 1.8 : baseSec;
+    const stepPct = 100 / (totalSec * 2);
+
+    state.patienceTimer = setInterval(() => {
+      if (!state.currentCitizen || state.currentCitizen !== cit || state.dayEnded || state.duelActive) {
+        stopPatienceTimer();
+        return;
+      }
+      state.patiencePct = Math.max(0, state.patiencePct - stepPct);
+      els.patienceBar.style.width = `${state.patiencePct}%`;
+      els.patienceBar.className = 'patience-bar' + (state.patiencePct < 25 ? ' danger' : (state.patiencePct < 50 ? ' warn' : ''));
+
+      if (state.patiencePct <= 0) {
+        stopPatienceTimer();
+        window.RetroAudio.playDiscrepancy();
+        changeSanity(-6);
+        setStatus('<strong>⏳ A FILA PERDEU A PACIÊNCIA!</strong> Vaias no corredor (-6% Sanidade)!', 'match-found');
+        if (cit.willShoot && hasUpgrade('gun_drawer')) {
+          startDuel();
+        }
+      }
+    }, 500);
+  }
+
+  function scheduleNextDistraction() {
+    stopDistractionTimer();
+    if (!state.currentCitizen || state.dayEnded) return;
+    const delay = 8500 + Math.floor(Math.random() * 5500);
+    state.distractionTimer = setTimeout(() => {
+      if (!state.currentCitizen || state.dayEnded) return;
+      const cit = state.currentCitizen;
+      let line;
+      if (cit.aiDistraction && !cit._usedAiDistraction) {
+        line = cit.aiDistraction;
+        cit._usedAiDistraction = true;
+      } else {
+        const lines = window.GameData.DISTRACTION_LINES;
+        line = lines[Math.floor(Math.random() * lines.length)];
+      }
+      const speaker = cit.isExtortionist ? 'EXTORSIONÁRIO (IMPACIENTE)' : 'CIDADÃO (DISTRAÇÃO)';
+      showDialogue(speaker, line, cit.voicePitch, { menacing: cit.isExtortionist });
+      scheduleNextDistraction();
+    }, delay);
+  }
+
+  // --- MANUAL DE NORMAS (ABAS LIBERADAS PROGRESSIVAMENTE) ---
+  function renderManualContent() {
+    const cfg = state.dayConfig || window.GameData.getDayConfig(state.day);
+
+    // Oculta abas que ainda não existem no dia atual (sem spoilers!)
+    document.querySelectorAll('.manual-tab').forEach(btn => {
+      const t = btn.dataset.tab;
+      const unlockedTab = t === 'rules'
+        || (t === 'cities' && state.day >= 2)
+        || (t === 'seals' && state.day >= 4)
+        || (t === 'wanted' && state.day >= 5);
+      btn.classList.toggle('hidden', !unlockedTab);
+    });
+
+    if (
+      (state.manualTab === 'cities' && state.day < 2) ||
+      (state.manualTab === 'seals' && state.day < 4) ||
+      (state.manualTab === 'wanted' && state.day < 5)
+    ) {
+      state.manualTab = 'rules';
+    }
+    const tab = state.manualTab;
+
+    document.querySelectorAll('.manual-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+
+    if (tab === 'rules') {
+      const rulesHtml = cfg.rules.map(r => `<li>${r}</li>`).join('');
+      const taxRuleBlock = state.day >= 3
+        ? `<div class="doc-field inspectable" data-inspect-type="manual_rule_tax" data-inspect-label="Norma de Taxa (DAR)" style="margin-top:8px;border:2px solid #59503d;padding:6px;background:#ddd3b8;">
+             <strong>PORTARIA FISCAL:</strong> Abertura de Firma e Certidão Oficial exigem <strong>Guia de Taxa (DAR) PAGA</strong> no mesmo nome.
+           </div>`
+        : '';
+      const weekMetaBlock = cfg.week >= 3
+        ? `<div class="doc-field inspectable" data-inspect-type="manual_week_rules" data-inspect-label="Normas da Semana ${cfg.week}" style="margin-top:8px;border:2px solid #7d2828;padding:6px;background:#e3d4b8;">
+             <strong>CÓDIGOS DA SEMANA ${cfg.week}:</strong><br />
+             • Prefixo do Protocolo: <strong>${cfg.protocolPrefix}-</strong><br />
+             • Assinatura no Formulário: <strong>OBRIGATÓRIA</strong><br />
+             ${cfg.week >= 4 ? `• Vacina Vigente: <strong>${cfg.requiredVaccine}</strong><br />` : ''}
+             ${cfg.decrees.length ? `• <strong>${cfg.decrees.length} Decreto(s) ativo(s)</strong> (leia acima!)` : ''}
+           </div>`
+        : '';
+      const banksBlock = cfg.week >= 13
+        ? `<div class="doc-field inspectable" data-inspect-type="manual_banks" data-inspect-label="Bancos Oficiais Autorizados" style="margin-top:8px;border:2px solid #2b4a3d;padding:6px;background:#d6e0d4;">
+             <strong>🏦 BANCOS OFICIAIS (DAR):</strong><br />
+             ${window.GameData.VALID_BANKS.map(b => `• ${b}`).join('<br />')}
+           </div>`
+        : '';
+      els.manualContent.innerHTML = `
+        <h4>SEMANA ${cfg.week} — DIA ${state.day}</h4>
+        <ul class="manual-list">${rulesHtml}</ul>
+        ${taxRuleBlock}
+        ${weekMetaBlock}
+        ${banksBlock}
+      `;
+    } else if (tab === 'cities') {
+      const citiesHtml = window.GameData.VALID_CITIES
+        .map(c => `<li><strong>${c.name}</strong> (${c.uf}) — CEP: <code>${c.cep}</code></li>`)
+        .join('');
+      els.manualContent.innerHTML = `
+        <h4>MUNICÍPIOS &amp; CEPs OFICIAIS</h4>
+        <p style="margin:0 0 8px;">Apenas RGs emitidos nestas cidades (e seus CEPs) são válidos:</p>
+        <div class="inspectable" data-inspect-type="manual_cities" data-inspect-label="Lista de Cidades e CEPs Oficiais" style="padding:6px;border:2px solid #59503d;background:#ddd3b8;">
+          <ul class="manual-list">${citiesHtml}</ul>
+        </div>
+      `;
+    } else if (tab === 'seals') {
+      els.manualContent.innerHTML = `
+        <h4>AUTENTICIDADE DE SELOS &amp; UV</h4>
+        <p style="margin:0 0 8px;">Compare o selo no RG e ative a <strong>Luz UV [U]</strong>:</p>
+        <div class="manual-seal-grid">
+          <div class="manual-seal-card valid inspectable" data-inspect-type="manual_seal" data-inspect-label="Selo Oficial Autêntico">
+            <div style="color:#2c5238;font-size:24px;">★</div>
+            <strong>OFICIAL</strong><br />
+            Verde · ★<br />UV: OFICIAL 1984
+          </div>
+          <div class="manual-seal-card invalid">
+            <div style="color:#7d3c68;font-size:24px;">✦</div>
+            <strong>FALSIFICADO</strong><br />
+            Roxo · ✦<br />UV: FEITO NO PORÃO
+          </div>
+        </div>
+      `;
+    } else if (tab === 'wanted') {
+      const list = [...window.GameData.WANTED_LIST];
+      if (state.liveRadioWanted && !list.includes(state.liveRadioWanted)) {
+        list.unshift(`${state.liveRadioWanted} [URGENTE 12:00]`);
+      }
+      const wantedHtml = list
+        .map(name => `<div class="wanted-entry">⛔ ${name}</div>`)
+        .join('');
+      els.manualContent.innerHTML = `
+        <h4>LISTA DE RESTRITOS</h4>
+        <p style="margin:0 0 8px;">Proibidos de registrar (Dia 5+) — pode acionar a Guarda!</p>
+        <div class="inspectable" data-inspect-type="manual_wanted" data-inspect-label="Lista de Restritos" style="padding:6px;">
+          ${wantedHtml}
+        </div>
+      `;
+    }
+
+    bindInspectables(els.manualContent);
+  }
+
+  // --- BUGIGANGAS / TROFÉUS PERMANENTES NA MESA ---
+  function awardTrinket(trinketId) {
+    if (state.trinkets.some(t => t.id === trinketId)) return false;
+    const def = window.GameData.DESK_TRINKETS.find(t => t.id === trinketId);
+    if (!def) return false;
+    const idx = state.trinkets.length;
+    const deskW = els.deskPanel.clientWidth || 760;
+    const baseX = deskW >= 720 ? 345 : 220;
+    const x = Math.min(deskW - 210, baseX + (idx % 3) * 76);
+    const y = 14 + Math.floor(idx / 3) * 62;
+    state.trinkets.push({ id: trinketId, x: Math.max(120, x), y });
+    saveProgress();
+    renderDeskTrinkets();
+    window.RetroAudio.playMatchOk();
+    setStatus(`<strong>🎁 NOVO OBJETO NA MESA:</strong> ${def.icon} ${def.name} — arraste onde quiser!`, 'no-match');
+    return true;
+  }
+
+  function renderDeskTrinkets() {
+    if (!els.deskTrinkets) return;
+    els.deskTrinkets.innerHTML = '';
+    state.trinkets.forEach(entry => {
+      const def = window.GameData.DESK_TRINKETS.find(t => t.id === entry.id);
+      if (!def) return;
+      const el = document.createElement('div');
+      el.className = 'desk-trinket';
+      el.style.left = `${entry.x}px`;
+      el.style.top = `${entry.y}px`;
+      el.title = `${def.name}: ${def.quip}`;
+      el.innerHTML = `
+        <span class="desk-trinket-icon">${def.icon}</span>
+        <span class="desk-trinket-name">${def.name}</span>
+      `;
+
+      let dragging = false;
+      let moved = false;
+      let sx = 0, sy = 0, ox = entry.x, oy = entry.y;
+      el.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        moved = false;
+        sx = e.clientX;
+        sy = e.clientY;
+        ox = entry.x;
+        oy = entry.y;
+        el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - sx;
+        const dy = e.clientY - sy;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+        const deskRect = els.deskPanel.getBoundingClientRect();
+        entry.x = Math.max(110, Math.min(ox + dx, deskRect.width - 70));
+        entry.y = Math.max(8, Math.min(oy + dy, deskRect.height - 60));
+        el.style.left = `${entry.x}px`;
+        el.style.top = `${entry.y}px`;
+      });
+      el.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (!moved) {
+          window.RetroAudio.playClick();
+          setStatus(`<strong>${def.icon} ${def.name}:</strong> ${def.quip}`);
+        } else {
+          saveProgress();
+        }
+      });
+      els.deskTrinkets.appendChild(el);
+    });
+  }
+
+  // --- INÍCIO DE DIA: JORNAL DA MANHÃ (SEMPRE!) -> BRIEFING ---
+  function openMorningFlow() {
+    state.dayConfig = window.GameData.getDayConfig(state.day);
+    const paper = window.GameData.generateNewspaper(state.prevStats, state.dayConfig);
+    els.newsEdition.textContent = paper.edition;
+    els.newsDate.textContent = paper.dateStr;
+    els.newsHeadline.textContent = paper.headline;
+    els.newsSubhead.textContent = paper.subhead;
+    if (els.newsPoliticsText) els.newsPoliticsText.textContent = paper.stupidNews;
+    els.newsEventBox.textContent = paper.eventForecast;
+    showScreen(els.screenNewspaper);
+
+    // Se a IA estiver ativa, gera edição inédita em background sem travar a tela!
+    if (window.AIEngine && window.AIEngine.isReady()) {
+      const targetDay = state.day;
+      window.AIEngine.generateAINewspaper(state.prevStats, state.dayConfig).then(aiPaper => {
+        if (!aiPaper || state.day !== targetDay || !els.screenNewspaper.classList.contains('active')) return;
+        els.newsEdition.textContent = `${paper.edition} · 🤖 IA`;
+        els.newsHeadline.textContent = aiPaper.headline;
+        if (aiPaper.subhead) els.newsSubhead.textContent = aiPaper.subhead;
+        if (els.newsPoliticsText && aiPaper.stupidNews) els.newsPoliticsText.textContent = aiPaper.stupidNews;
+      });
+    }
+  }
+
+  function openBriefing() {
+    if (!state.dayConfig || state.dayConfig.day !== state.day) {
+      state.dayConfig = window.GameData.getDayConfig(state.day);
+    }
+    const cfg = state.dayConfig;
+
+    els.briefingDayTitle.textContent = `SEMANA ${cfg.week} · DIA ${cfg.day} — ${window.GameData.formatDate(cfg.date)}`;
+    els.briefingIntro.textContent = cfg.intro;
+    const allRules = [...cfg.rules];
+    (cfg.activeEvents || []).forEach(ev => {
+      allRules.unshift(`<strong>[EVENTO DE HOJE] ${ev.title}</strong> ${ev.desc}`);
+    });
+    els.briefingRulesList.innerHTML = allRules.map(r => `<li>${r}</li>`).join('');
+    els.briefingNote.textContent = cfg.note;
+
+    showScreen(els.screenBriefing);
+  }
+
+  function startDay() {
+    showScreen(null);
+    window.RetroAudio.playShutter();
+    window.RetroAudio.setCombatMusic(false);
+    window.RetroAudio.startMusic();
+
+    if (!state.dayConfig || state.dayConfig.day !== state.day) {
+      state.dayConfig = window.GameData.getDayConfig(state.day);
+    }
+    const unlocked = getUnlockedUpgrades();
+    // Em dia de Greve da Guarda, o Ministério garante pelo menos 2 balas na gaveta
+    if (hasEvent('guard_strike') && unlocked.has('gun_drawer') && state.ammo < 2) {
+      state.ammo = 2;
+    }
+    // Café radioativo drena 5 de saúde no início do turno
+    if (unlocked.has('radioactive_coffee')) {
+      state.health = Math.max(10, state.health - 5);
+    }
+
+    state.queue = window.CitizenGenerator.generateDayQueue(state.dayConfig, unlocked);
+    // Pré-carrega diálogos e bilhetes inéditos da fila em background via IA (zero travamento!)
+    if (window.AIEngine && window.AIEngine.isReady()) {
+      window.AIEngine.enrichDayQueue(state.queue, state.dayConfig, (count) => {
+        if (!state.dayEnded) {
+          setStatus(`<strong>🤖 IA PRONTA:</strong> ${count} cidadãos da fila enriquecidos com diálogos e bilhetes inéditos!`, 'no-match');
+        }
+      });
+    }
+    state.currentCitizen = null;
+    state.processedCount = 0;
+    state.correctCount = 0;
+    state.bonusToday = 0;
+    state.citationsToday = 0;
+    state.finesToday = 0;
+    state.damageToday = 0;
+    state.killsToday = 0;
+    state.bribesToday = 0;
+    state.rebelsHelpedToday = 0;
+    state.glassCracked = false;
+    state.clockMinutes = 8 * 60;
+    state.dayEnded = false;
+    state.dayEndingPending = false;
+    state.detectedDiscrepancy = false;
+
+    stopDuel();
+    stopBombTimer();
+    state.liveRadioWanted = null;
+    if (els.radioAlertBanner) els.radioAlertBanner.classList.add('hidden');
+    setGunArmed(false);
+    els.gunDrawer.classList.remove('open');
+    clearDesk();
+    closeAllGadgetPanels();
+    setUVMode(false);
+    els.blackoutOverlay.classList.toggle('hidden', !hasEvent('blackout'));
+    els.glassCrackOverlay.classList.add('hidden');
+    els.boothWindow.classList.remove('extortion-alert');
+    els.citationPrinter.innerHTML = '';
+    els.boothShutter.classList.remove('closed');
+    hideDialogue();
+    clearCanvas(els.citizenCanvas);
+
+    els.btnCallNext.disabled = false;
+    els.btnReturnDocs.disabled = true;
+    els.btnInterrogate.classList.add('hidden');
+    els.btnAskDoc.classList.add('hidden');
+    els.stampTray.classList.toggle('open', unlocked.has('turbo_stamp'));
+
+    setInspectMode(false);
+    updateGadgetButtons();
+    renderDeskTrinkets();
+    renderQueue();
+    renderManualContent();
+    updateHUD();
+    if (state.day >= 6) awardTrinket('medal');
+    setStatus('Expediente aberto! Clique em <strong>PRÓXIMO!</strong> para chamar o cidadão.');
+
+    if (state.clockInterval) clearInterval(state.clockInterval);
+    const tickMs = unlocked.has('radioactive_coffee') ? 5400 : 4000;
+    state.clockInterval = setInterval(() => {
+      if (state.dayEnded) return;
+      state.clockMinutes += 10;
+      // Semana 8+ (Dia 36+): Boletim de Emergência AO VIVO às 12:00!
+      if (state.day >= 36 && state.clockMinutes === 12 * 60 && !state.liveRadioWanted) {
+        triggerLiveRadioAlert();
+      }
+      if (state.clockMinutes >= 17 * 60) {
+        state.clockMinutes = 17 * 60;
+        updateHUD();
+        clearInterval(state.clockInterval);
+        state.clockInterval = null;
+        if (state.currentCitizen) {
+          state.dayEndingPending = true;
+          setStatus('<strong>17:00 — Fim do expediente!</strong> Conclua o atendimento atual.');
+        } else {
+          finishDay();
+        }
+      } else {
+        updateHUD();
+      }
+    }, tickMs);
+  }
+
+  function clearCanvas(canvas) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function clearDesk() {
+    els.deskDocuments.innerHTML = '';
+    els.scaleReadout.classList.add('hidden');
+    clearInspectLine();
+  }
+
+  function closeAllGadgetPanels() {
+    els.xrayOverlay.classList.add('hidden');
+    els.luggagePanel.classList.add('hidden');
+    els.fpPanel.classList.add('hidden');
+    if (els.phonePanel) els.phonePanel.classList.add('hidden');
+  }
+
+  // --- CHAMAR PRÓXIMO CIDADÃO ---
+  function callNextCitizen() {
+    if (state.currentCitizen || state.dayEnded) return;
+    if (state.queue.length === 0) {
+      finishDay();
+      return;
+    }
+
+    window.RetroAudio.playBell();
+    const citizen = state.queue.shift();
+    state.currentCitizen = citizen;
+    state.detectedDiscrepancy = false;
+    // Semana 15+ (Dia 71+): 28% de chance de um equipamento superaquecer e precisar recalibrar!
+    state.jammedGadget = null;
+    state.recalibrating = false;
+    if (state.day >= 71 && Math.random() < 0.28) {
+      const candidates = ['xray', 'scale', 'uv', 'thermometer'].filter(id => hasUpgrade(id));
+      if (candidates.length) {
+        state.jammedGadget = candidates[Math.floor(Math.random() * candidates.length)];
+      }
+    }
+    renderQueue();
+    closeAllGadgetPanels();
+
+    els.btnCallNext.disabled = true;
+    els.btnReturnDocs.disabled = true;
+    els.btnInterrogate.classList.add('hidden');
+    const missingTax = state.day >= 3 && citizen.form.purposeNeedsTax && !citizen.tax;
+    els.btnAskDoc.classList.toggle('hidden', !missingTax);
+    els.boothWindow.classList.toggle('extortion-alert', citizen.isExtortionist);
+    setInspectMode(false);
+    setGunArmed(false);
+    updateGadgetButtons();
+
+    if (citizen.hiddenNote && !citizen.hiddenNote.isRebelNote) {
+      changeSanity(-2);
+    }
+
+    els.citizenStage.classList.remove('leaving');
+    els.citizenStage.classList.add('entering');
+    // Ajusta altura visual na régua da parede (150cm..198cm)
+    const hCm = citizen.actualHeight || 175;
+    const yShift = Math.round((176 - hCm) * 0.75);
+    els.citizenStage.style.bottom = `${Math.max(40, Math.min(82, 62 - yShift))}px`;
+    if (els.rulerLiveBadge) els.rulerLiveBadge.textContent = `📐 ${(hCm / 100).toFixed(2).replace('.', ',')}m`;
+
+    window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        els.citizenStage.classList.remove('entering');
+      });
+    });
+
+    const speaker = citizen.isExtortionist ? 'EXTORSIONÁRIO (AMEAÇA!)' : 'CIDADÃO';
+    showDialogue(speaker, citizen.greeting, citizen.voicePitch, { menacing: citizen.isExtortionist });
+    spawnCitizenDocuments(citizen);
+    scheduleNextDistraction();
+    startPatienceTimer();
+
+    if (citizen.isExtortionist) {
+      window.RetroAudio.playDiscrepancy();
+      const isStrike = state.dayConfig && state.dayConfig.event && state.dayConfig.event.id === 'guard_strike';
+      if (isStrike && hasUpgrade('gun_drawer')) {
+        setStatus('<strong>⚠ EXTORSIONÁRIO EM DIA DE GREVE!</strong> Abra a <strong>GAVETA [G]</strong> e prepare o revólver!', 'match-found');
+      } else {
+        setStatus('<strong>⚠ EXTORSÃO VIOLENTA!</strong> Use <strong>🚨 GUARDA</strong> ou o <strong>🔫 REVÓLVER [G]</strong> se ele sacar a arma!', 'match-found');
+      }
+    } else {
+      setStatus('Analise documentos e ferramentas. Use <strong>CONFERIR [Espaço]</strong> ou abra os <strong>CARIMBOS</strong>.');
+    }
+  }
+
+  // --- CRIAR DOCUMENTOS, BILHETES, SUBORNOS E AMEAÇAS NA MESA ---
+  function spawnCitizenDocuments(citizen) {
+    clearDesk();
+    window.RetroAudio.playPaperDrop();
+
+    const deskW = els.deskPanel.clientWidth || 760;
+    const deskH = els.deskPanel.clientHeight || 620;
+    const wideDesk = deskW >= 780;
+
+    const rgLeft = wideDesk ? 124 : 114;
+    const rgTop = wideDesk ? 104 : 96;
+    const formLeft = wideDesk
+      ? Math.min(458, Math.max(rgLeft + 328, deskW - 325))
+      : Math.max(114, deskW - 322);
+    const formTop = wideDesk ? 114 : Math.min(310, Math.max(250, deskH - 270));
+    const taxLeft = wideDesk ? 250 : 132;
+    const taxTop = Math.min(365, Math.max(220, deskH - 215));
+
+    // 1. RG
+    const rgEl = document.createElement('div');
+    rgEl.className = 'doc-card doc-rg';
+    rgEl.dataset.docType = 'rg';
+    rgEl.style.left = `${rgLeft}px`;
+    rgEl.style.top = `${rgTop}px`;
+    rgEl.style.zIndex = ++state.zCounter;
+
+    const sealClass = citizen.rg.sealValid ? 'seal-official' : 'seal-forged';
+    const sealIcon = citizen.rg.sealValid ? '★' : '✦';
+    const sealText = citizen.rg.sealValid ? 'REPÚBLICA' : 'REPUBLIKA';
+    const uvMarkClass = citizen.rg.uvValid ? '' : 'forged';
+    const uvMarkText = citizen.rg.uvValid ? '★ UV: OFICIAL 1984' : '⚠ UV: FEITO NO PORÃO';
+
+    const week = (state.dayConfig && state.dayConfig.week) || 1;
+    const bloodRgHtml = week >= 2
+      ? `<div class="doc-field inspectable" data-inspect-type="rg_blood" data-inspect-label="Tipo Sanguíneo no RG">
+           <span class="doc-field-label">Sangue</span>
+           <span class="doc-field-value">${citizen.rg.bloodType}</span>
+         </div>`
+      : '';
+
+    const heightRgHtml = hasUpgrade('height_ruler')
+      ? `<div class="doc-field inspectable" data-inspect-type="rg_height" data-inspect-label="Altura no RG">
+           <span class="doc-field-label">Altura</span>
+           <span class="doc-field-value">${(citizen.rg.height / 100).toFixed(2).replace('.', ',')}m</span>
+         </div>`
+      : '';
+
+    const regRgHtml = week >= 7
+      ? `<div class="doc-field inspectable" data-inspect-type="rg_regnum" data-inspect-label="Nº Registro no RG">
+           <span class="doc-field-label">Reg. Geral</span>
+           <span class="doc-field-value" style="font-size:15px;">${citizen.rg.regNumber}</span>
+         </div>`
+      : '';
+
+    const maritalRgHtml = state.day >= 17
+      ? `<div class="doc-field inspectable" data-inspect-type="rg_marital" data-inspect-label="Estado Civil no RG">
+           <span class="doc-field-label">Est. Civil</span>
+           <span class="doc-field-value" style="font-size:15px;">${citizen.rg.maritalStatus}</span>
+         </div>`
+      : '';
+
+    const weightRgHtml = hasUpgrade('scale')
+      ? `<div class="doc-field inspectable" data-inspect-type="rg_weight" data-inspect-label="Peso no RG">
+           <span class="doc-field-label">Peso</span>
+           <span class="doc-field-value">${citizen.rg.weight} kg</span>
+         </div>`
+      : '';
+
+    const cityRgHtml = state.day >= 2
+      ? `<div class="doc-field inspectable" data-inspect-type="rg_city" data-inspect-label="Cidade no RG">
+           <span class="doc-field-label">Município Emissor</span>
+           <span class="doc-field-value">${citizen.rg.city}</span>
+         </div>`
+      : '';
+
+    const rgSigHtml = week >= 11
+      ? `<div class="doc-field inspectable" data-inspect-type="rg_sig" data-inspect-label="Assinatura no RG">
+           <span class="doc-field-label">Assinatura</span>
+           <canvas width="110" height="24" class="sig-canvas rg-sig-canvas"></canvas>
+         </div>`
+      : '';
+
+    const sealRgHtml = state.day >= 4
+      ? `<div class="rg-seal ${sealClass} inspectable" data-inspect-type="rg_seal" data-inspect-label="Selo do RG">
+           <span class="rg-seal-icon">${sealIcon}</span>
+           <span>${sealText}</span>
+         </div>`
+      : '';
+
+    rgEl.innerHTML = `
+      <div class="doc-header">
+        <span>CARTEIRA DE IDENTIDADE (RG)</span>
+        <span>OFICIAL</span>
+      </div>
+      <div class="rg-body">
+        <div class="rg-photo-box">
+          <canvas width="80" height="80" class="pixel-canvas inspectable" data-inspect-type="rg_photo" data-inspect-label="Foto no RG"></canvas>
+        </div>
+        <div class="rg-fields">
+          <div class="doc-field inspectable" data-inspect-type="rg_name" data-inspect-label="Nome no RG">
+            <span class="doc-field-label">Nome Completo</span>
+            <span class="doc-field-value">${citizen.rg.name}</span>
+          </div>
+          <div class="rg-row-split">
+            <div class="doc-field inspectable" data-inspect-type="rg_dob" data-inspect-label="Nascimento no RG">
+              <span class="doc-field-label">Nascimento</span>
+              <span class="doc-field-value">${citizen.rg.dob}</span>
+            </div>
+            ${weightRgHtml}
+            ${bloodRgHtml}
+          </div>
+          <div class="rg-row-split">
+            ${heightRgHtml}
+            ${maritalRgHtml}
+            ${regRgHtml}
+          </div>
+          ${cityRgHtml}
+          <div class="doc-field inspectable" data-inspect-type="rg_expiry" data-inspect-label="Validade do RG">
+            <span class="doc-field-label">Validade</span>
+            <span class="doc-field-value">${citizen.rg.expiry}</span>
+          </div>
+          ${rgSigHtml}
+          <div class="uv-secret-mark ${uvMarkClass} inspectable" data-inspect-type="rg_uv" data-inspect-label="Marca UV do RG">${uvMarkText}</div>
+        </div>
+        ${sealRgHtml}
+      </div>
+    `;
+    els.deskDocuments.appendChild(rgEl);
+    window.PortraitRenderer.draw(rgEl.querySelector('.rg-photo-box canvas'), citizen.rg.photoAppearance, { isPhoto: true });
+    const rgSigCanvas = rgEl.querySelector('.rg-sig-canvas');
+    if (rgSigCanvas) window.PortraitRenderer.drawSignature(rgSigCanvas, citizen.rg.sigSeed);
+    makeDraggable(rgEl);
+
+    // 2. FORMULÁRIO DE REGISTRO
+    const formEl = document.createElement('div');
+    formEl.className = 'doc-card doc-form';
+    formEl.id = 'active-form-doc';
+    formEl.dataset.docType = 'form';
+    formEl.style.left = `${formLeft}px`;
+    formEl.style.top = `${formTop}px`;
+    formEl.style.zIndex = ++state.zCounter;
+
+    const bloodFormHtml = week >= 2
+      ? `<div class="doc-field inspectable" data-inspect-type="form_blood" data-inspect-label="Tipo Sanguíneo no Formulário">
+           <span class="doc-field-label">Tipo Sanguíneo</span>
+           <span class="doc-field-value">${citizen.form.bloodType}</span>
+         </div>`
+      : '';
+
+    const cepFormHtml = state.day >= 17
+      ? `<div class="doc-field inspectable" data-inspect-type="form_cep" data-inspect-label="CEP no Formulário">
+           <span class="doc-field-label">CEP</span>
+           <span class="doc-field-value">${citizen.form.cep}</span>
+         </div>`
+      : '';
+
+    const incomeFormHtml = week >= 6
+      ? `<div class="doc-field inspectable" data-inspect-type="form_income" data-inspect-label="Renda Mensal no Formulário">
+           <span class="doc-field-label">Renda (${state.dayConfig.taxRatePct}% DAR)</span>
+           <span class="doc-field-value">R$ ${citizen.form.income},00</span>
+         </div>`
+      : '';
+
+    const sigFormHtml = week >= 11
+      ? `<div class="doc-field inspectable" data-inspect-type="form_sig" data-inspect-label="Caligrafia no Formulário">
+           <span class="doc-field-label">Assinatura (Caligrafia)</span>
+           ${citizen.form.signed ? '<canvas width="110" height="24" class="sig-canvas form-sig-canvas"></canvas>' : '<div class="form-signature missing">[SEM ASSINATURA]</div>'}
+         </div>`
+      : (week >= 3
+        ? `<div class="doc-field inspectable" data-inspect-type="form_signature" data-inspect-label="Assinatura no Formulário">
+             <span class="doc-field-label">Assinatura</span>
+             <div class="form-signature ${citizen.form.signed ? '' : 'missing'}">${citizen.form.signed ? citizen.form.name : '[SEM ASSINATURA]'}</div>
+           </div>`
+        : '');
+
+    const jobFormHtml = hasUpgrade('phone') && citizen.job
+      ? `<div class="doc-field">
+           <span class="doc-field-label">Profissão / Local (Tel: ${citizen.job.phone})</span>
+           <span class="doc-field-value" style="font-size:16px;">${citizen.job.role} — ${citizen.job.company}</span>
+         </div>`
+      : '';
+
+    formEl.innerHTML = `
+      <div class="doc-header">
+        <span>FORMULÁRIO DE REGISTRO</span>
+        <span class="inspectable" data-inspect-type="form_protocol" data-inspect-label="Protocolo do Formulário">${citizen.form.protocol}</span>
+      </div>
+      <div class="form-body">
+        <div class="doc-field inspectable" data-inspect-type="form_name" data-inspect-label="Nome no Formulário">
+          <span class="doc-field-label">Nome Declarado</span>
+          <span class="doc-field-value">${citizen.form.name}</span>
+        </div>
+        <div class="doc-field inspectable" data-inspect-type="form_purpose" data-inspect-label="Finalidade no Formulário">
+          <span class="doc-field-label">Finalidade do Registro</span>
+          <span class="doc-field-value">${citizen.form.purpose}</span>
+        </div>
+        ${jobFormHtml}
+        <div class="rg-row-split">
+          <div class="doc-field inspectable" data-inspect-type="form_date" data-inspect-label="Data do Formulário">
+            <span class="doc-field-label">Data do Pedido</span>
+            <span class="doc-field-value">${citizen.form.date}</span>
+          </div>
+          ${bloodFormHtml}
+          ${cepFormHtml}
+          ${incomeFormHtml}
+        </div>
+        ${sigFormHtml}
+        <div class="form-stamp-zone" id="form-stamp-zone">
+          AGUARDANDO CARIMBO
+        </div>
+      </div>
+    `;
+    els.deskDocuments.appendChild(formEl);
+    const formSigCanvas = formEl.querySelector('.form-sig-canvas');
+    if (formSigCanvas) window.PortraitRenderer.drawSignature(formSigCanvas, citizen.form.sigSeed);
+    makeDraggable(formEl);
+
+    // 3. GUIA DE TAXA (DAR)
+    if (citizen.tax) {
+      const taxEl = document.createElement('div');
+      taxEl.className = 'doc-card doc-tax';
+      taxEl.dataset.docType = 'tax';
+      taxEl.style.left = `${taxLeft}px`;
+      taxEl.style.top = `${taxTop}px`;
+      taxEl.style.zIndex = ++state.zCounter;
+
+      const statusClass = citizen.tax.paid ? 'paid' : 'unpaid';
+      const statusText = citizen.tax.paid ? 'PAGO ✓' : 'PENDENTE ✕';
+
+      const bankHtml = week >= 13 && citizen.tax.bank
+        ? `<div class="doc-field inspectable" data-inspect-type="tax_bank" data-inspect-label="Banco Emissor da DAR">
+             <span class="doc-field-label">Banco Emissor</span>
+             <span class="doc-field-value" style="font-size:15px;">${citizen.tax.bank}</span>
+           </div>`
+        : '';
+
+      taxEl.innerHTML = `
+        <div class="doc-header">
+          <span>GUIA DE TAXA (DAR)</span>
+          <span>${citizen.tax.code}</span>
+        </div>
+        <div class="tax-body">
+          <div class="doc-field inspectable" data-inspect-type="tax_name" data-inspect-label="Nome na Guia de Taxa">
+            <span class="doc-field-label">Contribuinte</span>
+            <span class="doc-field-value">${citizen.tax.name}</span>
+          </div>
+          ${bankHtml}
+          <div class="doc-field inspectable" data-inspect-type="tax_amount" data-inspect-label="Valor Pago na DAR">
+            <span class="doc-field-label">Valor Recolhido</span>
+            <span class="doc-field-value">${citizen.tax.amount}</span>
+          </div>
+          <div class="doc-field">
+            <span class="doc-field-label">Situação Bancária</span>
+            <span class="tax-status ${statusClass} inspectable" data-inspect-type="tax_status" data-inspect-label="Status da Guia de Taxa">${statusText}</span>
+          </div>
+        </div>
+      `;
+      els.deskDocuments.appendChild(taxEl);
+      makeDraggable(taxEl);
+    }
+
+    // 3B. CARTEIRA DE VACINAÇÃO (SEMANA 4+)
+    if (citizen.vaccine) {
+      const vacEl = document.createElement('div');
+      vacEl.className = 'doc-card doc-vaccine';
+      vacEl.dataset.docType = 'vaccine';
+      vacEl.style.left = `${Math.max(120, formLeft - 70)}px`;
+      vacEl.style.top = `${Math.min(deskH - 180, 340)}px`;
+      vacEl.style.zIndex = ++state.zCounter;
+
+      const vacClass = citizen.vaccine.status === 'EM DIA' ? 'paid' : 'unpaid';
+      vacEl.innerHTML = `
+        <div class="doc-header">
+          <span>💉 CARTEIRA DE VACINAÇÃO</span>
+          <span>SAÚDE</span>
+        </div>
+        <div class="vaccine-body">
+          <div class="doc-field">
+            <span class="doc-field-label">Portador</span>
+            <span class="doc-field-value">${citizen.vaccine.name}</span>
+          </div>
+          <div class="doc-field inspectable" data-inspect-type="vaccine_name" data-inspect-label="Vacina Aplicada">
+            <span class="doc-field-label">Dose Registrada</span>
+            <span class="doc-field-value">${citizen.vaccine.vaccine}</span>
+          </div>
+          <div class="doc-field">
+            <span class="doc-field-label">Situação</span>
+            <span class="tax-status ${vacClass} inspectable" data-inspect-type="vaccine_status" data-inspect-label="Status da Vacina">${citizen.vaccine.status}</span>
+          </div>
+        </div>
+      `;
+      els.deskDocuments.appendChild(vacEl);
+      makeDraggable(vacEl);
+    }
+
+    // 3C. CERTIDÃO DE ANTECEDENTES CRIMINAIS (SEMANA 7+ — 4º DOCUMENTO!)
+    if (citizen.record) {
+      const recEl = document.createElement('div');
+      recEl.className = 'doc-card doc-record';
+      recEl.dataset.docType = 'record';
+      recEl.style.left = `${Math.max(120, rgLeft + 30)}px`;
+      recEl.style.top = `${Math.min(deskH - 175, 345)}px`;
+      recEl.style.zIndex = ++state.zCounter;
+
+      const recClass = citizen.record.status === 'NADA CONSTA' ? 'paid' : 'unpaid';
+      recEl.innerHTML = `
+        <div class="doc-header">
+          <span>📑 ANTECEDENTES CRIMINAIS</span>
+          <span>POLÍCIA</span>
+        </div>
+        <div class="record-body">
+          <div class="doc-field">
+            <span class="doc-field-label">Cidadão</span>
+            <span class="doc-field-value">${citizen.record.name}</span>
+          </div>
+          <div class="doc-field inspectable" data-inspect-type="record_regnum" data-inspect-label="Nº RG na Certidão">
+            <span class="doc-field-label">Registro Geral (RG)</span>
+            <span class="doc-field-value">${citizen.record.regNumber}</span>
+          </div>
+          <div class="doc-field">
+            <span class="doc-field-label">Situação Criminal</span>
+            <span class="tax-status ${recClass} inspectable" data-inspect-type="record_status" data-inspect-label="Situação Criminal">${citizen.record.status}</span>
+          </div>
+        </div>
+      `;
+      els.deskDocuments.appendChild(recEl);
+      makeDraggable(recEl);
+    }
+
+    // 3D. PACOTE SUSPEITO TIC-TAC (SEMANA 9+ — BOMBA NA MESA!)
+    stopBombTimer();
+    if (citizen.hasBombPackage) {
+      const bombEl = document.createElement('div');
+      bombEl.className = 'doc-card doc-bomb';
+      bombEl.id = 'active-bomb-doc';
+      bombEl.dataset.docType = 'bomb';
+      bombEl.style.left = `${Math.max(130, Math.floor(deskW / 2) - 125)}px`;
+      bombEl.style.top = '175px';
+      bombEl.style.zIndex = ++state.zCounter + 20;
+
+      bombEl.innerHTML = `
+        <div class="doc-header">
+          <span>💣 PACOTE SUSPEITO</span>
+          <span>TIC-TAC!</span>
+        </div>
+        <div class="bomb-body">
+          <div style="font-size:16px;">Alguém largou uma caixa fazendo barulho na mesa!</div>
+          <div id="bomb-timer-text" class="bomb-timer">7.0s</div>
+          <button type="button" class="btn-defuse-bomb">✂️ DESARMAR / JOGAR FORA</button>
+        </div>
+      `;
+      els.deskDocuments.appendChild(bombEl);
+      bombEl.querySelector('.btn-defuse-bomb').addEventListener('click', (e) => {
+        e.stopPropagation();
+        stopBombTimer();
+        bombEl.remove();
+        state.bonusToday += 25;
+        window.RetroAudio.playMatchOk();
+        setStatus('<strong>💣 PACOTE NEUTRALIZADO!</strong> Bônus de coragem <strong>+R$ 25</strong>!', 'no-match');
+        updateHUD();
+      });
+      makeDraggable(bombEl);
+      startBombTimer(bombEl);
+    }
+
+    // 4. BILHETE ESTRANHO ESCONDIDO (HUMOR NEGRO + TINTA UV)
+    if (citizen.hiddenNote) {
+      const noteEl = document.createElement('div');
+      noteEl.className = 'doc-card doc-note';
+      noteEl.dataset.docType = 'note';
+      noteEl.style.left = `${Math.max(115, deskW - 275)}px`;
+      noteEl.style.top = `${Math.min(deskH - 180, 390)}px`;
+      noteEl.style.zIndex = ++state.zCounter;
+
+      noteEl.innerHTML = `
+        <div class="doc-header">
+          <span>🗒️ BILHETE ESCONDIDO</span>
+          <span>???</span>
+        </div>
+        <div class="note-body">
+          <div class="note-title">${citizen.hiddenNote.title}</div>
+          <div>${citizen.hiddenNote.body}</div>
+          <div class="uv-secret-mark">${citizen.hiddenNote.uvSecret}</div>
+        </div>
+      `;
+      els.deskDocuments.appendChild(noteEl);
+      makeDraggable(noteEl);
+    }
+
+    // 5. ENVELOPE DE SUBORNO
+    if (citizen.bribe) {
+      const bribeEl = document.createElement('div');
+      bribeEl.className = 'doc-card doc-bribe';
+      bribeEl.id = 'active-bribe-doc';
+      bribeEl.dataset.docType = 'bribe';
+      bribeEl.style.left = `${wideDesk ? 130 : 120}px`;
+      bribeEl.style.top = `${Math.min(deskH - 175, 385)}px`;
+      bribeEl.style.zIndex = ++state.zCounter;
+
+      bribeEl.innerHTML = `
+        <div class="doc-header">
+          <span>💵 ENVELOPE "CAFÉ"</span>
+          <span>SUBORNO</span>
+        </div>
+        <div class="bribe-body">
+          <div style="font-size:16px;">Proposta silenciosa na mesa:</div>
+          <div class="bribe-amount">+ R$ ${citizen.bribe.amount}</div>
+          <div class="bribe-actions">
+            <button type="button" class="btn-bribe-accept">EMBOLSO</button>
+            <button type="button" class="btn-bribe-reject">RECUSAR (+R$5)</button>
+          </div>
+        </div>
+      `;
+      els.deskDocuments.appendChild(bribeEl);
+      bribeEl.querySelector('.btn-bribe-accept').addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleBribe(true, bribeEl);
+      });
+      bribeEl.querySelector('.btn-bribe-reject').addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleBribe(false, bribeEl);
+      });
+      makeDraggable(bribeEl);
+    }
+
+    // 6. BILHETE DE EXTORSÃO VIOLENTA
+    if (citizen.isExtortionist) {
+      const extEl = document.createElement('div');
+      extEl.className = 'doc-card doc-extortion';
+      extEl.dataset.docType = 'extortion';
+      extEl.style.left = `${wideDesk ? 140 : 122}px`;
+      extEl.style.top = `${Math.min(deskH - 165, 385)}px`;
+      extEl.style.zIndex = ++state.zCounter;
+
+      extEl.innerHTML = `
+        <div class="doc-header">
+          <span>☠️ AMEAÇA DO SUBMUNDO</span>
+          <span>PERIGO</span>
+        </div>
+        <div class="extortion-body">
+          <strong>"CARIMBA DEFERIDO AGORA."</strong><br />
+          Se negar sem chamar a <strong>🚨 GUARDA</strong> (ou sem Vidro Blindado), o guichê será atacado!
+        </div>
+      `;
+      els.deskDocuments.appendChild(extEl);
+      makeDraggable(extEl);
+    }
+
+    bindInspectables(els.deskDocuments);
+  }
+
+  // --- SUBORNO (INCLUINDO ARMADILHA DO AUDITOR DISFARÇADO!) ---
+  function handleBribe(accept, bribeEl) {
+    const citizen = state.currentCitizen;
+    if (!citizen || !citizen.bribe || citizen.bribe.status !== 'pending') return;
+
+    if (accept) {
+      if (citizen.bribe.isAuditorTrap) {
+        // ARMADILHA! ERA AUDITOR DO MINISTÉRIO!
+        citizen.bribe.status = 'trapped';
+        state.citationsToday++;
+        state.finesToday += 40;
+        window.RetroAudio.playSiren();
+        citizen.faceAppearance.expression = 'smug';
+        window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
+        printCitation('FLAGRANTE DE CORRUPÇÃO! O cidadão era AUDITOR DISFARÇADO do Ministério! Propina confiscada + Multa -R$ 40.', 40);
+        showDialogue('AUDITOR DO MINISTÉRIO', 'TE PEGUEI! *mostra distintivo* Teste de integridade reprovado! Multa de R$ 40! (E meus docs são válidos, carimba logo!)', 140, { menacing: true });
+        setStatus('<strong>ARMADILHA! AUDITOR DISFARÇADO!</strong> Você levou multa de <strong>-R$ 40</strong> por aceitar propina!', 'match-found');
+      } else {
+        citizen.bribe.status = 'accepted';
+        state.money += citizen.bribe.amount;
+        state.bribesToday++;
+        state.totalBribesAccepted++;
+        window.RetroAudio.playCash();
+        citizen.faceAppearance.expression = 'smug';
+        window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
+        showDialogue('CIDADÃO (SORRISO MALICIOSO)', 'Sábia escolha, oficial... agora passa esse carimbo verde aí.', citizen.voicePitch);
+        setStatus(`Você embolsou <strong>+R$ ${citizen.bribe.amount}</strong> de suborno! (Atenção: aprovar fraude ainda gera advertência do Ministério!)`);
+      }
+    } else {
+      citizen.bribe.status = 'rejected';
+      const bonus = citizen.bribe.isAuditorTrap ? 10 : 5;
+      state.bonusToday += bonus;
+      window.RetroAudio.playMatchOk();
+      if (citizen.bribe.isAuditorTrap) {
+        showDialogue('AUDITOR DO MINISTÉRIO', 'Excelente, oficial! Era um teste de corrupção do Ministério. Bônus de integridade +R$ 10! Agora prossiga com meu cadastro.', 150);
+        setStatus('<strong>PASSOU NA AUDITORIA SECRETA!</strong> Suborno falso recusado (<strong>+R$ 10</strong>).', 'no-match');
+      } else {
+        citizen.faceAppearance.expression = 'angry';
+        window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
+        showDialogue('CIDADÃO', 'Tsc! Bancando o santinho por um salário de fome...', citizen.voicePitch);
+        setStatus('Suborno recusado e confiscado! O Ministério agradece (<strong>+R$ 5</strong> de bônus).', 'no-match');
+      }
+    }
+
+    bribeEl.remove();
+    updateHUD();
+  }
+
+  // --- FERRAMENTAS DE VERIFICAÇÃO ---
+  function openLuggageInspector() {
+    const citizen = state.currentCitizen;
+    if (!citizen || !hasUpgrade('luggage') || !citizen.hasLuggage || !citizen.luggage) return;
+    window.RetroAudio.playSuitcase();
+    els.fpPanel.classList.add('hidden');
+    els.luggagePanel.classList.remove('hidden');
+
+    els.luggageGrid.innerHTML = '';
+    citizen.luggage.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'luggage-item';
+      btn.innerHTML = `
+        <span class="luggage-icon">${item.icon}</span>
+        <div>
+          <div class="luggage-name">${item.name}</div>
+          <div class="luggage-desc">${item.desc}</div>
+        </div>
+      `;
+      btn.addEventListener('click', () => {
+        if (item.isContraband) {
+          btn.classList.add('flagged');
+          window.RetroAudio.playDiscrepancy();
+          state.detectedDiscrepancy = true;
+          els.btnInterrogate.classList.remove('hidden');
+          if (item.icon === '💀') awardTrinket('skull');
+          setStatus(`<strong>CONTRABANDO NA MALA:</strong> ${item.name}! Você pode INTERROGAR, INDEFERIR ou chamar a <strong>🚨 GUARDA</strong>!`, 'match-found');
+        } else {
+          window.RetroAudio.playClick();
+          if (item.icon === '🦆') awardTrinket('duck');
+          else if (item.icon === '🕯️') awardTrinket('candle');
+          else setStatus(`<strong>${item.name}:</strong> Estranho, mas não é proibido por lei.`);
+        }
+      });
+      els.luggageGrid.appendChild(btn);
+    });
+  }
+
+  function openXRayScanner() {
+    const citizen = state.currentCitizen;
+    if (!citizen || !hasUpgrade('xray')) return;
+    if (tryRecalibrateGadget('xray')) return;
+    window.RetroAudio.playXRay();
+    els.xrayOverlay.classList.remove('hidden');
+    window.PortraitRenderer.drawXRay(els.xrayCanvas, citizen.xrayFinding);
+
+    els.xrayReadout.textContent = citizen.xrayFinding.label;
+    els.xrayReadout.classList.toggle('danger', Boolean(citizen.xrayFinding.illegal));
+
+    if (citizen.xrayFinding.illegal) {
+      window.RetroAudio.playDiscrepancy();
+      state.detectedDiscrepancy = true;
+      els.btnInterrogate.classList.remove('hidden');
+      setStatus(`<strong>RAIO-X:</strong> ${citizen.xrayFinding.label} Aperte <strong>🚨 GUARDA</strong> ou prepare o <strong>🔫 REVÓLVER [G]</strong>!`, 'match-found');
+      if (citizen.willShoot && hasUpgrade('gun_drawer') && !state.duelActive) {
+        setTimeout(() => {
+          if (state.currentCitizen === citizen && !state.duelActive) {
+            els.xrayOverlay.classList.add('hidden');
+            startDuel();
+          }
+        }, 1200);
+      }
+    } else {
+      setStatus(`<strong>RAIO-X:</strong> ${citizen.xrayFinding.label}`, 'no-match');
+    }
+  }
+
+  function setUVMode(active) {
+    state.uvMode = active;
+    document.body.classList.toggle('uv-mode', active);
+    els.uvLampOverlay.classList.toggle('hidden', !active);
+    els.btnGadgetUv.classList.toggle('active', active);
+  }
+
+  function toggleUVLamp() {
+    if (!hasUpgrade('uv')) return;
+    if (tryRecalibrateGadget('uv')) return;
+    window.RetroAudio.playUVSwitch();
+    setUVMode(!state.uvMode);
+    if (state.uvMode) {
+      setStatus('<strong>🔦 LUZ UV LIGADA:</strong> Observe marcas d’água ocultas no RG e tinta invisível nos bilhetes!');
+    }
+  }
+
+  function useFloorScale() {
+    const citizen = state.currentCitizen;
+    if (!citizen || !hasUpgrade('scale')) return;
+    if (tryRecalibrateGadget('scale')) return;
+    window.RetroAudio.playScale();
+    els.scaleReadout.classList.remove('hidden');
+    els.scaleKgValue.textContent = `${citizen.actualWeight} kg`;
+
+    const diff = Math.abs(citizen.actualWeight - citizen.rg.weight);
+    if (diff > 5) {
+      window.RetroAudio.playDiscrepancy();
+      state.detectedDiscrepancy = true;
+      els.btnInterrogate.classList.remove('hidden');
+      setStatus(`<strong>⚖️ BALANÇA:</strong> ${citizen.actualWeight} kg (RG declara ${citizen.rg.weight} kg — DIVERGÊNCIA DE ${diff} kg!)`, 'match-found');
+    } else {
+      setStatus(`<strong>⚖️ BALANÇA:</strong> ${citizen.actualWeight} kg — compatível com o RG (${citizen.rg.weight} kg).`, 'no-match');
+    }
+  }
+
+  function openFingerprintScanner() {
+    const citizen = state.currentCitizen;
+    if (!citizen || !hasUpgrade('fingerprint')) return;
+    window.RetroAudio.playClick();
+    els.luggagePanel.classList.add('hidden');
+    els.fpPanel.classList.remove('hidden');
+
+    window.PortraitRenderer.drawFingerprint(els.fpRgCanvas, citizen.rg.fpSeed);
+    window.PortraitRenderer.drawFingerprint(els.fpLiveCanvas, citizen.liveFpSeed);
+
+    const match = citizen.rg.fpSeed === citizen.liveFpSeed;
+    els.fpVerdict.className = 'fp-verdict ' + (match ? 'match' : 'mismatch');
+    if (match) {
+      window.RetroAudio.playMatchOk();
+      els.fpVerdict.textContent = '✓ DIGITAIS COMPATÍVEIS';
+      setStatus('<strong>🧬 DIGITAIS:</strong> Coleta ao vivo corresponde ao RG.', 'no-match');
+    } else {
+      window.RetroAudio.playDiscrepancy();
+      els.fpVerdict.textContent = '✕ DIVERGÊNCIA BIOMÉTRICA! IMPOSTOR!';
+      state.detectedDiscrepancy = true;
+      els.btnInterrogate.classList.remove('hidden');
+      setStatus('<strong>🧬 DIGITAIS DIVERGENTES!</strong> Este cidadão está usando o RG de outra pessoa!', 'match-found');
+    }
+  }
+
+  async function callEmployerPhone() {
+    const citizen = state.currentCitizen;
+    if (!citizen || !hasUpgrade('phone') || !citizen.job) return;
+    window.RetroAudio.playPhoneRing();
+    els.luggagePanel.classList.add('hidden');
+    els.fpPanel.classList.add('hidden');
+    els.phonePanel.classList.remove('hidden');
+
+    const job = citizen.job;
+    els.phoneTarget.textContent = `DISCANDO ${job.phone} — ${job.company.toUpperCase()}`;
+    els.phoneTranscript.textContent = 'Trimmm... Trimmm... aguardando o chefe atender...';
+    els.phoneVerdict.className = 'fp-verdict';
+    els.phoneVerdict.textContent = '';
+
+    const story = await window.AIEngine.generateEmployerCall(citizen);
+    if (state.currentCitizen !== citizen || state.dayEnded) return;
+
+    els.phoneTranscript.textContent = `"${story}"`;
+    if (job.employed) {
+      window.RetroAudio.playMatchOk();
+      els.phoneVerdict.className = 'fp-verdict match';
+      els.phoneVerdict.textContent = '✓ EMPREGO CONFIRMADO PELO CHEFE';
+      setStatus(`<strong>☎️ TELEFONE:</strong> Emprego na "${job.company}" confirmado!`, 'no-match');
+    } else {
+      window.RetroAudio.playDiscrepancy();
+      els.phoneVerdict.className = 'fp-verdict mismatch';
+      els.phoneVerdict.textContent = '✕ EMPREGO FALSO / DEMITIDO!';
+      state.detectedDiscrepancy = true;
+      els.btnInterrogate.classList.remove('hidden');
+      setStatus(`<strong>☎️ FRAUDE DE EMPREGO:</strong> ${citizen.rg.name} NÃO trabalha na "${job.company}"!`, 'match-found');
+    }
+  }
+
+  // --- RÁDIO DE EMERGÊNCIA AO VIVO (SEMANA 8+) & PACOTE BOMBA (SEMANA 9+) ---
+  function triggerLiveRadioAlert() {
+    window.RetroAudio.playSiren();
+    const upcoming = state.queue.find(c => c.isValid);
+    if (upcoming) {
+      upcoming.isValid = false;
+      upcoming.issueType = 'wanted_person';
+      upcoming.issueReason = 'Procurado urgente anunciado no Boletim das 12:00';
+      upcoming.guardJustified = true;
+      state.liveRadioWanted = upcoming.rg.name;
+      if (els.radioAlertBanner) {
+        els.radioAlertBanner.textContent = `📻 BOLETIM URGENTE (12:00): NOVO PROCURADO NA FILA — "${upcoming.rg.name.toUpperCase()}"! INDEFERIR OU CHAMAR GUARDA!`;
+        els.radioAlertBanner.classList.remove('hidden');
+        setTimeout(() => els.radioAlertBanner.classList.add('hidden'), 11000);
+      }
+      renderManualContent();
+      setStatus(`<strong>📻 RÁDIO URGENTE (12:00):</strong> "${upcoming.rg.name}" entrou na lista de RESTRITOS!`, 'match-found');
+    }
+  }
+
+  function stopBombTimer() {
+    if (state.bombTimer) {
+      clearInterval(state.bombTimer);
+      state.bombTimer = null;
+    }
+  }
+
+  function startBombTimer(bombEl) {
+    stopBombTimer();
+    state.bombRemainingMs = 7000;
+    window.RetroAudio.playDuelAlert();
+    state.bombTimer = setInterval(() => {
+      state.bombRemainingMs -= 100;
+      const txt = document.getElementById('bomb-timer-text');
+      if (txt) txt.textContent = `${Math.max(0, state.bombRemainingMs / 1000).toFixed(1)}s`;
+      if (state.bombRemainingMs <= 0) {
+        stopBombTimer();
+        if (bombEl && bombEl.parentNode) bombEl.remove();
+        window.RetroAudio.playGunshot();
+        window.RetroAudio.playGlassSmash();
+        flashMuzzle();
+        state.damageToday += 40;
+        els.glassCrackOverlay.classList.remove('hidden');
+        printCitation('EXPLOSÃO NO BALCÃO! Você não desarmou o pacote suspeito a tempo! (-25% Saúde | Conserto: -R$ 40)', 40);
+        setStatus('<strong>💥 BOOM!</strong> O pacote explodiu na mesa (-25% Saúde | -R$ 40)!', 'match-found');
+        changeHealth(-25);
+      }
+    }, 100);
+  }
+
+  // --- TERMÔMETRO INFRAVERMELHO (DIA 12+ OU LOJA) ---
+  function useThermometer() {
+    const citizen = state.currentCitizen;
+    if (!citizen || !hasUpgrade('thermometer')) return;
+    if (tryRecalibrateGadget('thermometer')) return;
+    window.RetroAudio.playScale();
+    const temp = citizen.temperature || 36.5;
+    if (temp > 38.5) {
+      window.RetroAudio.playDiscrepancy();
+      state.detectedDiscrepancy = true;
+      els.btnInterrogate.classList.remove('hidden');
+      setStatus(`<strong>🌡️ FEBRE ALTA (${temp}°C)!</strong> Risco de contaminação! <strong>INDEFERIR</strong> por quarentena!`, 'match-found');
+    } else {
+      window.RetroAudio.playMatchOk();
+      setStatus(`<strong>🌡️ TERMÔMETRO:</strong> ${temp}°C — temperatura normal, sem risco de peste.`, 'no-match');
+    }
+  }
+
+  // --- TESTE CÍVICO ANTI-ESPIÃO (DIA 22+ / SEMANA 5) ---
+  async function runCivicTest() {
+    const citizen = state.currentCitizen;
+    if (!citizen || state.day < 22 || !state.dayConfig.civicQuestion) return;
+    const cq = state.dayConfig.civicQuestion;
+    window.RetroAudio.playClick();
+    els.btnGadgetCivic.disabled = true;
+
+    showDialogue('OFICIAL (TESTE CÍVICO)', cq.question, 140);
+    const reply = await window.AIEngine.generateCivicAnswer(citizen, cq);
+    if (state.currentCitizen !== citizen || state.dayEnded) return;
+
+    const isSpy = citizen.issueType === 'spy_infiltrator';
+    showDialogue(isSpy ? 'CIDADÃO (SUSPEITO!)' : 'CIDADÃO', reply, citizen.voicePitch, { menacing: isSpy });
+    els.btnGadgetCivic.disabled = false;
+
+    if (isSpy) {
+      window.RetroAudio.playDiscrepancy();
+      state.detectedDiscrepancy = true;
+      els.btnInterrogate.classList.remove('hidden');
+      setStatus(`<strong>🕵️ ESPIÃO INFILTRADO!</strong> Errou a pergunta cívica (Correto: ${cq.correctHint})! Pode chamar a <strong>🚨 GUARDA</strong> ou INDEFERIR!`, 'match-found');
+    } else {
+      window.RetroAudio.playMatchOk();
+      setStatus(`<strong>🕵️ TESTE CÍVICO OK:</strong> Respondeu corretamente (${cq.correctHint}).`, 'no-match');
+    }
+  }
+
+  // --- COBRAR DOCUMENTO FALTANDO (DAR NO BOLSO!) ---
+  function askMissingDoc() {
+    const citizen = state.currentCitizen;
+    if (!citizen) return;
+    window.RetroAudio.playClick();
+    els.btnAskDoc.classList.add('hidden');
+
+    if (citizen.forgotTaxInPocket && citizen.pocketTaxDoc) {
+      citizen.tax = citizen.pocketTaxDoc;
+      citizen.forgotTaxInPocket = false;
+      citizen.isValid = true;
+      citizen.issueType = null;
+      citizen.issueReason = null;
+
+      window.RetroAudio.playPaperDrop();
+      showDialogue('CIDADÃO (ALIVIADO)', 'OPA! Tava no outro bolso do casaco! Que susto, oficial — aqui está a Guia PAGA!', citizen.voicePitch);
+      setStatus('<strong>DOCUMENTO ENTREGUE!</strong> O cidadão achou a Guia de Taxa (DAR) paga no bolso! Confira e carimbe.', 'no-match');
+
+      // Adiciona a DAR na mesa dinamicamente
+      const taxEl = document.createElement('div');
+      taxEl.className = 'doc-card doc-tax';
+      taxEl.dataset.docType = 'tax';
+      taxEl.style.left = '240px';
+      taxEl.style.top = '320px';
+      taxEl.style.zIndex = ++state.zCounter;
+      const bankHtml = week >= 13 && citizen.tax.bank
+        ? `<div class="doc-field inspectable" data-inspect-type="tax_bank" data-inspect-label="Banco Emissor da DAR">
+             <span class="doc-field-label">Banco Emissor</span>
+             <span class="doc-field-value" style="font-size:15px;">${citizen.tax.bank}</span>
+           </div>`
+        : '';
+
+      taxEl.innerHTML = `
+        <div class="doc-header">
+          <span>GUIA DE TAXA (DAR)</span>
+          <span>${citizen.tax.code}</span>
+        </div>
+        <div class="tax-body">
+          <div class="doc-field inspectable" data-inspect-type="tax_name" data-inspect-label="Nome na Guia de Taxa">
+            <span class="doc-field-label">Contribuinte</span>
+            <span class="doc-field-value">${citizen.tax.name}</span>
+          </div>
+          ${bankHtml}
+          <div class="doc-field inspectable" data-inspect-type="tax_amount" data-inspect-label="Valor Pago na DAR">
+            <span class="doc-field-label">Valor Recolhido</span>
+            <span class="doc-field-value">${citizen.tax.amount}</span>
+          </div>
+          <div class="doc-field">
+            <span class="doc-field-label">Situação Bancária</span>
+            <span class="tax-status paid inspectable" data-inspect-type="tax_status" data-inspect-label="Status da Guia de Taxa">PAGO ✓</span>
+          </div>
+        </div>
+      `;
+      els.deskDocuments.appendChild(taxEl);
+      makeDraggable(taxEl);
+      bindInspectables(taxEl);
+    } else {
+      citizen.faceAppearance.expression = 'nervous';
+      window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
+      showDialogue('CIDADÃO (SEM GRAÇA)', citizen.excuse, citizen.voicePitch + 20);
+      setStatus('O cidadão NÃO tem a Guia de Taxa obrigatória! Pode <strong>INDEFERIR</strong>.', 'match-found');
+    }
+  }
+
+  // --- GAVETA DO REVÓLVER & DUELO ARMADO EM TEMPO REAL ---
+  function toggleGunDrawer() {
+    if (!hasUpgrade('gun_drawer')) return;
+    window.RetroAudio.playDrawer();
+    els.gunDrawer.classList.toggle('open');
+    els.btnToggleDrawer.classList.remove('alert');
+  }
+
+  function setGunArmed(armed) {
+    if (armed && !hasUpgrade('gun_drawer')) return;
+    state.gunArmed = Boolean(armed);
+    document.body.classList.toggle('gun-armed', state.gunArmed);
+    if (state.gunArmed) setInspectMode(false);
+    updateGadgetButtons();
+  }
+
+  function startDuel() {
+    const citizen = state.currentCitizen;
+    if (!citizen || state.duelActive || state.dayEnded) return;
+
+    state.duelActive = true;
+    state.duelRemainingMs = 5200;
+    stopDistractionTimer();
+    closeAllGadgetPanels();
+
+    window.RetroAudio.playDuelAlert();
+    window.RetroAudio.setCombatMusic(true);
+
+    citizen.faceAppearance.expression = 'menacing';
+    window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
+    els.duelOverlay.classList.remove('hidden');
+    els.duelTimerBar.style.width = '100%';
+    els.btnToggleDrawer.classList.add('alert');
+
+    showDialogue('CRIMINOSO ARMADO!', 'NÃO SE MEXE, BUROCRATA! VOU ESTOURAR ESSE GUICHÊ!', 95, { menacing: true });
+    setStatus('<strong>🔫 DUELO!</strong> Aperte <strong>[G]</strong>, saque o <strong>REVÓLVER</strong> e <strong>CLIQUE NO CRIMINOSO</strong> antes do tempo acabar!', 'match-found');
+
+    const totalMs = 5200;
+    if (state.duelTimer) clearInterval(state.duelTimer);
+    state.duelTimer = setInterval(() => {
+      state.duelRemainingMs -= 80;
+      const pct = Math.max(0, (state.duelRemainingMs / totalMs) * 100);
+      els.duelTimerBar.style.width = `${pct}%`;
+
+      if (state.duelRemainingMs <= 0) {
+        stopDuel();
+        handleEnemyShootsPlayer();
+      }
+    }, 80);
+  }
+
+  function stopDuel() {
+    state.duelActive = false;
+    if (state.duelTimer) {
+      clearInterval(state.duelTimer);
+      state.duelTimer = null;
+    }
+    els.duelOverlay.classList.add('hidden');
+    els.btnToggleDrawer.classList.remove('alert');
+    window.RetroAudio.setCombatMusic(false);
+  }
+
+  function handleEnemyShootsPlayer() {
+    const citizen = state.currentCitizen;
+    if (!citizen) return;
+    window.RetroAudio.playGunshot();
+    window.RetroAudio.playGlassSmash();
+    flashMuzzle();
+
+    const armored = hasUpgrade('armored_glass');
+    const hpLoss = armored ? 15 : 35;
+    const bill = armored ? 20 : 45;
+    if (!armored) els.glassCrackOverlay.classList.remove('hidden');
+
+    state.damageToday += bill;
+    state.processedCount++;
+    printCitation(`TIROTEIO NO GUICHÊ! O criminoso atirou antes de você reagir! (-${hpLoss}% Saúde, Hospital: -R$ ${bill})`, bill);
+    setStatus(`<strong>VOCÊ LEVOU UM TIRO!</strong> (-${hpLoss}% Saúde | Hospital -R$ ${bill})`, 'match-found');
+
+    clearDesk();
+    setGunArmed(false);
+    state.currentCitizen = null;
+    els.boothWindow.classList.remove('extortion-alert');
+    updateGadgetButtons();
+    changeHealth(-hpLoss);
+
+    if (state.health > 0) {
+      setTimeout(() => {
+        els.citizenStage.classList.add('leaving');
+        setTimeout(() => {
+          clearCanvas(els.citizenCanvas);
+          hideDialogue();
+          if (state.dayEndingPending || state.queue.length === 0) finishDay();
+          else els.btnCallNext.disabled = false;
+        }, 380);
+      }, 900);
+    }
+  }
+
+  function flashMuzzle() {
+    els.muzzleFlash.classList.remove('hidden');
+    setTimeout(() => els.muzzleFlash.classList.add('hidden'), 110);
+  }
+
+  function fireGunAtBooth() {
+    if (!state.gunArmed || !state.currentCitizen || state.dayEnded) return;
+    const citizen = state.currentCitizen;
+
+    if (state.ammo <= 0) {
+      window.RetroAudio.playEmptyClick();
+      setStatus('<strong>*CLIQUE SECO* SEM BALAS!</strong> Compre munição na Loja!', 'match-found');
+      return;
+    }
+
+    state.ammo--;
+    window.RetroAudio.playGunshot();
+    flashMuzzle();
+    setGunArmed(false);
+    els.gunDrawer.classList.remove('open');
+
+    const isJustifiedShot = state.duelActive || citizen.willShoot || citizen.isExtortionist || (citizen.xrayFinding && citizen.xrayFinding.illegal);
+    stopDuel();
+    stopDistractionTimer();
+
+    if (!isJustifiedShot) {
+      // Atirou em cidadão inocente/desarmado -> PRISÃO IMEDIATA!
+      triggerEnding('arrested');
+      return;
+    }
+
+    // Criminoso neutralizado em legítima defesa!
+    state.processedCount++;
+    state.correctCount++;
+    state.bonusToday += 35;
+    state.killsToday++;
+    state.totalKills++;
+    changeSanity(-4);
+    awardTrinket('bullet');
+
+    showDialogue('OFICIAL (GUICHÊ 04)', 'Ameaça neutralizada em legítima defesa! Alguém chama a limpeza... (+R$ 35)', 120);
+    setStatus('<strong>🔫 ALVO NEUTRALIZADO!</strong> Prêmio de legítima defesa: <strong>+R$ 35</strong>!', 'no-match');
+
+    clearDesk();
+    state.currentCitizen = null;
+    els.boothWindow.classList.remove('extortion-alert');
+    els.btnAskDoc.classList.add('hidden');
+    els.btnReturnDocs.disabled = true;
+    updateGadgetButtons();
+    updateHUD();
+
+    setTimeout(() => {
+      els.citizenStage.classList.add('leaving');
+      setTimeout(() => {
+        clearCanvas(els.citizenCanvas);
+        hideDialogue();
+        if (state.dayEndingPending || state.queue.length === 0) finishDay();
+        else els.btnCallNext.disabled = false;
+      }, 380);
+    }, 950);
+  }
+
+  // --- CHAMAR A GUARDA ---
+  function callGuard() {
+    const citizen = state.currentCitizen;
+    if (!citizen || state.dayEnded) return;
+
+    window.RetroAudio.playSiren();
+    stopDistractionTimer();
+    stopPatienceTimer();
+    closeAllGadgetPanels();
+    setInspectMode(false);
+    els.btnReturnDocs.disabled = true;
+    els.btnInterrogate.classList.add('hidden');
+
+    state.processedCount++;
+
+    if (citizen.guardJustified) {
+      state.correctCount++;
+      state.bonusToday += 20;
+      citizen.faceAppearance.expression = 'nervous';
+      window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
+      showDialogue('GUARDA DO CARTÓRIO', 'Mãos ao alto! Mais um cliente VIP pro porão do Ministério. Bom trabalho, oficial! (+R$ 20)', 110);
+      setStatus('<strong>🚨 PRISÃO EFETUADA!</strong> Prêmio de captura <strong>+R$ 20</strong> garantido!', 'no-match');
+    } else {
+      state.citationsToday++;
+      state.finesToday += 15;
+      printCitation('ALARME FALSO DA GUARDA: cidadão não portava arma, contrabando nem ameaça violenta.', 15);
+      showDialogue('CIDADÃO', 'SOCORRO! EU SÓ QUERIA RENOVAR MEU CADASTRO!', citizen.voicePitch + 40);
+      setStatus('<strong>ALARME FALSO!</strong> Multa de <strong>-R$ 15</strong> por acionar a guarda sem justa causa!', 'match-found');
+    }
+
+    clearDesk();
+    state.currentCitizen = null;
+    els.boothWindow.classList.remove('extortion-alert');
+    updateGadgetButtons();
+    updateHUD();
+
+    setTimeout(() => {
+      els.citizenStage.classList.add('leaving');
+      setTimeout(() => {
+        clearCanvas(els.citizenCanvas);
+        hideDialogue();
+        if (state.dayEndingPending || state.queue.length === 0) {
+          finishDay();
+        } else {
+          els.btnCallNext.disabled = false;
+        }
+      }, 380);
+    }, 1050);
+  }
+
+  // --- DRAG AND DROP DE DOCUMENTOS ---
+  function makeDraggable(el) {
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 0;
+    let origTop = 0;
+
+    function onPointerDown(e) {
+      if (e.target.closest('button')) return;
+      if (state.inspectMode && e.target.closest('.inspectable')) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+      dragging = true;
+      el.classList.add('dragging');
+      el.style.zIndex = ++state.zCounter;
+      window.RetroAudio.playPaperPick();
+
+      const rect = el.getBoundingClientRect();
+      const deskRect = els.deskPanel.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = rect.left - deskRect.left;
+      origTop = rect.top - deskRect.top;
+
+      el.setPointerCapture(e.pointerId);
+    }
+
+    function onPointerMove(e) {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const deskRect = els.deskPanel.getBoundingClientRect();
+
+      const maxLeft = Math.max(0, deskRect.width - el.offsetWidth + 40);
+      const maxTop = Math.max(0, deskRect.height - el.offsetHeight + 40);
+      const nextLeft = Math.max(-20, Math.min(origLeft + dx, maxLeft));
+      const nextTop = Math.max(0, Math.min(origTop + dy, maxTop));
+
+      el.style.left = `${nextLeft}px`;
+      el.style.top = `${nextTop}px`;
+
+      if (el.dataset.docType === 'form' && state.currentCitizen && state.currentCitizen.form.stamp) {
+        els.dropzoneReturn.classList.toggle('active-drop', nextLeft < 95);
+      }
+    }
+
+    function onPointerUp(e) {
+      if (!dragging) return;
+      dragging = false;
+      el.classList.remove('dragging');
+      els.dropzoneReturn.classList.remove('active-drop');
+      window.RetroAudio.playPaperDrop();
+      try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+
+      if (el.dataset.docType === 'form' && state.currentCitizen && state.currentCitizen.form.stamp) {
+        const leftPos = parseFloat(el.style.left) || 0;
+        if (leftPos < 95) returnDocuments();
+      }
+    }
+
+    el.addEventListener('pointerdown', onPointerDown);
+    el.addEventListener('pointermove', onPointerMove);
+    el.addEventListener('pointerup', onPointerUp);
+    el.addEventListener('pointercancel', onPointerUp);
+  }
+
+  // --- MODO CONFERÊNCIA (LUPA) ---
+  function setInspectMode(active) {
+    state.inspectMode = active;
+    document.body.classList.toggle('inspect-mode', active);
+    els.btnInspect.classList.toggle('active', active);
+
+    if (!active) {
+      clearInspectSelection();
+      clearInspectLine();
+    } else {
+      window.RetroAudio.playClick();
+      setStatus('<strong>MODO CONFERÊNCIA:</strong> Clique em dois campos para comparar (ex: Validade + HOJE, Peso + Balança).');
+    }
+  }
+
+  function clearInspectSelection() {
+    if (state.inspectFirst) {
+      state.inspectFirst.classList.remove('selected-inspect');
+      state.inspectFirst = null;
+    }
+    document.querySelectorAll('.selected-inspect').forEach(el => el.classList.remove('selected-inspect'));
+  }
+
+  function clearInspectLine() {
+    els.inspectLine.classList.add('hidden');
+  }
+
+  function drawInspectLineBetween(elA, elB) {
+    const deskRect = els.deskPanel.getBoundingClientRect();
+    const rA = elA.getBoundingClientRect();
+    const rB = elB.getBoundingClientRect();
+
+    const ax = (rA.left + rA.width / 2) - deskRect.left;
+    const ay = (rA.top + rA.height / 2) - deskRect.top;
+    const bx = (rB.left + rB.width / 2) - deskRect.left;
+    const by = (rB.top + rB.height / 2) - deskRect.top;
+
+    els.inspectLine.setAttribute('x1', Math.max(0, ax));
+    els.inspectLine.setAttribute('y1', ay);
+    els.inspectLine.setAttribute('x2', Math.max(0, bx));
+    els.inspectLine.setAttribute('y2', by);
+    els.inspectLine.classList.remove('hidden');
+  }
+
+  function bindInspectables(root) {
+    root.querySelectorAll('.inspectable').forEach(el => {
+      if (el.dataset.inspectBound) return;
+      el.dataset.inspectBound = '1';
+      el.addEventListener('click', (e) => {
+        if (!state.inspectMode || !state.currentCitizen) return;
+        e.stopPropagation();
+        handleInspectClick(el);
+      });
+    });
+  }
+
+  function handleInspectClick(el) {
+    window.RetroAudio.playClick();
+    if (!state.inspectFirst) {
+      clearInspectSelection();
+      clearInspectLine();
+      state.inspectFirst = el;
+      el.classList.add('selected-inspect');
+      setStatus(`Selecionado: <strong>${el.dataset.inspectLabel || 'Campo'}</strong>. Clique no segundo campo.`);
+      return;
+    }
+
+    if (state.inspectFirst === el) {
+      clearInspectSelection();
+      setStatus('Seleção limpa. Clique em dois campos para comparar.');
+      return;
+    }
+
+    const elA = state.inspectFirst;
+    const elB = el;
+    elB.classList.add('selected-inspect');
+
+    const result = evaluateDiscrepancyPair(elA.dataset.inspectType, elB.dataset.inspectType, state.currentCitizen);
+
+    if (result.discrepancy) {
+      window.RetroAudio.playDiscrepancy();
+      drawInspectLineBetween(elA, elB);
+      state.detectedDiscrepancy = true;
+      els.btnInterrogate.classList.remove('hidden');
+      setStatus(`<strong>DIVERGÊNCIA DETECTADA:</strong> ${result.message}`, 'match-found');
+    } else {
+      window.RetroAudio.playMatchOk();
+      clearInspectLine();
+      setStatus(`<strong>CONFERIDO:</strong> ${result.message}`, 'no-match');
+    }
+
+    state.inspectFirst = null;
+    setTimeout(() => {
+      if (!state.inspectFirst) {
+        elA.classList.remove('selected-inspect');
+        elB.classList.remove('selected-inspect');
+      }
+    }, 900);
+  }
+
+  function pairIs(a, b, x, y) {
+    return (a === x && b === y) || (a === y && b === x);
+  }
+
+  function evaluateDiscrepancyPair(a, b, citizen) {
+    const issue = citizen.issueType;
+
+    if (pairIs(a, b, 'rg_name', 'form_name')) {
+      return (issue === 'name_mismatch' || issue === 'name_typo')
+        ? { discrepancy: true, message: `Nomes divergentes: "${citizen.rg.name}" vs "${citizen.form.name}"!` }
+        : { discrepancy: false, message: 'Os nomes no RG e no Formulário são idênticos.' };
+    }
+    if (pairIs(a, b, 'rg_blood', 'form_blood')) {
+      return issue === 'blood_mismatch'
+        ? { discrepancy: true, message: `Tipo sanguíneo divergente: RG (${citizen.rg.bloodType}) vs Form (${citizen.form.bloodType})!` }
+        : { discrepancy: false, message: 'Tipo sanguíneo confere.' };
+    }
+    if (pairIs(a, b, 'form_date', 'today_date')) {
+      return issue === 'wrong_form_date'
+        ? { discrepancy: true, message: `A data do Formulário (${citizen.form.date}) não é a data de hoje!` }
+        : { discrepancy: false, message: 'Data do Formulário está correta.' };
+    }
+    if (pairIs(a, b, 'form_signature', 'manual_week_rules')) {
+      return issue === 'missing_signature'
+        ? { discrepancy: true, message: 'O Formulário está SEM ASSINATURA!' }
+        : { discrepancy: false, message: 'Assinatura presente no Formulário.' };
+    }
+    if (pairIs(a, b, 'form_protocol', 'manual_week_rules')) {
+      return issue === 'wrong_protocol'
+        ? { discrepancy: true, message: `Protocolo (${citizen.form.protocol}) não segue o prefixo oficial da semana!` }
+        : { discrepancy: false, message: 'Protocolo segue o padrão da semana.' };
+    }
+    if (pairIs(a, b, 'vaccine_name', 'manual_week_rules') || pairIs(a, b, 'vaccine_status', 'manual_week_rules')) {
+      return issue === 'vaccine_invalid'
+        ? { discrepancy: true, message: 'Carteira de Vacinação vencida ou com dose errada!' }
+        : { discrepancy: false, message: 'Vacinação em dia com a dose da semana.' };
+    }
+    if (pairIs(a, b, 'rg_expiry', 'today_date')) {
+      if (issue === 'impossible_date') {
+        return { discrepancy: true, message: `DATA IMPOSSÍVEL! "${citizen.rg.expiry}" não existe no calendário!` };
+      }
+      return issue === 'expired_rg'
+        ? { discrepancy: true, message: 'O RG está vencido!' }
+        : { discrepancy: false, message: 'O RG está dentro da validade.' };
+    }
+    if (pairIs(a, b, 'rg_sig', 'form_sig')) {
+      return issue === 'forged_signature'
+        ? { discrepancy: true, message: 'CALIGRAFIA FALSIFICADA! As assinaturas no RG e no Formulário têm traços diferentes!' }
+        : { discrepancy: false, message: 'Caligrafia compatível nos dois documentos.' };
+    }
+    if (pairIs(a, b, 'tax_bank', 'manual_banks')) {
+      return issue === 'fake_bank'
+        ? { discrepancy: true, message: `BANCO CLANDESTINO! "${citizen.tax.bank}" não é autorizado pelo Ministério!` }
+        : { discrepancy: false, message: 'Banco emissor confirmado como oficial.' };
+    }
+    if (pairIs(a, b, 'rg_photo', 'face')) {
+      return issue === 'photo_mismatch'
+        ? { discrepancy: true, message: 'A foto do RG não corresponde ao rosto no guichê!' }
+        : { discrepancy: false, message: 'A foto corresponde ao cidadão.' };
+    }
+    if (pairIs(a, b, 'rg_city', 'manual_cities')) {
+      return issue === 'invalid_city'
+        ? { discrepancy: true, message: 'Cidade emissora não consta na lista oficial!' }
+        : { discrepancy: false, message: 'Cidade emissora confirmada como oficial.' };
+    }
+    if (pairIs(a, b, 'rg_seal', 'manual_seal') || pairIs(a, b, 'rg_uv', 'manual_seal')) {
+      return (issue === 'forged_seal' || issue === 'uv_forged')
+        ? { discrepancy: true, message: 'Selo ou marca d’água UV falsificados no RG!' }
+        : { discrepancy: false, message: 'Selo oficial e marca UV autênticos.' };
+    }
+    if (pairIs(a, b, 'rg_dob', 'today_date')) {
+      return issue === 'underage'
+        ? { discrepancy: true, message: 'O solicitante é menor de 18 anos!' }
+        : { discrepancy: false, message: 'Solicitante maior de idade.' };
+    }
+    if (pairIs(a, b, 'rg_weight', 'scale_weight')) {
+      return issue === 'weight_mismatch'
+        ? { discrepancy: true, message: `Peso na balança (${citizen.actualWeight}kg) diverge do RG (${citizen.rg.weight}kg)!` }
+        : { discrepancy: false, message: 'Peso dentro da tolerância.' };
+    }
+    if (pairIs(a, b, 'rg_height', 'wall_height')) {
+      return issue === 'height_mismatch'
+        ? { discrepancy: true, message: `Altura na régua (${(citizen.actualHeight / 100).toFixed(2)}m) diverge do RG (${(citizen.rg.height / 100).toFixed(2)}m)!` }
+        : { discrepancy: false, message: 'Altura na régua compatível com o RG.' };
+    }
+    if (pairIs(a, b, 'rg_marital', 'form_purpose')) {
+      return (issue === 'logic_contradiction' && citizen.form.purpose === 'PENSÃO CONJUGAL')
+        ? { discrepancy: true, message: 'Contradição lógica: RG declara SOLTEIRO mas solicitou PENSÃO CONJUGAL!' }
+        : { discrepancy: false, message: 'Estado civil compatível com a finalidade.' };
+    }
+    if (pairIs(a, b, 'form_cep', 'manual_cities') || pairIs(a, b, 'form_cep', 'rg_city')) {
+      return (issue === 'logic_contradiction' && citizen.form.purpose !== 'PENSÃO CONJUGAL')
+        ? { discrepancy: true, message: `CEP no Formulário (${citizen.form.cep}) não corresponde à cidade ${citizen.rg.city}!` }
+        : { discrepancy: false, message: 'CEP compatível com o município oficial.' };
+    }
+    if (pairIs(a, b, 'form_income', 'tax_amount')) {
+      return issue === 'tax_evasion'
+        ? { discrepancy: true, message: `SONEGAÇÃO! Pagou ${citizen.tax.amount}, mas ${state.dayConfig.taxRatePct}% de R$ ${citizen.form.income} é R$ ${citizen.tax.expectedNum},00!` }
+        : { discrepancy: false, message: 'Valor de imposto recolhido na DAR está correto.' };
+    }
+    if (pairIs(a, b, 'rg_regnum', 'record_regnum')) {
+      return (issue === 'record_mismatch' && citizen.record && citizen.record.status === 'NADA CONSTA')
+        ? { discrepancy: true, message: `Nº de Registro na Certidão (${citizen.record.regNumber}) diverge do RG (${citizen.rg.regNumber})!` }
+        : { discrepancy: false, message: 'Número de Registro idêntico nos documentos.' };
+    }
+    if (pairIs(a, b, 'record_status', 'manual_week_rules')) {
+      return (issue === 'record_mismatch' && citizen.record && citizen.record.status !== 'NADA CONSTA')
+        ? { discrepancy: true, message: 'Certidão acusa PENDÊNCIA CRIMINAL!' }
+        : { discrepancy: false, message: 'Antecedentes criminais limpos (NADA CONSTA).' };
+    }
+    if (pairIs(a, b, 'rg_name', 'manual_wanted') || pairIs(a, b, 'form_name', 'manual_wanted')) {
+      return issue === 'wanted_person'
+        ? { discrepancy: true, message: 'CIDADÃO CONSTA NA LISTA DE RESTRITOS!' }
+        : { discrepancy: false, message: 'Nome não consta na lista de restritos.' };
+    }
+    if (pairIs(a, b, 'form_purpose', 'manual_rule_tax')) {
+      return issue === 'missing_tax'
+        ? { discrepancy: true, message: 'Esta finalidade exige Guia de Taxa (DAR), mas ela não foi apresentada!' }
+        : { discrepancy: false, message: 'Exigência de Guia de Taxa está regular.' };
+    }
+    if (pairIs(a, b, 'tax_status', 'manual_rule_tax')) {
+      return issue === 'tax_unpaid'
+        ? { discrepancy: true, message: 'A Guia de Taxa (DAR) ainda está PENDENTE!' }
+        : { discrepancy: false, message: 'Guia de Taxa devidamente PAGA.' };
+    }
+    if (pairIs(a, b, 'tax_name', 'rg_name') || pairIs(a, b, 'tax_name', 'form_name')) {
+      return issue === 'tax_name_mismatch'
+        ? { discrepancy: true, message: 'A Guia de Taxa está em nome de outra pessoa!' }
+        : { discrepancy: false, message: 'O nome na Guia de Taxa confere.' };
+    }
+
+    return { discrepancy: false, message: 'Nenhuma correlação irregular entre esses campos.' };
+  }
+
+  // --- INTERROGAR (+ POLÍGRAFO SE COMPRADO) ---
+  function interrogateCitizen() {
+    const citizen = state.currentCitizen;
+    if (!citizen) return;
+    window.RetroAudio.playClick();
+    citizen.faceAppearance.expression = 'nervous';
+    window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
+
+    const polyOptions = {};
+    if (hasUpgrade('polygraph')) {
+      const isLying = !citizen.isValid;
+      window.RetroAudio.playPolygraph(isLying);
+      polyOptions.polygraph = isLying ? 'lie' : 'truth';
+    }
+
+    showDialogue('CIDADÃO (SUANDO FRIO)', citizen.excuse, citizen.voicePitch + 25, polyOptions);
+    els.btnInterrogate.classList.add('hidden');
+  }
+
+  // --- CARIMBAR FORMULÁRIO ---
+  function stampForm(decision) {
+    if (!state.currentCitizen) return;
+    const stampZone = document.getElementById('form-stamp-zone');
+    if (!stampZone) return;
+
+    window.RetroAudio.playStamp();
+    state.currentCitizen.form.stamp = decision;
+
+    const label = decision === 'approve' ? 'DEFERIDO' : 'INDEFERIDO';
+    stampZone.innerHTML = `<div class="stamp-mark ${decision}">${label}</div>`;
+
+    const formDoc = document.getElementById('active-form-doc');
+    if (formDoc) formDoc.style.zIndex = ++state.zCounter;
+
+    els.btnReturnDocs.disabled = false;
+    setStatus(`Formulário carimbado como <strong>${label}</strong>. Clique em <strong>DEVOLVER DOCS</strong> ou arraste para a esquerda.`);
+  }
+
+  // --- DEVOLVER DOCUMENTOS E AVALIAR DECISÃO ---
+  function returnDocuments() {
+    const citizen = state.currentCitizen;
+    if (!citizen || !citizen.form.stamp) return;
+
+    const approved = citizen.form.stamp === 'approve';
+
+    // Se negar um criminoso armado com a gaveta da arma desbloqueada -> DUELO EM TEMPO REAL!
+    if (!approved && citizen.willShoot && hasUpgrade('gun_drawer') && !state.duelActive) {
+      startDuel();
+      return;
+    }
+
+    const isCorrect = (approved && citizen.isValid) || (!approved && !citizen.isValid);
+
+    state.processedCount++;
+    stopDistractionTimer();
+    stopPatienceTimer();
+    stopBombTimer();
+    stopDuel();
+    closeAllGadgetPanels();
+    setInspectMode(false);
+    setGunArmed(false);
+    if (!hasUpgrade('turbo_stamp')) els.stampTray.classList.remove('open');
+    els.btnReturnDocs.disabled = true;
+    els.btnInterrogate.classList.add('hidden');
+    els.btnAskDoc.classList.add('hidden');
+
+    // Facção Rebelde: se o jogador DEFERIU um agente rebelde conscientemente!
+    if (approved && citizen.isRebel) {
+      state.rebelRep++;
+      state.rebelsHelpedToday++;
+      awardTrinket('rebel_pin');
+    }
+
+    // Checa vingança de extorsionário violento se INDEFERIDO sem chamar a guarda (quando ainda não tem arma)
+    let extortionAttack = false;
+    if (citizen.isExtortionist && !approved) {
+      if (hasUpgrade('armored_glass')) {
+        window.RetroAudio.playStamp();
+        printCitation('ATAQUE BLOQUEADO: O extorsionário golpeou o guichê, mas seu VIDRO BLINDADO resistiu intacto!', 0);
+      } else {
+        extortionAttack = true;
+        state.damageToday += 30;
+        state.glassCracked = true;
+        els.glassCrackOverlay.classList.remove('hidden');
+        window.RetroAudio.playGlassSmash();
+        changeHealth(-20);
+        printCitation('ATAQUE VIOLENTO! O extorsionário quebrou o vidro do guichê! (-20% Saúde | Conserto: -R$ 30)', 30);
+      }
+    }
+
+    const isAuditDay = hasEvent('audit_day');
+    const isRushDay = hasEvent('overtime_rush');
+    const payPerCorrect = (isAuditDay || isRushDay) ? 15 : 10;
+
+    // Semana 12+ (Dia 56+): Prisão Obrigatória para criminosos graves!
+    if (state.day >= 56 && !approved && citizen.guardJustified && !hasEvent('guard_strike')) {
+      state.citationsToday++;
+      state.finesToday += 25;
+      printCitation('OMISSÃO DE CAPTURA! Criminoso grave foi liberado na rua em vez de preso pela 🚨 GUARDA! Multa: -R$ 25.', 25);
+    }
+
+    if (isCorrect) {
+      state.correctCount++;
+      if (approved && Math.random() < 0.25) {
+        const giftPool = ['cactus', 'pickle', 'radio'];
+        awardTrinket(giftPool[Math.floor(Math.random() * giftPool.length)]);
+      }
+      if (!extortionAttack) {
+        setStatus(approved
+          ? `Registro <strong>DEFERIDO</strong> corretamente! (+R$ ${payPerCorrect} no fechamento)`
+          : `Fraude <strong>INDEFERIDA</strong> corretamente! (+R$ ${payPerCorrect} no fechamento)`, 'no-match');
+      } else {
+        setStatus('<strong>VIDRO QUEBRADO!</strong> Da próxima vez, aperte <strong>🚨 GUARDA</strong> ou use o <strong>🔫 REVÓLVER [G]</strong>!', 'match-found');
+      }
+    } else {
+      state.citationsToday++;
+      const baseFine = state.citationsToday > 2 ? 10 : 0;
+      const fine = isAuditDay ? Math.max(10, baseFine * 2) : baseFine;
+      state.finesToday += fine;
+      changeSanity(-8);
+      const reason = approved
+        ? `Registro indevido aprovado: ${citizen.issueReason}.`
+        : 'Cidadão com documentação regular foi indeferido.';
+      printCitation(reason, fine);
+      if (approved && citizen.isRebel) {
+        setStatus('<strong>✊ AGENTE REBELDE LIBERADO!</strong> (+1 Reputação Rebelde — o Ministério emitiu advertência!)', 'match-found');
+      } else {
+        setStatus('<strong>PROTOCOLO VIOLADO!</strong> (-8% Sanidade) Verifique a advertência abaixo.', 'match-found');
+      }
+    }
+
+    if (approved && citizen.issueType === 'fever_quarantine') {
+      changeHealth(-15);
+      printCitation('CONTAMINAÇÃO! Você aprovou um cidadão com febre alta em vez de aplicar quarentena (-15% Saúde)!', 0);
+    }
+
+    if (state.health <= 0 || state.sanity <= 0) return;
+
+    // Reação final do cidadão
+    let farewell;
+    if (extortionAttack) {
+      farewell = 'EU AVISEI, RATO DE CARTÓRIO! *CRACK!* Aproveita o prejuízo!';
+    } else if (citizen.bribe && citizen.bribe.status === 'accepted' && !approved) {
+      farewell = 'PEGOU MEU DINHEIRO E INDEFERIU?! O SUBMUNDO VAI LEMBRAR DO SEU NOME!';
+    } else {
+      const list = approved ? window.GameData.APPROVE_LINES : window.GameData.DENY_LINES;
+      farewell = list[Math.floor(Math.random() * list.length)];
+    }
+
+    if (!approved) {
+      citizen.faceAppearance.expression = 'angry';
+      window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
+    }
+    showDialogue(extortionAttack ? 'EXTORSIONÁRIO' : 'CIDADÃO', farewell, citizen.voicePitch, { menacing: extortionAttack });
+
+    clearDesk();
+    state.currentCitizen = null;
+    els.boothWindow.classList.remove('extortion-alert');
+    updateGadgetButtons();
+    updateHUD();
+
+    setTimeout(() => {
+      els.citizenStage.classList.add('leaving');
+      setTimeout(() => {
+        clearCanvas(els.citizenCanvas);
+        hideDialogue();
+        if (state.dayEndingPending || state.queue.length === 0) {
+          finishDay();
+        } else {
+          els.btnCallNext.disabled = false;
+        }
+      }, 380);
+    }, 950);
+  }
+
+  function printCitation(reason, fine) {
+    window.RetroAudio.playCitation();
+    const slip = document.createElement('div');
+    slip.className = 'citation-slip';
+    const penaltyText = fine > 0
+      ? `DESCONTO / MULTA: -R$ ${fine}`
+      : `REGISTRO DE OCORRÊNCIA — SEM MULTA`;
+    slip.innerHTML = `
+      <div class="cit-title">AVISO DE PROTOCOLO — GUICHÊ 04</div>
+      <div>${reason}</div>
+      <div class="cit-penalty">${penaltyText}</div>
+    `;
+    els.citationPrinter.prepend(slip);
+  }
+
+  // --- GESTÃO DA FAMÍLIA ALEATÓRIA & CRISES BIZARRAS ---
+  function ensureFamilyExists() {
+    if (!Array.isArray(state.family) || state.family.length === 0) {
+      state.family = window.GameData.generateRandomFamily();
+    }
+  }
+
+  function rollDailyFamilyCrises() {
+    ensureFamilyExists();
+    const living = state.family.filter(m => !m.lost);
+    // Desgaste natural do dia no apartamento
+    living.forEach(m => {
+      m.comfort = Math.max(5, m.comfort - 7);
+    });
+
+    state.familyCrisesToday = [];
+    if (living.length === 0) return;
+
+    const week = (state.dayConfig && state.dayConfig.week) || 1;
+    const numCrises = Math.min(living.length, week >= 2 ? 2 : 1);
+    const chosen = [...living].sort(() => Math.random() - 0.5).slice(0, numCrises);
+
+    chosen.forEach((member, idx) => {
+      const crisis = window.GameData.generateFamilyCrisis(member, week);
+      state.familyCrisesToday.push(crisis);
+      // Enriquece a primeira crise via IA Groq em background!
+      if (idx === 0 && window.AIEngine && window.AIEngine.isReady()) {
+        window.AIEngine.generateAIFamilyCrisis(member, crisis.cost).then(aiText => {
+          if (aiText && !crisis.resolved) {
+            crisis.text = `${aiText} (🤖 IA)`;
+            renderFamilyPanel();
+          }
+        });
+      }
+    });
+  }
+
+  function renderFamilyPanel() {
+    if (!els.familyMembersList || !els.familyCrisesList) return;
+    ensureFamilyExists();
+
+    // 1. Lista de moradores
+    els.familyMembersList.innerHTML = '';
+    state.family.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'family-member-row' + (m.lost ? ' lost' : '');
+      const fillClass = m.comfort <= 30 ? 'danger' : (m.comfort <= 60 ? 'warn' : '');
+      const statusText = m.lost ? 'PERDIDO' : (m.comfort <= 30 ? 'CRÍTICO!' : (m.comfort <= 60 ? 'MAL' : 'BEM'));
+      row.innerHTML = `
+        <div>
+          <div class="family-member-name">${m.icon} ${m.role} ${m.name}</div>
+          <div class="family-member-quirk">${m.quirk}</div>
+        </div>
+        <div class="family-bar-wrap">
+          <div class="family-bar-track"><div class="family-bar-fill ${fillClass}" style="width:${m.lost ? 0 : m.comfort}%"></div></div>
+          <div class="family-status-lbl">${statusText} (${m.lost ? 0 : m.comfort}%)</div>
+        </div>
+      `;
+      els.familyMembersList.appendChild(row);
+    });
+
+    // 2. Crises / Imprevistos de hoje
+    els.familyCrisesList.innerHTML = '';
+    if (state.familyCrisesToday.length === 0) {
+      els.familyCrisesList.innerHTML = '<div style="font-size:17px;color:#9ba08d;">Nenhum imprevisto doméstico hoje (milagre!).</div>';
+      return;
+    }
+
+    state.familyCrisesToday.forEach(crisis => {
+      const card = document.createElement('div');
+      card.className = 'crisis-item' + (crisis.resolved ? (crisis.paid ? ' resolved-paid' : ' resolved-ignored') : '');
+      const member = state.family.find(m => m.id === crisis.memberId);
+
+      if (crisis.resolved) {
+        card.innerHTML = `
+          <div>${crisis.text}</div>
+          <div style="margin-top:5px;font-family:var(--font-pixel);font-size:7px;color:${crisis.paid ? '#82f0a9' : '#ff857a'};">
+            ${crisis.paid ? `✓ PAGO (-R$ ${crisis.cost}) · Conforto restaurado!` : '✕ IGNORADO · Morador sofreu consequências!'}
+          </div>
+        `;
+      } else {
+        const canAfford = state.money >= crisis.cost;
+        card.innerHTML = `
+          <div>${crisis.text}</div>
+          <div class="crisis-actions">
+            <button type="button" class="pixel-btn primary btn-crisis-pay" ${!canAfford ? 'disabled' : ''}>PAGAR (R$ ${crisis.cost})</button>
+            <button type="button" class="pixel-btn warn-btn btn-crisis-ignore">IGNORAR</button>
+          </div>
+        `;
+        card.querySelector('.btn-crisis-pay').addEventListener('click', () => {
+          if (state.money < crisis.cost) return;
+          state.money -= crisis.cost;
+          state.endDayBaseNet -= crisis.cost;
+          crisis.resolved = true;
+          crisis.paid = true;
+          if (member) member.comfort = Math.min(100, member.comfort + 28);
+          state.sanity = Math.min(100, state.sanity + 5);
+          window.RetroAudio.playBuy();
+          els.ledgerTotal.textContent = `R$ ${state.money}`;
+          saveProgress();
+          updateHUD();
+          renderFamilyPanel();
+          renderShop();
+        });
+        card.querySelector('.btn-crisis-ignore').addEventListener('click', () => {
+          crisis.resolved = true;
+          crisis.paid = false;
+          window.RetroAudio.playDiscrepancy();
+          if (member) {
+            member.comfort = Math.max(0, member.comfort - 32);
+            if (member.comfort <= 0) {
+              member.lost = true;
+              state.sanity = Math.max(5, state.sanity - 15);
+            }
+          }
+          saveProgress();
+          updateHUD();
+          renderFamilyPanel();
+        });
+      }
+      els.familyCrisesList.appendChild(card);
+    });
+  }
+
+  // --- LOJA DE EQUIPAMENTOS + CONSUMÍVEIS NO FIM DO DIA ---
+  function renderShop() {
+    const nextDay = state.day;
+    const unlockedNext = getUnlockedUpgrades(nextDay);
+    els.shopItemsList.innerHTML = '';
+
+    // 1. Consumíveis repetíveis (só mostra Munição se já tiver a Gaveta do Revólver!)
+    const visibleConsumables = window.GameData.CONSUMABLES_CATALOG.filter(item => {
+      if (item.id === 'ammo' && !unlockedNext.has('gun_drawer')) return false;
+      if (item.id === 'medkit' && nextDay < 2 && state.health >= 100) return false;
+      return true;
+    });
+
+    if (visibleConsumables.length > 0) {
+      const consHeader = document.createElement('div');
+      consHeader.className = 'shop-section-title';
+      consHeader.textContent = 'SUPRIMENTOS & RECUPERAÇÃO';
+      els.shopItemsList.appendChild(consHeader);
+    }
+
+    visibleConsumables.forEach(item => {
+      const canAfford = state.money >= item.cost;
+      const row = document.createElement('div');
+      row.className = 'shop-item';
+      row.innerHTML = `
+        <div>
+          <div class="shop-item-name">${item.name}</div>
+          <div class="shop-item-desc">${item.desc}</div>
+        </div>
+        <button type="button" class="pixel-btn shop-buy-btn primary" ${!canAfford ? 'disabled' : ''}>
+          R$ ${item.cost}
+        </button>
+      `;
+      row.querySelector('.shop-buy-btn').addEventListener('click', () => {
+        if (state.money < item.cost) return;
+        state.money -= item.cost;
+        if (item.id === 'ammo') state.ammo += 3;
+        if (item.id === 'medkit') state.health = Math.min(100, state.health + 40);
+        if (item.id === 'sedative') state.sanity = Math.min(100, state.sanity + 40);
+        window.RetroAudio.playBuy();
+        saveProgress();
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        updateHUD();
+        renderShop();
+      });
+      els.shopItemsList.appendChild(row);
+    });
+
+    // 2. Equipamentos Permanentes (revelação progressiva — sem spoilers de semanas distantes!)
+    const eqHeader = document.createElement('div');
+    eqHeader.className = 'shop-section-title';
+    eqHeader.textContent = 'EQUIPAMENTOS DISPONÍVEIS';
+    els.shopItemsList.appendChild(eqHeader);
+
+    const exclusiveRevealDay = {
+      radioactive_coffee: 1,
+      turbo_stamp: 2,
+      armored_glass: 2,
+      polygraph: 3,
+      muzak: 6,
+      spy_radar: 20
+    };
+
+    const visibleShopItems = window.GameData.SHOP_CATALOG.filter(item => {
+      if (unlockedNext.has(item.id)) return true;
+      if (item.autoDay !== null) return nextDay >= Math.max(2, item.autoDay - 2);
+      const minDay = exclusiveRevealDay[item.id] || 1;
+      return nextDay >= minDay;
+    });
+
+    visibleShopItems.forEach(item => {
+      const owned = unlockedNext.has(item.id);
+      const canAfford = state.money >= item.cost;
+
+      const row = document.createElement('div');
+      row.className = 'shop-item' + (owned ? ' owned' : '');
+
+      const autoNote = item.autoDay !== null && !owned
+        ? `<div class="shop-item-auto">Instalação gratuita no Dia ${item.autoDay} (ou compre já!)</div>`
+        : '';
+
+      row.innerHTML = `
+        <div>
+          <div class="shop-item-name">${item.name}</div>
+          <div class="shop-item-desc">${item.desc}</div>
+          ${autoNote}
+        </div>
+        <button type="button" class="pixel-btn shop-buy-btn ${owned ? '' : 'primary'}" ${owned || !canAfford ? 'disabled' : ''}>
+          ${owned ? 'INSTALADO' : `R$ ${item.cost}`}
+        </button>
+      `;
+
+      if (!owned) {
+        row.querySelector('.shop-buy-btn').addEventListener('click', () => {
+          if (state.money < item.cost) return;
+          state.money -= item.cost;
+          state.boughtUpgrades.push(item.id);
+          if (item.id === 'gun_drawer' && state.ammo < 3) state.ammo = 3;
+          window.RetroAudio.playBuy();
+          saveProgress();
+          els.ledgerTotal.textContent = `R$ ${state.money}`;
+          updateHUD();
+          renderShop();
+        });
+      }
+
+      els.shopItemsList.appendChild(row);
+    });
+  }
+
+  // --- FINAIS MÚLTIPLOS ---
+  function triggerEnding(type) {
+    state.dayEnded = true;
+    stopDuel();
+    stopDistractionTimer();
+    window.RetroAudio.setCombatMusic(false);
+    if (state.clockInterval) {
+      clearInterval(state.clockInterval);
+      state.clockInterval = null;
+    }
+
+    const endings = {
+      arrested: {
+        badge: 'FINAL 1 — PRISÃO IMEDIATA',
+        title: 'EXCESSO DE ZELO ARMADO',
+        desc: 'Você atirou em um cidadão desarmado em pleno Guichê 04! A Guarda te algemou em 12 segundos. Pelo menos na cela não há fila.',
+        allowContinue: false
+      },
+      shot_dead: {
+        badge: 'FINAL 2 — ABATIDO EM SERVIÇO',
+        title: 'CAÍDO SOBRE O CARIMBO',
+        desc: 'Sua saúde chegou a 0%. O Ministério lamentou sua perda por exatos 4 minutos — o tempo de contratar outro oficial mais barato.',
+        allowContinue: false
+      },
+      insane: {
+        badge: 'FINAL 3 — COLAPSO NERVOSO',
+        title: 'LOUCURA BUROCRÁTICA',
+        desc: 'Sua sanidade zerou! Você começou a carimbar "DEFERIDO" na própria testa e foi internado no Anexo Psiquiátrico do Cartório.',
+        allowContinue: false
+      },
+      bankrupt: {
+        badge: 'FINAL 4 — FALÊNCIA',
+        title: 'DESPEJADO PELO ESTADO',
+        desc: 'Seu saldo ficou negativo. O Ministério confiscou seu apartamento, sua cadeira e até seu carimbo.',
+        allowContinue: false
+      },
+      revolution: {
+        badge: 'FINAL SECRETO — REVOLUÇÃO!',
+        title: 'A ORDEM SEM CARIMBO VENCEU',
+        desc: 'Graças aos agentes rebeldes que você deixou passar, a Resistência invadiu o Ministério e queimou 40 toneladas de formulários! Você virou herói da Nova República!',
+        allowContinue: true
+      },
+      corrupt_tycoon: {
+        badge: 'FINAL SECRETO — MAGNATA',
+        title: 'DONO DO PRÓPRIO CARTÓRIO',
+        desc: 'Com tanto dinheiro de "cafés reforçados" e prêmios, você comprou o prédio inteiro do Departamento de Registro Civil!',
+        allowContinue: true
+      },
+      model_officer: {
+        badge: 'FINAL CLÁSSICO — EFETIVADO',
+        title: 'OFICIAL MODELO DA REPÚBLICA',
+        desc: 'Você sobreviveu à primeira semana de auditoria com disciplina impecável! O Ministério te premiou com uma caneta nova e mais trabalho infinito.',
+        allowContinue: true
+      }
+    };
+
+    const end = endings[type] || endings.bankrupt;
+    els.endingBadge.textContent = end.badge;
+    els.endingTitle.textContent = end.title;
+    els.endingDesc.innerHTML = `<p>${end.desc}</p>`;
+    els.endingStats.innerHTML = `
+      • <strong>Dia alcançado:</strong> Dia ${state.day} (Semana ${Math.floor((state.day - 1) / 5) + 1})<br />
+      • <strong>Saldo final:</strong> R$ ${state.money} · <strong>Saúde:</strong> ${state.health}% · <strong>Sanidade:</strong> ${state.sanity}%<br />
+      • <strong>Criminosos abatidos:</strong> ${state.totalKills} · <strong>Subornos aceitos:</strong> ${state.totalBribesAccepted} · <strong>Aliados Rebeldes:</strong> ${state.rebelRep}
+    `;
+    els.btnEndingContinue.classList.toggle('hidden', !end.allowContinue);
+    if (!end.allowContinue) clearSave();
+    showScreen(els.screenEnding);
+  }
+
+  // --- FIM DO DIA (BALANÇO + LOJA) ---
+  function finishDay() {
+    if (state.dayEnded) return;
+    state.dayEnded = true;
+    stopDistractionTimer();
+    stopPatienceTimer();
+    stopBombTimer();
+    if (state.clockInterval) {
+      clearInterval(state.clockInterval);
+      state.clockInterval = null;
+    }
+
+    closeAllGadgetPanels();
+    setUVMode(false);
+    els.btnCallNext.disabled = true;
+    els.btnReturnDocs.disabled = true;
+    updateGadgetButtons();
+    els.boothShutter.classList.add('closed');
+    window.RetroAudio.playShutter();
+
+    setTimeout(() => {
+      window.RetroAudio.playDayEnd();
+
+      const prevMoney = state.money;
+      const isBonusPayDay = hasEvent('audit_day') || hasEvent('overtime_rush');
+      const payRate = isBonusPayDay ? 15 : 10;
+      const salary = state.correctCount * payRate;
+      const bonus = state.bonusToday;
+      const quotaMissed = (state.dayConfig.minQuota > 0 && state.processedCount < state.dayConfig.minQuota) ? 30 : 0;
+      const fines = state.finesToday + quotaMissed;
+      const damage = state.damageToday;
+      const rent = state.dayConfig.rentCost || 20;
+      const food = state.dayConfig.foodCost || 15;
+      const heat = state.dayConfig.heatCost || 0;
+
+      // Semana 14+ (Dia 66+): Contas escolhíveis (Alimentação e Aquecimento/Remédios)!
+      const selectableBills = state.day >= 66;
+      state.endDayBaseNet = prevMoney + salary + bonus - fines - damage - rent;
+      state.pendingFoodCost = food;
+      state.pendingHeatCost = heat;
+
+      if (els.chkPayFood) {
+        els.chkPayFood.checked = true;
+        els.chkPayFood.classList.toggle('hidden', !selectableBills);
+      }
+      if (els.ledgerHeatRow && els.chkPayHeat) {
+        els.ledgerHeatRow.classList.toggle('hidden', !selectableBills);
+        els.chkPayHeat.checked = true;
+        if (els.ledgerHeat) els.ledgerHeat.textContent = `- R$ ${heat}`;
+      }
+
+      const finalMoney = state.endDayBaseNet - food - heat;
+      state.money = finalMoney;
+
+      // Troféu de plástico por terminar o dia sem advertências!
+      if (state.citationsToday === 0 && state.processedCount >= 3) {
+        awardTrinket('trophy');
+      }
+
+      // Salva estatísticas de hoje para o Jornal da Manhã de amanhã!
+      state.prevStats = {
+        killsYesterday: state.killsToday,
+        bribesYesterday: state.bribesToday,
+        rebelsHelpedYesterday: state.rebelsHelpedToday,
+        citationsYesterday: state.citationsToday,
+        processedYesterday: state.processedCount
+      };
+
+      els.enddayTitle.textContent = `FIM DO DIA ${state.day} (SEM ${state.dayConfig.week})`;
+      els.enddaySubtitle.textContent = `FECHAMENTO DE CAIXA — ${window.GameData.formatDate(state.dayConfig.date)}`;
+      els.ledgerPrev.textContent = `R$ ${prevMoney}`;
+      els.ledgerCorrectCount.textContent = state.correctCount;
+      els.ledgerSalary.textContent = `+ R$ ${salary}`;
+      els.ledgerBonus.textContent = `+ R$ ${bonus}`;
+      els.ledgerFineCount.textContent = state.citationsToday + (quotaMissed ? ' + META' : '');
+      els.ledgerFines.textContent = `- R$ ${fines}`;
+      els.ledgerDamageRow.classList.toggle('hidden', damage === 0);
+      els.ledgerDamage.textContent = `- R$ ${damage}`;
+      els.ledgerRent.textContent = `- R$ ${rent}`;
+      els.ledgerFood.textContent = `- R$ ${food}`;
+      els.ledgerTotal.textContent = `R$ ${finalMoney}`;
+
+      if (finalMoney < 0 && !selectableBills) {
+        triggerEnding('bankrupt');
+        return;
+      }
+
+      // Jogo 100% infinito! Sem tela de fim obrigatório no Dia 5 — apenas marcos e bônus contínuos!
+      let statusHtml = '<strong>TURNO ENCERRADO:</strong> Contas pagas. Compre equipamentos ao lado antes do próximo expediente!';
+      if (quotaMissed > 0) {
+        statusHtml = `<strong>⚠ META NÃO BATIDA (-R$ 30):</strong> Você atendeu ${state.processedCount}/${state.dayConfig.minQuota} cidadãos. A inflação segue subindo!`;
+      } else if (state.day === 5) {
+        statusHtml = '<strong>🏅 SEMANA 1 CONCLUÍDA!</strong> Parabéns — agora a Semana 2 começa com Digitais, Telefone, Régua de Altura e Paciência da Fila!';
+      } else if (state.day % 5 === 0) {
+        statusHtml = `<strong>🔥 SEMANA ${state.dayConfig.week} CONCLUÍDA!</strong> Prepare-se: a Semana ${state.dayConfig.week + 1} traz NOVAS regras, inflação maior e fila ainda maior!`;
+      }
+
+      els.enddayStatusMsg.innerHTML = statusHtml;
+      els.btnNextDay.textContent = `INICIAR DIA ${state.day + 1}`;
+      els.btnNextDay.classList.remove('hidden');
+      els.btnRestartFromEnd.classList.add('hidden');
+      state.day++;
+      rollDailyFamilyCrises();
+      saveProgress();
+
+      renderFamilyPanel();
+      renderShop();
+      updateHUD();
+      showScreen(els.screenEndday);
+    }, 550);
+  }
+
+  function resetCareer() {
+    state.day = 1;
+    state.money = 50;
+    state.health = 100;
+    state.sanity = 100;
+    state.ammo = 3;
+    state.boughtUpgrades = [];
+    state.trinkets = [];
+    state.family = window.GameData.generateRandomFamily();
+    state.familyCrisesToday = [];
+    state.rebelRep = 0;
+    state.totalBribesAccepted = 0;
+    state.totalKills = 0;
+    state.revolutionTriggered = false;
+    state.prevStats = {
+      killsYesterday: 0,
+      bribesYesterday: 0,
+      rebelsHelpedYesterday: 0,
+      citationsYesterday: 0,
+      processedYesterday: 0
+    };
+    clearSave();
+  }
+
+  // --- MODAL DE CONFIGURAÇÃO DE IA & INTERROGATÓRIO LIVRE ---
+  let aiReturnScreen = null;
+
+  function openAiConfigModal() {
+    aiReturnScreen = document.querySelector('.modal-screen.active');
+    const cfg = window.AIEngine.getConfig();
+    els.aiEnabledToggle.checked = Boolean(cfg.enabled);
+    els.aiEndpoint.value = cfg.endpoint || '';
+    els.aiModel.value = cfg.model || '';
+    els.aiTone.value = cfg.tone || 'dark_spicy';
+    els.aiApikey.value = cfg.apiKey || '';
+    els.aiTestStatus.className = 'ai-test-status';
+    els.aiTestStatus.innerHTML = 'Dica: para Ollama local no navegador, inicie com <code>OLLAMA_ORIGINS=*</code>.';
+    showScreen(els.screenAiConfig);
+  }
+
+  function applyAiFormToEngine() {
+    const endpoint = els.aiEndpoint.value.trim();
+    const isProxy = endpoint === '/api/ai';
+    const isGemini = endpoint.includes('generativelanguage.googleapis.com');
+    window.AIEngine.saveConfig({
+      enabled: els.aiEnabledToggle.checked,
+      provider: isProxy ? 'hiwaifu_proxy' : (isGemini ? 'gemini' : 'openai_compat'),
+      endpoint,
+      model: els.aiModel.value.trim(),
+      tone: els.aiTone.value,
+      apiKey: els.aiApikey.value.trim()
+    });
+    updateGadgetButtons();
+  }
+
+  async function handleCitizenChatSubmit(e) {
+    e.preventDefault();
+    const citizen = state.currentCitizen;
+    if (!citizen || state.dayEnded) return;
+    const question = els.citizenChatInput.value.trim();
+    if (!question) return;
+
+    els.citizenChatInput.value = '';
+    els.citizenChatInput.disabled = true;
+    els.btnChatSend.disabled = true;
+    window.RetroAudio.playClick();
+
+    showDialogue('CIDADÃO', '...', citizen.voicePitch);
+    const reply = await window.AIEngine.chatWithCitizen(citizen, question);
+
+    if (state.currentCitizen === citizen && !state.dayEnded) {
+      const polyOptions = { menacing: citizen.isExtortionist };
+      if (hasUpgrade('polygraph')) {
+        const isLying = !citizen.isValid;
+        window.RetroAudio.playPolygraph(isLying);
+        polyOptions.polygraph = isLying ? 'lie' : 'truth';
+      }
+      const tag = window.AIEngine.isReady() ? 'CIDADÃO (🤖 IA)' : 'CIDADÃO';
+      showDialogue(tag, reply, citizen.voicePitch, polyOptions);
+      els.citizenChatInput.disabled = false;
+      els.btnChatSend.disabled = false;
+      els.citizenChatInput.focus();
+    }
+  }
+
+  // --- EVENT LISTENERS ---
+  function initEvents() {
+    els.btnNewGame.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      resetCareer();
+      openMorningFlow();
+    });
+
+    els.btnContinueGame.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      const saved = loadSave();
+      if (saved) {
+        state.day = saved.day;
+        state.money = saved.money;
+        state.health = saved.health ?? 100;
+        state.sanity = saved.sanity ?? 100;
+        state.ammo = saved.ammo ?? 3;
+        state.boughtUpgrades = Array.isArray(saved.boughtUpgrades) ? saved.boughtUpgrades : [];
+        state.trinkets = Array.isArray(saved.trinkets) ? saved.trinkets : [];
+        state.family = Array.isArray(saved.family) && saved.family.length ? saved.family : window.GameData.generateRandomFamily();
+        state.rebelRep = saved.rebelRep ?? 0;
+        state.totalBribesAccepted = saved.totalBribesAccepted ?? 0;
+        state.totalKills = saved.totalKills ?? 0;
+        if (saved.prevStats) state.prevStats = saved.prevStats;
+      }
+      openMorningFlow();
+    });
+
+    els.btnNewsContinue.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      openBriefing();
+    });
+
+    els.btnStartDay.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      startDay();
+    });
+
+    els.btnCallNext.addEventListener('click', callNextCitizen);
+    els.btnInspect.addEventListener('click', () => setInspectMode(!state.inspectMode));
+    els.btnInterrogate.addEventListener('click', interrogateCitizen);
+    els.btnAskDoc.addEventListener('click', askMissingDoc);
+    els.btnReturnDocs.addEventListener('click', returnDocuments);
+
+    els.btnToggleDrawer.addEventListener('click', toggleGunDrawer);
+    els.btnEquipGun.addEventListener('click', () => setGunArmed(!state.gunArmed));
+    els.boothWindow.addEventListener('click', () => {
+      if (state.gunArmed) fireGunAtBooth();
+    });
+
+    // Lanterna no mouse durante evento de APAGÃO
+    els.deskPanel.addEventListener('mousemove', (e) => {
+      if (els.blackoutOverlay.classList.contains('hidden')) return;
+      const rect = els.deskPanel.getBoundingClientRect();
+      els.blackoutOverlay.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      els.blackoutOverlay.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    });
+
+    els.btnMusic.addEventListener('click', () => {
+      const on = window.RetroAudio.toggleMusic();
+      els.btnMusic.textContent = on ? 'MÚS: ON' : 'MÚS: OFF';
+    });
+
+    els.btnAudio.addEventListener('click', () => {
+      const on = window.RetroAudio.toggle();
+      els.btnAudio.textContent = on ? 'SFX: ON' : 'SFX: OFF';
+      if (on) window.RetroAudio.playClick();
+    });
+
+    els.btnEndingContinue.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      openMorningFlow();
+    });
+
+    els.btnEndingRestart.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      resetCareer();
+      openMorningFlow();
+    });
+
+    // Configuração de IA e Chat livre
+    if (els.btnTitleAi) els.btnTitleAi.addEventListener('click', () => { window.RetroAudio.playClick(); openAiConfigModal(); });
+    if (els.btnAiConfig) els.btnAiConfig.addEventListener('click', () => { window.RetroAudio.playClick(); openAiConfigModal(); });
+    if (els.btnAiClose) els.btnAiClose.addEventListener('click', () => { window.RetroAudio.playClick(); showScreen(aiReturnScreen); });
+    if (els.btnAiSave) els.btnAiSave.addEventListener('click', () => {
+      window.RetroAudio.playMatchOk();
+      applyAiFormToEngine();
+      showScreen(aiReturnScreen);
+    });
+    if (els.btnAiTest) els.btnAiTest.addEventListener('click', async () => {
+      applyAiFormToEngine();
+      els.aiTestStatus.className = 'ai-test-status';
+      els.aiTestStatus.textContent = 'Testando conexão com o agente de IA...';
+      try {
+        const res = await window.AIEngine.testConnection();
+        els.aiTestStatus.className = 'ai-test-status ok';
+        els.aiTestStatus.textContent = `✓ CONECTADO (${res.ms}ms): "${res.reply}"`;
+      } catch (err) {
+        els.aiTestStatus.className = 'ai-test-status err';
+        els.aiTestStatus.textContent = `✕ FALHA: ${err.message}`;
+      }
+    });
+    document.querySelectorAll('.ai-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        const p = window.AIEngine.PRESETS[key];
+        if (!p) return;
+        window.RetroAudio.playClick();
+        els.aiEndpoint.value = p.endpoint;
+        els.aiModel.value = p.model;
+        window.AIEngine.saveConfig({ preset: key, provider: p.provider });
+      });
+    });
+    if (els.citizenChatForm) {
+      els.citizenChatForm.addEventListener('submit', handleCitizenChatSubmit);
+    }
+
+    els.btnGadgetLuggage.addEventListener('click', openLuggageInspector);
+    els.btnCloseLuggage.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      els.luggagePanel.classList.add('hidden');
+    });
+
+    els.btnGadgetXray.addEventListener('click', openXRayScanner);
+    els.btnCloseXray.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      els.xrayOverlay.classList.add('hidden');
+    });
+
+    els.btnGadgetUv.addEventListener('click', toggleUVLamp);
+    els.btnGadgetScale.addEventListener('click', useFloorScale);
+    els.btnGadgetFp.addEventListener('click', openFingerprintScanner);
+    els.btnCloseFp.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      els.fpPanel.classList.add('hidden');
+    });
+    if (els.btnGadgetPhone) els.btnGadgetPhone.addEventListener('click', callEmployerPhone);
+    if (els.btnClosePhone) els.btnClosePhone.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      els.phonePanel.classList.add('hidden');
+    });
+    if (els.btnGadgetThermo) els.btnGadgetThermo.addEventListener('click', useThermometer);
+    if (els.btnGadgetCivic) els.btnGadgetCivic.addEventListener('click', runCivicTest);
+    els.btnGadgetGuard.addEventListener('click', callGuard);
+
+    els.btnHelp.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      const helpList = document.getElementById('help-list');
+      if (helpList) {
+        const items = [
+          '<strong>PRÓXIMO!</strong> chama o cidadão ao guichê. Arraste os documentos pela mesa para comparar.',
+          '<strong>CONFERIR [Espaço]</strong> cruza dois campos suspeitos (ex.: Validade + Calendário HOJE, Nome no RG + Formulário).',
+          'Consulte o <strong>📘 MANUAL [M]</strong> para conferir as normas vigentes de hoje.',
+          'Abra os <strong>CARIMBOS [C]</strong>, carimbe <strong>DEFERIDO</strong> ou <strong>INDEFERIDO</strong> e clique em <strong>DEVOLVER</strong>.'
+        ];
+        if (state.day >= 2) items.push('<strong>🚨 GUARDA:</strong> Acione contra extorsionários violentos ou contrabando grave.');
+        if (hasUpgrade('gun_drawer')) items.push('<strong>🔫 GAVETA [G]:</strong> Se um criminoso puxar a arma, abra a gaveta, saque o revólver e clique nele antes do tempo acabar!');
+        if (hasUpgrade('uv')) items.push('<strong>🔦 LUZ UV [U]:</strong> Revela marcas d’água ocultas no RG e segredos em tinta invisível nos bilhetes.');
+        if (hasUpgrade('luggage')) items.push('<strong>💼 MALA:</strong> Quando aparecer o selo <em>COM MALA</em>, vasculhe a bagagem por contrabando.');
+        if (hasUpgrade('phone')) items.push('<strong>☎️ LIGAR:</strong> Ligue para o local de trabalho declarado para checar se o cidadão trabalha lá mesmo.');
+        helpList.innerHTML = items.map(t => `<li>${t}</li>`).join('');
+      }
+      showScreen(els.screenHelp);
+    });
+
+    els.btnCloseHelp.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      showScreen(null);
+    });
+
+    els.btnToggleManual.addEventListener('click', () => {
+      window.RetroAudio.playPaperPick();
+      els.manualBook.classList.toggle('hidden');
+      if (!els.manualBook.classList.contains('hidden')) renderManualContent();
+    });
+
+    els.btnCloseManual.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      els.manualBook.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.manual-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.RetroAudio.playPaperPick();
+        state.manualTab = btn.dataset.tab;
+        renderManualContent();
+      });
+    });
+
+    els.btnToggleStamps.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      els.stampTray.classList.toggle('open');
+    });
+
+    els.btnStampApprove.addEventListener('click', () => stampForm('approve'));
+    els.btnStampDeny.addEventListener('click', () => stampForm('deny'));
+
+    const recalcBills = () => {
+      const payFood = !els.chkPayFood || els.chkPayFood.checked;
+      const payHeat = !els.chkPayHeat || els.chkPayHeat.checked;
+      state.money = state.endDayBaseNet - (payFood ? state.pendingFoodCost : 0) - (payHeat ? state.pendingHeatCost : 0);
+      els.ledgerTotal.textContent = `R$ ${state.money}`;
+      updateHUD();
+      renderShop();
+    };
+    if (els.chkPayFood) els.chkPayFood.addEventListener('change', recalcBills);
+    if (els.chkPayHeat) els.chkPayHeat.addEventListener('change', recalcBills);
+
+    els.btnNextDay.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      if (state.money < 0) {
+        triggerEnding('bankrupt');
+        return;
+      }
+      // Crises familiares deixadas sem resposta contam como ignoradas!
+      state.familyCrisesToday.forEach(c => {
+        if (!c.resolved) {
+          c.resolved = true;
+          c.paid = false;
+          const m = state.family.find(x => x.id === c.memberId);
+          if (m && !m.lost) {
+            m.comfort = Math.max(0, m.comfort - 25);
+            if (m.comfort <= 0) m.lost = true;
+          }
+        }
+      });
+      if (els.chkPayFood && !els.chkPayFood.classList.contains('hidden') && !els.chkPayFood.checked) {
+        state.health = Math.max(5, state.health - 15);
+        state.family.forEach(m => { if (!m.lost) m.comfort = Math.max(0, m.comfort - 15); });
+      }
+      if (els.chkPayHeat && els.ledgerHeatRow && !els.ledgerHeatRow.classList.contains('hidden') && !els.chkPayHeat.checked) {
+        state.sanity = Math.max(5, state.sanity - 15);
+        state.family.forEach(m => { if (!m.lost) m.comfort = Math.max(0, m.comfort - 15); });
+      }
+      saveProgress();
+      openMorningFlow();
+    });
+
+    els.btnRestartFromEnd.addEventListener('click', () => {
+      window.RetroAudio.playClick();
+      resetCareer();
+      openMorningFlow();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const anyModalOpen = document.querySelector('.modal-screen.active');
+      if (anyModalOpen) return;
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setInspectMode(!state.inspectMode);
+      } else if (e.key === 'm' || e.key === 'M') {
+        els.btnToggleManual.click();
+      } else if (e.key === 'c' || e.key === 'C') {
+        els.btnToggleStamps.click();
+      } else if (e.key === 'u' || e.key === 'U') {
+        toggleUVLamp();
+      } else if (e.key === 'g' || e.key === 'G') {
+        toggleGunDrawer();
+      } else if (hasUpgrade('turbo_stamp') && e.key === '1') {
+        stampForm('approve');
+      } else if (hasUpgrade('turbo_stamp') && e.key === '2') {
+        stampForm('deny');
+      }
+    });
+
+    bindInspectables(document);
+  }
+
+  function init() {
+    initEvents();
+    if (window.AIEngine && window.AIEngine.probeLocalProxy) {
+      window.AIEngine.probeLocalProxy(() => updateGadgetButtons());
+    }
+    const params = new URLSearchParams(window.location.search);
+    const paramDay = parseInt(params.get('day'), 10);
+    if (!isNaN(paramDay) && paramDay >= 1) {
+      state.day = paramDay;
+      const paramMoney = parseInt(params.get('money'), 10);
+      if (!isNaN(paramMoney)) state.money = paramMoney;
+      openMorningFlow();
+      updateHUD();
+      return;
+    }
+
+    const saved = loadSave();
+    if (saved && saved.day > 1) {
+      els.savedDayNum.textContent = saved.day;
+      els.btnContinueGame.classList.remove('hidden');
+    }
+    updateHUD();
+  }
+
+  init();
+})();

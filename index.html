@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLEASE, REGISTER! — Posto de Registro nº 04</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
+</head>
+<body>
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- TELA INICIAL -->
+  <div id="screen-title" class="modal-screen active">
+    <div class="title-card">
+      <div class="emblem">
+        <div class="emblem-star">★</div>
+        <div class="emblem-sub">REPÚBLICA DE BUROCRÁTIA</div>
+      </div>
+      <h1 class="game-title">PLEASE,<br />REGISTER!</h1>
+      <p class="game-subtitle">DEPARTAMENTO CENTRAL DE REGISTRO CIVIL — GUICHÊ 04</p>
+      <div class="title-briefing">
+        <p>Você foi convocado como <strong>Oficial de Registro</strong> no Guichê 04.</p>
+        <p>Comece conferindo os documentos básicos e carimbando <strong>DEFERIDO</strong> ou <strong>INDEFERIDO</strong>. Novos procedimentos e ferramentas serão liberados conforme você sobreviver.</p>
+      </div>
+      <div class="title-actions">
+        <button id="btn-new-game" class="pixel-btn primary">INICIAR EXPEDIENTE</button>
+        <button id="btn-continue-game" class="pixel-btn hidden">CONTINUAR (DIA <span id="saved-day-num">1</span>)</button>
+        <button id="btn-title-ai" class="pixel-btn">🤖 CONFIGURAR IA</button>
+      </div>
+      <div class="title-footer">
+        GLÓRIA AO REGISTRO! · [ESPAÇO] CONFERIR · [M] MANUAL · [C] CARIMBOS
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA DO JORNAL DA MANHÃ ("O DIÁRIO DO CARIMBO") -->
+  <div id="screen-newspaper" class="modal-screen">
+    <div class="newspaper-card">
+      <div class="news-masthead">
+        <div class="news-meta">
+          <span id="news-edition">EDIÇÃO Nº 1402</span>
+          <span id="news-date">23/12/1984</span>
+        </div>
+        <h2 class="news-title">O DIÁRIO DO CARIMBO</h2>
+        <div class="news-motto">"A VERDADE OFICIAL — APROVADA PELO MINISTÉRIO DA BUROCRACIA"</div>
+      </div>
+      <div class="news-body">
+        <h3 id="news-headline" class="news-headline"></h3>
+        <p id="news-subhead" class="news-subhead"></p>
+        <div class="news-politics-box">
+          <div class="news-politics-label">🏛️ DECISÃO ESTÚPIDA DO GOVERNO HOJE</div>
+          <div id="news-politics-text"></div>
+        </div>
+        <div id="news-event-box" class="news-event-box"></div>
+      </div>
+      <div class="briefing-actions">
+        <button id="btn-news-continue" class="pixel-btn primary">IR PARA O BOLETIM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA DE BRIEFING DO DIA -->
+  <div id="screen-briefing" class="modal-screen">
+    <div class="briefing-card">
+      <div class="briefing-header">
+        <span class="briefing-stamp">BOLETIM OFICIAL</span>
+        <h2 id="briefing-day-title">DIA 1 — 22/12/1984</h2>
+      </div>
+      <div class="briefing-body">
+        <p id="briefing-intro" class="briefing-intro"></p>
+        <h3>NORMAS EM VIGOR HOJE:</h3>
+        <ul id="briefing-rules-list" class="briefing-rules"></ul>
+        <div id="briefing-note" class="briefing-note"></div>
+      </div>
+      <div class="briefing-actions">
+        <button id="btn-start-day" class="pixel-btn primary">ABRIR GUICHÊ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA PRINCIPAL DO JOGO -->
+  <div id="game-container" class="game-container">
+    <!-- BARRA SUPERIOR -->
+    <header class="top-bar">
+      <div class="top-group">
+        <span class="badge-label">SEM</span>
+        <span id="hud-week" class="badge-value">1</span>
+        <span class="divider">|</span>
+        <span class="badge-label">DIA</span>
+        <span id="hud-day" class="badge-value">1</span>
+        <span class="divider">|</span>
+        <span id="hud-date" class="badge-value">22/12/1984</span>
+        <span class="divider">|</span>
+        <span class="badge-label">HORA</span>
+        <span id="hud-clock" class="badge-value clock">08:00</span>
+      </div>
+      <div class="top-group">
+        <span class="badge-label">ATEND</span>
+        <span id="hud-processed" class="badge-value">0</span>
+        <span id="hud-quota-badge" class="badge-label hidden">/<span id="hud-quota-num">0</span></span>
+        <span class="divider">|</span>
+        <span class="badge-label">ADV</span>
+        <span id="hud-citations" class="badge-value warn">0</span>
+        <span class="divider">|</span>
+        <span class="badge-value health" title="Saúde do Oficial">❤️ <span id="hud-health">100</span>%</span>
+        <span class="badge-value sanity" title="Sanidade Mental">🧠 <span id="hud-sanity">100</span>%</span>
+        <span class="divider">|</span>
+        <span id="hud-money" class="badge-value money">R$ 50</span>
+        <span id="hud-event-badge" class="event-badge hidden"></span>
+      </div>
+      <div class="top-group">
+        <button id="btn-ai-config" class="pixel-btn small" title="Configurar Agente de IA">🤖 IA: OFF</button>
+        <button id="btn-music" class="pixel-btn small" title="Ligar/Desligar Trilha Sonora">MÚS: ON</button>
+        <button id="btn-audio" class="pixel-btn small" title="Ligar/Desligar Efeitos">SFX: ON</button>
+        <button id="btn-help" class="pixel-btn small" title="Como jogar">?</button>
+      </div>
+    </header>
+
+    <!-- ÁREA PRINCIPAL DIVIDIDA -->
+    <main class="workspace">
+      <!-- PAINEL ESQUERDO: GUICHÊ -->
+      <section class="booth-panel">
+        <!-- FILA DE ESPERA -->
+        <div class="queue-strip">
+          <div class="queue-label">FILA:<br /><span id="hud-queue-count" class="queue-count">0</span></div>
+          <div id="queue-silhouettes" class="queue-silhouettes"></div>
+          <button id="btn-call-next" class="pixel-btn accent call-btn">PRÓXIMO!</button>
+        </div>
+
+        <!-- JANELA DO ATENDIMENTO -->
+        <div class="booth-window" id="booth-window">
+          <div class="booth-backdrop">
+            <div class="booth-wall-sign">GUICHÊ 04<br /><span>CHORAR DÁ MULTA</span></div>
+            <div id="booth-armor-badge" class="booth-armor-badge hidden">🛡️ BLINDADO</div>
+            <div id="booth-luggage-badge" class="booth-luggage-badge hidden">💼 COM MALA</div>
+            <!-- RÉGUA DE ALTURA NA PAREDE (DIA 8+ OU LOJA) -->
+            <div id="height-ruler-overlay" class="height-ruler-overlay hidden inspectable" data-inspect-type="wall_height" data-inspect-label="Régua de Altura na Parede">
+              <div class="ruler-mark" style="top:18%">1,95m</div>
+              <div class="ruler-mark" style="top:36%">1,80m</div>
+              <div class="ruler-mark" style="top:54%">1,65m</div>
+              <div class="ruler-mark" style="top:72%">1,50m</div>
+              <div id="ruler-live-badge" class="ruler-live-badge">📐 --m</div>
+            </div>
+            <!-- BARRA DE PACIÊNCIA DO CIDADÃO (SEMANA 2+) -->
+            <div id="patience-track" class="patience-track hidden" title="Paciência do cidadão">
+              <div id="patience-bar" class="patience-bar"></div>
+            </div>
+            <div class="booth-bars" aria-hidden="true"></div>
+          </div>
+
+          <!-- RETRATO DO CIDADÃO (80x80 PIXEL ART) -->
+          <div id="citizen-stage" class="citizen-stage">
+            <canvas id="citizen-canvas" width="80" height="80" class="pixel-canvas inspectable" data-inspect-type="face" data-inspect-label="Rosto no Guichê"></canvas>
+          </div>
+
+          <!-- OVERLAY DE RAIO-X CORPORAL -->
+          <div id="xray-overlay" class="xray-overlay hidden">
+            <canvas id="xray-canvas" width="64" height="64" class="pixel-canvas"></canvas>
+            <div class="xray-scanline"></div>
+            <div id="xray-readout" class="xray-readout">ESCANEANDO...</div>
+            <button id="btn-close-xray" class="pixel-btn small xray-close">FECHAR RAIO-X</button>
+          </div>
+
+          <!-- VIDRO TRINCADO (SE EXTORSIONÁRIO ATACAR) -->
+          <svg id="glass-crack-overlay" class="glass-crack-overlay hidden" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M100 58 L62 18 M100 58 L145 14 M100 58 L30 62 M100 58 L175 74 M100 58 L78 112 M100 58 L128 108 M78 36 L44 38 M132 34 L168 42" stroke="rgba(235,245,240,0.65)" stroke-width="2" fill="none" />
+            <circle cx="100" cy="58" r="5" fill="rgba(255,255,255,0.45)" />
+          </svg>
+
+          <!-- OVERLAY DE DUELO ARMADO -->
+          <div id="duel-overlay" class="duel-overlay hidden">
+            <div class="duel-banner">⚠ CRIMINOSO SACOU A ARMA! ABRA A GAVETA [G] E ATIRE NELE!</div>
+            <div class="duel-timer-track">
+              <div id="duel-timer-bar" class="duel-timer-bar"></div>
+            </div>
+            <div class="enemy-gun-icon">🔫</div>
+          </div>
+
+          <!-- FLASH DE TIRO -->
+          <div id="muzzle-flash" class="muzzle-flash hidden" aria-hidden="true"></div>
+
+          <!-- PERSIANA METÁLICA -->
+          <div id="booth-shutter" class="booth-shutter closed">
+            <span>GUICHÊ FECHADO</span>
+          </div>
+
+          <!-- BALÃO DE DIÁLOGO -->
+          <div id="dialogue-box" class="dialogue-box hidden">
+            <div class="dialogue-top-row">
+              <div id="dialogue-speaker" class="dialogue-speaker">CIDADÃO</div>
+              <div id="polygraph-badge" class="polygraph-badge hidden"></div>
+            </div>
+            <div id="dialogue-text" class="dialogue-text"></div>
+          </div>
+        </div>
+
+        <!-- BARRA DE EQUIPAMENTOS DO GUICHÊ -->
+        <div id="gadgets-bar" class="gadgets-bar">
+          <button id="btn-gadget-luggage" class="gadget-btn" disabled title="Inspecionar Mala do Cidadão">💼 MALA</button>
+          <button id="btn-gadget-xray" class="gadget-btn" disabled title="Scanner Raio-X Corporal">☢️ RAIO-X</button>
+          <button id="btn-gadget-uv" class="gadget-btn" disabled title="Lâmpada UV [U]">🔦 UV</button>
+          <button id="btn-gadget-scale" class="gadget-btn" disabled title="Balança de Piso">⚖️ PESAR</button>
+          <button id="btn-gadget-fp" class="gadget-btn" disabled title="Leitor de Digitais">🧬 DIGITAL</button>
+          <button id="btn-gadget-phone" class="gadget-btn" disabled title="Ligar para o Empregador">☎️ LIGAR</button>
+          <button id="btn-gadget-thermo" class="gadget-btn" disabled title="Medir Temperatura Corporal">🌡️ FEBRE</button>
+          <button id="btn-gadget-civic" class="gadget-btn" disabled title="Teste Cívico Anti-Espião">🕵️ CÍVICO</button>
+          <button id="btn-gadget-guard" class="gadget-btn guard" disabled title="Chamar a Guarda contra Extorsão / Contrabando">🚨 GUARDA</button>
+        </div>
+
+        <!-- CONTROLES PRINCIPAIS DO GUICHÊ -->
+        <div class="booth-controls">
+          <button id="btn-inspect" class="pixel-btn inspect-btn" title="Atalho: Espaço">
+            🔍 CONFERIR
+          </button>
+          <button id="btn-interrogate" class="pixel-btn warn-btn hidden">
+            INTERROGAR
+          </button>
+          <button id="btn-ask-doc" class="pixel-btn accent hidden" title="Cobrar documento faltando">
+            COBRAR DOC
+          </button>
+          <button id="btn-return-docs" class="pixel-btn return-btn" disabled>
+            DEVOLVER
+          </button>
+        </div>
+
+        <!-- INTERROGATÓRIO LIVRE (CHAT DIRETO COM O CIDADÃO) -->
+        <form id="citizen-chat-form" class="citizen-chat-form">
+          <input id="citizen-chat-input" type="text" class="citizen-chat-input" placeholder="Pergunte ao cidadão (Enter)..." autocomplete="off" disabled />
+          <button id="btn-chat-send" type="submit" class="pixel-btn small" disabled>FALAR</button>
+        </form>
+
+        <!-- STATUS DE CONFERÊNCIA -->
+        <div id="inspect-status" class="inspect-status">
+          Clique em <strong>PRÓXIMO!</strong> para chamar o primeiro cidadão.
+        </div>
+
+        <!-- IMPRESSORA DE ADVERTÊNCIAS -->
+        <div class="citation-slot">
+          <div class="citation-slot-label">IMPRESSORA DE PROTOCOLO</div>
+          <div id="citation-printer" class="citation-printer"></div>
+        </div>
+      </section>
+
+      <!-- PAINEL DIREITO: MESA DE TRABALHO -->
+      <section id="desk-panel" class="desk-panel">
+        <!-- FILTRO DE LUZ UV SOBRE A MESA -->
+        <div id="uv-lamp-overlay" class="uv-lamp-overlay hidden" aria-hidden="true"></div>
+
+        <!-- OVERLAY DE APAGÃO (LANTERNA SEGUE O MOUSE) -->
+        <div id="blackout-overlay" class="blackout-overlay hidden" aria-hidden="true"></div>
+
+        <!-- SVG OVERLAY PARA LINHA DE DIVERGÊNCIA -->
+        <svg id="inspect-overlay" class="inspect-overlay" aria-hidden="true">
+          <line id="inspect-line" x1="0" y1="0" x2="0" y2="0" class="hidden" />
+        </svg>
+
+        <!-- ZONA DE DEVOLUÇÃO NO CANTO ESQUERDO DA MESA -->
+        <div id="dropzone-return" class="dropzone-return">
+          <span>SOLTE O FORMULÁRIO CARIMBADO AQUI PARA DEVOLVER</span>
+        </div>
+
+        <!-- REFERÊNCIA FIXA DE DATA NO TOPO DA MESA -->
+        <div class="desk-calendar inspectable" id="desk-calendar" data-inspect-type="today_date" data-inspect-label="Data de Hoje">
+          <div class="cal-header">HOJE</div>
+          <div id="cal-day-num" class="cal-day">22/12</div>
+          <div id="cal-year-num" class="cal-year">1984</div>
+        </div>
+
+        <!-- VISOR DA BALANÇA (APARECE AO PESAR) -->
+        <div id="scale-readout" class="scale-readout hidden inspectable" data-inspect-type="scale_weight" data-inspect-label="Peso na Balança">
+          <div class="scale-header">⚖️ BALANÇA</div>
+          <div id="scale-kg-value" class="scale-kg">-- kg</div>
+        </div>
+
+        <!-- MANUAL DE NORMAS -->
+        <button id="btn-toggle-manual" class="desk-manual-tab" title="Abrir/Fechar Manual de Normas [M]">
+          📘 MANUAL [M]
+        </button>
+
+        <!-- BANNER DE BOLETIM DE EMERGÊNCIA AO VIVO (SEMANA 8+) -->
+        <div id="radio-alert-banner" class="radio-alert-banner hidden"></div>
+
+        <!-- CAMADA DE BUGIGANGAS / TROFÉUS COLECIONÁVEIS NA MESA -->
+        <div id="desk-trinkets" class="desk-trinkets"></div>
+
+        <!-- CAMADA DE DOCUMENTOS ARRASTÁVEIS -->
+        <div id="desk-documents" class="desk-documents"></div>
+
+        <!-- MODAL DE INSPEÇÃO DE MALA -->
+        <div id="luggage-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span>💼 INSPEÇÃO DE BAGAGEM</span>
+            <button id="btn-close-luggage" class="manual-close">✕</button>
+          </div>
+          <div class="tool-panel-sub">Clique em qualquer objeto suspeito ou proibido para registrar infração:</div>
+          <div id="luggage-grid" class="luggage-grid"></div>
+        </div>
+
+        <!-- MODAL DE TELEFONE (VERIFICAÇÃO DE EMPREGO) -->
+        <div id="phone-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span>☎️ TELEFONE DO GUICHÊ — VERIFICAÇÃO</span>
+            <button id="btn-close-phone" class="manual-close">✕</button>
+          </div>
+          <div class="phone-body">
+            <div id="phone-target" class="phone-target">Discando...</div>
+            <div id="phone-transcript" class="phone-transcript">...</div>
+            <div id="phone-verdict" class="fp-verdict"></div>
+          </div>
+        </div>
+
+        <!-- MODAL DE COMPARAÇÃO DE DIGITAIS -->
+        <div id="fp-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span>🧬 LEITOR BIOMÉTRICO DE DIGITAIS</span>
+            <button id="btn-close-fp" class="manual-close">✕</button>
+          </div>
+          <div class="fp-compare">
+            <div class="fp-box">
+              <div class="fp-label">DIGITAL NO RG</div>
+              <canvas id="fp-rg-canvas" width="32" height="32" class="pixel-canvas fp-canvas"></canvas>
+            </div>
+            <div class="fp-box">
+              <div class="fp-label">COLETA AO VIVO</div>
+              <canvas id="fp-live-canvas" width="32" height="32" class="pixel-canvas fp-canvas"></canvas>
+            </div>
+          </div>
+          <div id="fp-verdict" class="fp-verdict"></div>
+        </div>
+
+        <!-- LIVRETO DO MANUAL DE NORMAS -->
+        <div id="manual-book" class="manual-book hidden">
+          <div class="manual-header">
+            <span>MANUAL OFICIAL — DIA <span id="manual-day-num">1</span></span>
+            <button id="btn-close-manual" class="manual-close">✕</button>
+          </div>
+          <div class="manual-tabs">
+            <button class="manual-tab active" data-tab="rules">NORMAS</button>
+            <button class="manual-tab" data-tab="cities">CIDADES</button>
+            <button class="manual-tab" data-tab="seals">SELOS</button>
+            <button class="manual-tab" data-tab="wanted">RESTRITOS</button>
+          </div>
+          <div id="manual-content" class="manual-content"></div>
+        </div>
+
+        <!-- GAVETA DO REVÓLVER (CANTO INFERIOR ESQUERDO DA MESA) -->
+        <div id="gun-drawer" class="gun-drawer">
+          <button id="btn-toggle-drawer" class="gun-drawer-handle" title="Abrir/Fechar Gaveta do Revólver [G]">
+            🔒 GAVETA [G]
+          </button>
+          <div class="gun-drawer-body">
+            <div class="gun-info-row">
+              <span>REVÓLVER .38</span>
+              <span id="gun-ammo-count" class="gun-ammo">BALAS: 3</span>
+            </div>
+            <button id="btn-equip-gun" class="gun-equip-btn">
+              🔫 SACAR ARMA
+            </button>
+            <div class="gun-hint">Clique no cidadão no guichê para atirar!</div>
+          </div>
+        </div>
+
+        <!-- BARRA DE CARIMBOS DESLIZANTE -->
+        <div id="stamp-tray" class="stamp-tray">
+          <button id="btn-toggle-stamps" class="stamp-tray-handle" title="Abrir/Fechar Carimbos [C]">
+            <span>CARIMBOS</span>
+          </button>
+          <div class="stamp-tray-body">
+            <button id="btn-stamp-approve" class="stamp-tool approve" title="Carimbar DEFERIDO no Formulário">
+              <div class="stamp-handle-top"></div>
+              <div class="stamp-pad">DEFERIDO</div>
+            </button>
+            <button id="btn-stamp-deny" class="stamp-tool deny" title="Carimbar INDEFERIDO no Formulário">
+              <div class="stamp-handle-top"></div>
+              <div class="stamp-pad">INDEFERIDO</div>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- TELA DE BALANÇO DO DIA + LOJA DE EQUIPAMENTOS -->
+  <div id="screen-endday" class="modal-screen">
+    <div class="endday-layout">
+      <div class="ledger-card">
+        <div class="ledger-header">
+          <h2 id="endday-title">FIM DO DIA 1</h2>
+          <div id="endday-subtitle" class="ledger-subtitle">FECHAMENTO DE CAIXA — GUICHÊ 04</div>
+        </div>
+        <div class="ledger-table">
+          <div class="ledger-row">
+            <span>Saldo anterior</span>
+            <span id="ledger-prev">R$ 50</span>
+          </div>
+          <div class="ledger-row positive">
+            <span>Cadastros corretos (<span id="ledger-correct-count">0</span> × R$ 10)</span>
+            <span id="ledger-salary">+ R$ 0</span>
+          </div>
+          <div class="ledger-row positive" id="ledger-bonus-row">
+            <span>Prêmios da Guarda / Extras</span>
+            <span id="ledger-bonus">+ R$ 0</span>
+          </div>
+          <div class="ledger-row negative">
+            <span>Multas por advertências (<span id="ledger-fine-count">0</span>)</span>
+            <span id="ledger-fines">- R$ 0</span>
+          </div>
+          <div class="ledger-row negative hidden" id="ledger-damage-row">
+            <span>Conserto / Emboscada (Extorsão)</span>
+            <span id="ledger-damage">- R$ 0</span>
+          </div>
+          <div class="ledger-divider"></div>
+          <div class="ledger-row negative">
+            <span>Aluguel do apartamento</span>
+            <span id="ledger-rent">- R$ 20</span>
+          </div>
+          <div class="ledger-row negative">
+            <label class="ledger-check-label">
+              <input type="checkbox" id="chk-pay-food" class="ledger-chk hidden" checked />
+              <span>Alimentação &amp; Energia</span>
+            </label>
+            <span id="ledger-food">- R$ 15</span>
+          </div>
+          <div class="ledger-row negative hidden" id="ledger-heat-row">
+            <label class="ledger-check-label">
+              <input type="checkbox" id="chk-pay-heat" class="ledger-chk" checked />
+              <span>Aquecimento &amp; Remédios</span>
+            </label>
+            <span id="ledger-heat">- R$ 15</span>
+          </div>
+          <div class="ledger-divider double"></div>
+          <div class="ledger-row total">
+            <span>SALDO DISPONÍVEL</span>
+            <span id="ledger-total">R$ 0</span>
+          </div>
+        </div>
+        <div id="endday-status-msg" class="endday-status-msg"></div>
+        <div class="ledger-actions">
+          <button id="btn-next-day" class="pixel-btn primary">PRÓXIMO DIA</button>
+          <button id="btn-restart-from-end" class="pixel-btn hidden">RECOMEÇAR CARREIRA</button>
+        </div>
+      </div>
+
+      <!-- FAMÍLIA & APARTAMENTO (MORADORES ALEATÓRIOS + IMPREVISTOS) -->
+      <div id="family-card" class="family-card">
+        <div class="ledger-header">
+          <h2>🏠 FAMÍLIA &amp; APARTAMENTO</h2>
+          <div class="ledger-subtitle">GARANTA O CONFORTO DOS MORADORES</div>
+        </div>
+        <div id="family-members-list" class="family-members-list"></div>
+        <div class="shop-section-title" style="margin-top:10px;">IMPREVISTOS DE HOJE</div>
+        <div id="family-crises-list" class="family-crises-list"></div>
+      </div>
+
+      <!-- LOJA DO DEPARTAMENTO / MERCADO NEGRO -->
+      <div id="shop-card" class="shop-card">
+        <div class="ledger-header">
+          <h2>LOJA DE EQUIPAMENTOS</h2>
+          <div class="ledger-subtitle">MELHORE O GUICHÊ ANTES DO PRÓXIMO TURNO</div>
+        </div>
+        <div id="shop-items-list" class="shop-items-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA DE FINAIS MÚLTIPLOS / GAME OVER -->
+  <div id="screen-ending" class="modal-screen">
+    <div class="title-card ending-card">
+      <div id="ending-badge" class="briefing-stamp">FIM DE EXPEDIENTE</div>
+      <h2 id="ending-title" class="game-title" style="font-size:22px;">FINAL</h2>
+      <div id="ending-desc" class="title-briefing"></div>
+      <div id="ending-stats" class="ending-stats"></div>
+      <div class="title-actions">
+        <button id="btn-ending-continue" class="pixel-btn primary hidden">CONTINUAR MODO INFINITO</button>
+        <button id="btn-ending-restart" class="pixel-btn warn-btn">RECOMEÇAR CARREIRA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIGURAÇÃO DO AGENTE DE IA -->
+  <div id="screen-ai-config" class="modal-screen">
+    <div class="briefing-card ai-config-card">
+      <div class="briefing-header">
+        <span class="briefing-stamp">AGENTE DE IA — MODO HÍBRIDO</span>
+        <h2>🤖 CONFIGURAR IA GERADORA</h2>
+      </div>
+      <div class="ai-form">
+        <label class="ai-toggle-row">
+          <input type="checkbox" id="ai-enabled-toggle" />
+          <span><strong>ATIVAR AGENTE DE IA</strong> (gera diálogos, bilhetes, jornal e interrogatório ao vivo; cai no modo offline se falhar)</span>
+        </label>
+
+        <div class="ai-presets">
+          <button type="button" class="pixel-btn small primary ai-preset-btn" data-preset="hiwaifu">⚡ GROQ / HIWAIFU</button>
+          <button type="button" class="pixel-btn small ai-preset-btn" data-preset="gemini">GEMINI API</button>
+          <button type="button" class="pixel-btn small ai-preset-btn" data-preset="ollama">OLLAMA LOCAL</button>
+          <button type="button" class="pixel-btn small ai-preset-btn" data-preset="lmstudio">LM STUDIO</button>
+          <button type="button" class="pixel-btn small ai-preset-btn" data-preset="openrouter">OPENROUTER</button>
+          <button type="button" class="pixel-btn small ai-preset-btn" data-preset="openai">OPENAI</button>
+        </div>
+
+        <div class="ai-field">
+          <label for="ai-endpoint">Endpoint da API</label>
+          <input type="text" id="ai-endpoint" class="ai-input" />
+        </div>
+
+        <div class="ai-field-row">
+          <div class="ai-field">
+            <label for="ai-model">Modelo</label>
+            <input type="text" id="ai-model" class="ai-input" />
+          </div>
+          <div class="ai-field">
+            <label for="ai-tone">Tom do Humor</label>
+            <select id="ai-tone" class="ai-input">
+              <option value="dark_spicy">Humor Negro + Duplo Sentido</option>
+              <option value="extreme_satire">Sátira Extrema / Ácida</option>
+              <option value="bureaucratic">Burocrático Clássico</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ai-field">
+          <label for="ai-apikey">API Key (deixe vazio para Ollama / LM Studio local)</label>
+          <input type="password" id="ai-apikey" class="ai-input" placeholder="Cole sua chave aqui..." />
+        </div>
+
+        <div id="ai-test-status" class="ai-test-status">
+          Dica: para Ollama local no navegador, inicie com <code>OLLAMA_ORIGINS=*</code>.
+        </div>
+      </div>
+
+      <div class="briefing-actions" style="display:flex;justify-content:space-between;gap:8px;">
+        <button id="btn-ai-test" type="button" class="pixel-btn accent">TESTAR CONEXÃO</button>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-ai-close" type="button" class="pixel-btn">FECHAR</button>
+          <button id="btn-ai-save" type="button" class="pixel-btn primary">SALVAR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE AJUDA -->
+  <div id="screen-help" class="modal-screen">
+    <div class="briefing-card help-card">
+      <div class="briefing-header">
+        <span class="briefing-stamp">MANUAL DO OFICIAL</span>
+        <h2>COMO SOBREVIVER NO GUICHÊ 04</h2>
+      </div>
+      <div class="briefing-body">
+        <ol id="help-list" class="help-list">
+          <li><strong>PRÓXIMO!</strong> chama o cidadão ao guichê. Arraste os documentos pela mesa para comparar os dados.</li>
+          <li><strong>CONFERIR [Espaço]</strong> cruza dois campos suspeitos (ex.: Validade + Calendário HOJE, Nome no RG + Formulário).</li>
+          <li>Consulte o <strong>📘 MANUAL [M]</strong> para conferir as normas vigentes de hoje.</li>
+          <li>Abra os <strong>CARIMBOS [C]</strong>, carimbe <strong>DEFERIDO</strong> ou <strong>INDEFERIDO</strong> e devolva os documentos.</li>
+        </ol>
+      </div>
+      <div class="briefing-actions">
+        <button id="btn-close-help" class="pixel-btn primary">ENTENDIDO</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js?v=6"></script>
+  <script src="js/portrait.js?v=6"></script>
+  <script src="js/data.js?v=6"></script>
+  <script src="js/ai.js?v=6"></script>
+  <script src="js/generator.js?v=6"></script>
+  <script src="js/game.js?v=6"></script>
+</body>
+</html>

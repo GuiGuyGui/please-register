@@ -1,0 +1,1059 @@
+// Dados burocráticos, humor negro pesado, duplo sentido, armadilhas, distrações e semanas infinitas
+window.GameData = (() => {
+  const FIRST_NAMES_M = [
+    'Carlos', 'Marcos', 'Roberto', 'Antônio', 'Sérgio', 'Paulo',
+    'Jorge', 'Renato', 'Eduardo', 'Geraldo', 'Fábio', 'Nelson',
+    'Osvaldo', 'Mário', 'Cláudio', 'Valdir', 'Anselmo', 'Ezequiel',
+    'Jacinto', 'Amando', 'Oscar', 'Tomás', 'Ademar', 'Alcebíades',
+    'Altair', 'Arnaldo', 'Benedito', 'Bráulio', 'Cícero', 'Célio',
+    'Damião', 'Dário', 'Edmilson', 'Eliseu', 'Ernesto', 'Evaldo',
+    'Firmino', 'Flávio', 'Gerson', 'Gilmar', 'Heitor', 'Humberto',
+    'Inácio', 'Ismael', 'Jair', 'Juvenal', 'Laércio', 'Lázaro',
+    'Lindomar', 'Luciano', 'Maurício', 'Moacir', 'Nivaldo', 'Odair',
+    'Olavo', 'Otávio', 'Raimundo', 'Sebastião', 'Severino', 'Ubirajara'
+  ];
+
+  const FIRST_NAMES_F = [
+    'Helena', 'Sônia', 'Cláudia', 'Beatriz', 'Luciana', 'Fernanda',
+    'Márcia', 'Patrícia', 'Valéria', 'Tereza', 'Simone', 'Regina',
+    'Célia', 'Denise', 'Irene', 'Marlene', 'Odete', 'Zuleide',
+    'Paula', 'Cuca', 'Soraia', 'Adelaide', 'Alzira', 'Amélia',
+    'Aparecida', 'Arlete', 'Berenice', 'Carmem', 'Clarice', 'Cleide',
+    'Creuza', 'Dalva', 'Dirce', 'Dolores', 'Edite', 'Eliane',
+    'Elvira', 'Eunice', 'Fátima', 'Geni', 'Gilda', 'Glória',
+    'Hilda', 'Iolanda', 'Iracema', 'Ivone', 'Jandira', 'Jurema',
+    'Leila', 'Lourdes', 'Lúcia', 'Margarida', 'Neide', 'Neuza',
+    'Nilza', 'Norma', 'Ofélia', 'Roseli', 'Solange', 'Vanda'
+  ];
+
+  const FIRST_NAMES = [...FIRST_NAMES_M, ...FIRST_NAMES_F];
+
+  const LAST_NAMES = [
+    'Almeida', 'Borges', 'Cardoso', 'Duarte', 'Esteves', 'Ferreira',
+    'Gomes', 'Henriques', 'Lacerda', 'Mendes', 'Nogueira', 'Oliveira',
+    'Pereira', 'Queiroz', 'Ribeiro', 'Siqueira', 'Teixeira', 'Vasconcelos',
+    'Campos', 'Barbosa', 'Cavalcanti', 'Machado', 'Pinto', 'Santana',
+    'Carvalho', 'Moraes', 'Peixoto', 'Vargas', 'Rego', 'Leite',
+    'Aguiar', 'Alencar', 'Amaral', 'Andrade', 'Antunes', 'Araújo',
+    'Azevedo', 'Barreto', 'Bastos', 'Batista', 'Bezerra', 'Bittencourt',
+    'Brandão', 'Brito', 'Cabral', 'Camargo', 'Castro', 'Chaves',
+    'Coelho', 'Correia', 'Costa', 'Coutinho', 'Cunha', 'Dantas',
+    'Dias', 'Diniz', 'Farias', 'Figueiredo', 'Fonseca', 'Fontes',
+    'Franco', 'Freitas', 'Furtado', 'Gadelha', 'Galvão', 'Garcia',
+    'Gouveia', 'Guedes', 'Guimarães', 'Lemos', 'Lima', 'Lopes',
+    'Macedo', 'Magalhães', 'Maia', 'Marques', 'Martins', 'Matos',
+    'Medeiros', 'Meireles'
+  ];
+
+  const VALID_CITIES = [
+    { name: 'Nova Ordem', uf: 'BO', cep: '100-BO' },
+    { name: 'Porto Selo', uf: 'PS', cep: '204-PS' },
+    { name: 'Vila Carimbo', uf: 'VC', cep: '318-VC' },
+    { name: 'São Protocolo', uf: 'SP', cep: '422-SP' },
+    { name: 'Monte Arquivo', uf: 'MA', cep: '509-MA' },
+    { name: 'Campo Ficha', uf: 'CF', cep: '615-CF' }
+  ];
+
+  const MARITAL_STATUSES = ['SOLTEIRO', 'CASADO', 'VIÚVO'];
+
+  const VALID_BANKS = [
+    'Banco Estatal de Burocrátia',
+    'Caixa Econômica do Carimbo',
+    'Tesouro Central (Ag. 04)'
+  ];
+
+  const FAKE_BANKS = [
+    'Banco do Beco Escuro',
+    'Crediário Fantasma S/A',
+    'Agiota Express 24h'
+  ];
+
+  const IMPOSSIBLE_DATES = [
+    '31/02/1987', '30/02/1988', '31/04/1987', '31/06/1988', '31/09/1987', '31/11/1988'
+  ];
+
+  // --- FAMÍLIA ALEATÓRIA & MILHÕES DE SITUAÇÕES BIZARRAS ENTRE OS DIAS ---
+  const FAMILY_ARCHETYPES = [
+    { role: 'Sogra', icon: '👵', gender: 'F', quirk: 'Julga seu salário em voz alta' },
+    { role: 'Cunhado Encostado', icon: '🛋️', gender: 'M', quirk: 'Aposta o gás da casa todo mês' },
+    { role: 'Tia-Avó', icon: '🧓', gender: 'F', quirk: 'Frita objetos não-comestíveis' },
+    { role: 'Avô Conspiracionista', icon: '🕵️', gender: 'M', quirk: 'Acha que o carimbo espiona ele' },
+    { role: 'Filho Prodígio', icon: '🧒', gender: 'M', quirk: 'Faz experimentos ilegais na escola' },
+    { role: 'Filha Rebelde', icon: '👧', gender: 'F', quirk: 'Picha o muro do Ministério' },
+    { role: 'Prima Mística', icon: '🔮', gender: 'F', quirk: 'Cobra taxa de limpeza astral' },
+    { role: 'Cônjuge Estressado(a)', icon: '😤', gender: 'F', quirk: 'Exige mínimo de dignidade' },
+    { role: 'Tio Desempregado', icon: '🍺', gender: 'M', quirk: 'Dorme na banheira desde 1981' },
+    { role: 'Cachorro "Imposto"', icon: '🐕', gender: 'M', fixedName: 'Imposto', quirk: 'Come boletos e sapatos' },
+    { role: 'Papagaio "Protocolo"', icon: '🦜', gender: 'M', fixedName: 'Protocolo', quirk: 'Xinga o Ministro na janela' }
+  ];
+
+  // Gerador combinatório: 12 ações × 12 objetos × 10 complicações × 10 pedidos = 14.400 × 11 arquétipos × 120 nomes = > 19 milhões de combinações!
+  const CRISIS_ACTIONS = [
+    'tentou fritar', 'apostou numa rinha de pombos', 'engoliu sem mastigar',
+    'vendeu no crediário pro vizinho', 'enfiou no ralo do banheiro', 'usou como travesseiro',
+    'tentou subornar o síndico com', 'trocou num beco escuro por', 'escondeu dentro do colchão',
+    'queimou sem querer', 'tentou consertar com chiclete', 'jogou pela janela em cima de um guarda'
+  ];
+
+  const CRISIS_OBJECTS = [
+    'a dentadura reserva', 'o botijão de gás', 'o carnê do aluguel',
+    'um pepino gigante suspeito', 'o rádio estatal chiado', 'o último par de meias secas',
+    'a panela de pressão herdada', 'um gato de rua raivoso', 'as notas de R$ 37 da feira',
+    'o chuveiro elétrico faiscando', 'o retrato oficial do Presidente', 'uma caixa de calmantes vencidos'
+  ];
+
+  const CRISIS_COMPLICATIONS = [
+    'e o síndico ameaçou chamar a polícia', 'e agora o apartamento cheira a enxofre',
+    'e acordou o prédio inteiro às 3h da manhã', 'e quebrou dois dentes no processo',
+    'e a vizinha filmou tudo pra ouvidoria', 'e causou um curto-circuito no andar',
+    'e começou a chorar em posição fetal', 'e o porteiro cobrou taxa de silêncio',
+    'e o médico disse que só dinheiro resolve', 'e jurou fazer greve de fome no sofá'
+  ];
+
+  const CRISIS_SOLUTIONS = [
+    'precisa de remédio importado urgente', 'exige dinheiro pra comprar outro novo',
+    'precisa de uma "taxa de abafamento" pro síndico', 'quer um chá calmante caríssimo',
+    'precisa de consulta no veterinário clandestino', 'exige conserto imediato antes que desabe',
+    'precisa de advogado de porta de cadeia', 'quer um cobertor elétrico urgente',
+    'precisa de pomada radioativa da farmácia', 'exige um banquete de mortadela pra se acalmar'
+  ];
+
+  function generateRandomFamily() {
+    const count = 3 + Math.floor(Math.random() * 3); // 3 a 5 membros aleatórios
+    const shuffled = [...FAMILY_ARCHETYPES].sort(() => Math.random() - 0.5).slice(0, count);
+    return shuffled.map((arch, idx) => {
+      const name = arch.fixedName || (arch.gender === 'F'
+        ? FIRST_NAMES_F[Math.floor(Math.random() * FIRST_NAMES_F.length)]
+        : FIRST_NAMES_M[Math.floor(Math.random() * FIRST_NAMES_M.length)]);
+      return {
+        id: `fam_${idx}_${Date.now()}`,
+        role: arch.role,
+        name,
+        icon: arch.icon,
+        quirk: arch.quirk,
+        comfort: 75 + Math.floor(Math.random() * 20), // 75..94
+        lost: false
+      };
+    });
+  }
+
+  function generateFamilyCrisis(member, week) {
+    const act = CRISIS_ACTIONS[Math.floor(Math.random() * CRISIS_ACTIONS.length)];
+    const obj = CRISIS_OBJECTS[Math.floor(Math.random() * CRISIS_OBJECTS.length)];
+    const comp = CRISIS_COMPLICATIONS[Math.floor(Math.random() * CRISIS_COMPLICATIONS.length)];
+    const sol = CRISIS_SOLUTIONS[Math.floor(Math.random() * CRISIS_SOLUTIONS.length)];
+    const cost = 15 + Math.floor(Math.random() * 4) * 10 + (week - 1) * 5;
+    return {
+      memberId: member.id,
+      memberLabel: `${member.icon} ${member.role} ${member.name}`,
+      text: `${member.role} ${member.name} ${act} ${obj} ${comp} — e agora ${sol}!`,
+      cost,
+      resolved: false
+    };
+  }
+
+  const CIVIC_QUESTIONS = [
+    {
+      question: 'Qual é o lema oficial da República de Burocrátia?',
+      correctHint: 'GLÓRIA AO REGISTRO',
+      validReplies: ['"Glória ao Registro!" Tá tatuado até na minha carteira de trabalho.', 'Glória ao Registro! Repito isso todo dia antes de pagar imposto.'],
+      spyReplies: ['É... "Glória ao... Carimbo Livre"? Espera, deixa eu colar da mão!', '"Viva a Anarquia Fiscal!" — ops, digo, Glória ao... Documento?']
+    },
+    {
+      question: 'Qual é a cor oficial do Selo da República?',
+      correctHint: 'VERDE (★)',
+      validReplies: ['Verde com estrela! Igual a cor da esperança que já morreu.', 'Verde! Todo mundo sabe que selo roxo é de gráfica clandestina.'],
+      spyReplies: ['Roxo com brilho! Muito mais estiloso, né? ...Por que tá pegando o telefone?', 'Azul piscina? Ou era magenta? Eu quase não olho pro meu RG!']
+    },
+    {
+      question: 'Qual nota bizarra o Ministro da Economia imprimiu este mês?',
+      correctHint: 'NOTA DE R$ 37',
+      validReplies: ['A maldita nota de R$ 37! Ninguém tem troco pra essa aberração.', 'Nota de R$ 37 — recebi meu salário inteiro nisso!'],
+      spyReplies: ['Nota de R$ 100 em ouro puro! ...Não? O que vocês usam aqui mesmo?', 'Dólar burocrático de R$ 12? Juro que moro aqui há anos!']
+    }
+  ];
+
+  const INVALID_CITIES = [
+    { name: 'Vila Fantasma', uf: 'VF' },
+    { name: 'Porto Clandestino', uf: 'PC' },
+    { name: 'Nova Fraude', uf: 'NF' },
+    { name: 'Distrito Zero', uf: 'DZ' },
+    { name: 'Baía Perdida', uf: 'BP' },
+    { name: 'Ponta Grossa do Sul', uf: 'PG' },
+    { name: 'Curralinho do Submundo', uf: 'CS' }
+  ];
+
+  const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'O+', 'O-'];
+
+  const VACCINES = [
+    'ANTITETÂNICA BUROCRÁTICA',
+    'FEBRE DO CARIMBO',
+    'GRIPE DO SUBSOLO',
+    'PESTE DA FILA 84'
+  ];
+
+  // --- PROFISSÕES E EMPREGADORES BIZARROS (SEMANA 2 / DIA 7+ OU LOJA) ---
+  const EMPLOYERS = [
+    { role: 'Embalador de Presunto', company: 'Açougue & Clínica Estética do Zé', phone: '555-0192' },
+    { role: 'Atendente Noturno', company: 'Funerária Sorriso Eterno', phone: '555-0666' },
+    { role: 'Recepcionista', company: 'Motel Estrela Solitária', phone: '555-0169' },
+    { role: 'Operador de Forno', company: 'Crematório Express 24h', phone: '555-0404' },
+    { role: 'Cobrador Amigável', company: 'Financeira Quebra-Osso Ltda', phone: '555-0138' },
+    { role: 'Cortador de Papel', company: 'Gráfica Estatal da Inflação', phone: '555-0137' },
+    { role: 'Estagiário Sênior', company: 'Ministério do Nada', phone: '555-0000' },
+    { role: 'Faxineiro de Subsolo', company: 'Hospital Municipal "Boa Sorte"', phone: '555-0911' },
+    { role: 'Degustador de Sopa', company: 'Cantina Radioativa Central', phone: '555-0235' },
+    { role: 'Vigia de Cemitério', company: 'Jardim do Sossego (Lotado)', phone: '555-0777' }
+  ];
+
+  const PHONE_STORIES_VALID = [
+    'Alô? {name}?! Trabalha aqui sim! Ontem quase perdeu três dedos na máquina e mesmo assim bateu o ponto pra não perder o vale-mortadela. Pode aprovar!',
+    'Ah, o(a) {name}! Infelizmente ainda é nosso funcionário(a). Dormiu no depósito de caixões semana passada, mas entrega tudo no prazo. Confirmado!',
+    'Sim, {name} trabalha aqui na {company}! Inclusive se puder devolver ele(a) rápido, tem um cliente reclamando de um "cheiro estranho" no quarto 12.',
+    'Confirmado! {name} é nosso melhor funcionário — o único que sobreviveu ao almoço de terça-feira sem ir pro pronto-socorro.',
+    'Trabalha aqui sim! {name} é discreto(a), nunca pergunta de onde vem a carne e aceita receber em notas de R$ 37. Tudo certo!'
+  ];
+
+  const PHONE_STORIES_FAKE = [
+    'QUEM?! {name}?! Foi demitido(a) ontem por tentar leiloar o rim do gerente durante o expediente! NÃO trabalha mais aqui!',
+    '{name} na {company}?! Nunca pisou aqui! A última pessoa com esse nome que apareceu tentou roubar nossos carimbos e o extintor!',
+    'Ha! {name}?! Mandamos embora semana passada depois que descobrimos o que ele(a) fazia com os pepinos no estoque. Demitido(a) por justa causa!',
+    'NEGATIVO! {name} foi chutado(a) daqui depois de vender "atestados de óbito falsos" pros próprios clientes. Fraude pura!',
+    'Que piada! {name} não trabalha aqui desde 1981 — saiu correndo levando o caixa e a dentadura do contador. Pode indeferir!'
+  ];
+
+  const PURPOSES = [
+    { id: 'renovacao', label: 'RENOVAÇÃO DE CADASTRO', needsTax: false },
+    { id: 'endereco', label: 'MUDANÇA DE ENDEREÇO', needsTax: false },
+    { id: 'existencia', label: 'ATESTADO DE EXISTÊNCIA', needsTax: false },
+    { id: 'respirar', label: 'LICENÇA PARA RESPIRAR (ZONA B)', needsTax: false },
+    { id: 'obito_prev', label: 'CERTIDÃO DE ÓBITO PREVENTIVA', needsTax: false },
+    { id: 'alvara_cama', label: 'ALVARÁ DE BARULHO NOTURNO', needsTax: false },
+    { id: 'posse_pau', label: 'REGISTRO DE PAU DE SELFIE (1984)', needsTax: false },
+    { id: 'pensao', label: 'PENSÃO CONJUGAL', needsTax: false, requiresMarried: true },
+    { id: 'firma', label: 'ABERTURA DE FIRMA', needsTax: true },
+    { id: 'certidao', label: 'CERTIDÃO OFICIAL', needsTax: true }
+  ];
+
+  const WANTED_LIST = [
+    'Osvaldo Queiroz',
+    'Valéria Lacerda',
+    'Nelson Siqueira',
+    'Anselmo Vargas'
+  ];
+
+  // --- CATÁLOGO DE FERRAMENTAS & UPGRADES (PREÇOS SALGADOS) ---
+  const SHOP_CATALOG = [
+    {
+      id: 'luggage',
+      name: '💼 Inspeção de Mala',
+      cost: 95,
+      autoDay: 11,
+      desc: 'Instalado após 2 semanas (Dia 11) ou compre já! Vasculha malas de cidadãos com bagagem em busca de contrabando e itens.'
+    },
+    {
+      id: 'scale',
+      name: '⚖️ Balança de Piso',
+      cost: 120,
+      autoDay: 5,
+      desc: 'Pesa o cidadão no guichê e compara com o RG (entrega quem carrega "volume extra").'
+    },
+    {
+      id: 'phone',
+      name: '☎️ Telefone de Verificação',
+      cost: 135,
+      autoDay: 7,
+      desc: 'Liga para o local de trabalho declarado no Formulário para confirmar se o cidadão trabalha lá mesmo.'
+    },
+    {
+      id: 'height_ruler',
+      name: '📐 Régua de Altura (Parede)',
+      cost: 155,
+      autoDay: 8,
+      desc: 'Instala faixas de altura na parede do guichê para comparar com a Altura do RG (pega impostores!).'
+    },
+    {
+      id: 'thermometer',
+      name: '🌡️ Termômetro Infravermelho',
+      cost: 210,
+      autoDay: 12,
+      desc: 'Mede a temperatura do cidadão (>38,5°C = Quarentena obrigatória! Aprovar febril contamina você).'
+    },
+    {
+      id: 'muzak',
+      name: '🎶 Som Ambiente Estatal',
+      cost: 240,
+      autoDay: null,
+      desc: 'Toca música de elevador horrível na fila, reduzindo em 45% a perda de paciência dos cidadãos.'
+    },
+    {
+      id: 'spy_radar',
+      name: '📡 Escuta do Serviço Secreto',
+      cost: 310,
+      autoDay: null,
+      desc: 'Pisca um alerta no botão 🕵️ CÍVICO sempre que um possível espião infiltrado entra no guichê!'
+    },
+    {
+      id: 'radioactive_coffee',
+      name: '☕ Café Radioativo',
+      cost: 130,
+      autoDay: null,
+      desc: 'Reduz em 30% a velocidade do relógio do expediente. Seu coração bate a 200bpm, mas rende mais.'
+    },
+    {
+      id: 'uv',
+      name: '🔦 Lâmpada UV',
+      cost: 145,
+      autoDay: 4,
+      desc: 'Revela marcas d’água ocultas no RG, manchas suspeitas e tinta invisível nos bilhetes!'
+    },
+    {
+      id: 'xray',
+      name: '☢️ Scanner Raio-X',
+      cost: 180,
+      autoDay: 3,
+      desc: 'Vê tudo por baixo da roupa do cidadão — armas, dinamite ou "próteses" curiosas.'
+    },
+    {
+      id: 'gun_drawer',
+      name: '🔫 Gaveta do Revólver',
+      cost: 160,
+      autoDay: 3,
+      desc: 'Instala uma gaveta secreta com Revólver Cal. 38 (3 balas) para abater criminosos armados antes que atirem!'
+    },
+    {
+      id: 'turbo_stamp',
+      name: '⚡ Carimbador Turbo',
+      cost: 190,
+      autoDay: null,
+      desc: 'Mantém a bandeja aberta e libera atalhos [1] DEFERIDO / [2] INDEFERIDO.'
+    },
+    {
+      id: 'fingerprint',
+      name: '🧬 Leitor de Digitais',
+      cost: 220,
+      autoDay: 6,
+      desc: 'Compara a digital ao vivo com o RG para pegar impostores idênticos.'
+    },
+    {
+      id: 'polygraph',
+      name: '🎙️ Polígrafo de Guichê',
+      cost: 250,
+      autoDay: null,
+      desc: 'Ao INTERROGAR, mede o suor e entrega se o cidadão está mentindo descaradamente.'
+    },
+    {
+      id: 'armored_glass',
+      name: '🛡️ Vidro Blindado',
+      cost: 280,
+      autoDay: null,
+      desc: 'Proteção total contra mafiosos violentos. Reduz dano de tiros e impede quebra do vidro.'
+    }
+  ];
+
+  // --- CONSUMÍVEIS REPETÍVEIS DA LOJA ---
+  const CONSUMABLES_CATALOG = [
+    { id: 'ammo', name: '🔫 Munição (+3 Balas)', cost: 45, desc: 'Recarrega o Revólver Cal. 38 da gaveta.' },
+    { id: 'medkit', name: '🩹 Kit Médico (+40 Saúde)', cost: 55, desc: 'Tapa buracos de bala e arranhões de vidro.' },
+    { id: 'sedative', name: '💊 Calmante Estatal (+40 Sanidade)', cost: 45, desc: 'Faz você esquecer o que viu na mala do último cidadão.' }
+  ];
+
+  // --- EVENTOS SURPRESA DO DIA (CAOS ESTATAL) ---
+  const DAILY_EVENTS = {
+    normal: {
+      id: 'normal',
+      badge: '',
+      title: 'EXPEDIENTE PADRÃO',
+      desc: 'Nenhuma catástrofe extra anunciada hoje (além das habituais).'
+    },
+    blackout: {
+      id: 'blackout',
+      badge: '🌑 APAGÃO',
+      title: '🌑 APAGÃO NO CARTÓRIO!',
+      desc: 'A luz da mesa caiu! Mova o cursor (lanterna) ou ligue a Luz UV para enxergar os documentos.'
+    },
+    guard_strike: {
+      id: 'guard_strike',
+      badge: '🪧 GREVE DA GUARDA',
+      title: '🪧 GREVE DA GUARDA!',
+      desc: 'A Guarda cruzou os braços! O botão 🚨 está fora do ar — se um criminoso sacar a arma, use o REVÓLVER [G]!'
+    },
+    audit_day: {
+      id: 'audit_day',
+      badge: '📋 VISITA DO MINISTRO',
+      title: '📋 VISITA DO MINISTRO!',
+      desc: 'Auditoria ao vivo: cada cadastro correto paga +R$ 15, mas multas por erro custam O DOBRO!'
+    },
+    overtime_rush: {
+      id: 'overtime_rush',
+      badge: '🔥 MUTIRÃO',
+      title: '🔥 MUTIRÃO DA BUROCRACIA!',
+      desc: '+3 cidadãos extras na fila hoje, mas o Ministério paga +R$ 5 de bônus extra por cadastro correto!'
+    }
+  };
+
+  function rollDailyEvent(dayNumber) {
+    if (dayNumber <= 1) return DAILY_EVENTS.normal;
+    if (dayNumber === 3) return DAILY_EVENTS.guard_strike;
+    const roll = Math.random();
+    if (roll < 0.34) return DAILY_EVENTS.normal;
+    if (roll < 0.52) return DAILY_EVENTS.blackout;
+    if (roll < 0.7) return DAILY_EVENTS.guard_strike;
+    if (roll < 0.85) return DAILY_EVENTS.audit_day;
+    return DAILY_EVENTS.overtime_rush;
+  }
+
+  function rollSecondEvent(dayNumber, primaryId) {
+    if (dayNumber < 76) return null; // Semana 16+: Duplo Evento!
+    const pool = [DAILY_EVENTS.blackout, DAILY_EVENTS.guard_strike, DAILY_EVENTS.audit_day, DAILY_EVENTS.overtime_rush]
+      .filter(e => e.id !== primaryId);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // --- COLECIONÁVEIS / BUGIGANGAS PARA COLOCAR NA MESA ---
+  const DESK_TRINKETS = [
+    { id: 'duck', icon: '🦆', name: 'Pato de Borracha', quip: '*QUACK!* Ele julga cada carimbo que você dá.' },
+    { id: 'trophy', icon: '🏆', name: 'Troféu de Plástico', quip: 'Prêmio "Oficial do Dia" (já veio rachado do almoxarifado).' },
+    { id: 'cactus', icon: '🌵', name: 'Cacto Burocrático', quip: 'Sobrevive sem água, luz ou aumento — igual a você.' },
+    { id: 'rebel_pin', icon: '✊', name: 'Broche Rebelde', quip: 'Lembrança da Ordem Sem Carimbo. Esconda se o Ministro aparecer!' },
+    { id: 'bullet', icon: '🔫', name: 'Cápsula .38 Dourada', quip: 'Recordação do seu primeiro tiroteio no Guichê 04.' },
+    { id: 'candle', icon: '🕯️', name: 'Vela Preta Usada', quip: 'Afasta auditoria surpresa... mas deixa cheiro de enxofre.' },
+    { id: 'skull', icon: '💀', name: 'Mini Crânio do Tio Valdir', quip: 'Confiscado na mala. Excelente peso de papel!' },
+    { id: 'pickle', icon: '🥒', name: 'Pote de Pepino', quip: 'Presente suspeito de um cidadão que ficou feliz demais.' },
+    { id: 'radio', icon: '📻', name: 'Rádio Estatal Chiado', quip: '*chiado* "...economia cresce -42% e o Presidente comemora..."' },
+    { id: 'medal', icon: '🏅', name: 'Medalha de Latão', quip: 'Honraria da República de Burocrátia. Enferruja só de olhar.' }
+  ];
+
+  // --- NOTÍCIAS ALEATÓRIAS DE POLÍTICOS INCOMPETENTES (REPÚBLICA DE BUROCRÁTIA) ---
+  const STUPID_POLITICS_NEWS = [
+    'PRESIDENTE INAUGURA PONTE SEM RIO E PROMETE "CAVAR O RIO NO PRÓXIMO MANDATO".',
+    'MINISTRO DA ECONOMIA IMPRIME NOTAS DE R$ 37 PARA "CONFUNDIR A INFLAÇÃO".',
+    'PARLAMENTO APROVA IMPOSTO SOBRE RESPIRAÇÃO EM AMBIENTES FECHADOS (COBRANÇA POR PULMÃO).',
+    'PREFEITO MANDA PINTAR BURACOS DA ESTRADA DE VERDE PARA PARECEREM JARDINS.',
+    'GOVERNO VENDE O ÚLTIMO NAVIO DA MARINHA PARA COMPRAR 400 MIL CARIMBOS SEM TINTA.',
+    'MINISTÉRIO DA SAÚDE RECOMENDA "NÃO ADOECER" APÓS FECHAR O ÚLTIMO HOSPITAL DO PAÍS.',
+    'SENADO VOTA 14 HORAS E DECIDE MUDAR A TERÇA-FEIRA PARA QUINTA-FEIRA "POR ECONOMIA DE ENERGIA".',
+    'BANCO CENTRAL PERDE A CHAVE DO COFRE E DECLARA FERIADO BANCÁRIO DE 6 MESES.',
+    'GOVERNO CRIA MINISTÉRIO DO COMBATE À BUROCRACIA COM 12 FORMULÁRIOS PARA ABRIR RECLAMAÇÃO.',
+    'DEPUTADOS APROVAM AUMENTO DE 400% NO PRÓPRIO SALÁRIO PARA "DAR EXEMPLO DE PROSPERIDADE".',
+    'EXÉRCITO DE BUROCRÁTIA COMPRA SUBMARINO QUE NÃO PODE MOLHAR POR FALTA DE VERBA.',
+    'GOVERNO PROÍBE POBREZA POR DECRETO; QUEM CONTINUAR POBRE LEVA MULTA DE R$ 500.',
+    'PRESIDENTE PROÍBE A GRAVIDADE ACIMA DO 3º ANDAR PARA ECONOMIZAR EM ELEVADORES.',
+    'APÓS APAGÃO NACIONAL, MINISTRO SUGERE QUE A POPULAÇÃO "DURMA MAIS CEDO E PARE DE CHORAR".',
+    'PREFEITURA ASFALTA O RIO PRINCIPAL PARA "RESOLVER O TRÂNSITO E AS ENCHENTES DE UMA VEZ".',
+    'CHANCELER DECLARA GUERRA A UM PAÍS QUE NÃO EXISTE E PERDE POR W.O. NO MESMO DIA.'
+  ];
+
+  // --- JORNAL DA MANHÃ ("O DIÁRIO DO CARIMBO") ---
+  function generateNewspaper(prevStats, dayConfig) {
+    let headline = 'REPÚBLICA DE BUROCRÁTIA EM CRISE: FILA DO CARTÓRIO JÁ É VISÍVEL DO ESPAÇO!';
+    let subhead = 'Nosso pequeno país acumula 14 crises simultâneas enquanto cidadãos acampam com colchões no Guichê 04.';
+
+    if (prevStats.killsYesterday > 0) {
+      headline = 'OFICIAL DO GUICHÊ 04 ABATE CRIMINOSO E VOLTA A CARIMBAR NO MESMO MINUTO!';
+      subhead = `Ministério elogia a "pontaria burocrática" após ${prevStats.killsYesterday} abate(s). Faxineiro pede adicional de insalubridade e é demitido.`;
+    } else if (prevStats.rebelsHelpedYesterday > 0) {
+      headline = 'A ORDEM SEM CARIMBO AGE NA CAPITAL — SUSPEITA DE CÚMPLICE NO GUICHÊ 04!';
+      subhead = 'Panfletos rebeldes celebram passagem livre de agentes secretos. Polícia promete investigar "assim que achar a caneta".';
+    } else if (prevStats.bribesYesterday > 0) {
+      headline = 'MISTÉRIO: OFICIAL DE REGISTRO PAGA CONTAS EM DIA COM "SALÁRIO DE FOME"';
+      subhead = 'Vizinhos desconfiam de "cafés reforçados" recebidos por baixo do balcão no Guichê 04.';
+    } else if (prevStats.citationsYesterday === 0 && prevStats.processedYesterday >= 4) {
+      headline = 'EFICIÊNCIA ASSUSTADORA NO GUICHÊ 04 DEIXA CHEFES DESCONFIADOS';
+      subhead = 'Zero infrações ontem! Sindicato acusa o oficial de "estar sóbrio demais para o serviço público".';
+    } else if (prevStats.citationsYesterday >= 3) {
+      headline = 'CAOS NO GUICHÊ 04: IMPRESSORA DE ADVERTÊNCIAS PEGA FOGO DE TANTO TRABALHAR';
+      subhead = 'Técnicos recomendaram que o oficial leia os documentos antes de bater o carimbo com os olhos fechados.';
+    }
+
+    const stupidNews = STUPID_POLITICS_NEWS[Math.floor(Math.random() * STUPID_POLITICS_NEWS.length)];
+    const eventForecast = dayConfig.event && dayConfig.event.id !== 'normal'
+      ? `ALERTA DE HOJE: ${dayConfig.event.title} ${dayConfig.event.desc}`
+      : 'PREVISÃO DO TEMPO: Chuva ácida leve e 98% de chance de dor de cabeça na fila.';
+
+    return {
+      dateStr: formatDate(dayConfig.date),
+      edition: `EDIÇÃO Nº ${1400 + dayConfig.day}`,
+      headline,
+      subhead,
+      stupidNews,
+      eventForecast
+    };
+  }
+
+  // --- ITENS DE MALA ---
+  const NORMAL_LUGGAGE_ITEMS = [
+    { icon: '🥒', name: 'Pepino Gigante', desc: '"É pra salada, oficial! Para de me olhar assim!"' },
+    { icon: '🧴', name: 'Óleo de Peroba', desc: 'Para dar brilho na madeira... e na cara de pau.' },
+    { icon: '🧦', name: 'Meia Dura de Pé', desc: 'Fica em pé sozinha. Melhor não acender a Luz UV nela.' },
+    { icon: '🥪', name: 'Pão c/ Mortadela', desc: 'Embrulhado num obituário de 1979.' },
+    { icon: '💊', name: 'Pílula Azul Estatal', desc: '"É pra pressão alta... lá embaixo."' },
+    { icon: '🦷', name: 'Dentadura Reserva', desc: 'Com etiqueta "NÃO É DO MEU SOGRO (JÁ ENTERREI)".' },
+    { icon: '🔑', name: 'Algemas de Pelúcia', desc: '"Uso estritamente recreativo, não consta como arma."' },
+    { icon: '🦆', name: 'Pato de Borracha', desc: 'Olha fixamente para sua alma e sabe o que você fez.' },
+    { icon: '📖', name: 'Guia do Bom Contribuinte', desc: 'Cap. 1: "Como sorrir enquanto leva ferro do Estado".' },
+    { icon: '🍌', name: 'Banana Nanica', desc: '"É só meu lanche... embora minha esposa reclame do tamanho."' },
+    { icon: '🕯️', name: 'Vela Preta Usada', desc: '"Fiz um trabalho pro meu chefe cair da escada. Funcionou."' },
+    { icon: '🦴', name: 'Osso Suspeito', desc: '"É do churrasco! O cachorro do vizinho sumiu por coincidência."' }
+  ];
+
+  const CONTRABAND_LUGGAGE_ITEMS = [
+    { icon: '🔫', name: 'Revólver Cal. 38', desc: 'CONTRABANDO! "Não é o que parece, só tô feliz em te ver!"', danger: true },
+    { icon: '🧨', name: 'Dinamite Caseira', desc: 'CONTRABANDO! Pavio curto — igual a paciência na fila.', danger: true },
+    { icon: '🔖', name: 'Carimbo Falsificado', desc: 'CONTRABANDO! Molde ilegal de DEFERIDO ainda quente.', danger: false },
+    { icon: '📘', name: 'Passaportes Roubados', desc: 'CONTRABANDO! Cinco identidades e três viúvas diferentes.', danger: false },
+    { icon: '📜', name: 'Panfletos Subversivos', desc: 'CONTRABANDO! "O ESTADO METE A MÃO E NEM PAGA O JANTAR!"', danger: false },
+    { icon: '💀', name: 'Crânio Humano', desc: 'CONTRABANDO! "É meu tio Valdir, trouxe pra provar que ele não vem mais."', danger: true },
+    { icon: '🧪', name: 'Frasco de Veneno', desc: 'CONTRABANDO! Rótulo: "Sopa especial da sogra — 1 gota resolve".', danger: true }
+  ];
+
+  // --- BILHETES ESTRANHOS ---
+  const NOTE_OPENERS = [
+    'NÃO OLHE PARA O TETO DO GUICHÊ 04:',
+    'BILHETE ENFIADO NA FENDA DO BALCÃO:',
+    'RECADO DO ANTIGO OFICIAL (DESAPARECIDO):',
+    'SINDICATO DA FILA INFORMA:',
+    'CONFISSÃO ANÔNIMA (CHEIRO DE UÍSQUE BARATO):',
+    'RASCUNHO NUM GUARDANAPO DE MOTEL:',
+    'MEMORANDO CONFIDENCIAL DO SUBSOLO:',
+    'AVISO MANCHADO DE ALGO QUE ESPERO SER KETCHUP:'
+  ];
+
+  const NOTE_BODIES = [
+    'O oficial anterior era ótimo com a mão na hora de carimbar. Pena que foi "aposentado" num saco de cimento.',
+    'O Estado é igual amante egoísta: entra sem avisar, tira tudo que você tem e ainda cobra taxa de limpeza.',
+    'CUIDADO: O Ministério mandou AUDITORES DISFARÇADOS oferecendo suborno na fila. Se embolsar, já era!',
+    'Disseram que o guichê 04 tem fama de ser duro e grosso... estou falando do vidro, claro.',
+    'Se a impressora de advertências começar a gemer, não se empolgue — ela só quer engolir seu salário.',
+    'Estou vendendo um rim seminovo e meio pulmão. Aceito carimbo DEFERIDO ou um abraço demorado.',
+    'O Ministério prometeu aliviar pra gente esse mês. Realmente: agora só dói quando a gente respira.',
+    'Presta atenção nas letras dos nomes! Tem gente trocando UMA letrinha achando que oficial não sabe ler.',
+    'A fila lá fora está tão apertada que já fiz três amigos íntimos e possivelmente um herdeiro.',
+    'Minha sogra sumiu ontem. Vim só perguntar se o cartório dá prêmio ou se tenho que devolver a pá.',
+    'Atenção: o cidadão de óculos atrás de mim disse que adora quando o oficial "mete o carimbo com força".',
+    'Preenchi minha Certidão de Óbito Preventiva hoje — assim o governo para de me cobrar imposto no caixão.',
+    'Descobri que o imposto de renda é igual exame de próstata: todo ano chega, ninguém gosta e sempre entra fundo.',
+    'Se alguém te oferecer "uma gorjeta por baixo do pano", confira se não é um fiscal com distintivo no bolso.'
+  ];
+
+  const NOTE_UV_SECRETS = [
+    'TINTA UV: "NÃO LIGUE A LUZ UV NO SOFÁ DA SALA DE DESCANSO. SÉRIO."',
+    'TINTA UV: "Os auditores disfarçados sempre têm documentos 100% válidos — eles só querem testar sua ganância!"',
+    'TINTA UV: "O chefe do Guichê 03 morreu sentado em março. Ninguém avisou porque a produtividade dele subiu."',
+    'TINTA UV: "Cuidado com o cidadão calmo demais — às vezes o revólver tá calado no Raio-X."',
+    'TINTA UV: "Os preços da Loja subiram porque o Ministro comprou um iate chamado ‘Imposto Sobre Você’."',
+    'TINTA UV: "A cada nova semana o Ministério inventa mais uma regra só pra ver se você enlouquece."'
+  ];
+
+  function generateHiddenNote() {
+    const opener = NOTE_OPENERS[Math.floor(Math.random() * NOTE_OPENERS.length)];
+    const body = NOTE_BODIES[Math.floor(Math.random() * NOTE_BODIES.length)];
+    const uvSecret = NOTE_UV_SECRETS[Math.floor(Math.random() * NOTE_UV_SECRETS.length)];
+    return { title: opener, body, uvSecret };
+  }
+
+  // --- DIÁLOGOS DE ENTRADA, SUBORNO, EXTORSÃO E DISTRAÇÕES AO VIVO ---
+  const GREETINGS = [
+    'Bom dia, oficial. Pode pegar firme no meu papel que eu gosto de serviço bem feito.',
+    'Esperei quatro horas nessa fila. Um velho atrás de mim morreu e ninguém tirou ele pra não perder o lugar.',
+    'Vim provar pro Estado que ainda estou vivo, embora por dentro já tenha virado farelo.',
+    'Oi, bonitão do guichê... o senhor costuma liberar rápido ou gosta de deixar a gente esperando duro na fila?',
+    'Trouxe tudo certinho. Se eu infartar aqui no balcão, o senhor carimba antes de eu esfriar?',
+    'Dizem que o seu carimbo é pesado e entra fundo no papel... vamos ver se é verdade.',
+    'Bom dia! Vim atualizar meu cadastro antes que o governo venda meus órgãos no carnê.',
+    'Olá, engrenagem humana nº 04. Prometo que não vou chorar no balcão — sei que dá multa.',
+    'Meu marido disse que aqui no Guichê 04 vocês adoram dar uma boa revistada... tô pronta.',
+    'Vim tirar minha Certidão de Óbito Preventiva. Com esse plano de saúde estatal, é questão de horas.'
+  ];
+
+  // Falas aleatórias que interrompem o jogador enquanto ele confere os papéis!
+  const DISTRACTION_LINES = [
+    '*TOC TOC no vidro* Ei, oficial! Tá dormindo aí ou tá apaixonado pela minha foto 3×4?',
+    'Nossa, que calor nesse cartório... se eu tirar o casaco o senhor me multa ou me aplaude?',
+    'Sabe o que meu primo fazia quando demoravam no guichê? Ele começava a gemer alto até liberarem.',
+    'Ei, você viu aquela mancha no teto? Parece meu ex-marido depois que caiu da escada.',
+    'Anda logo com esse carimbo! Meu pão com mortadela já tá criando consciência própria na bolsa.',
+    'Você tem mãos muito bonitas, oficial... devem fazer maravilhas batendo esse carimbo o dia inteiro.',
+    '*tosse seca suspeita* Relaxa, não é contagioso... acho. Meu médico também sumiu semana passada.',
+    'Se você olhar pro meu RG por mais dez segundos, vou começar a cobrar ingresso.',
+    'A fila lá atrás tá enorme! Já tem gente vendendo terreno e fazendo churrasco no corredor.',
+    'Psiu... sabia que o Ministério desconta do seu salário cada vez que você pisca devagar?',
+    'Meu horóscopo disse que hoje alguém de uniforme ia me deixar na mão. Não estraga minha semana!',
+    'Que cheiro é esse? É café radioativo ou a esperança dos contribuintes queimando?'
+  ];
+
+  const BRIBE_LINES = [
+    'Psiu... enfia esse maço grosso no bolso e faz vista grossa. Só nós dois vamos sentir o prazer desse acordo.',
+    'Olha, oficial... com esse seu salário você mal compra pão amanhecido. Pega essa grana e libera logo.',
+    'Deixei um pacote bem recheado na sua mesa. Passa o carimbo verde que eu saio satisfeito e você sai rico.',
+    'Vamos fazer um negócio por baixo do balcão? Prometo ser rápido e discreto... ninguém vai ouvir nada.',
+    'Toma esse "café reforçado". Se o Ministério perguntar, diz que foi doação pro fundo de sanidade.'
+  ];
+
+  const AUDITOR_TRAP_LINES = [
+    'Ei, oficial... tá difícil pagar os upgrades da loja, né? Toma esse envelope aqui "por fora"...',
+    'Ninguém tá olhando, campeão. Embolsa essa graninha aqui e me dá um tratamento VIP!',
+    'Que cara de cansado! Aceita esse pequeno agrado de um cidadão "totalmente comum"...'
+  ];
+
+  const EXTORTION_LINES = [
+    'Escuta aqui, rato de carimbo. Sei o endereço da sua mãe e o horário que você dorme. CARIMBA DEFERIDO AGORA.',
+    'Belo apartamento na Rua das Cinzas... seria uma pena você acordar defumado hoje à noite. Aprova JÁ.',
+    'Se você encostar no carimbo vermelho, eu vou enfiar esse balcão inteiro onde a Luz UV não alcança.',
+    'Não me obrigue a puxar o "presente" quente debaixo do meu casaco. Carimba verde e fica inteiro.',
+    'O Chefe mandou liberar sem olhar a mala. O último oficial que recusou agora serve de peso de papel no rio.'
+  ];
+
+  const EXCUSES = {
+    expired_rg: [
+      'Venceu?! Igual minha vida amorosa desde 1979! Dá uma força aí, oficial...',
+      'O cartório de renovação pegou fogo com o escrivão dentro! Não tive como renovar!'
+    ],
+    name_mismatch: [
+      'É que eu uso nome artístico à noite... se é que o senhor me entende.',
+      'O escrivão estava bêbado e apaixonado quando preencheu isso, não me culpe!'
+    ],
+    name_typo: [
+      'Ué, é só UMA letrinha diferente! Você é oficial de registro ou professor de português?!',
+      'Meu dedo escorregou na caneta porque eu tava nervoso olhando pra você!'
+    ],
+    photo_mismatch: [
+      'Fiz uma harmonização facial no açougue da esquina! Ficou natural, né?',
+      'Esse RG é do meu primo! Ele não precisa mais... foi pescar de sapato de concreto.'
+    ],
+    invalid_city: [
+      'É um município pequeno, apertado e quente... mas juro que existe no meu coração!',
+      'A prefeitura apagou minha cidade do mapa pra não ter que construir esgoto!'
+    ],
+    missing_tax: [
+      'Mais taxa?! O governo já me tirou até a cueca e agora quer cobrar aluguel da pele!',
+      'Posso pagar de outra forma, oficial? Tipo... em parcelas emocionais?'
+    ],
+    tax_unpaid: [
+      'Tá pendente porque o caixa do banco riu do meu saldo e eu chorei até fechar o expediente.',
+      'Eu ia pagar depois! Juro pela alma da minha sogra — e olha que ela ainda tá viva!'
+    ],
+    tax_name_mismatch: [
+      'Peguei a guia do meu vizinho! Ele viajou sem passagem de volta... dentro de uma mala.',
+      'O dinheiro não tem cheiro nem nome, oficial! Só carimba logo que eu tô com pressa!'
+    ],
+    forged_seal: [
+      'Selo falso?! O cara do beco jurou que era original e ainda me cobrou caro!',
+      'É edição artesanal de luxo! Feito com tinta de batata e lágrimas de contribuinte!'
+    ],
+    underage: [
+      'Tenho 16 anos, mas já pago boleto e tenho gastrite de quem tem 55!',
+      'Meus pais disseram que se eu não trouxer esse registro, vão me trocar por um botijão de gás!'
+    ],
+    wanted_person: [
+      'Lista de restritos?! Só porque eu "aliviei" o cofre do Ministro enquanto ele tava no motel?!',
+      'Isso é inveja! Tira o dedo desse botão da Guarda senão eu conto o que você faz no expediente!'
+    ],
+    luggage_contraband: [
+      'Isso na minha mala?! Nunca vi! Alguém enfiou aí atrás enquanto eu tava distraído na fila!',
+      'Não é contrabando, é um brinquedo de adulto... tá bom, um brinquedo bem explosivo!'
+    ],
+    xray_contraband: [
+      'Isso duro e comprido no meu Raio-X?! A-ah... é só minha prótese de ferro, oficial!',
+      'Você tá olhando por baixo da minha roupa sem nem pagar um drinque?! Que audácia!'
+    ],
+    weight_mismatch: [
+      'Engordei 18 quilos de puro ódio e mortadela esperando nessa fila infernal!',
+      'Sua balança é gordofóbica! Ou talvez seja o chumbo que eu comi no almoço!'
+    ],
+    fingerprint_mismatch: [
+      'Queimei as digitais tentando cozinhar miojo sem água! Acontece nas melhores famílias!',
+      'Esse seu leitor tá engordurado de pastel, oficial! Passa um pano nisso!'
+    ],
+    uv_forged: [
+      'Brilhou "FEITO NO PORÃO"?! Mas era um porão muito aconchegante, juro!',
+      'Apaga essa Luz UV! Você não quer ver o que mais vai brilhar na minha camisa!'
+    ],
+    blood_mismatch: [
+      'Tipo sanguíneo diferente?! Eu troquei de sangue na última transfusão clandestina!',
+      'Sangue é tudo vermelho, oficial! Para de frescura e carimba!'
+    ],
+    wrong_form_date: [
+      'Data errada no formulário?! Eu tô nessa fila desde a semana passada, perdi a noção do tempo!',
+      'Preenchi ontem à noite no escuro... e com as duas mãos ocupadas!'
+    ],
+    missing_signature: [
+      'Esqueci de assinar?! Eu posso assinar com um beijo ou prefere caneta mesmo?',
+      'Minha mão tava tremendo de tanto café estatal, nem saiu tinta!'
+    ],
+    wrong_protocol: [
+      'Prefixo do protocolo errado?! Vocês mudam esse código toda semana só pra ferrar o cidadão!',
+      'Peguei o formulário velho do lixo pra economizar papel, qual o problema?!'
+    ],
+    vaccine_invalid: [
+      'Vacina vencida?! Eu sou imune a tudo, sobrevivi até à cantina do Ministério!',
+      'Tenho medo de agulha! Só aceito picada se for... deixa pra lá, carimba logo!'
+    ],
+    fake_job: [
+      'Demitido?! Meu chefe sempre foi invejoso! Só porque eu peguei "emprestado" o cofre da firma!',
+      'Eu ainda trabalho lá em espírito! O RH só esqueceu de me avisar que fui chutado!'
+    ],
+    height_mismatch: [
+      'Encolhi 20 centímetros carregando o peso dos impostos nas costas!',
+      'Tô sem minha bota de salto plataforma hoje, oficial! Dá um desconto!'
+    ],
+    fever_quarantine: [
+      '40 graus de febre?! É só tesão acumulado de esperar 4 horas nessa fila!',
+      'Não é peste não, oficial... é só meu corpo cozinhando lentamente de estresse!'
+    ],
+    logic_contradiction: [
+      'Solteiro pedindo pensão conjugal?! Eu sou casado com a solidão — conta, né?!',
+      'CEP errado?! A prefeitura mudou o número da minha rua enquanto eu dormia!'
+    ],
+    spy_infiltrator: [
+      'Espião?! Eu amo a República de... qual era o nome desse buraco mesmo?!',
+      'Vocês burocratas são paranoicos! Eu só não leio o jornal porque me dá azia!'
+    ],
+    tax_evasion: [
+      'Paguei menos imposto?! O contador disse que arredondar pra baixo é tradição nacional!',
+      '10% ou 20%... o governo rouba tudo mesmo, achei que ninguém sabia fazer conta aqui!'
+    ],
+    record_mismatch: [
+      'Pendência criminal?! Foi só um pequeno furto de 400 carimbos oficiais, coisa boba!',
+      'Número do RG diferente na Certidão?! O escrivão digitou com os pés!'
+    ],
+    forged_signature: [
+      'Caligrafia diferente?! Eu assinei com a mão esquerda porque a direita tá ocupada!',
+      'Minha letra muda conforme o meu humor — e hoje eu tô péssimo!'
+    ],
+    impossible_date: [
+      '31 de fevereiro não existe?! O governo muda até os dias da semana, achei que tinham criado!',
+      'Foi erro da gráfica do cartório! Eu juro que nasci num dia que existe!'
+    ],
+    fake_bank: [
+      'Banco do Beco não é oficial?! Mas a taxa de juros deles era tão amigável (400% ao dia)!',
+      'O caixa me deu recibo e um aperto de mão firme, achei que valia!'
+    ],
+    decree_violation: [
+      'Decreto novo dessa semana?! O governo inventa regra mais rápido que eu troco de cueca!',
+      'Ninguém lê esse boletim maldito! Libera só dessa vez, vai!'
+    ]
+  };
+
+  const APPROVE_LINES = [
+    'Glória ao Registro! Adorei o jeito firme que você carimbou, oficial.',
+    'Obrigado! Agora posso continuar pagando impostos até virar adubo estatal.',
+    'Que alívio! Fazia meses que ninguém me liberava tão gostoso assim.',
+    'Excelente! Prometo não mencionar sua cara de cansado na ouvidoria.'
+  ];
+
+  const DENY_LINES = [
+    'Maldito burocrata! Espero que seu carimbo seque e seu café esfrie pra sempre!',
+    'Ninguém nunca me deixou tão na mão assim desde o meu casamento!',
+    'Vou voltar amanhã com um advogado mais feio e mais chato que eu!',
+    'Que absurdo! Você nega tudo, deve ser muito mal-amado nesse guichê!'
+  ];
+
+  // --- DECRETOS SEMANAIS INFINITOS (SEMANA 5, 6, 7, ... ∞) ---
+  // Determinístico por número da semana para consistência durante toda a semana
+  function getWeeklyDecrees(weekNumber) {
+    const decrees = [];
+    if (weekNumber < 5) return decrees;
+
+    const pool = [
+      (w) => {
+        const city = VALID_CITIES[(w * 2) % VALID_CITIES.length];
+        return {
+          id: `quarantine_${w}`,
+          type: 'banned_city',
+          value: `${city.name} - ${city.uf}`,
+          label: `EMBARGO (Sem. ${w}): Cidadãos de <strong>${city.name} - ${city.uf}</strong> estão temporariamente PROIBIDOS.`
+        };
+      },
+      (w) => ({
+        id: `no_hats_${w}`,
+        type: 'no_hat',
+        value: true,
+        label: `DECRETO (Sem. ${w}): <strong>PROIBIDO CHAPÉU</strong> no guichê — qualquer cidadão de chapéu deve ser INDEFERIDO.`
+      }),
+      (w) => ({
+        id: `no_shades_${w}`,
+        type: 'no_shades',
+        value: true,
+        label: `DECRETO (Sem. ${w}): <strong>PROIBIDO ÓCULOS ESCUROS</strong> no guichê — suspeitos de óculos escuros devem ser INDEFERIDOS.`
+      }),
+      (w) => ({
+        id: `max_weight_${w}`,
+        type: 'max_weight',
+        value: 88,
+        label: `DECRETO (Sem. ${w}): <strong>LIMITE DE PESO</strong> — acima de <strong>88 kg</strong> na balança (ou RG) está suspenso por risco ao piso.`
+      }),
+      (w) => ({
+        id: `even_protocol_${w}`,
+        type: 'even_protocol',
+        value: true,
+        label: `DECRETO (Sem. ${w}): Apenas protocolos terminados em <strong>NÚMERO PAR</strong> são aceitos (ímpares = INDEFERIDO).`
+      }),
+      (w) => ({
+        id: `tax_all_${w}`,
+        type: 'tax_all',
+        value: true,
+        label: `CONFISCO (Sem. ${w}): <strong>TODAS as finalidades</strong> agora exigem Guia de Taxa (DAR) PAGA!`
+      })
+    ];
+
+    // A cada semana a partir da 5, empilha um novo decreto!
+    for (let w = 5; w <= weekNumber; w++) {
+      const fn = pool[(w - 5) % pool.length];
+      decrees.push(fn(w));
+    }
+    return decrees;
+  }
+
+  function getWeekProtocolPrefix(weekNumber) {
+    const prefixes = ['BR', 'RG', 'OK', 'SP', 'AX', 'ZT', 'MX', 'KP'];
+    return prefixes[(weekNumber - 1) % prefixes.length];
+  }
+
+  function getWeekVaccine(weekNumber) {
+    return VACCINES[(weekNumber - 1) % VACCINES.length];
+  }
+
+  // --- CONFIGURAÇÃO DINÂMICA POR DIA E SEMANA (ESCALA INFINITA) ---
+  function getDayConfig(dayNumber) {
+    const week = Math.floor((dayNumber - 1) / 5) + 1;
+    const dayInWeek = ((dayNumber - 1) % 5) + 1;
+    const protocolPrefix = getWeekProtocolPrefix(week);
+    const requiredVaccine = getWeekVaccine(week);
+    const decrees = getWeeklyDecrees(week);
+
+    // Fila cresce a cada nova semana! (Sem 1: 6-8, Sem 2: 9-11, Sem 3: 11-13, Sem 4: 13-15...)
+    const event = rollDailyEvent(dayNumber);
+    const secondEvent = rollSecondEvent(dayNumber, event.id);
+    const activeEvents = [event, secondEvent].filter(e => e && e.id !== 'normal');
+    const extraQueue = activeEvents.some(e => e.id === 'overtime_rush') ? 3 : 0;
+    const citizenCount = Math.min(26, 5 + (week - 1) * 2 + Math.min(3, dayInWeek) + extraQueue);
+
+    // Data fictícia avançando continuamente
+    const totalDays = dayNumber - 1;
+    const d = ((21 + totalDays) % 28) + 1;
+    const mOffset = Math.floor((21 + totalDays) / 28);
+    const m = ((11 + mOffset) % 12) + 1;
+    const y = 1984 + Math.floor((11 + mOffset) / 12);
+
+    const rules = [
+      '<strong>RG + Formulário</strong> obrigatórios: RG na validade e Nome 100% idêntico (cuidado com erro de 1 letra!).'
+    ];
+    const allowedIssues = ['expired_rg', 'name_mismatch', 'name_typo'];
+
+    if (dayNumber >= 2) {
+      rules.push('Confira <strong>Foto vs Rosto</strong> e <strong>Cidade Oficial</strong> (Manual).');
+      allowedIssues.push('photo_mismatch', 'invalid_city');
+    }
+    if (dayNumber >= 3) {
+      rules.push('<strong>Abertura de Firma / Certidão</strong> exigem <strong>Guia de Taxa (DAR) PAGA</strong>. Use <strong>☢️ RAIO-X</strong> e <strong>🔫 REVÓLVER [G]</strong>.');
+      allowedIssues.push('missing_tax', 'tax_unpaid', 'tax_name_mismatch', 'xray_contraband');
+    }
+    if (dayNumber >= 4) {
+      rules.push('Selo Verde (★) + <strong>🔦 LUZ UV [U]</strong> (marca oficial) + <strong>Maior de 18 anos</strong>.');
+      allowedIssues.push('forged_seal', 'uv_forged', 'underage');
+    }
+    if (dayNumber >= 5) {
+      rules.push('Consulte <strong>RESTRITOS</strong> no Manual e use <strong>⚖️ PESAR</strong> (tolerância ±5kg).');
+      allowedIssues.push('wanted_person', 'weight_mismatch');
+    }
+
+    // --- NOVAS INFORMAÇÕES A CADA NOVA SEMANA (SEM FIM!) ---
+    if (week >= 2) {
+      rules.push('<strong>[SEMANA 2+]</strong> Confira <strong>🧬 DIGITAIS</strong>, <strong>Tipo Sanguíneo</strong> (RG vs Formulário) e <strong>Data do Formulário</strong> (deve ser HOJE).');
+      allowedIssues.push('fingerprint_mismatch', 'blood_mismatch', 'wrong_form_date');
+    }
+    if (dayNumber >= 7) {
+      rules.push('<strong>[DIA 7+]</strong> Use o <strong>☎️ TELEFONE</strong> para ligar no trabalho declarado e confirmar se o cidadão ainda trabalha lá!');
+      allowedIssues.push('fake_job');
+    }
+    if (dayNumber >= 8) {
+      rules.push('<strong>[DIA 8+]</strong> Confira a <strong>📐 ALTURA</strong> na régua da parede contra a Altura do RG (tolerância ±10cm).');
+      allowedIssues.push('height_mismatch');
+    }
+    if (week >= 3) {
+      rules.push(`<strong>[SEMANA 3+]</strong> <strong>💼 INSPEÇÃO DE MALAS</strong> (quando tiver bagagem!), <strong>Assinatura</strong> e Protocolo <strong>"${protocolPrefix}-"</strong>.`);
+      allowedIssues.push('luggage_contraband', 'missing_signature', 'wrong_protocol');
+    }
+    if (dayNumber >= 12) {
+      rules.push('<strong>[DIA 12+]</strong> Use o <strong>🌡️ TERMÔMETRO</strong>! Febre <strong>&gt; 38,5°C</strong> = Quarentena (INDEFERIDO, senão te contamina!).');
+      allowedIssues.push('fever_quarantine');
+    }
+    if (week >= 4) {
+      rules.push(`<strong>[SEMANA 4+]</strong> <strong>Carteira de Vacinação</strong> EM DIA (${requiredVaccine}).`);
+      allowedIssues.push('vaccine_invalid');
+    }
+    if (dayNumber >= 17) {
+      rules.push('<strong>[DIA 17+]</strong> <strong>📑 CONTRADIÇÕES LÓGICAS:</strong> Solteiro não pode pedir Pensão Conjugal, e o <strong>CEP</strong> no Formulário deve bater com a Cidade (Manual).');
+      allowedIssues.push('logic_contradiction');
+    }
+    if (dayNumber >= 22) {
+      const cq = CIVIC_QUESTIONS[(week - 1) % CIVIC_QUESTIONS.length];
+      rules.push(`<strong>[DIA 22+]</strong> <strong>🕵️ TESTE CÍVICO:</strong> Espiões infiltrados erram a pergunta da semana ("${cq.question}" → <strong>${cq.correctHint}</strong>).`);
+      allowedIssues.push('spy_infiltrator');
+    }
+
+    // --- SEMANAS AVANÇADAS (SEMANA 6 A 10+ — ESCALADA INFINITA!) ---
+    const taxRate = week >= 6 ? (week % 2 === 0 ? 0.1 : 0.2) : 0;
+    const taxRatePct = Math.round(taxRate * 100);
+    if (week >= 6) {
+      rules.push(`<strong>[SEMANA 6+]</strong> <strong>🧾 IMPOSTO (${taxRatePct}%):</strong> Confira se o valor pago na DAR é igual a <strong>${taxRatePct}% da Renda Mensal</strong> do Formulário!`);
+      allowedIssues.push('tax_evasion');
+    }
+    if (week >= 7) {
+      rules.push('<strong>[SEMANA 7+]</strong> <strong>📑 CERTIDÃO DE ANTECEDENTES:</strong> Exige status <strong>NADA CONSTA</strong> e <strong>Número do RG idêntico</strong>.');
+      allowedIssues.push('record_mismatch');
+    }
+    if (week >= 8) {
+      rules.push('<strong>[SEMANA 8+]</strong> <strong>📻 RÁDIO AO VIVO:</strong> Atenção às 12:00 — o governo pode alterar regras ou lançar procurados no meio do turno!');
+    }
+    if (week >= 9) {
+      rules.push('<strong>[SEMANA 9+]</strong> <strong>💣 PACOTES SUSPEITOS:</strong> Se alguém largar uma caixa fazendo TIC-TAC na mesa, clique rápido para desarmar antes de explodir!');
+    }
+
+    // Semana 10+: Anistia Pegadinha + Quota Mínima + Inflação
+    let amnesty = null;
+    if (week >= 10 && dayNumber % 2 === 0) {
+      amnesty = {
+        id: 'amnesty_1983',
+        label: '🃏 ANISTIA DE HOJE: RGs vencidos em <strong>1983</strong> estão temporariamente LIBERADOS (NÃO indefira por isso!)'
+      };
+      rules.unshift(`<strong>[ANISTIA PEGADINHA]</strong> ${amnesty.label}`);
+    }
+
+    const minQuota = week >= 10 ? Math.min(12, Math.max(5, Math.floor(citizenCount * 0.55))) : 0;
+    if (minQuota > 0) {
+      rules.push(`<strong>[META MÍNIMA]</strong> Atenda pelo menos <strong>${minQuota} cidadãos</strong> antes das 17:00 (ou leve multa de -R$ 30 por baixa produtividade!).`);
+    }
+
+    // Inflação semanal da República de Burocrátia
+    const rentCost = 20 + (week - 1) * 5;
+    const foodCost = 15 + (week - 1) * 4;
+    const heatCost = week >= 14 ? 15 + (week - 14) * 3 : 0;
+
+    // --- SEMANAS ENDGAME (SEMANA 11 A 16+ ∞) ---
+    if (week >= 11) {
+      rules.push('<strong>[SEMANA 11+]</strong> <strong>✍️ CALIGRAFIA:</strong> Compare o traço da assinatura desenhada no RG e no Formulário!');
+      allowedIssues.push('forged_signature');
+    }
+    if (week >= 12) {
+      rules.push('<strong>[SEMANA 12+]</strong> <strong>⛓️ PRISÃO OBRIGATÓRIA:</strong> Criminosos graves (Procurado, Espião, Arma/Dinamite) EXIGEM <strong>🚨 GUARDA</strong> ou <strong>🔫 REVÓLVER</strong> — só indeferir dá multa de -R$ 25!');
+    }
+    if (week >= 13) {
+      rules.push('<strong>[SEMANA 13+]</strong> <strong>📅 DATAS IMPOSSÍVEIS &amp; 🏦 BANCOS:</strong> Rejeite datas inexistentes (ex: 31/02) e DARs de bancos clandestinos (confira no Manual!).');
+      allowedIssues.push('impossible_date', 'fake_bank');
+    }
+    if (week >= 14) {
+      rules.push('<strong>[SEMANA 14+]</strong> <strong>🧾 CONTAS ESCOLHÍVEIS:</strong> No fechamento do dia, decida quais contas pagar (pular comida/aquecimento drena Saúde/Sanidade!).');
+    }
+    if (week >= 15) {
+      rules.push('<strong>[SEMANA 15+]</strong> <strong>🔧 FALHA DE EQUIPAMENTOS:</strong> Ferramentas podem superaquecer no meio do turno — clique para recalibrar!');
+    }
+    if (week >= 16) {
+      rules.push('<strong>[SEMANA 16+ ∞]</strong> <strong>🌀 MODO PESADELO:</strong> Dois eventos simultâneos ativos + paciência mais curta a cada semana!');
+    }
+
+    if (decrees.length > 0) {
+      decrees.forEach(dec => rules.push(`<strong>[DECRETO]</strong> ${dec.label}`));
+      allowedIssues.push('decree_violation');
+    }
+
+    let intro = `Semana ${week} · Dia ${dayNumber} — A fila lá fora cresceu para ${citizenCount} cidadãos. Mantenha o foco apesar das distrações e armadilhas!`;
+    if (dayNumber === 1) {
+      intro = 'Semana 1 · Dia 1 — Bem-vindo ao Guichê 04. O oficial anterior "pulou voluntariamente" do 3º andar após ver o preço do aluguel.';
+    } else if (dayNumber === 2) {
+      intro = 'INSTALAÇÃO: 💼 Mala + 🚨 Botão da Guarda! Mafiosos e auditores disfarçados já circulam na fila.';
+    } else if (dayNumber === 3) {
+      intro = 'INSTALAÇÃO: ☢️ Scanner Raio-X! Agora você vê o que os cidadãos escondem por baixo do casaco.';
+    } else if (dayNumber === 4) {
+      intro = 'INSTALAÇÃO: 🔦 Lâmpada UV! Revela selos falsos de porão e mensagens secretas nos bilhetes.';
+    } else if (dayNumber === 5) {
+      intro = 'INSTALAÇÃO: ⚖️ Balança de Piso + Lista de Restritos! Último dia da Semana 1.';
+    } else if (dayInWeek === 1) {
+      intro = `NOVA SEMANA (SEMANA ${week})! O Ministério adicionou NOVAS verificações obrigatórias e a fila aumentou para ${citizenCount} pessoas!`;
+    }
+
+    const note = week === 1
+      ? 'Armadilha: Cuidado com nomes com 1 letra trocada e Auditores Disfarçados oferecendo suborno!'
+      : `Semana ${week}: ${citizenCount} cidadãos na fila. Todas as normas das semanas anteriores continuam acumuladas!`;
+
+    return {
+      day: dayNumber,
+      week,
+      dayInWeek,
+      date: { d, m, y },
+      intro,
+      rules,
+      note,
+      allowedIssues,
+      citizenCount,
+      protocolPrefix,
+      requiredVaccine,
+      civicQuestion: CIVIC_QUESTIONS[(week - 1) % CIVIC_QUESTIONS.length],
+      taxRate,
+      taxRatePct,
+      amnesty,
+      minQuota,
+      rentCost,
+      foodCost,
+      heatCost,
+      decrees,
+      event,
+      secondEvent,
+      activeEvents,
+      fraudRate: Math.min(0.75, 0.48 + (week - 1) * 0.05 + dayInWeek * 0.02),
+      bribeRate: Math.min(0.45, 0.28 + week * 0.03),
+      auditorTrapRate: dayNumber >= 2 ? Math.min(0.22, 0.1 + week * 0.02) : 0.08,
+      extortionRate: dayNumber >= 2 ? Math.min(0.38, 0.22 + (week - 1) * 0.04) : 0
+    };
+  }
+
+  function formatDate(dObj) {
+    const dd = String(dObj.d).padStart(2, '0');
+    const mm = String(dObj.m).padStart(2, '0');
+    return `${dd}/${mm}/${dObj.y}`;
+  }
+
+  return {
+    FIRST_NAMES,
+    FIRST_NAMES_M,
+    FIRST_NAMES_F,
+    LAST_NAMES,
+    VALID_CITIES,
+    INVALID_CITIES,
+    MARITAL_STATUSES,
+    VALID_BANKS,
+    FAKE_BANKS,
+    IMPOSSIBLE_DATES,
+    FAMILY_ARCHETYPES,
+    generateRandomFamily,
+    generateFamilyCrisis,
+    CIVIC_QUESTIONS,
+    BLOOD_TYPES,
+    VACCINES,
+    EMPLOYERS,
+    PHONE_STORIES_VALID,
+    PHONE_STORIES_FAKE,
+    PURPOSES,
+    WANTED_LIST,
+    SHOP_CATALOG,
+    CONSUMABLES_CATALOG,
+    DESK_TRINKETS,
+    STUPID_POLITICS_NEWS,
+    DAILY_EVENTS,
+    NORMAL_LUGGAGE_ITEMS,
+    CONTRABAND_LUGGAGE_ITEMS,
+    GREETINGS,
+    DISTRACTION_LINES,
+    BRIBE_LINES,
+    AUDITOR_TRAP_LINES,
+    EXTORTION_LINES,
+    EXCUSES,
+    APPROVE_LINES,
+    DENY_LINES,
+    generateHiddenNote,
+    generateNewspaper,
+    getDayConfig,
+    formatDate
+  };
+})();

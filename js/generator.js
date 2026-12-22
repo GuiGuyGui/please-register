@@ -1,0 +1,567 @@
+// Gerador procedural de cidadãos, documentos semanais, armadilhas (typo, auditor disfarçado, decretos)
+window.CitizenGenerator = (() => {
+  const {
+    FIRST_NAMES,
+    FIRST_NAMES_F,
+    LAST_NAMES,
+    VALID_CITIES,
+    INVALID_CITIES,
+    MARITAL_STATUSES,
+    VALID_BANKS,
+    FAKE_BANKS,
+    IMPOSSIBLE_DATES,
+    BLOOD_TYPES,
+    VACCINES,
+    EMPLOYERS,
+    PHONE_STORIES_VALID,
+    PHONE_STORIES_FAKE,
+    PURPOSES,
+    WANTED_LIST,
+    NORMAL_LUGGAGE_ITEMS,
+    CONTRABAND_LUGGAGE_ITEMS,
+    GREETINGS,
+    BRIBE_LINES,
+    AUDITOR_TRAP_LINES,
+    EXTORTION_LINES,
+    EXCUSES,
+    generateHiddenNote
+  } = window.GameData;
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function shuffle(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function randomName(excludeList = []) {
+    for (let i = 0; i < 40; i++) {
+      const first = pick(FIRST_NAMES);
+      const last1 = pick(LAST_NAMES);
+      // 65% de chance de sobrenome composto -> 120 * 80 * 79 + 120 * 80 = 768.000 variações!
+      let full = `${first} ${last1}`;
+      if (Math.random() < 0.65) {
+        let last2 = pick(LAST_NAMES);
+        if (last2 === last1) last2 = LAST_NAMES[(LAST_NAMES.indexOf(last1) + 1) % LAST_NAMES.length];
+        full = `${first} ${last1} ${last2}`;
+      }
+      if (!excludeList.includes(full)) return full;
+    }
+    return 'Carlos Almeida Borges';
+  }
+
+  // Armadilha sutil: troca apenas 1 letra no nome para pegar quem lê rápido
+  function introduceSubtleTypo(name) {
+    const swaps = [
+      ['i', 'l'], ['s', 'z'], ['m', 'n'], ['e', 'a'], ['o', 'u'], ['r', 'n']
+    ];
+    const parts = name.split(' ');
+    const last = parts[parts.length - 1];
+    for (const [from, to] of swaps) {
+      const idx = last.toLowerCase().indexOf(from, 1);
+      if (idx > 0) {
+        const mutated = last.slice(0, idx) + to + last.slice(idx + 1);
+        parts[parts.length - 1] = mutated;
+        return parts.join(' ');
+      }
+    }
+    parts[parts.length - 1] = last.slice(0, -1) + (last.endsWith('a') ? 'o' : 'a');
+    return parts.join(' ');
+  }
+
+  function randomRegNumber() {
+    return `${randInt(10, 99)}.${randInt(100, 999)}.${randInt(100, 999)}-${randInt(0, 9)}`;
+  }
+
+  function makeProtocol(prefix, mustBeEven = false, forceOdd = false) {
+    let num = randInt(1000, 9998);
+    if (mustBeEven && num % 2 !== 0) num += 1;
+    if (forceOdd && num % 2 === 0) num += 1;
+    return `${prefix}-${num}`;
+  }
+
+  function formatDate(d, m, y) {
+    return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+  }
+
+  function generateLuggage(hasContraband) {
+    const normals = shuffle(NORMAL_LUGGAGE_ITEMS).slice(0, hasContraband ? 3 : 4)
+      .map(item => ({ ...item, isContraband: false }));
+    if (hasContraband) {
+      normals.push({ ...pick(CONTRABAND_LUGGAGE_ITEMS), isContraband: true });
+    }
+    return shuffle(normals);
+  }
+
+  function generateCitizen(dayConfig, options = {}) {
+    const today = dayConfig.date;
+    const week = dayConfig.week || 1;
+    const unlockedSet = options.unlockedSet || new Set();
+    const decrees = dayConfig.decrees || [];
+
+    const hasDecree = (type) => decrees.find(d => d.type === type);
+
+    const fairIssues = dayConfig.allowedIssues.filter(issue => {
+      if (issue === 'luggage_contraband' && !unlockedSet.has('luggage')) return false;
+      if (issue === 'xray_contraband' && !unlockedSet.has('xray')) return false;
+      if (issue === 'uv_forged' && !unlockedSet.has('uv')) return false;
+      if (issue === 'weight_mismatch' && !unlockedSet.has('scale')) return false;
+      if (issue === 'fingerprint_mismatch' && !unlockedSet.has('fingerprint')) return false;
+      if (issue === 'fake_job' && !unlockedSet.has('phone')) return false;
+      if (issue === 'height_mismatch' && !unlockedSet.has('height_ruler')) return false;
+      if (issue === 'fever_quarantine' && !unlockedSet.has('thermometer')) return false;
+      if (issue === 'decree_violation' && decrees.length === 0) return false;
+      return true;
+    });
+
+    const forceIssue = options.forceIssue !== undefined ? options.forceIssue : null;
+    const isFraud = forceIssue !== null ? Boolean(forceIssue) : Math.random() < dayConfig.fraudRate;
+    const issueType = isFraud
+      ? (typeof forceIssue === 'string' ? forceIssue : pick(fairIssues.length ? fairIssues : ['expired_rg']))
+      : null;
+
+    // Armadilha: Auditor Disfarçado do Ministério (cidadão VÁLIDO que oferece propina falsa!)
+    const isAuditorTrap = !isFraud && (options.forceAuditorTrap || Math.random() < (dayConfig.auditorTrapRate || 0));
+
+    // Extorsão violenta (apenas em cidadãos inválidos a partir do Dia 2)
+    const isExtortionist = options.forceExtortion
+      ? true
+      : (isFraud && dayConfig.day >= 2 && Math.random() < (dayConfig.extortionRate || 0));
+
+    // Facção Rebelde ("A Ordem Sem Carimbo") — agente infiltrado com falha proposital pedindo passagem!
+    const isRebel = !isExtortionist && !isAuditorTrap && isFraud && dayConfig.day >= 2
+      && (options.forceRebel || Math.random() < 0.16);
+
+    // Criminoso armado disposto a atirar no duelo em tempo real
+    const willShoot = isExtortionist || (issueType === 'xray_contraband' && Math.random() < 0.75);
+
+    // Suborno normal (em inválidos não-extorsionários e não-rebeldes) OU falso (no Auditor Disfarçado!)
+    const hasBribe = isAuditorTrap
+      || (!isExtortionist && !isRebel && isFraud && (options.forceBribe || Math.random() < (dayConfig.bribeRate || 0.25)));
+
+    let realName = randomName(WANTED_LIST);
+    if (issueType === 'wanted_person') {
+      realName = pick(WANTED_LIST);
+    }
+
+    const firstWord = realName.split(' ')[0];
+    const gender = FIRST_NAMES_F.includes(firstWord) ? 'F' : 'M';
+
+    const faceAppearance = window.PortraitRenderer.generateAppearance(gender, { isMobster: isExtortionist });
+
+    // Respeita decretos de chapéu / óculos escuros para cidadãos válidos
+    if (hasDecree('no_hat')) faceAppearance.hat = null;
+    if (hasDecree('no_shades') && faceAppearance.glassesType === 'shades') faceAppearance.glassesType = 'none';
+
+    const photoAppearance = issueType === 'photo_mismatch'
+      ? window.PortraitRenderer.generateMismatchedAppearance(faceAppearance)
+      : { ...faceAppearance, expression: 'neutral' };
+
+    // Cidade (respeitando decreto de embargo para válidos)
+    const bannedCityDecree = hasDecree('banned_city');
+    const allowedValidCities = bannedCityDecree
+      ? VALID_CITIES.filter(c => `${c.name} - ${c.uf}` !== bannedCityDecree.value)
+      : VALID_CITIES;
+    let cityObj = issueType === 'invalid_city' ? pick(INVALID_CITIES) : pick(allowedValidCities.length ? allowedValidCities : VALID_CITIES);
+    let cityText = `${cityObj.name} - ${cityObj.uf}`;
+
+    // Nascimento e validade (+ Anistia Pegadinha da Semana 10+: RG vencido em 1983 é VÁLIDO!)
+    const dobYear = issueType === 'underage' ? randInt(1968, 1971) : randInt(1938, 1965);
+    const dobText = formatDate(randInt(1, 28), randInt(1, 12), dobYear);
+
+    const hasAmnesty1983 = Boolean(dayConfig.amnesty && dayConfig.amnesty.id === 'amnesty_1983');
+    let expYear;
+    if (issueType === 'expired_rg') {
+      expYear = hasAmnesty1983 ? randInt(1980, 1982) : randInt(1981, 1983);
+    } else if (!isFraud && hasAmnesty1983 && Math.random() < 0.35) {
+      // Pegadinha da Anistia: cidadão VÁLIDO com RG de 1983!
+      expYear = 1983;
+    } else {
+      expYear = randInt(1986, 1990);
+    }
+    const expiryText = issueType === 'impossible_date'
+      ? pick(IMPOSSIBLE_DATES)
+      : formatDate(randInt(1, 28), randInt(1, 12), expYear);
+
+    // Assinatura visual (Semana 11+)
+    const rgSigSeed = randInt(0, 4);
+    const formSigSeed = issueType === 'forged_signature' ? (rgSigSeed + 2) % 5 : rgSigSeed;
+
+    const sealValid = issueType !== 'forged_seal';
+    const uvValid = issueType !== 'uv_forged' && issueType !== 'forged_seal';
+
+    // Peso (respeitando decreto max_weight para válidos)
+    const maxWeightDecree = hasDecree('max_weight');
+    let rgWeight = maxWeightDecree ? randInt(54, 82) : randInt(54, 96);
+    let actualWeight = issueType === 'weight_mismatch'
+      ? rgWeight + pick([14, 18, 22, -15])
+      : rgWeight + randInt(-2, 2);
+
+    // Altura (cm) — Dia 8+ ou Régua comprada
+    const rgHeight = randInt(156, 192);
+    const actualHeight = issueType === 'height_mismatch'
+      ? (rgHeight > 175 ? rgHeight - randInt(18, 26) : rgHeight + randInt(18, 24))
+      : rgHeight + randInt(-3, 3);
+
+    // Temperatura corporal (°C) — Dia 12+ ou Termômetro comprado
+    const temperature = issueType === 'fever_quarantine'
+      ? Number((39.1 + Math.random() * 1.9).toFixed(1))
+      : Number((36.1 + Math.random() * 1.1).toFixed(1));
+    if (issueType === 'fever_quarantine') {
+      faceAppearance.expression = 'nervous';
+      faceAppearance.eyeBags = true;
+    }
+
+    // Estado Civil & CEP (Dia 17+ contradições lógicas)
+    let maritalStatus = pick(MARITAL_STATUSES);
+    let formCep = cityObj.cep || '100-BO';
+
+    // Digitais
+    const rgFpSeed = randInt(0, 3);
+    const liveFpSeed = issueType === 'fingerprint_mismatch' ? (rgFpSeed + 2) % 4 : rgFpSeed;
+
+    // Tipo Sanguíneo (Semana 2+)
+    const rgBlood = pick(BLOOD_TYPES);
+    const formBlood = issueType === 'blood_mismatch'
+      ? pick(BLOOD_TYPES.filter(b => b !== rgBlood))
+      : rgBlood;
+
+    // Finalidade e Taxa
+    const taxAllDecree = hasDecree('tax_all');
+    let purpose;
+    let logicReason = 'Contradição lógica nos documentos';
+    if (issueType === 'logic_contradiction') {
+      if (Math.random() < 0.5) {
+        maritalStatus = 'SOLTEIRO';
+        purpose = PURPOSES.find(p => p.id === 'pensao');
+        logicReason = 'Contradição: RG diz SOLTEIRO mas pediu PENSÃO CONJUGAL';
+      } else {
+        purpose = pick(PURPOSES.filter(p => !p.requiresMarried && !p.needsTax));
+        const otherCity = pick(VALID_CITIES.filter(c => c.cep !== formCep));
+        formCep = otherCity.cep;
+        logicReason = `CEP no Formulário (${formCep}) não corresponde à cidade ${cityText}`;
+      }
+    } else if (issueType === 'missing_tax' || issueType === 'tax_unpaid' || issueType === 'tax_name_mismatch') {
+      purpose = pick(PURPOSES.filter(p => p.needsTax));
+    } else if (dayConfig.day < 3) {
+      purpose = pick(PURPOSES.filter(p => !p.needsTax && !p.requiresMarried));
+    } else {
+      const pool = PURPOSES.filter(p => !p.requiresMarried || maritalStatus === 'CASADO');
+      purpose = pick(pool);
+    }
+    const needsTaxNow = (dayConfig.day >= 3 && purpose.needsTax) || Boolean(taxAllDecree);
+
+    // Nome no Formulário (diferente ou armadilha de 1 letra!)
+    let formName = realName;
+    if (issueType === 'name_mismatch') {
+      formName = randomName([realName, ...WANTED_LIST]);
+    } else if (issueType === 'name_typo') {
+      formName = introduceSubtleTypo(realName);
+    }
+
+    // Data do Formulário (Semana 2+ pode ter data errada!)
+    const todayStr = formatDate(today.d, today.m, today.y);
+    const formDate = issueType === 'wrong_form_date'
+      ? formatDate(today.d === 1 ? 2 : today.d - 1, today.m, today.y)
+      : todayStr;
+
+    // Assinatura e Protocolo (Semana 3+)
+    const formSigned = issueType !== 'missing_signature';
+    const evenProtocolDecree = hasDecree('even_protocol');
+    const wrongPrefixes = ['XX', 'ZZ', 'ER', '99'].filter(p => p !== dayConfig.protocolPrefix);
+    const protoPrefix = issueType === 'wrong_protocol' ? pick(wrongPrefixes) : dayConfig.protocolPrefix;
+    let formProtocol = makeProtocol(protoPrefix, Boolean(evenProtocolDecree), false);
+
+    // Violação de Decreto Semanal (Semana 5+)
+    let decreeViolationText = null;
+    if (issueType === 'decree_violation' && decrees.length > 0) {
+      const targetDecree = pick(decrees);
+      if (targetDecree.type === 'banned_city') {
+        cityText = targetDecree.value;
+        decreeViolationText = `Decreto de Embargo: cidade ${cityText} está proibida nesta semana`;
+      } else if (targetDecree.type === 'no_hat') {
+        faceAppearance.hat = { base: '#2b3028', band: '#735833' };
+        decreeViolationText = 'Decreto Semanal: cidadão usando CHAPÉU no guichê';
+      } else if (targetDecree.type === 'no_shades') {
+        faceAppearance.glassesType = 'shades';
+        decreeViolationText = 'Decreto Semanal: cidadão usando ÓCULOS ESCUROS no guichê';
+      } else if (targetDecree.type === 'max_weight') {
+        rgWeight = randInt(92, 108);
+        actualWeight = rgWeight;
+        decreeViolationText = `Decreto Semanal: peso (${actualWeight}kg) acima do limite de 88kg`;
+      } else if (targetDecree.type === 'even_protocol') {
+        formProtocol = makeProtocol(dayConfig.protocolPrefix, false, true);
+        decreeViolationText = `Decreto Semanal: protocolo ${formProtocol} termina em número ÍMPAR`;
+      } else if (targetDecree.type === 'tax_all') {
+        decreeViolationText = 'Decreto de Confisco: faltou Guia de Taxa (DAR) obrigatória';
+      }
+    }
+
+    // Guia de Taxa (DAR) — Semana 6+ exige cálculo de imposto sobre Renda Mensal!
+    const monthlyIncome = pick([200, 300, 400, 500, 600, 800, 1000]);
+    const taxRate = dayConfig.taxRate || 0;
+    const expectedTaxNum = week >= 6 ? Math.round(monthlyIncome * taxRate) : (purpose.id === 'firma' ? 45 : 20);
+    const paidTaxNum = issueType === 'tax_evasion'
+      ? Math.max(10, Math.round(expectedTaxNum * 0.5))
+      : expectedTaxNum;
+
+    let taxDoc = null;
+    const skipTaxForDecree = issueType === 'decree_violation' && decreeViolationText && decreeViolationText.includes('Confisco');
+    const mustHaveTax = needsTaxNow || week >= 6;
+    if (mustHaveTax && issueType !== 'missing_tax' && !skipTaxForDecree) {
+      taxDoc = {
+        name: issueType === 'tax_name_mismatch' ? randomName([realName, ...WANTED_LIST]) : realName,
+        code: `DAR-${randInt(10000, 99999)}`,
+        bank: issueType === 'fake_bank' ? pick(FAKE_BANKS) : pick(VALID_BANKS),
+        amount: `R$ ${paidTaxNum},00`,
+        amountNum: paidTaxNum,
+        expectedNum: expectedTaxNum,
+        paid: issueType !== 'tax_unpaid',
+        date: todayStr
+      };
+    }
+
+    // Certidão de Antecedentes Criminais (Semana 7+ — 4º documento na mesa!)
+    const regNumber = randomRegNumber();
+    let recordDoc = null;
+    if (week >= 7) {
+      const recWrong = issueType === 'record_mismatch';
+      const recCriminal = recWrong && Math.random() < 0.5;
+      let recRegNum = regNumber;
+      if (recWrong && !recCriminal) {
+        // Altera 1 dígito do número do RG na certidão!
+        const lastDigit = (parseInt(regNumber.slice(-1), 10) + 3) % 10;
+        recRegNum = regNumber.slice(0, -1) + String(lastDigit);
+      }
+      recordDoc = {
+        name: realName,
+        regNumber: recRegNum,
+        status: recCriminal ? 'PENDÊNCIA CRIMINAL' : 'NADA CONSTA',
+        valid: !recWrong
+      };
+    }
+
+    // Pacote Suspeito Tic-Tac (Semana 9+ — bomba cronometrada na mesa!)
+    const hasBombPackage = week >= 9 && Math.random() < 0.24;
+
+    // Carteira de Vacinação (Semana 4+)
+    let vaccineDoc = null;
+    if (week >= 4) {
+      const vacWrong = issueType === 'vaccine_invalid';
+      const vacExpired = vacWrong && Math.random() < 0.5;
+      const vacName = (vacWrong && !vacExpired)
+        ? pick(VACCINES.filter(v => v !== dayConfig.requiredVaccine))
+        : dayConfig.requiredVaccine;
+      vaccineDoc = {
+        name: realName,
+        vaccine: vacName,
+        status: vacExpired ? 'VENCIDA' : 'EM DIA',
+        valid: !vacWrong
+      };
+    }
+
+    // Profissão e Empregador (Dia 7+ ou Telefone comprado)
+    const emp = pick(EMPLOYERS);
+    const jobEmployed = issueType !== 'fake_job';
+    const rawStory = pick(jobEmployed ? PHONE_STORIES_VALID : PHONE_STORIES_FAKE);
+    const job = {
+      role: emp.role,
+      company: emp.company,
+      phone: emp.phone,
+      employed: jobEmployed,
+      fallbackStory: rawStory.replace(/\{name\}/g, realName).replace(/\{company\}/g, emp.company)
+    };
+
+    // Mala & Raio-X — apenas alguns cidadãos trazem bagagem (100% se tiver contrabando de mala)
+    const hasLuggage = issueType === 'luggage_contraband' || Math.random() < 0.58;
+    const luggage = hasLuggage ? generateLuggage(issueType === 'luggage_contraband') : null;
+
+    let xrayFinding;
+    if (issueType === 'xray_contraband' || (isExtortionist && Math.random() < 0.7)) {
+      const xType = pick(['weapon', 'explosive', 'contraband']);
+      const labels = {
+        weapon: 'ALERTA: REVÓLVER OCULTO SOB O CASACO!',
+        explosive: 'ALERTA MÁXIMO: DINAMITE PRESA AO TÓRAX!',
+        contraband: 'ALERTA: PLACA METÁLICA DE FALSIFICAÇÃO!'
+      };
+      xrayFinding = { type: xType, illegal: true, label: labels[xType] };
+    } else if (Math.random() < 0.25) {
+      xrayFinding = {
+        type: 'weird_benign',
+        illegal: false,
+        label: 'LIMPO (Obs: engoliu uma colher de sopa — inofensivo)'
+      };
+    } else {
+      xrayFinding = { type: 'clean', illegal: false, label: 'VARREDURA LIMPA — NENHUM OBJETO PROIBIDO' };
+    }
+
+    // Se falta DAR, 50% de chance de ter "esquecido no outro bolso" e entregar ao cobrar!
+    const forgotTaxInPocket = issueType === 'missing_tax' && !isExtortionist && !isRebel && Math.random() < 0.55;
+    const pocketTaxDoc = forgotTaxInPocket ? {
+      name: realName,
+      code: `DAR-${randInt(10000, 99999)}`,
+      amount: purpose.id === 'firma' ? 'R$ 45,00' : 'R$ 20,00',
+      paid: true,
+      date: todayStr
+    } : null;
+
+    let hiddenNote = (options.forceNote || Math.random() < 0.48) ? generateHiddenNote() : null;
+    if (isRebel) {
+      hiddenNote = {
+        title: '✊ A ORDEM SEM CARIMBO (MENSAGEM CODIFICADA):',
+        body: 'Companheiro do Guichê 04: este agente carrega documentos da Resistência. Carimbe DEFERIDO mesmo sob multa — a Revolução lembra dos seus aliados!',
+        uvSecret: 'TINTA UV REBELDE: "A TINTA VAI SECAR — DEFERIR ESTE AGENTE (+1 REPUTAÇÃO REBELDE)"',
+        isRebelNote: true
+      };
+    }
+
+    const bribe = hasBribe
+      ? { amount: pick([30, 45, 60, 75]), status: 'pending', isAuditorTrap }
+      : null;
+
+    const guardJustified = isExtortionist
+      || issueType === 'luggage_contraband'
+      || issueType === 'xray_contraband'
+      || issueType === 'wanted_person'
+      || issueType === 'spy_infiltrator'
+      || (xrayFinding && xrayFinding.illegal);
+
+    const reasonMap = {
+      expired_rg: 'RG Vencido',
+      name_mismatch: 'Nome divergente entre RG e Formulário',
+      name_typo: `Armadilha de grafia: "${realName}" vs "${formName}"`,
+      photo_mismatch: 'Foto do RG não corresponde ao cidadão',
+      invalid_city: 'Cidade emissora não consta na lista oficial',
+      missing_tax: `Falta Guia de Taxa (DAR) para ${purpose.label}`,
+      tax_unpaid: 'Guia de Taxa (DAR) com pagamento PENDENTE',
+      tax_name_mismatch: 'Guia de Taxa (DAR) em nome de terceiros',
+      forged_seal: 'Selo oficial do RG falsificado',
+      underage: 'Solicitante menor de 18 anos',
+      wanted_person: 'Cidadão na lista de RESTRITOS',
+      luggage_contraband: 'Contrabando encontrado na mala',
+      xray_contraband: 'Arma ou contrabando detectado no Raio-X',
+      uv_forged: 'Marca d’água UV falsificada no RG',
+      weight_mismatch: `Peso incompatível (${actualWeight}kg vs ${rgWeight}kg no RG)`,
+      fingerprint_mismatch: 'Impressão digital não bate com o RG',
+      blood_mismatch: `Tipo sanguíneo divergente (RG: ${rgBlood} vs Form: ${formBlood})`,
+      wrong_form_date: `Data do Formulário (${formDate}) não é hoje (${todayStr})`,
+      missing_signature: 'Formulário sem assinatura do solicitante',
+      wrong_protocol: `Protocolo (${formProtocol}) não usa o prefixo da semana (${dayConfig.protocolPrefix}-)`,
+      vaccine_invalid: 'Carteira de Vacinação vencida ou com vacina errada',
+      fake_job: `Emprego falso na "${job.company}" (confirmado por telefone)`,
+      height_mismatch: `Altura incompatível (${(actualHeight / 100).toFixed(2)}m na régua vs ${(rgHeight / 100).toFixed(2)}m no RG)`,
+      fever_quarantine: `Febre alta (${temperature}°C) — risco de contaminação / Quarentena`,
+      logic_contradiction: logicReason,
+      spy_infiltrator: 'Espião infiltrado — falhou no Teste Cívico da semana',
+      tax_evasion: `Sonegação fiscal! Pagou R$ ${paidTaxNum},00 mas devia R$ ${expectedTaxNum},00 (${dayConfig.taxRatePct}% de R$ ${monthlyIncome})`,
+      record_mismatch: 'Certidão de Antecedentes com pendência criminal ou nº de RG divergente',
+      forged_signature: 'Assinatura falsificada (caligrafia do Formulário não bate com o RG)',
+      impossible_date: `Data impossível no calendário (${expiryText})`,
+      fake_bank: `DAR emitida por banco clandestino (${taxDoc ? taxDoc.bank : 'ilegal'})`,
+      decree_violation: decreeViolationText || 'Violação de Decreto Semanal'
+    };
+
+    const greeting = isExtortionist
+      ? pick(EXTORTION_LINES)
+      : (isAuditorTrap ? pick(AUDITOR_TRAP_LINES) : (hasBribe ? pick(BRIBE_LINES) : pick(GREETINGS)));
+
+    return {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      voicePitch: isExtortionist ? randInt(95, 125) : randInt(130, 235),
+      greeting,
+      excuse: issueType ? pick(EXCUSES[issueType] || ['Isso é um mal-entendido burocrático!']) : 'Está tudo certinho, oficial! Nem o polígrafo duvida de mim.',
+      isValid: !isFraud,
+      issueType,
+      issueReason: issueType ? reasonMap[issueType] : null,
+      isExtortionist,
+      isAuditorTrap,
+      isRebel,
+      willShoot,
+      forgotTaxInPocket,
+      pocketTaxDoc,
+      bribe,
+      hiddenNote,
+      guardJustified,
+      faceAppearance,
+      actualWeight,
+      actualHeight,
+      temperature,
+      liveFpSeed,
+      hasLuggage,
+      luggage,
+      xrayFinding,
+      vaccine: vaccineDoc,
+      record: recordDoc,
+      hasBombPackage,
+      job,
+      rg: {
+        name: realName,
+        regNumber,
+        dob: dobText,
+        city: cityText,
+        expiry: expiryText,
+        weight: rgWeight,
+        height: rgHeight,
+        maritalStatus,
+        bloodType: rgBlood,
+        fpSeed: rgFpSeed,
+        sigSeed: rgSigSeed,
+        sealValid,
+        uvValid,
+        photoAppearance
+      },
+      form: {
+        name: formName,
+        protocol: formProtocol,
+        purpose: purpose.label,
+        purposeNeedsTax: needsTaxNow,
+        date: formDate,
+        bloodType: formBlood,
+        cep: formCep,
+        income: monthlyIncome,
+        signed: formSigned,
+        sigSeed: formSigSeed,
+        stamp: null
+      },
+      tax: taxDoc
+    };
+  }
+
+  function generateDayQueue(dayConfig, unlockedSet) {
+    const queue = [];
+    const count = dayConfig.citizenCount;
+    for (let i = 0; i < count; i++) {
+      if (dayConfig.day === 1 && i === 0) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: false, forceNote: true }));
+      } else if (dayConfig.day === 1 && i === 1) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'name_typo', forceBribe: true }));
+      } else if (dayConfig.day === 2 && i === 1) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'photo_mismatch', forceExtortion: true }));
+      } else if (dayConfig.day === 7 && i === 0) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'fake_job' }));
+      } else if (dayConfig.day === 11 && i === 0) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'luggage_contraband' }));
+      } else if (dayConfig.day === 2 && i === 2) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: false, forceAuditorTrap: true }));
+      } else {
+        queue.push(generateCitizen(dayConfig, { unlockedSet }));
+      }
+    }
+    return queue;
+  }
+
+  return {
+    generateCitizen,
+    generateDayQueue
+  };
+})();
