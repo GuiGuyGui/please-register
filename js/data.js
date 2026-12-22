@@ -871,8 +871,10 @@ window.GameData = (() => {
       rules.push('<strong>[DIA 8+]</strong> Confira a <strong>📐 ALTURA</strong> na régua da parede contra a Altura do RG (tolerância ±10cm).');
       allowedIssues.push('height_mismatch');
     }
+    const baggageQuota = week >= 3 ? Math.min(18, 3 + (week - 3) * 2) : 0;
     if (week >= 3) {
-      rules.push(`<strong>[SEMANA 3+]</strong> <strong>💼 INSPEÇÃO DE MALAS</strong> (quando tiver bagagem!), <strong>Assinatura</strong> e Protocolo <strong>"${protocolPrefix}-"</strong>.`);
+      rules.push(`<strong>[SEMANA 3+]</strong> <strong>💼 MALAS &amp; ESTEIRA (${baggageQuota} malas):</strong> Inspecione malas dos cidadãos e cumpra a cota de <strong>${baggageQuota} bagagens</strong> na <strong>🚚 ESTEIRA</strong> (+R$ 8 cada; faltar na cota = -R$ 25)!`);
+      rules.push(`<strong>[SEMANA 3+]</strong> Formulário exige <strong>Assinatura</strong> e Protocolo <strong>"${protocolPrefix}-"</strong>.`);
       allowedIssues.push('luggage_contraband', 'missing_signature', 'wrong_protocol');
     }
     if (dayNumber >= 12) {
@@ -994,6 +996,7 @@ window.GameData = (() => {
       taxRatePct,
       amnesty,
       minQuota,
+      baggageQuota,
       rentCost,
       foodCost,
       heatCost,

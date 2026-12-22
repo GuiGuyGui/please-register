@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=9" />
+  <link rel="stylesheet" href="css/style.css?v=10" />
 </head>
 <body>
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -100,6 +100,7 @@
         <span class="badge-label">ATEND</span>
         <span id="hud-processed" class="badge-value">0</span>
         <span id="hud-quota-badge" class="badge-label hidden">/<span id="hud-quota-num">0</span></span>
+        <span id="hud-baggage-badge" class="badge-value hidden" style="color:#e6c27a;" title="Cota de Malas na Esteira">🚚 <span id="hud-baggage-done">0</span>/<span id="hud-baggage-quota">0</span></span>
         <span class="divider">|</span>
         <span class="badge-label">ADV</span>
         <span id="hud-citations" class="badge-value warn">0</span>
@@ -206,6 +207,7 @@
         <!-- BARRA DE EQUIPAMENTOS DO GUICHÊ -->
         <div id="gadgets-bar" class="gadgets-bar">
           <button id="btn-gadget-luggage" class="gadget-btn" disabled title="Inspecionar Mala do Cidadão">💼 MALA</button>
+          <button id="btn-gadget-belt" class="gadget-btn hidden" title="Esteira de Bagagens (Cota Diária de Malas)">🚚 ESTEIRA</button>
           <button id="btn-gadget-xray" class="gadget-btn" disabled title="Scanner Raio-X Corporal">☢️ RAIO-X</button>
           <button id="btn-gadget-uv" class="gadget-btn" disabled title="Lâmpada UV [U]">🔦 UV</button>
           <button id="btn-gadget-scale" class="gadget-btn" disabled title="Balança de Piso">⚖️ PESAR</button>
@@ -299,11 +301,15 @@
         <!-- MODAL DE INSPEÇÃO DE MALA -->
         <div id="luggage-panel" class="desk-tool-panel hidden">
           <div class="tool-panel-header">
-            <span>💼 INSPEÇÃO DE BAGAGEM</span>
+            <span id="luggage-panel-title">💼 INSPEÇÃO DE BAGAGEM</span>
             <button id="btn-close-luggage" class="manual-close">✕</button>
           </div>
-          <div class="tool-panel-sub">Clique em qualquer objeto suspeito ou proibido para registrar infração:</div>
+          <div id="luggage-panel-sub" class="tool-panel-sub">Clique em qualquer objeto suspeito ou proibido para registrar infração:</div>
           <div id="luggage-grid" class="luggage-grid"></div>
+          <div id="belt-actions" class="belt-actions hidden">
+            <button id="btn-belt-approve" type="button" class="pixel-btn primary">✅ LIBERAR MALA</button>
+            <button id="btn-belt-confiscate" type="button" class="pixel-btn warn-btn">🚨 CONFISCAR</button>
+          </div>
         </div>
 
         <!-- MODAL DE TELEFONE (VERIFICAÇÃO DE EMPREGO) -->
@@ -510,11 +516,11 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=9"></script>
-  <script src="js/portrait.js?v=9"></script>
-  <script src="js/data.js?v=9"></script>
-  <script src="js/ai.js?v=9"></script>
-  <script src="js/generator.js?v=9"></script>
-  <script src="js/game.js?v=9"></script>
+  <script src="js/audio.js?v=10"></script>
+  <script src="js/portrait.js?v=10"></script>
+  <script src="js/data.js?v=10"></script>
+  <script src="js/ai.js?v=10"></script>
+  <script src="js/generator.js?v=10"></script>
+  <script src="js/game.js?v=10"></script>
 </body>
 </html>

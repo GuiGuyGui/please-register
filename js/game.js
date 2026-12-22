@@ -27,6 +27,8 @@
     currentCitizen: null,
     processedCount: 0,
     correctCount: 0,
+    baggageDoneToday: 0,
+    currentBeltBag: null,
     bonusToday: 0,
     citationsToday: 0,
     finesToday: 0,
@@ -122,6 +124,9 @@
     hudProcessed: document.getElementById('hud-processed'),
     hudQuotaBadge: document.getElementById('hud-quota-badge'),
     hudQuotaNum: document.getElementById('hud-quota-num'),
+    hudBaggageBadge: document.getElementById('hud-baggage-badge'),
+    hudBaggageDone: document.getElementById('hud-baggage-done'),
+    hudBaggageQuota: document.getElementById('hud-baggage-quota'),
     hudCitations: document.getElementById('hud-citations'),
     hudHealth: document.getElementById('hud-health'),
     hudSanity: document.getElementById('hud-sanity'),
@@ -169,6 +174,7 @@
 
     gadgetsBar: document.getElementById('gadgets-bar'),
     btnGadgetLuggage: document.getElementById('btn-gadget-luggage'),
+    btnGadgetBelt: document.getElementById('btn-gadget-belt'),
     btnGadgetXray: document.getElementById('btn-gadget-xray'),
     btnGadgetUv: document.getElementById('btn-gadget-uv'),
     btnGadgetScale: document.getElementById('btn-gadget-scale'),
@@ -202,7 +208,12 @@
     inspectLine: document.getElementById('inspect-line'),
 
     luggagePanel: document.getElementById('luggage-panel'),
+    luggagePanelTitle: document.getElementById('luggage-panel-title'),
+    luggagePanelSub: document.getElementById('luggage-panel-sub'),
     luggageGrid: document.getElementById('luggage-grid'),
+    beltActions: document.getElementById('belt-actions'),
+    btnBeltApprove: document.getElementById('btn-belt-approve'),
+    btnBeltConfiscate: document.getElementById('btn-belt-confiscate'),
     btnCloseLuggage: document.getElementById('btn-close-luggage'),
 
     fpPanel: document.getElementById('fp-panel'),
@@ -325,6 +336,16 @@
     }
     if (els.boothLuggageBadge) {
       els.boothLuggageBadge.classList.toggle('hidden', !(unlocked.has('luggage') && hasCit && state.currentCitizen.hasLuggage));
+    }
+
+    // Esteira de Bagagens (Semana 3+ / Dia 11+ com cota crescente!)
+    if (els.btnGadgetBelt) {
+      const bQuota = (state.dayConfig && state.dayConfig.baggageQuota) || 0;
+      const showBelt = bQuota > 0;
+      els.btnGadgetBelt.classList.toggle('hidden', !showBelt);
+      els.btnGadgetBelt.disabled = !showBelt || state.dayEnded;
+      els.btnGadgetBelt.textContent = `🚚 ${state.baggageDoneToday}/${bQuota}`;
+      els.btnGadgetBelt.title = `Esteira de Bagagens: ${state.baggageDoneToday}/${bQuota} malas verificadas hoje`;
     }
 
     configure(els.btnGadgetXray, 'xray', '☢️ RAIO-X');
@@ -470,6 +491,12 @@
       const q = cfg.minQuota || 0;
       els.hudQuotaBadge.classList.toggle('hidden', q <= 0);
       els.hudQuotaNum.textContent = q;
+    }
+    if (els.hudBaggageBadge && els.hudBaggageDone && els.hudBaggageQuota) {
+      const bq = cfg.baggageQuota || 0;
+      els.hudBaggageBadge.classList.toggle('hidden', bq <= 0);
+      els.hudBaggageDone.textContent = state.baggageDoneToday;
+      els.hudBaggageQuota.textContent = bq;
     }
     els.hudCitations.textContent = state.citationsToday;
     els.hudHealth.textContent = Math.max(0, state.health);
@@ -895,6 +922,8 @@
     state.currentCitizen = null;
     state.processedCount = 0;
     state.correctCount = 0;
+    state.baggageDoneToday = 0;
+    state.currentBeltBag = null;
     state.bonusToday = 0;
     state.citationsToday = 0;
     state.finesToday = 0;
@@ -1562,7 +1591,12 @@
     if (!citizen || !hasUpgrade('luggage') || !citizen.hasLuggage || !citizen.luggage) return;
     window.RetroAudio.playSuitcase();
     els.fpPanel.classList.add('hidden');
+    if (els.phonePanel) els.phonePanel.classList.add('hidden');
     els.luggagePanel.classList.remove('hidden');
+    if (els.luggagePanelTitle) els.luggagePanelTitle.textContent = '💼 MALA DO CIDADÃO';
+    if (els.luggagePanelSub) els.luggagePanelSub.textContent = 'Clique em qualquer objeto suspeito ou proibido para registrar infração:';
+    if (els.beltActions) els.beltActions.classList.add('hidden');
+    state.currentBeltBag = null;
 
     els.luggageGrid.innerHTML = '';
     citizen.luggage.forEach(item => {
@@ -1593,6 +1627,102 @@
       });
       els.luggageGrid.appendChild(btn);
     });
+  }
+
+  // --- ESTEIRA DE BAGAGENS AVULSAS (SEMANA 3+ COM COTA CRESCENTE) ---
+  function openBaggageBelt() {
+    if (state.dayEnded || !state.dayConfig || !(state.dayConfig.baggageQuota > 0)) return;
+    window.RetroAudio.playSuitcase();
+    els.fpPanel.classList.add('hidden');
+    if (els.phonePanel) els.phonePanel.classList.add('hidden');
+
+    if (!state.currentBeltBag) {
+      const hasContraband = Math.random() < 0.48;
+      const normals = [...window.GameData.NORMAL_LUGGAGE_ITEMS]
+        .sort(() => Math.random() - 0.5)
+        .slice(0, hasContraband ? 3 : 4)
+        .map(item => ({ ...item, isContraband: false }));
+      if (hasContraband) {
+        const illegal = window.GameData.CONTRABAND_LUGGAGE_ITEMS[
+          Math.floor(Math.random() * window.GameData.CONTRABAND_LUGGAGE_ITEMS.length)
+        ];
+        normals.push({ ...illegal, isContraband: true });
+      }
+      state.currentBeltBag = {
+        tag: `BAG-${Math.floor(1000 + Math.random() * 9000)}`,
+        hasContraband,
+        items: normals.sort(() => Math.random() - 0.5)
+      };
+    }
+
+    const bag = state.currentBeltBag;
+    els.luggagePanel.classList.remove('hidden');
+    if (els.luggagePanelTitle) {
+      els.luggagePanelTitle.textContent = `🚚 ESTEIRA ${bag.tag} (${state.baggageDoneToday}/${state.dayConfig.baggageQuota})`;
+    }
+    if (els.luggagePanelSub) {
+      els.luggagePanelSub.textContent = 'Verifique se há contrabando e escolha LIBERAR MALA ou CONFISCAR (+R$ 8 por acerto):';
+    }
+    if (els.beltActions) els.beltActions.classList.remove('hidden');
+
+    els.luggageGrid.innerHTML = '';
+    bag.items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'luggage-item';
+      btn.innerHTML = `
+        <span class="luggage-icon">${item.icon}</span>
+        <div>
+          <div class="luggage-name">${item.name}</div>
+          <div class="luggage-desc">${item.desc}</div>
+        </div>
+      `;
+      btn.addEventListener('click', () => {
+        if (item.isContraband) {
+          btn.classList.add('flagged');
+          window.RetroAudio.playDiscrepancy();
+          if (item.icon === '💀') awardTrinket('skull');
+          setStatus(`<strong>🚚 CONTRABANDO NA ESTEIRA:</strong> ${item.name}! Clique em <strong>🚨 CONFISCAR</strong>!`, 'match-found');
+        } else {
+          window.RetroAudio.playClick();
+          if (item.icon === '🦆') awardTrinket('duck');
+          else if (item.icon === '🕯️') awardTrinket('candle');
+          else setStatus(`<strong>${item.name}:</strong> Item bizarro, mas legalizado.`);
+        }
+      });
+      els.luggageGrid.appendChild(btn);
+    });
+  }
+
+  function resolveBeltBag(confiscated) {
+    const bag = state.currentBeltBag;
+    if (!bag || state.dayEnded) return;
+
+    const correct = (confiscated && bag.hasContraband) || (!confiscated && !bag.hasContraband);
+    state.baggageDoneToday++;
+    state.currentBeltBag = null;
+    els.luggagePanel.classList.add('hidden');
+    if (els.beltActions) els.beltActions.classList.add('hidden');
+
+    if (correct) {
+      state.bonusToday += 8;
+      window.RetroAudio.playMatchOk();
+      setStatus(`<strong>🚚 MALA ${bag.tag} TRIADA CORRETAMENTE!</strong> (+R$ 8 · Cota: ${state.baggageDoneToday}/${state.dayConfig.baggageQuota})`, 'no-match');
+    } else {
+      state.citationsToday++;
+      const fine = 10;
+      state.finesToday += fine;
+      printCitation(
+        confiscated
+          ? `ESTEIRA (${bag.tag}): Você confiscou uma mala limpa sem contrabando! Multa: -R$ ${fine}.`
+          : `ESTEIRA (${bag.tag}): Você liberou contrabando na esteira de bagagens! Multa: -R$ ${fine}.`,
+        fine
+      );
+      setStatus('<strong>🚚 ERRO NA ESTEIRA DE BAGAGENS!</strong> Multa de -R$ 10 aplicada.', 'match-found');
+    }
+
+    updateGadgetButtons();
+    updateHUD();
   }
 
   function openXRayScanner() {
@@ -2914,7 +3044,8 @@
       const salary = state.correctCount * payRate;
       const bonus = state.bonusToday;
       const quotaMissed = (state.dayConfig.minQuota > 0 && state.processedCount < state.dayConfig.minQuota) ? 30 : 0;
-      const fines = state.finesToday + quotaMissed;
+      const baggageQuotaMissed = (state.dayConfig.baggageQuota > 0 && state.baggageDoneToday < state.dayConfig.baggageQuota) ? 25 : 0;
+      const fines = state.finesToday + quotaMissed + baggageQuotaMissed;
       const damage = state.damageToday;
       const rent = state.dayConfig.rentCost || 20;
       const food = state.dayConfig.foodCost || 15;
@@ -2959,7 +3090,9 @@
       els.ledgerCorrectCount.textContent = state.correctCount;
       els.ledgerSalary.textContent = `+ R$ ${salary}`;
       els.ledgerBonus.textContent = `+ R$ ${bonus}`;
-      els.ledgerFineCount.textContent = state.citationsToday + (quotaMissed ? ' + META' : '');
+      els.ledgerFineCount.textContent = state.citationsToday
+        + (quotaMissed ? ' + META' : '')
+        + (baggageQuotaMissed ? ' + MALAS' : '');
       els.ledgerFines.textContent = `- R$ ${fines}`;
       els.ledgerDamageRow.classList.toggle('hidden', damage === 0);
       els.ledgerDamage.textContent = `- R$ ${damage}`;
@@ -3291,6 +3424,9 @@
     }
 
     els.btnGadgetLuggage.addEventListener('click', openLuggageInspector);
+    if (els.btnGadgetBelt) els.btnGadgetBelt.addEventListener('click', openBaggageBelt);
+    if (els.btnBeltApprove) els.btnBeltApprove.addEventListener('click', () => resolveBeltBag(false));
+    if (els.btnBeltConfiscate) els.btnBeltConfiscate.addEventListener('click', () => resolveBeltBag(true));
     els.btnCloseLuggage.addEventListener('click', () => {
       window.RetroAudio.playClick();
       els.luggagePanel.classList.add('hidden');

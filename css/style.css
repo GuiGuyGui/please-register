@@ -1649,6 +1649,18 @@ body.inspect-mode .inspectable:hover {
   line-height: 1.1;
 }
 
+.belt-actions {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.belt-actions .pixel-btn {
+  flex: 1;
+  font-size: 9px;
+  padding: 9px 6px;
+}
+
 /* DIGITAIS */
 .fp-compare {
   display: flex;
