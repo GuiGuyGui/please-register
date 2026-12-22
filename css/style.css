@@ -2552,9 +2552,43 @@ body.inspect-mode .inspectable:hover {
   color: #f4eedb;
 }
 
+.mobile-only-btn {
+  display: none;
+}
+
+.mobile-status-mirror {
+  background: #161814;
+  border-bottom: 2px solid #2d3129;
+  padding: 6px 10px;
+  font-size: 16px;
+  line-height: 1.2;
+  color: #c9c5b2;
+  flex-shrink: 0;
+}
+
+.mobile-status-mirror.match-found {
+  color: #ff8075;
+  background: #2b1615;
+}
+
+.mobile-status-mirror.no-match {
+  color: #9ec998;
+}
+
+body.mobile-mode .mobile-only-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  font-size: 9px;
+}
+
 body.mobile-mode,
 body.mobile-mode .game-container {
   height: 100dvh;
+  width: 100vw;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   touch-action: manipulation;
 }
 

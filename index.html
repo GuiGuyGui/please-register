@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/style.css?v=9" />
 </head>
 <body>
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -123,6 +123,7 @@
       <button type="button" id="tab-mobile-booth" class="mobile-tab-btn active">🏢 GUICHÊ</button>
       <button type="button" id="tab-mobile-desk" class="mobile-tab-btn">🗂️ MESA &amp; DOCS</button>
     </nav>
+    <div id="mobile-status-mirror" class="mobile-status-mirror hidden"></div>
 
     <!-- ÁREA PRINCIPAL DIVIDIDA -->
     <main class="workspace">
@@ -212,6 +213,7 @@
           <button id="btn-gadget-phone" class="gadget-btn" disabled title="Ligar para o Empregador">☎️ LIGAR</button>
           <button id="btn-gadget-thermo" class="gadget-btn" disabled title="Medir Temperatura Corporal">🌡️ FEBRE</button>
           <button id="btn-gadget-civic" class="gadget-btn" disabled title="Teste Cívico Anti-Espião">🕵️ CÍVICO</button>
+          <button id="btn-gadget-gun-quick" class="gadget-btn guard hidden" disabled title="Sacar/Guardar Revólver .38 [G]">🔫 ARMA</button>
           <button id="btn-gadget-guard" class="gadget-btn guard" disabled title="Chamar a Guarda contra Extorsão / Contrabando">🚨 GUARDA</button>
         </div>
 
@@ -374,6 +376,7 @@
             <span>CARIMBOS</span>
           </button>
           <div class="stamp-tray-body">
+            <button id="btn-mobile-inspect" type="button" class="pixel-btn inspect-btn mobile-only-btn">🔍</button>
             <button id="btn-stamp-approve" class="stamp-tool approve" title="Carimbar DEFERIDO no Formulário">
               <div class="stamp-handle-top"></div>
               <div class="stamp-pad">DEFERIDO</div>
@@ -382,6 +385,7 @@
               <div class="stamp-handle-top"></div>
               <div class="stamp-pad">INDEFERIDO</div>
             </button>
+            <button id="btn-mobile-return" type="button" class="pixel-btn primary mobile-only-btn" disabled>ENVIAR</button>
           </div>
         </div>
       </section>
@@ -506,11 +510,11 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=8"></script>
-  <script src="js/portrait.js?v=8"></script>
-  <script src="js/data.js?v=8"></script>
-  <script src="js/ai.js?v=8"></script>
-  <script src="js/generator.js?v=8"></script>
-  <script src="js/game.js?v=8"></script>
+  <script src="js/audio.js?v=9"></script>
+  <script src="js/portrait.js?v=9"></script>
+  <script src="js/data.js?v=9"></script>
+  <script src="js/ai.js?v=9"></script>
+  <script src="js/generator.js?v=9"></script>
+  <script src="js/game.js?v=9"></script>
 </body>
 </html>

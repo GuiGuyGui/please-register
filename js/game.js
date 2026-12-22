@@ -130,8 +130,12 @@
     hudQueueCount: document.getElementById('hud-queue-count'),
     btnMobileMode: document.getElementById('btn-mobile-mode'),
     mobileViewTabs: document.getElementById('mobile-view-tabs'),
+    mobileStatusMirror: document.getElementById('mobile-status-mirror'),
     tabMobileBooth: document.getElementById('tab-mobile-booth'),
     tabMobileDesk: document.getElementById('tab-mobile-desk'),
+    btnMobileInspect: document.getElementById('btn-mobile-inspect'),
+    btnMobileReturn: document.getElementById('btn-mobile-return'),
+    btnGadgetGunQuick: document.getElementById('btn-gadget-gun-quick'),
     btnMusic: document.getElementById('btn-music'),
     btnAudio: document.getElementById('btn-audio'),
     btnHelp: document.getElementById('btn-help'),
@@ -378,6 +382,18 @@
     els.btnEquipGun.textContent = state.gunArmed ? '🔫 GUARDAR ARMA' : '🔫 SACAR ARMA';
     els.btnEquipGun.classList.toggle('armed', state.gunArmed);
 
+    // Botão rápido de Revólver na barra de equipamentos (essencial no Modo Celular durante duelos!)
+    if (els.btnGadgetGunQuick) {
+      els.btnGadgetGunQuick.classList.toggle('hidden', !(hasGun && mobileMode));
+      els.btnGadgetGunQuick.disabled = !hasGun || !hasCit;
+      els.btnGadgetGunQuick.textContent = state.gunArmed ? `🔫 ATIRE (${state.ammo})` : `🔫 ARMA (${state.ammo})`;
+      els.btnGadgetGunQuick.classList.toggle('spy-alert', state.duelActive);
+    }
+
+    if (els.btnMobileReturn) {
+      els.btnMobileReturn.disabled = els.btnReturnDocs.disabled;
+    }
+
     // Chat de interrogatório livre
     if (els.citizenChatInput && els.btnChatSend) {
       els.citizenChatInput.disabled = !hasCit;
@@ -491,6 +507,11 @@
     els.inspectStatus.innerHTML = html;
     els.inspectStatus.className = 'inspect-status';
     if (variant) els.inspectStatus.classList.add(variant);
+    if (els.mobileStatusMirror) {
+      els.mobileStatusMirror.innerHTML = html;
+      els.mobileStatusMirror.className = 'mobile-status-mirror' + (mobileMode && mobileActiveTab === 'desk' ? '' : ' hidden');
+      if (variant) els.mobileStatusMirror.classList.add(variant);
+    }
   }
 
   function showDialogue(speaker, text, pitch = 170, options = {}) {
@@ -1878,6 +1899,7 @@
 
     state.duelActive = true;
     state.duelRemainingMs = 5200;
+    if (mobileMode) setMobileTab('booth');
     stopDistractionTimer();
     closeAllGadgetPanels();
 
@@ -2403,7 +2425,8 @@
     if (formDoc) formDoc.style.zIndex = ++state.zCounter;
 
     els.btnReturnDocs.disabled = false;
-    setStatus(`Formulário carimbado como <strong>${label}</strong>. Clique em <strong>DEVOLVER DOCS</strong> ou arraste para a esquerda.`);
+    if (els.btnMobileReturn) els.btnMobileReturn.disabled = false;
+    setStatus(`Formulário carimbado como <strong>${label}</strong>. Clique em <strong>DEVOLVER</strong> (ou arraste para a esquerda).`);
   }
 
   // --- DEVOLVER DOCUMENTOS E AVALIAR DECISÃO ---
@@ -3069,9 +3092,27 @@
     document.body.classList.toggle('mobile-tab-desk', mobileMode && tab === 'desk');
     if (els.tabMobileBooth) els.tabMobileBooth.classList.toggle('active', tab === 'booth');
     if (els.tabMobileDesk) els.tabMobileDesk.classList.toggle('active', tab === 'desk');
+    if (els.mobileStatusMirror) {
+      els.mobileStatusMirror.classList.toggle('hidden', !(mobileMode && tab === 'desk'));
+    }
   }
 
-  function setMobileMode(active, savePref = true) {
+  function requestAppFullscreen(enter) {
+    try {
+      if (enter) {
+        const el = document.documentElement;
+        if (!document.fullscreenElement) {
+          if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        }
+      } else if (document.fullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    } catch (_) {}
+  }
+
+  function setMobileMode(active, savePref = true, triggerFullscreen = false) {
     mobileMode = Boolean(active);
     document.body.classList.toggle('mobile-mode', mobileMode);
     if (els.mobileViewTabs) els.mobileViewTabs.classList.toggle('hidden', !mobileMode);
@@ -3080,6 +3121,8 @@
       els.btnMobileMode.classList.toggle('active-mobile', mobileMode);
     }
     setMobileTab(mobileActiveTab);
+    updateGadgetButtons();
+    if (triggerFullscreen) requestAppFullscreen(mobileMode);
     if (savePref) {
       try { localStorage.setItem('please_register_mobile_mode', mobileMode ? '1' : '0'); } catch (_) {}
     }
@@ -3154,7 +3197,7 @@
     if (els.btnMobileMode) {
       els.btnMobileMode.addEventListener('click', () => {
         window.RetroAudio.playClick();
-        setMobileMode(!mobileMode, true);
+        setMobileMode(!mobileMode, true, true);
       });
     }
     if (els.tabMobileBooth) {
@@ -3167,6 +3210,24 @@
       els.tabMobileDesk.addEventListener('click', () => {
         window.RetroAudio.playClick();
         setMobileTab('desk');
+      });
+    }
+    if (els.btnMobileInspect) {
+      els.btnMobileInspect.addEventListener('click', () => {
+        setInspectMode(!state.inspectMode);
+        els.btnMobileInspect.classList.toggle('active', state.inspectMode);
+      });
+    }
+    if (els.btnMobileReturn) {
+      els.btnMobileReturn.addEventListener('click', () => {
+        returnDocuments();
+        if (mobileMode) setMobileTab('booth');
+      });
+    }
+    if (els.btnGadgetGunQuick) {
+      els.btnGadgetGunQuick.addEventListener('click', () => {
+        window.RetroAudio.playDrawer();
+        setGunArmed(!state.gunArmed);
       });
     }
 
