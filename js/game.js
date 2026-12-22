@@ -14,6 +14,7 @@
     checkedLuggageOnCitizen: false,
     boughtUpgrades: [],
     trinkets: [], // [{ id, x, y }] bugigangas colecionadas na mesa
+    boothScars: [], // [{ type: 'bullet'|'blood'|'scorch'|'grime', x, y, rot }] marcas acumuladas ao longo das semanas
     family: [], // membros aleatórios morando no apartamento
     familyCrisesToday: [],
     rebelRep: 0,
@@ -157,6 +158,9 @@
     queueSilhouettes: document.getElementById('queue-silhouettes'),
     btnCallNext: document.getElementById('btn-call-next'),
     boothWindow: document.getElementById('booth-window'),
+    boothWeatherLayer: document.getElementById('booth-weather-layer'),
+    boothWeatherBadge: document.getElementById('booth-weather-badge'),
+    boothScarsLayer: document.getElementById('booth-scars-layer'),
     boothArmorBadge: document.getElementById('booth-armor-badge'),
     boothLuggageBadge: document.getElementById('booth-luggage-badge'),
     heightRulerOverlay: document.getElementById('height-ruler-overlay'),
@@ -492,6 +496,7 @@
         ink: state.ink,
         boughtUpgrades: state.boughtUpgrades,
         trinkets: state.trinkets,
+        boothScars: state.boothScars,
         family: state.family,
         rebelRep: state.rebelRep,
         totalBribesAccepted: state.totalBribesAccepted,
@@ -917,6 +922,105 @@
     });
   }
 
+  // --- CLIMA DINÂMICO, HORÁRIO & MARCAS ACUMULADAS NO GUICHÊ ---
+  const WEATHER_PRESETS = [
+    { id: 'clear', label: '☁️ NUBLADO', cls: 'weather-clear' },
+    { id: 'rain', label: '🌧️ CHUVA', cls: 'weather-rain' },
+    { id: 'storm', label: '⛈️ TEMPESTADE', cls: 'weather-storm' },
+    { id: 'snow', label: '❄️ NEVASCA', cls: 'weather-snow' },
+    { id: 'smog', label: '🌫️ SMOG TÓXICO', cls: 'weather-smog' },
+    { id: 'sunset', label: '🌇 CREPÚSCULO', cls: 'weather-sunset' }
+  ];
+
+  function pickDailyWeather(cfg) {
+    const d = cfg.day || 1;
+    const month = (cfg.date && cfg.date.m) || 12;
+    // Meses de inverno (Dez, Jan, Fev) têm alta chance de neve/tempestade; outros rotacionam
+    if (month === 12 || month === 1 || month === 2) {
+      const winterCycle = ['snow', 'rain', 'snow', 'storm', 'smog', 'clear'];
+      const id = winterCycle[(d - 1) % winterCycle.length];
+      return WEATHER_PRESETS.find(w => w.id === id) || WEATHER_PRESETS[0];
+    }
+    const cycle = ['clear', 'rain', 'smog', 'sunset', 'storm', 'rain', 'clear', 'snow'];
+    const id = cycle[(d - 1) % cycle.length];
+    return WEATHER_PRESETS.find(w => w.id === id) || WEATHER_PRESETS[0];
+  }
+
+  function applyDailyWeather(cfg) {
+    if (!els.boothWindow || !els.boothWeatherLayer) return;
+    const weather = pickDailyWeather(cfg);
+    WEATHER_PRESETS.forEach(w => els.boothWindow.classList.remove(w.cls));
+    els.boothWindow.classList.add(weather.cls);
+
+    if (els.boothWeatherBadge) {
+      els.boothWeatherBadge.textContent = weather.label;
+      els.boothWeatherBadge.classList.remove('hidden');
+    }
+
+    els.boothWeatherLayer.innerHTML = '';
+    if (weather.id === 'rain' || weather.id === 'storm') {
+      const dropCount = weather.id === 'storm' ? 28 : 18;
+      for (let i = 0; i < dropCount; i++) {
+        const drop = document.createElement('span');
+        drop.className = 'weather-drop';
+        drop.style.left = `${(i * 37) % 105}%`;
+        drop.style.animationDuration = `${(weather.id === 'storm' ? 0.55 : 0.85) + (i % 5) * 0.12}s`;
+        drop.style.animationDelay = `-${(i % 7) * 0.18}s`;
+        els.boothWeatherLayer.appendChild(drop);
+      }
+    } else if (weather.id === 'snow') {
+      for (let i = 0; i < 24; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'weather-flake';
+        flake.style.left = `${(i * 29) % 100}%`;
+        flake.style.width = `${3 + (i % 3)}px`;
+        flake.style.height = flake.style.width;
+        flake.style.animationDuration = `${3.2 + (i % 6) * 0.65}s`;
+        flake.style.animationDelay = `-${(i % 8) * 0.55}s`;
+        els.boothWeatherLayer.appendChild(flake);
+      }
+    } else if (weather.id === 'smog') {
+      for (let i = 0; i < 4; i++) {
+        const band = document.createElement('div');
+        band.className = 'weather-smog-band';
+        band.style.top = `${15 + i * 22}%`;
+        band.style.animationDelay = `-${i * 2.1}s`;
+        els.boothWeatherLayer.appendChild(band);
+      }
+    }
+  }
+
+  function updateBoothTimeOfDay() {
+    if (!els.boothWindow) return;
+    els.boothWindow.classList.toggle('time-afternoon', state.clockMinutes >= 13 * 60 && state.clockMinutes < 15 * 60 + 30);
+    els.boothWindow.classList.toggle('time-dusk', state.clockMinutes >= 15 * 60 + 30);
+  }
+
+  function addBoothScar(type, xPct, yPct) {
+    if (!Array.isArray(state.boothScars)) state.boothScars = [];
+    const x = xPct !== undefined ? xPct : (14 + Math.floor(Math.random() * 72));
+    const y = yPct !== undefined ? yPct : (18 + Math.floor(Math.random() * 64));
+    const rot = Math.floor(Math.random() * 360);
+    state.boothScars.push({ type, x, y, rot });
+    if (state.boothScars.length > 28) state.boothScars.shift();
+    renderBoothScars();
+    saveProgress();
+  }
+
+  function renderBoothScars() {
+    if (!els.boothScarsLayer) return;
+    els.boothScarsLayer.innerHTML = '';
+    if (!Array.isArray(state.boothScars)) return;
+    state.boothScars.forEach(s => {
+      const el = document.createElement('div');
+      el.className = `scar-${s.type}`;
+      el.style.left = `${s.x}%`;
+      el.style.top = `${s.y}%`;
+      if (s.type !== 'blood') el.style.transform = `translate(-50%, -50%) rotate(${s.rot || 0}deg)`;
+      els.boothScarsLayer.appendChild(el);
+    });
+  }
+
   // --- INÍCIO DE DIA: JORNAL DA MANHÃ (SEMPRE!) -> BRIEFING ---
   function openMorningFlow() {
     state.dayConfig = window.GameData.getDayConfig(state.day);
@@ -1035,6 +1139,16 @@
     setInspectMode(false);
     updateGadgetButtons();
     renderDeskTrinkets();
+    applyDailyWeather(state.dayConfig);
+    updateBoothTimeOfDay();
+    // Desgaste natural do guichê ao longo das semanas (rachaduras/sujeira acumulando)
+    const curWeekScars = (state.dayConfig && state.dayConfig.week) || 1;
+    const grimeCount = (state.boothScars || []).filter(s => s.type === 'grime').length;
+    if (curWeekScars >= 2 && grimeCount < Math.min(6, curWeekScars - 1)) {
+      addBoothScar('grime');
+    } else {
+      renderBoothScars();
+    }
     renderQueue();
     renderManualContent();
     updateHUD();
@@ -1048,6 +1162,7 @@
     state.clockInterval = setInterval(() => {
       if (state.dayEnded) return;
       state.clockMinutes += 10;
+      updateBoothTimeOfDay();
       // Semana 8+ (Dia 36+): Boletim de Emergência AO VIVO às 12:00!
       if (state.day >= 36 && state.clockMinutes === 12 * 60 && !state.liveRadioWanted) {
         triggerLiveRadioAlert();
@@ -2028,6 +2143,8 @@
         flashMuzzle();
         state.damageToday += 40;
         els.glassCrackOverlay.classList.remove('hidden');
+        addBoothScar('scorch');
+        addBoothScar('scorch');
         printCitation('EXPLOSÃO NO BALCÃO! Você não desarmou o pacote suspeito a tempo! (-25% Saúde | Conserto: -R$ 40)', 40);
         setStatus('<strong>💥 BOOM!</strong> O pacote explodiu na mesa (-25% Saúde | -R$ 40)!', 'match-found');
         changeHealth(-25);
@@ -2220,6 +2337,9 @@
     const hpLoss = armored ? 15 : 35;
     const bill = armored ? 20 : 45;
     if (!armored) els.glassCrackOverlay.classList.remove('hidden');
+    addBoothScar('bullet');
+    addBoothScar('bullet');
+    addBoothScar('blood');
 
     state.damageToday += bill;
     state.processedCount++;
@@ -2285,6 +2405,8 @@
     state.totalKills++;
     changeSanity(-4);
     awardTrinket('bullet');
+    addBoothScar('bullet', 38 + Math.floor(Math.random() * 26), 34 + Math.floor(Math.random() * 28));
+    addBoothScar('blood', 35 + Math.floor(Math.random() * 32), 40 + Math.floor(Math.random() * 30));
 
     showDialogue('OFICIAL (GUICHÊ 04)', 'Ameaça neutralizada em legítima defesa! Alguém chama a limpeza... (+R$ 35)', 120);
     setStatus('<strong>🔫 ALVO NEUTRALIZADO!</strong> Prêmio de legítima defesa: <strong>+R$ 35</strong>!', 'no-match');
@@ -2764,6 +2886,8 @@
         state.damageToday += 30;
         state.glassCracked = true;
         els.glassCrackOverlay.classList.remove('hidden');
+        addBoothScar('blood');
+        addBoothScar('grime');
         window.RetroAudio.playGlassSmash();
         changeHealth(-20);
         printCitation('ATAQUE VIOLENTO! O extorsionário quebrou o vidro do guichê! (-20% Saúde | Conserto: -R$ 30)', 30);
@@ -3320,6 +3444,7 @@
     state.ink = 12;
     state.boughtUpgrades = [];
     state.trinkets = [];
+    state.boothScars = [];
     state.family = window.GameData.generateRandomFamily();
     state.familyCrisesToday = [];
     state.rebelRep = 0;
@@ -3471,6 +3596,7 @@
         state.ink = saved.ink ?? 12;
         state.boughtUpgrades = Array.isArray(saved.boughtUpgrades) ? saved.boughtUpgrades : [];
         state.trinkets = Array.isArray(saved.trinkets) ? saved.trinkets : [];
+        state.boothScars = Array.isArray(saved.boothScars) ? saved.boothScars : [];
         state.family = Array.isArray(saved.family) && saved.family.length ? saved.family : window.GameData.generateRandomFamily();
         state.rebelRep = saved.rebelRep ?? 0;
         state.totalBribesAccepted = saved.totalBribesAccepted ?? 0;

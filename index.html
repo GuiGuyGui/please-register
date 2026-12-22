@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=12" />
+  <link rel="stylesheet" href="css/style.css?v=13" />
 </head>
 <body>
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -142,6 +142,8 @@
         <!-- JANELA DO ATENDIMENTO -->
         <div class="booth-window" id="booth-window">
           <div class="booth-backdrop">
+            <div id="booth-weather-layer" class="booth-weather-layer" aria-hidden="true"></div>
+            <div id="booth-weather-badge" class="booth-weather-badge hidden">☁️ NUBLADO</div>
             <div class="booth-wall-sign">GUICHÊ 04<br /><span>CHORAR DÁ MULTA</span></div>
             <div id="booth-armor-badge" class="booth-armor-badge hidden">🛡️ BLINDADO</div>
             <div id="booth-luggage-badge" class="booth-luggage-badge hidden">💼 COM MALA</div>
@@ -164,6 +166,9 @@
           <div id="citizen-stage" class="citizen-stage">
             <canvas id="citizen-canvas" width="80" height="80" class="pixel-canvas inspectable" data-inspect-type="face" data-inspect-label="Rosto no Guichê"></canvas>
           </div>
+
+          <!-- MARCAS PERSISTENTES NO VIDRO/PAREDE (TIROS, SANGUE, FULIGEM AO LONGO DAS SEMANAS) -->
+          <div id="booth-scars-layer" class="booth-scars-layer" aria-hidden="true"></div>
 
           <!-- OVERLAY DE RAIO-X CORPORAL -->
           <div id="xray-overlay" class="xray-overlay hidden">
@@ -522,11 +527,11 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=12"></script>
-  <script src="js/portrait.js?v=12"></script>
-  <script src="js/data.js?v=12"></script>
-  <script src="js/ai.js?v=12"></script>
-  <script src="js/generator.js?v=12"></script>
-  <script src="js/game.js?v=12"></script>
+  <script src="js/audio.js?v=13"></script>
+  <script src="js/portrait.js?v=13"></script>
+  <script src="js/data.js?v=13"></script>
+  <script src="js/ai.js?v=13"></script>
+  <script src="js/generator.js?v=13"></script>
+  <script src="js/game.js?v=13"></script>
 </body>
 </html>
