@@ -463,7 +463,7 @@ window.CitizenGenerator = (() => {
     } : null;
 
     let hiddenNote = (options.forceNote || Math.random() < 0.48) ? generateHiddenNote() : null;
-    const serviceFlyer = (options.forceServiceFlyer || Math.random() < 0.45) ? generateServiceFlyer() : null;
+    const serviceFlyer = options.forceServiceFlyer ? generateServiceFlyer() : null;
     if (isRebel) {
       hiddenNote = {
         title: '✊ A ORDEM SEM CARIMBO (MENSAGEM CODIFICADA):',
@@ -596,25 +596,36 @@ window.CitizenGenerator = (() => {
   function generateDayQueue(dayConfig, unlockedSet) {
     const queue = [];
     const count = dayConfig.citizenCount;
+    // Intervalos extremamente variados para panfletos de serviços (entre 2 e 12 cidadãos de espaçamento!)
+    let nextFlyerIn = randInt(1, 10);
     for (let i = 0; i < count; i++) {
-      if (dayConfig.day === 1 && i === 0) {
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: false, forceNote: true, forceServiceFlyer: true }));
-      } else if (dayConfig.day === 1 && i === 1) {
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'name_typo', forceBribe: true }));
-      } else if (dayConfig.day === 6 && i === 0) {
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'invalid_city' }));
-      } else if (dayConfig.day === 6 && i === 1) {
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'photo_mismatch', forceExtortion: true }));
-      } else if (dayConfig.day === 6 && i === 2) {
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: false, forceAuditorTrap: true }));
-      } else if (dayConfig.day === 26 && i === 0) {
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'luggage_contraband' }));
-      } else if (dayConfig.day === 36 && i === 0) {
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'fake_job' }));
-      } else if (dayConfig.day === 51 && i === 0) {
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'polygraph_liar' }));
+      let forceServiceFlyer = false;
+      if (nextFlyerIn <= 0) {
+        forceServiceFlyer = true;
+        // Próximo intervalo bem imprevisível: às vezes 2, às vezes 5, às vezes 12+ cidadãos sem nenhum!
+        nextFlyerIn = pick([2, 3, 5, 7, 9, 12, 14]);
       } else {
-        queue.push(generateCitizen(dayConfig, { unlockedSet }));
+        nextFlyerIn--;
+      }
+
+      if (dayConfig.day === 1 && i === 0) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: false, forceNote: true, forceServiceFlyer }));
+      } else if (dayConfig.day === 1 && i === 1) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'name_typo', forceBribe: true, forceServiceFlyer }));
+      } else if (dayConfig.day === 6 && i === 0) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'invalid_city', forceServiceFlyer }));
+      } else if (dayConfig.day === 6 && i === 1) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'photo_mismatch', forceExtortion: true, forceServiceFlyer }));
+      } else if (dayConfig.day === 6 && i === 2) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: false, forceAuditorTrap: true, forceServiceFlyer }));
+      } else if (dayConfig.day === 26 && i === 0) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'luggage_contraband', forceServiceFlyer }));
+      } else if (dayConfig.day === 36 && i === 0) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'fake_job', forceServiceFlyer }));
+      } else if (dayConfig.day === 51 && i === 0) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'polygraph_liar', forceServiceFlyer }));
+      } else {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceServiceFlyer }));
       }
     }
     return queue;
