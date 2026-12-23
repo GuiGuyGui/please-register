@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=18" />
+  <link rel="stylesheet" href="css/style.css?v=19" />
 </head>
 <body>
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -37,10 +37,11 @@
 
   <!-- TELA DO JORNAL DA MANHÃ ("O DIÁRIO DO CARIMBO") -->
   <div id="screen-newspaper" class="modal-screen">
-    <div class="newspaper-card">
+    <div class="newspaper-card rich-paper">
       <div class="news-masthead">
         <div class="news-meta">
           <span id="news-edition">EDIÇÃO Nº 1402</span>
+          <span>PREÇO: 1 NOTA DE R$ 37</span>
           <span id="news-date">23/12/1984</span>
         </div>
         <h2 class="news-title">O DIÁRIO DO CARIMBO</h2>
@@ -49,9 +50,27 @@
       <div class="news-body">
         <h3 id="news-headline" class="news-headline"></h3>
         <p id="news-subhead" class="news-subhead"></p>
-        <div class="news-politics-box">
-          <div class="news-politics-label">🏛️ DECISÃO ESTÚPIDA DO GOVERNO HOJE</div>
-          <div id="news-politics-text"></div>
+        <div class="news-columns">
+          <div class="news-col-card politics">
+            <div class="news-col-title">🏛️ POLÍTICA ESTÚPIDA</div>
+            <div id="news-politics-text" class="news-col-text"></div>
+          </div>
+          <div class="news-col-card city">
+            <div class="news-col-title">🏙️ PLANTÃO DA CIDADE</div>
+            <div id="news-city-text" class="news-col-text"></div>
+          </div>
+          <div class="news-col-card odd">
+            <div class="news-col-title">🤡 BIZARRICES DO DIA</div>
+            <div id="news-odd-text" class="news-col-text"></div>
+          </div>
+        </div>
+        <div id="news-secret-box" class="news-secret-box hidden">
+          <div class="news-secret-head">
+            <span>✂️ CLASSIFICADOS &amp; ERRATAS</span>
+            <button id="btn-decode-news" type="button" class="btn-flip-card">🔎 LER NAS ENTRELINHAS</button>
+          </div>
+          <div id="news-secret-disguise" class="news-secret-disguise"></div>
+          <div id="news-secret-decoded" class="news-secret-decoded hidden"></div>
         </div>
         <div id="news-event-box" class="news-event-box"></div>
       </div>
@@ -114,6 +133,7 @@
         <span id="hud-event-badge" class="event-badge hidden"></span>
       </div>
       <div class="top-group">
+        <button id="btn-open-news" class="pixel-btn small" title="Abrir Jornal de Hoje a qualquer momento [N]">📰 JORNAL</button>
         <button id="btn-mobile-mode" class="pixel-btn small" title="Alternar Modo Celular / PC">📱 MODO</button>
         <button id="btn-music" class="pixel-btn small" title="Ligar/Desligar Trilha Sonora">MÚS: ON</button>
         <button id="btn-audio" class="pixel-btn small" title="Ligar/Desligar Efeitos">SFX: ON</button>
@@ -588,11 +608,11 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=18"></script>
-  <script src="js/portrait.js?v=18"></script>
-  <script src="js/data.js?v=18"></script>
-  <script src="js/ai.js?v=18"></script>
-  <script src="js/generator.js?v=18"></script>
-  <script src="js/game.js?v=18"></script>
+  <script src="js/audio.js?v=19"></script>
+  <script src="js/portrait.js?v=19"></script>
+  <script src="js/data.js?v=19"></script>
+  <script src="js/ai.js?v=19"></script>
+  <script src="js/generator.js?v=19"></script>
+  <script src="js/game.js?v=19"></script>
 </body>
 </html>

@@ -733,8 +733,147 @@ window.GameData = (() => {
     'CHANCELER DECLARA GUERRA A UM PAÍS QUE NÃO EXISTE E PERDE POR W.O. NO MESMO DIA.'
   ];
 
+  // --- GERADOR DE +100.000 REPORTAGENS ICÔNICAS, BURRAS, LOCAIS & MENSAGENS ESCONDIDAS ---
+  // 1) Política Estúpida: 16 × 14 × 14 × 12 = 37.632 reportagens únicas
+  const POL_ACTORS = [
+    'Presidente de Burocrátia', 'Ministro da Economia', 'Secretário do Carimbo', 'Prefeito da Capital',
+    'Senado Federal', 'Deputado da Base', 'Ministro da Saúde', 'Chanceler do Tesouro',
+    'Comitê de Obras Inacabadas', 'Diretor da Gráfica Estatal', 'Ministro dos Transportes', 'Vereador do Bairro 04',
+    'Conselho de Taxas Criativas', 'Ministro da Energia', 'Chefe da Ouvidoria Surda', 'Assessor Especial do Nada'
+  ];
+  const POL_VERBS = [
+    'inaugura com festa', 'aprova imposto urgente sobre', 'proíbe por decreto imediato', 'vende em leilão secreto',
+    'substitui toda a frota por', 'contrata 400 parentes para cuidar de', 'declara feriado nacional para celebrar',
+    'gasta R$ 90 milhões tentando consertar com fita isolante', 'promete entregar até 2099', 'confunde no discurso ao vivo',
+    'instala pedágio obrigatório dentro de', 'tenta privatizar no crediário', 'manda pintar de verde-bandeira', 'exige 14 vias autenticadas para'
+  ];
+  const POL_TARGETS = [
+    'uma ponte sem rio', 'a gravidade acima do 3º andar', 'o oxigênio respirado em filas', 'notas oficiais de R$ 37',
+    'o buraco principal da avenida', 'um submarino que não pode molhar', 'o estoque de carimbos sem tinta',
+    'a terça-feira (agora chamada quinta)', 'o café radioativo da cantina', 'os pombos do pátio central',
+    'a fila de 12 quilômetros do INSS', 'o último hospital sem telhado', 'a dentadura reserva do tesoureiro',
+    'a chuva que cai sem autorização prévia'
+  ];
+  const POL_EXCUSES = [
+    'para "confundir a inflação internacional".', 'alegando que "o povo gosta de emoção".',
+    'e imediatamente aumenta o próprio salário em 400%.', 'enquanto culpa a oposição pelo sol quente.',
+    'sob aplausos de 3 assessores pagos em mortadela.', 'mas perde a chave do cofre durante a cerimônia.',
+    'e promete criar um ministério só para estudar o erro.', 'garantindo que "pior do que tá, ainda dá pra ficar".',
+    'antes de fugir pela porta dos fundos do palácio.', 'e manda multar quem rir da coletiva de imprensa.',
+    'citando um gráfico desenhado de cabeça para baixo.', 'e declara vitória absoluta contra a lógica.'
+  ];
+
+  // 2) Plantão da Nossa Cidade: 16 × 14 × 14 × 12 = 37.632 notícias locais únicas
+  const CITY_LOCATIONS = [
+    'Bairro do Guichê 04', 'Vila do Carimbo Torto', 'Buraco do Imposto', 'Porto da Fila Infinita',
+    'Praça do Boleto Vencido', 'Subsolo do Cartório Central', 'Beco da Sonegação', 'Lagoa da Dentadura',
+    'Morro do Despachante', 'Encruzilhada do INSS', 'Brejo da Propina', 'Serra do Café Frio',
+    'Vala do Estagiário', 'Pântano do Atestado', 'Ilha do Suborno', 'Avenida das 14 Vias'
+  ];
+  const CITY_EVENTS = [
+    'acorda coberto de formulários vencidos após explosão de arquivo',
+    'registra engarrafamento de 8 horas causado por um pato de borracha',
+    'fica sem luz depois que o síndico ligou 14 chuveiros no mesmo fio',
+    'inaugura semáforo que só fica vermelho "por disciplina cívica"',
+    'descobre túnel clandestino ligando a padaria à gráfica de selos',
+    'sofre invasão de pombos treinados para roubar notas de R$ 37',
+    'tem o asfalto recém-pintado derretido pela primeira garoa do mês',
+    'organiza campeonato de quem aguenta mais horas em pé sem desmaiar',
+    'interdita o bueiro principal após acharem um sofá e um despachante lá dentro',
+    'comemora 12 dias seguidos sem nenhum prédio municipal cair inteiro',
+    'registra fila tão grande que o último cidadão já está em outro país',
+    'sofre falta de água e prefeitura sugere "tomar banho de carimbo"',
+    'elege um cachorro vira-lata como fiscal honorário do ponto de ônibus',
+    'descobre que o relógio da praça está atrasado desde 1974'
+  ];
+  const CITY_REACTIONS = [
+    'Moradores protestam batendo boletos na janela', 'A Guarda apareceu, pediu propina e foi almoçar',
+    'Comerciantes aproveitaram para dobrar o preço do pastel', 'O prefeito disse que "é tudo culpa do clima"',
+    'Vizinhos culparam o oficial do Guichê 04 sem motivo', 'Um advogado porta-de-cadeia já abriu filial no local',
+    'Ninguém se surpreendeu e todos voltaram para a fila', 'O jornal local tentou entrevistar alguém, mas cobraram taxa',
+    'Uma tia-avó tentou resolver fritando o problema na frigideira', 'A ouvidoria prometeu responder até a próxima encarnação',
+    'Um fiscal multou o buraco por falta de alvará', 'Turistas estrangeiros acharam que era atração temática',
+    'O sindicato decretou pausa de 3 dias para café frio', 'A Defesa Civil distribuiu guarda-chuvas furados'
+  ];
+  const CITY_OUTCOMES = [
+    'e o caos segue dentro da normalidade estatal.', 'enquanto a taxa municipal subiu R$ 15 só por precaução.',
+    'e ninguém sabe onde foi parar o orçamento da obra.', 'mas o trânsito só piorou depois da "solução".',
+    'gerando mais 4 formulários obrigatórios para quem mora lá.', 'e a prefeitura pediu aplausos pela agilidade.',
+    'transformando o local no novo ponto turístico da miséria.', 'até que alguém roube a placa de inauguração.',
+    'e os moradores agora cobram pedágio do próprio carteiro.', 'com previsão de conserto para nunca.',
+    'deixando o Ministro orgulhoso da eficiência nacional.', 'e o cachorro local foi promovido a chefe de setor.'
+  ];
+
+  // 3) Bizarrices & Coluna Social: 14 × 14 × 14 × 10 = 27.440 notas engraçadas únicas
+  const ODD_SUBJECTS = [
+    'Aposentado de 89 anos', 'Estagiário não-remunerado', 'Dono de motel clandestino', 'Cartomante quântica do beco',
+    'Agiota com coração mole', 'Cunhado profissional', 'Mágico demitido do circo', 'Fiscal disfarçado de samambaia',
+    'Padeiro suspeito da esquina', 'Colecionador de dentaduras', 'Sonegador campeão estadual', 'Síndico autoritário',
+    'Motoqueiro sem placa', 'Vendedor de pepinos importados'
+  ];
+  const ODD_ACTIONS = [
+    'tenta pagar o aluguel usando', 'é flagrado tentando cruzar a fronteira carregando',
+    'abre processo contra o governo exigindo', 'inventa esquema milionário envolvendo',
+    'causa tumulto no cartório ao tentar registrar', 'vende no crediário para o vizinho',
+    'esquece no balcão do Guichê 04', 'tenta subornar a Guarda oferecendo',
+    'ganha prêmio municipal por cozinhar', 'foge pela janela do banheiro levando',
+    'troca toda a herança da família por', 'monta curso online ensinando a falsificar',
+    'é barrado no Raio-X por esconder na calça', 'aparece no jornal chorando porque perdeu'
+  ];
+  const ODD_OBJECTS = [
+    '14 quilos de mortadela duvidosa', 'um carimbo falsificado feito de batata', 'um atestado de óbito preventivo',
+    'uma coleção de notas de R$ 37', 'um pepino gigante com suspeita de contrabando', 'o retrato oficial do Ministro de ponta-cabeça',
+    'uma panela de pressão cheia de boletos', 'um papagaio que xinga autoridades', 'três passaportes escritos a lápis',
+    'um manual de normas rasgado', 'um frasco de tinta invisível vencida', 'um revólver de plástico enferrujado',
+    'um carnê de 1972 com juros de 9000%', 'uma mala com fundo falso cheia de meias furadas'
+  ];
+  const ODD_ENDINGS = [
+    'e jura que "foi apenas um mal-entendido".', '— advogado pede absolvição por "excesso de criatividade".',
+    'e promete voltar amanhã na fila do Guichê 04!', 'mas conseguiu desconto pagando em dinheiro vivo.',
+    'deixando até o polígrafo sem palavras.', 'e virou exemplo no boletim do Ministério.',
+    '— vizinhos dizem que já esperavam por isso.', 'antes de ser expulso pelo cão farejador.',
+    'e agora vende o curso "Como Sobreviver em Burocrátia".', 'provando que o fundo do poço tem porão.'
+  ];
+
+  // 4) Mensagens Escondidas nos Classificados para o Oficial do Guichê 04!
+  const SECRET_PAPER_MESSAGES = [
+    {
+      disguise: 'CLASSIFICADOS: Vende-se Gaita Usada, Lâmpada Quebrada, Óculos, Rádio, Inox, Armário... (leia as iniciais!)',
+      decoded: '🕵️ MENSAGEM OCULTA DA RESISTÊNCIA: "GLÓRIA" É MENTIRA — hoje há agentes infiltrados na fila. Escolha bem de que lado você está!'
+    },
+    {
+      disguise: 'ERRATA Nº 04: Onde se lê "Café fresquinho", leia-se "Olhe bem atrás dos cartões de serviço hoje".',
+      decoded: '🤫 RECADO ANÔNIMO: Quando escorregar um cartão de serviço na sua mesa, clique em VIRAR e acenda a Luz UV!'
+    },
+    {
+      disguise: 'AVISO DO SÍNDICO (PÁG. 7): "Gato preto no corredor 04. Não confie em quem sorri oferecendo café caro."',
+      decoded: '⚠️ ALERTA DE INFORMANTE: Auditores disfarçados do Ministério estão testando subornos falsos. Olho vivo!'
+    },
+    {
+      disguise: 'PALAVRAS CRUZADAS — 4 VERTICAL: "Equipamento verde que resolve rebeldes sem gastar bala (6 letras)."',
+      decoded: '🏛️ DICA INTERNA DO MINISTÉRIO: Chegue a 65% de reputação com o Governo para liberar a Câmara de Gás na cabine!'
+    },
+    {
+      disguise: 'CORREIO ELEGANTE: "Para o(a) oficial cansado(a) do Guichê 04: seus carimbos mexem comigo. Ass: Fila B."',
+      decoded: '💋 ADMIRADOR(A) SECRETO(A): Alguém da fila está apaixonado(a) pelo seu jeito autoritário de carimbar INDEFERIDO!'
+    },
+    {
+      disguise: 'HORÓSCOPO DE BUROCRÁTIA: "Seu signo indica explosões próximas se a barra de Bandidos ficar muito baixa."',
+      decoded: '💣 AVISO DO SUBMUNDO: Se sua reputação com os Bandidos cair abaixo de 22%, prepare-se para atentados terroristas na cabine!'
+    },
+    {
+      disguise: 'ACHADOS E PERDIDOS: "Perdeu-se 1 letra no sobrenome de alguém da fila. Gratifica-se quem ler devagar."',
+      decoded: '🔍 DICA DE VETERANO: Armadilhas de 1 letra trocada no sobrenome passam batido se você não usar a Lupa [Espaço]!'
+    },
+    {
+      disguise: 'NOTA DE RODAPÉ: "O Ministro mandou trocar as cidades liberadas enquanto dormíamos. Boa sorte, Guichê 04."',
+      decoded: '🛂 ALERTA DE FRONTEIRA: Sempre confira a aba CIDADES no Manual antes de carimbar — a lista muda todo santo dia!'
+    }
+  ];
+
   // --- JORNAL DA MANHÃ ("O DIÁRIO DO CARIMBO") ---
   function generateNewspaper(prevStats, dayConfig) {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     let headline = 'REPÚBLICA DE BUROCRÁTIA EM CRISE: FILA DO CARTÓRIO JÁ É VISÍVEL DO ESPAÇO!';
     let subhead = 'Nosso pequeno país acumula 14 crises simultâneas enquanto cidadãos acampam com colchões no Guichê 04.';
 
@@ -755,7 +894,11 @@ window.GameData = (() => {
       subhead = 'Técnicos recomendaram que o oficial leia os documentos antes de bater o carimbo com os olhos fechados.';
     }
 
-    const stupidNews = STUPID_POLITICS_NEWS[Math.floor(Math.random() * STUPID_POLITICS_NEWS.length)];
+    const stupidNews = `${pick(POL_ACTORS)} ${pick(POL_VERBS)} ${pick(POL_TARGETS)} ${pick(POL_EXCUSES)}`;
+    const cityNews = `📍 ${pick(CITY_LOCATIONS)} ${pick(CITY_EVENTS)}. ${pick(CITY_REACTIONS)}, ${pick(CITY_OUTCOMES)}`;
+    const oddNews = `${pick(ODD_SUBJECTS)} ${pick(ODD_ACTIONS)} ${pick(ODD_OBJECTS)} ${pick(ODD_ENDINGS)}`;
+    const secretMsg = (dayConfig.day === 1 || Math.random() < 0.55) ? pick(SECRET_PAPER_MESSAGES) : null;
+
     const eventForecast = dayConfig.event && dayConfig.event.id !== 'normal'
       ? `ALERTA DE HOJE: ${dayConfig.event.title} ${dayConfig.event.desc}`
       : 'PREVISÃO DO TEMPO: Chuva ácida leve e 98% de chance de dor de cabeça na fila.';
@@ -766,6 +909,9 @@ window.GameData = (() => {
       headline,
       subhead,
       stupidNews,
+      cityNews,
+      oddNews,
+      secretMsg,
       eventForecast
     };
   }

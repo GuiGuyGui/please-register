@@ -3838,3 +3838,86 @@ body.mobile-mode .corridor-queue-strip {
   color: #f5d76e;
   white-space: nowrap;
 }
+
+/* ==========================================================
+   JORNAL COMPLETO MULTI-COLUNAS & MENSAGEM OCULTA
+   ========================================================== */
+.newspaper-card.rich-paper {
+  max-width: 780px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.news-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 720px) {
+  .news-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.news-col-card {
+  background: #cfc6aa;
+  border: 2px solid #2b2923;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.news-col-card.politics { border-top: 4px solid #8c221d; }
+.news-col-card.city { border-top: 4px solid #2b4a3d; }
+.news-col-card.odd { border-top: 4px solid #73541d; }
+
+.news-col-title {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #1c1a16;
+  border-bottom: 1px dashed #6e6754;
+  padding-bottom: 4px;
+}
+
+.news-col-text {
+  font-size: 16.5px;
+  line-height: 1.24;
+  color: #1c1a16;
+}
+
+.news-secret-box {
+  background: #e3d6b4;
+  border: 2px dashed #5e221d;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+}
+
+.news-secret-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #5e221d;
+  margin-bottom: 5px;
+}
+
+.news-secret-disguise {
+  font-size: 16px;
+  font-style: italic;
+  color: #2b2720;
+}
+
+.news-secret-decoded {
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: #1f1b18;
+  color: #ffe382;
+  border-left: 4px solid #d9382e;
+  font-size: 16.5px;
+  line-height: 1.25;
+}

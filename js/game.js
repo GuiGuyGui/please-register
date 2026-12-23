@@ -32,6 +32,8 @@
       processedYesterday: 0
     },
     dayConfig: null,
+    todayNewspaper: null,
+    newsOpenedInShift: false,
     queue: [],
     currentCitizen: null,
     processedCount: 0,
@@ -106,6 +108,13 @@
     newsHeadline: document.getElementById('news-headline'),
     newsSubhead: document.getElementById('news-subhead'),
     newsPoliticsText: document.getElementById('news-politics-text'),
+    newsCityText: document.getElementById('news-city-text'),
+    newsOddText: document.getElementById('news-odd-text'),
+    newsSecretBox: document.getElementById('news-secret-box'),
+    newsSecretDisguise: document.getElementById('news-secret-disguise'),
+    newsSecretDecoded: document.getElementById('news-secret-decoded'),
+    btnDecodeNews: document.getElementById('btn-decode-news'),
+    btnOpenNews: document.getElementById('btn-open-news'),
     newsEventBox: document.getElementById('news-event-box'),
     btnNewsContinue: document.getElementById('btn-news-continue'),
 
@@ -1173,27 +1182,65 @@
     });
   }
 
-  // --- INÍCIO DE DIA: JORNAL DA MANHÃ (SEMPRE!) -> BRIEFING ---
-  function openMorningFlow() {
-    state.dayConfig = window.GameData.getDayConfig(state.day);
-    const paper = window.GameData.generateNewspaper(state.prevStats, state.dayConfig);
+  function renderNewspaperModal(paper, inShift = false) {
+    state.newsOpenedInShift = Boolean(inShift);
     els.newsEdition.textContent = paper.edition;
     els.newsDate.textContent = paper.dateStr;
     els.newsHeadline.textContent = paper.headline;
     els.newsSubhead.textContent = paper.subhead;
     if (els.newsPoliticsText) els.newsPoliticsText.textContent = paper.stupidNews;
+    if (els.newsCityText) els.newsCityText.textContent = paper.cityNews || '';
+    if (els.newsOddText) els.newsOddText.textContent = paper.oddNews || '';
     els.newsEventBox.textContent = paper.eventForecast;
+
+    if (els.newsSecretBox && els.newsSecretDisguise && els.newsSecretDecoded) {
+      if (paper.secretMsg) {
+        els.newsSecretBox.classList.remove('hidden');
+        els.newsSecretDisguise.textContent = paper.secretMsg.disguise;
+        els.newsSecretDecoded.textContent = paper.secretMsg.decoded;
+        els.newsSecretDecoded.classList.add('hidden');
+        if (els.btnDecodeNews) els.btnDecodeNews.textContent = '🔎 LER NAS ENTRELINHAS';
+      } else {
+        els.newsSecretBox.classList.add('hidden');
+      }
+    }
+    if (els.btnNewsContinue) {
+      els.btnNewsContinue.textContent = inShift ? 'VOLTAR AO GUICHÊ' : 'IR PARA O BOLETIM';
+    }
     showScreen(els.screenNewspaper);
+  }
+
+  function openNewspaperAnytime() {
+    if (!state.dayConfig) state.dayConfig = window.GameData.getDayConfig(state.day);
+    if (!state.todayNewspaper) {
+      state.todayNewspaper = window.GameData.generateNewspaper(state.prevStats, state.dayConfig);
+    }
+    window.RetroAudio.playPaperPick();
+    renderNewspaperModal(state.todayNewspaper, true);
+  }
+
+  // --- INÍCIO DE DIA: JORNAL DA MANHÃ (SEMPRE!) -> BRIEFING ---
+  function openMorningFlow() {
+    state.dayConfig = window.GameData.getDayConfig(state.day);
+    const paper = window.GameData.generateNewspaper(state.prevStats, state.dayConfig);
+    state.todayNewspaper = paper;
+    renderNewspaperModal(paper, false);
 
     // Se a IA estiver ativa, gera edição inédita em background sem travar a tela!
     if (window.AIEngine && window.AIEngine.isReady()) {
       const targetDay = state.day;
       window.AIEngine.generateAINewspaper(state.prevStats, state.dayConfig).then(aiPaper => {
-        if (!aiPaper || state.day !== targetDay || !els.screenNewspaper.classList.contains('active')) return;
-        els.newsEdition.textContent = `${paper.edition} · 🤖 IA`;
-        els.newsHeadline.textContent = aiPaper.headline;
-        if (aiPaper.subhead) els.newsSubhead.textContent = aiPaper.subhead;
-        if (els.newsPoliticsText && aiPaper.stupidNews) els.newsPoliticsText.textContent = aiPaper.stupidNews;
+        if (!aiPaper || state.day !== targetDay) return;
+        paper.edition = `${paper.edition} · 🤖 IA`;
+        paper.headline = aiPaper.headline;
+        if (aiPaper.subhead) paper.subhead = aiPaper.subhead;
+        if (aiPaper.stupidNews) paper.stupidNews = aiPaper.stupidNews;
+        if (els.screenNewspaper.classList.contains('active')) {
+          els.newsEdition.textContent = paper.edition;
+          els.newsHeadline.textContent = paper.headline;
+          els.newsSubhead.textContent = paper.subhead;
+          if (els.newsPoliticsText) els.newsPoliticsText.textContent = paper.stupidNews;
+        }
       });
     }
   }
@@ -4115,8 +4162,35 @@
 
     els.btnNewsContinue.addEventListener('click', () => {
       window.RetroAudio.playClick();
-      openBriefing();
+      if (state.newsOpenedInShift) {
+        state.newsOpenedInShift = false;
+        showScreen(null);
+      } else {
+        openBriefing();
+      }
     });
+
+    if (els.btnOpenNews) {
+      els.btnOpenNews.addEventListener('click', () => {
+        if (els.screenNewspaper.classList.contains('active') && state.newsOpenedInShift) {
+          window.RetroAudio.playClick();
+          state.newsOpenedInShift = false;
+          showScreen(null);
+        } else {
+          openNewspaperAnytime();
+        }
+      });
+    }
+
+    if (els.btnDecodeNews) {
+      els.btnDecodeNews.addEventListener('click', () => {
+        if (!els.newsSecretDecoded) return;
+        window.RetroAudio.playMatchOk();
+        const isHidden = els.newsSecretDecoded.classList.contains('hidden');
+        els.newsSecretDecoded.classList.toggle('hidden', !isHidden);
+        els.btnDecodeNews.textContent = isHidden ? '🙈 ESCONDER PISTA' : '🔎 LER NAS ENTRELINHAS';
+      });
+    }
 
     els.btnStartDay.addEventListener('click', () => {
       window.RetroAudio.playClick();
@@ -4409,6 +4483,11 @@
     });
 
     window.addEventListener('keydown', (e) => {
+      if ((e.key === 'n' || e.key === 'N' || e.key === 'Escape') && els.screenNewspaper.classList.contains('active') && state.newsOpenedInShift) {
+        state.newsOpenedInShift = false;
+        showScreen(null);
+        return;
+      }
       const anyModalOpen = document.querySelector('.modal-screen.active');
       if (anyModalOpen) return;
       const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
@@ -4417,6 +4496,8 @@
       if (e.code === 'Space') {
         e.preventDefault();
         setInspectMode(!state.inspectMode);
+      } else if (e.key === 'n' || e.key === 'N') {
+        openNewspaperAnytime();
       } else if (e.key === 'm' || e.key === 'M') {
         els.btnToggleManual.click();
       } else if (e.key === 'c' || e.key === 'C') {
