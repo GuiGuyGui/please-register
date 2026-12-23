@@ -3921,3 +3921,74 @@ body.mobile-mode .corridor-queue-strip {
   font-size: 16.5px;
   line-height: 1.25;
 }
+
+/* ==========================================================
+   SELETOR DE EDIÇÃO NA TELA INICIAL (CLÁSSICO vs OCULT)
+   ========================================================== */
+.edition-switcher {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 2px dashed #3d4237;
+  text-align: left;
+}
+
+.edition-switcher-label {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #9ba08d;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.edition-card-ocult {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #1b0f12 0%, #2a1216 100%);
+  border: 3px solid #7d2222;
+  box-shadow: 0 0 14px rgba(168, 32, 32, 0.35), 3px 4px 0 #0a0b09;
+  color: #f0dcd8;
+  text-decoration: none;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.edition-card-ocult:hover {
+  transform: translateY(-2px);
+  border-color: #d93b32;
+}
+
+.edition-ocult-emblem {
+  font-size: 28px;
+  color: #ff4f45;
+  text-shadow: 0 0 10px rgba(255, 65, 55, 0.75);
+  flex-shrink: 0;
+}
+
+.edition-ocult-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.edition-ocult-title {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: #ff8078;
+  margin-bottom: 3px;
+}
+
+.edition-ocult-desc {
+  font-size: 16px;
+  color: #d4bbb7;
+  line-height: 1.15;
+}
+
+.edition-ocult-go {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 6px 8px;
+  background: #8c221d;
+  color: #fff3d6;
+  border: 2px solid #0c0d0b;
+  white-space: nowrap;
+}
