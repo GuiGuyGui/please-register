@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLEASE, REGISTER: OCULT — Posto de Contenção nº 04</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=27" />
+</head>
+<body>
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="vhs-vignette" aria-hidden="true"></div>
+
+  <!-- TELA INICIAL -->
+  <div id="screen-title" class="modal-screen active">
+    <div class="title-card horror-title-card">
+      <div class="emblem">
+        <div class="emblem-star">◉</div>
+        <div class="emblem-sub">DEPARTAMENTO DE CONTENÇÃO BIOLÓGICA · ZONA DE QUARENTENA 04</div>
+      </div>
+      <h1 class="game-title">PLEASE,<br />REGISTER:<br /><span class="title-ocult">OCULT</span></h1>
+      <p class="game-subtitle">POSTO DE TRIAGEM Nº 04 — PROTOCOLO DE VERIFICAÇÃO HUMANA</p>
+      <div class="title-briefing">
+        <p>Algo atravessou a névoa. Eles vestem rostos conhecidos, carregam documentos quase perfeitos e imploram para entrar no abrigo.</p>
+        <p>Você foi designado ao <strong>Posto de Contenção 04</strong>. Observe cada detalhe, compare biometria, anatomia e comportamento — e carimbe <strong>HUMANO</strong> ou <strong>ANOMALIA</strong>. Se deixar um deles passar... o abrigo não amanhece.</p>
+      </div>
+      <div class="title-actions">
+        <button id="btn-new-game" class="pixel-btn primary">INICIAR TURNO</button>
+        <button id="btn-continue-game" class="pixel-btn hidden">CONTINUAR (NOITE <span id="saved-day-num">1</span>)</button>
+        <a href="../index.html" class="pixel-btn" style="text-decoration:none;display:inline-flex;align-items:center;">← CLÁSSICO</a>
+      </div>
+      <div class="title-footer">
+        NÃO CONFIE EM ROSTOS FAMILIARES · [ESPAÇO] CONFERIR · [F] LANTERNA · [M] PROTOCOLO · [C] CARIMBOS
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA DE TRANSMISSÃO EAS / BOLETIM DE CONTENÇÃO -->
+  <div id="screen-newspaper" class="modal-screen">
+    <div class="newspaper-card eas-card">
+      <div class="news-masthead">
+        <div class="news-meta">
+          <span id="news-edition">TRANSMISSÃO EAS Nº 0401</span>
+          <span id="news-date">22/10/1984</span>
+        </div>
+        <h2 class="news-title">ALERTA DE CONTENÇÃO · SETOR 04</h2>
+        <div class="news-motto">"TRANSMISSÃO DE EMERGÊNCIA — PERMANEÇA EM LOCAL TRANCADO — NÃO ABRA PARA VOZES CONHECIDAS"</div>
+      </div>
+      <div class="news-body">
+        <h3 id="news-headline" class="news-headline"></h3>
+        <p id="news-subhead" class="news-subhead"></p>
+        <div class="news-politics-box">
+          <div class="news-politics-label">📼 REGISTRO INTERCEPTADO / OCORRÊNCIA NO PERÍMETRO</div>
+          <div id="news-politics-text"></div>
+        </div>
+        <div id="news-event-box" class="news-event-box"></div>
+      </div>
+      <div class="briefing-actions">
+        <button id="btn-news-continue" class="pixel-btn primary">LER DIRETIVA DO TURNO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA DE BRIEFING DO TURNO -->
+  <div id="screen-briefing" class="modal-screen">
+    <div class="briefing-card">
+      <div class="briefing-header">
+        <span class="briefing-stamp">DIRETIVA DE CONTENÇÃO</span>
+        <h2 id="briefing-day-title">NOITE 1 — 22/10/1984</h2>
+      </div>
+      <div class="briefing-body">
+        <p id="briefing-intro" class="briefing-intro"></p>
+        <h3>PROTOCOLOS DE TRIAGEM ATIVOS:</h3>
+        <ul id="briefing-rules-list" class="briefing-rules"></ul>
+        <div id="briefing-note" class="briefing-note"></div>
+      </div>
+      <div class="briefing-actions">
+        <button id="btn-start-day" class="pixel-btn primary">ABRIR ESCOTILHA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA PRINCIPAL DO JOGO -->
+  <div id="game-container" class="game-container">
+    <!-- BARRA SUPERIOR -->
+    <header class="top-bar">
+      <div class="top-group">
+        <span class="badge-label">FASE</span>
+        <span id="hud-week" class="badge-value">1</span>
+        <span class="divider">|</span>
+        <span class="badge-label">NOITE</span>
+        <span id="hud-day" class="badge-value">1</span>
+        <span class="divider">|</span>
+        <span id="hud-date" class="badge-value">22/10/1984</span>
+        <span class="divider">|</span>
+        <span class="badge-label">HORA</span>
+        <span id="hud-clock" class="badge-value clock">08:00</span>
+      </div>
+      <div class="top-group">
+        <span class="badge-label">TRIAG</span>
+        <span id="hud-processed" class="badge-value">0</span>
+        <span id="hud-quota-badge" class="badge-label hidden">/<span id="hud-quota-num">0</span></span>
+        <span id="hud-baggage-badge" class="badge-value hidden" style="color:#d4b274;" title="Cota de Amostras na Esteira">📦 <span id="hud-baggage-done">0</span>/<span id="hud-baggage-quota">0</span></span>
+        <span class="divider">|</span>
+        <span class="badge-label">FALHAS</span>
+        <span id="hud-citations" class="badge-value warn">0</span>
+        <span class="divider">|</span>
+        <span class="badge-value health" title="Integridade Física">🩸 <span id="hud-health">100</span>%</span>
+        <span class="badge-value sanity" title="Estabilidade Mental / Sanidade">👁️ <span id="hud-sanity">100</span>%</span>
+        <span id="hud-power-badge" class="badge-value hidden" style="color:#e6c86e;" title="Energia do Gerador (Fase 20+)">⚡ <span id="hud-power">100</span>%</span>
+        <span id="hud-ink-badge" class="badge-value hidden" style="color:#c48eff;" title="Tinta de Selagem (Fase 22+)">🖋️ <span id="hud-ink">12</span></span>
+        <span class="divider">|</span>
+        <span id="hud-money" class="badge-value money">R$ 50</span>
+        <span id="hud-event-badge" class="event-badge hidden"></span>
+      </div>
+      <div class="top-group">
+        <button id="btn-mobile-mode" class="pixel-btn small" title="Alternar Modo Celular / PC">📱 MODO</button>
+        <button id="btn-music" class="pixel-btn small" title="Ligar/Desligar Áudio Ambiente">AMB: ON</button>
+        <button id="btn-audio" class="pixel-btn small" title="Ligar/Desligar Efeitos">SFX: ON</button>
+        <button id="btn-help" class="pixel-btn small" title="Protocolo de Sobrevivência">?</button>
+      </div>
+    </header>
+
+    <!-- BARRA DE ABAS DO MODO CELULAR (GUICHÊ / MESA) -->
+    <nav id="mobile-view-tabs" class="mobile-view-tabs hidden">
+      <button type="button" id="tab-mobile-booth" class="mobile-tab-btn active">👁️ ESCOTILHA</button>
+      <button type="button" id="tab-mobile-desk" class="mobile-tab-btn">🗂️ MESA &amp; DADOS</button>
+    </nav>
+    <div id="mobile-status-mirror" class="mobile-status-mirror hidden"></div>
+
+    <!-- ÁREA PRINCIPAL DIVIDIDA -->
+    <main class="workspace">
+      <!-- PAINEL ESQUERDO: POSTO DE CONTENÇÃO -->
+      <section class="booth-panel">
+        <!-- FILA DE ESPERA NA NÉVOA -->
+        <div class="queue-strip">
+          <div class="queue-label">NA NÉVOA:<br /><span id="hud-queue-count" class="queue-count">0</span></div>
+          <div id="queue-silhouettes" class="queue-silhouettes"></div>
+          <button id="btn-call-next" class="pixel-btn accent call-btn">PRÓXIMO!</button>
+        </div>
+
+        <!-- JANELA DE OBSERVAÇÃO -->
+        <div class="booth-window" id="booth-window">
+          <div class="booth-backdrop">
+            <div id="booth-weather-layer" class="booth-weather-layer" aria-hidden="true"></div>
+            <div id="booth-weather-badge" class="booth-weather-badge hidden">🌫️ NÉVOA DENSA</div>
+            <div class="booth-wall-sign">SETOR 04<br /><span>VERIFIQUE OS OLHOS</span></div>
+            <div id="booth-armor-badge" class="booth-armor-badge hidden">🛡️ BLINDADO</div>
+            <div id="booth-luggage-badge" class="booth-luggage-badge hidden">💼 PERTENCES</div>
+            <div id="booth-dog-badge" class="booth-dog-badge hidden" title="Cão de Guarda Radar — fareja entidades folclóricas e metamorfos">🐕 RADAR: CALMO</div>
+            <div id="booth-plant-badge" class="booth-plant-badge hidden" title="Planta Sensível — murcha instantaneamente diante de entidades de morte/podridão">🪴 PLANTA: VIVA</div>
+            <div id="booth-candle-badge" class="booth-candle-badge hidden" title="Vela de Contenção — fica azul gelada diante de entidades espectrais/sobrenaturais">🕯️ CHAMA: AMARELA</div>
+            <div id="booth-fly-badge" class="booth-fly-badge hidden" title="Caixa de Moscas Necrófagas — enxameiam contra o vidro diante de cadáveres reanimados">🦟 MOSCAS: CALMAS</div>
+            <!-- RÉGUA DE ALTURA NA PAREDE -->
+            <div id="height-ruler-overlay" class="height-ruler-overlay hidden inspectable" data-inspect-type="wall_height" data-inspect-label="Régua de Altura na Parede">
+              <div class="ruler-mark" style="top:18%">1,95m</div>
+              <div class="ruler-mark" style="top:36%">1,80m</div>
+              <div class="ruler-mark" style="top:54%">1,65m</div>
+              <div class="ruler-mark" style="top:72%">1,50m</div>
+              <div id="ruler-live-badge" class="ruler-live-badge">📐 --m</div>
+            </div>
+            <!-- BARRA DE AGITAÇÃO / PACIÊNCIA -->
+            <div id="patience-track" class="patience-track hidden" title="Estabilidade do sujeito na escotilha">
+              <div id="patience-bar" class="patience-bar"></div>
+            </div>
+            <div class="booth-bars" aria-hidden="true"></div>
+          </div>
+
+          <!-- RETRATO DO SUJEITO (80x80 PIXEL ART COM ANOMALIAS UNCANNY + CAMADA OCULTA DA LANTERNA) -->
+          <div id="citizen-stage" class="citizen-stage">
+            <canvas id="citizen-canvas" width="80" height="80" class="pixel-canvas inspectable" data-inspect-type="face" data-inspect-label="Rosto na Escotilha"></canvas>
+            <canvas id="citizen-flashlight-canvas" width="80" height="80" class="pixel-canvas citizen-flashlight-canvas hidden" aria-hidden="true"></canvas>
+          </div>
+
+          <!-- VÉU ESCURO DA LANTERNA DE INSPEÇÃO (FEIXE SEGUE O CURSOR) -->
+          <div id="booth-flashlight-overlay" class="booth-flashlight-overlay hidden" aria-hidden="true"></div>
+
+          <!-- MARCAS PERSISTENTES NO VIDRO/PAREDE (ICOR, ARRANHÕES, TIROS) -->
+          <div id="booth-scars-layer" class="booth-scars-layer" aria-hidden="true"></div>
+
+          <!-- OVERLAY DE SCANNER ANATÔMICO (RAIO-X) -->
+          <div id="xray-overlay" class="xray-overlay hidden">
+            <canvas id="xray-canvas" width="64" height="64" class="pixel-canvas"></canvas>
+            <div class="xray-scanline"></div>
+            <div id="xray-readout" class="xray-readout">ESCANEANDO ANATOMIA...</div>
+            <button id="btn-close-xray" class="pixel-btn small xray-close">FECHAR SCANNER</button>
+          </div>
+
+          <!-- VIDRO TRINCADO (SE ENTIDADE ATACAR) -->
+          <svg id="glass-crack-overlay" class="glass-crack-overlay hidden" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M100 58 L62 18 M100 58 L145 14 M100 58 L30 62 M100 58 L175 74 M100 58 L78 112 M100 58 L128 108 M78 36 L44 38 M132 34 L168 42" stroke="rgba(220,235,225,0.65)" stroke-width="2" fill="none" />
+            <circle cx="100" cy="58" r="5" fill="rgba(180,35,35,0.55)" />
+          </svg>
+
+          <!-- OVERLAY DE RUPTURA / ATAQUE DE ENTIDADE -->
+          <div id="duel-overlay" class="duel-overlay hidden">
+            <div class="duel-banner">⚠ RUPTURA DE CONTENÇÃO! A ENTIDADE VAI ROMPER O VIDRO — SAQUE A ARMA [G] E ATIRE!</div>
+            <div class="duel-timer-track">
+              <div id="duel-timer-bar" class="duel-timer-bar"></div>
+            </div>
+            <div class="enemy-gun-icon">👁️</div>
+          </div>
+
+          <!-- FLASH DE TIRO -->
+          <div id="muzzle-flash" class="muzzle-flash hidden" aria-hidden="true"></div>
+
+          <!-- FLASH FOTOGRÁFICO (TESTE DE PISCADA) -->
+          <div id="booth-flash-overlay" class="booth-flash-overlay hidden" aria-hidden="true"></div>
+
+          <!-- OVERLAY DE RESPIRAÇÃO NO VIDRO (VAPOR HUMANO VS ICOR) -->
+          <div id="booth-breath-overlay" class="booth-breath-overlay hidden" aria-hidden="true"></div>
+
+          <!-- ESCOTILHA METÁLICA -->
+          <div id="booth-shutter" class="booth-shutter closed">
+            <span>ESCOTILHA SELADA</span>
+          </div>
+
+          <!-- BALÃO DE DIÁLOGO -->
+          <div id="dialogue-box" class="dialogue-box hidden">
+            <div class="dialogue-top-row">
+              <div id="dialogue-speaker" class="dialogue-speaker">SUJEITO</div>
+              <div id="polygraph-badge" class="polygraph-badge hidden"></div>
+            </div>
+            <div id="dialogue-text" class="dialogue-text"></div>
+          </div>
+        </div>
+
+        <!-- BARRA DE INSTRUMENTOS DE TRIAGEM -->
+        <div id="gadgets-bar" class="gadgets-bar">
+          <button id="btn-gadget-flashlight" class="gadget-btn" disabled title="Lanterna de Inspeção [F] — Ilumine o rosto e pescoço para revelar doenças, tentáculos e marcas ocultas">🔦 LANTERNA</button>
+          <button id="btn-gadget-hands" class="gadget-btn" disabled title="Inspecionar Mãos na Bandeja [H] — Verifica dedos extras, terra de cova, garras e costuras">🖐️ MÃOS</button>
+          <button id="btn-gadget-pulse" class="gadget-btn hidden" disabled title="Estetoscópio / Monitor de Pulso [P] — Mede batimento cardíaco (0 BPM ou batimento duplo)">🩺 PULSO</button>
+          <button id="btn-gadget-breath" class="gadget-btn hidden" disabled title="Teste de Respiração no Vidro [B] — Humanos condensam vapor quente; Vampiros/Sintéticos não deixam vapor">💨 BAFO</button>
+          <button id="btn-gadget-flash" class="gadget-btn hidden" disabled title="Flash Fotográfico [V] — Teste de reflexo de piscada (Alternates/Vagens não piscam!)">📸 FLASH</button>
+          <button id="btn-gadget-salt" class="gadget-btn hidden" disabled title="Dispensador de Sal & Prata [K] — Borrifa névoa de sal/prata na fresta (queima Demônios, Oblex, Profundos)">🧂 SAL</button>
+          <button id="btn-gadget-ultrasound" class="gadget-btn hidden" disabled title="Emissor Ultrassônico [S] — Frequência aguda que faz Parasitas, Insetoides e Vampiros reagirem">🔊 SOM</button>
+          <button id="btn-gadget-voice" class="gadget-btn hidden" disabled title="Espectrograma de Voz [O] — Detecta vozes roubadas/ecoadas (SCP-939, Wendigo, Skinwalker)">🎙️ VOZ</button>
+          <button id="btn-gadget-rorschach" class="gadget-btn hidden" disabled title="Teste de Rorschach [R] — Avalia reação emocional/empática (Pessoas-Vagem, Replicantes, Changelings)">🖼️ TESTE</button>
+          <button id="btn-gadget-mirror" class="gadget-btn hidden" disabled title="Espelho / Câmera de Sombra [E] — Revela Vampiros sem reflexo, Kitsunes e Demônios">🪞 ESPELHO</button>
+          <button id="btn-gadget-dental" class="gadget-btn hidden" disabled title="Inspeção Dentária / Bucal — Verifica fileira dupla de dentes, dentes artificiais ou língua bifurcada">🦷 BOCA</button>
+          <button id="btn-gadget-eyetrack" class="gadget-btn hidden" disabled title="Rastreamento Ocular — Testa se os olhos acompanham o ponto luminoso">👁️ OLHOS</button>
+          <button id="btn-gadget-water" class="gadget-btn hidden" disabled title="Teste de Água na Bandeja — Revela escamas aquáticas ou pele dissolvendo">💧 ÁGUA</button>
+          <button id="btn-gadget-blood" class="gadget-btn hidden" disabled title="Teste de Sangue & Ferro Frio [T] — Detecta Fadas/Changelings, Sintéticos e A Coisa">🩸 SANGUE</button>
+          <button id="btn-gadget-lighter" class="gadget-btn hidden" disabled title="Isqueiro / Sombra Projetada — Revela sombras que se movem atrasadas ou em outra pose">🔥 SOMBRA</button>
+          <button id="btn-gadget-thermal" class="gadget-btn hidden" disabled title="Câmera Térmica Infravermelha — Mapa de calor corporal (frio cadavérico ou parasita incandescente)">📷 TÉRMICA</button>
+          <button id="btn-gadget-musicbox" class="gadget-btn hidden" disabled title="Caixa de Música — Testa memória cultural (entidades antigas/Falsa Hidra distorcem o som)">🎵 MÚSICA</button>
+          <button id="btn-gadget-timetest" class="gadget-btn hidden" disabled title="Teste de Percepção Temporal — Entidades presas fora do tempo erram o ano/dia">🕰️ TEMPO</button>
+          <button id="btn-gadget-geiger" class="gadget-btn hidden" disabled title="Contador Geiger — Detecta radiação anômala (Zona Morta / Alienígenas / SCP-001)">☢️ GEIGER</button>
+          <button id="btn-gadget-emf" class="gadget-btn hidden" disabled title="Detector EMF — Detecta campos magnéticos de Sintéticos, Ennard e espectros">🧲 EMF</button>
+          <button id="btn-gadget-luggage" class="gadget-btn" disabled title="Inspecionar Pertences do Sujeito">💼 PERTENCES</button>
+          <button id="btn-gadget-belt" class="gadget-btn hidden" title="Esteira de Amostras / Objetos Recolhidos">📦 ESTEIRA</button>
+          <button id="btn-gadget-xray" class="gadget-btn" disabled title="Scanner Anatômico (Raio-X)">☢️ RAIO-X</button>
+          <button id="btn-gadget-uv" class="gadget-btn" disabled title="Lâmpada UV — Detecta Icor e Selos [U]">🔦 UV</button>
+          <button id="btn-gadget-scale" class="gadget-btn" disabled title="Balança de Piso">⚖️ PESAR</button>
+          <button id="btn-gadget-fp" class="gadget-btn" disabled title="Scanner Biométrico de Digitais">🧬 DIGITAL</button>
+          <button id="btn-gadget-phone" class="gadget-btn" disabled title="Ligar para Contato / Familiar Registrado">☎️ LIGAR</button>
+          <button id="btn-gadget-thermo" class="gadget-btn" disabled title="Medir Temperatura Corporal (Humanos: 36-37,5°C)">🌡️ TEMP</button>
+          <button id="btn-gadget-civic" class="gadget-btn" disabled title="Teste de Empatia / Humanidade">🧠 EMPATIA</button>
+          <button id="btn-gadget-crank" class="gadget-btn hidden" title="Girar Manivela do Gerador (+22% Energia)">⚡ MANIVELA</button>
+          <button id="btn-gadget-gun-quick" class="gadget-btn guard hidden" disabled title="Sacar/Guardar Pistola de Contenção [G]">🔫 ARMA</button>
+          <button id="btn-gadget-guard" class="gadget-btn guard" disabled title="Acionar Esquadrão de Contenção (Expurgo)">🚨 CONTER</button>
+        </div>
+
+        <!-- CONTROLES PRINCIPAIS DA ESCOTILHA -->
+        <div class="booth-controls">
+          <button id="btn-inspect" class="pixel-btn inspect-btn" title="Atalho: Espaço">
+            🔍 CONFERIR
+          </button>
+          <button id="btn-interrogate" class="pixel-btn warn-btn hidden">
+            CONFRONTAR
+          </button>
+          <button id="btn-ask-doc" class="pixel-btn accent hidden" title="Exigir documento faltando">
+            COBRAR DOC
+          </button>
+          <button id="btn-return-docs" class="pixel-btn return-btn" disabled>
+            DEVOLVER
+          </button>
+        </div>
+
+        <!-- INTERROGATÓRIO LIVRE (CHAT DIRETO COM O SUJEITO) -->
+        <form id="citizen-chat-form" class="citizen-chat-form">
+          <input id="citizen-chat-input" type="text" class="citizen-chat-input" placeholder="Interrogue o sujeito pelo interfone (Enter)..." autocomplete="off" disabled />
+          <button id="btn-chat-send" type="submit" class="pixel-btn small" disabled>FALAR</button>
+        </form>
+
+        <!-- STATUS DE CONFERÊNCIA -->
+        <div id="inspect-status" class="inspect-status">
+          Clique em <strong>PRÓXIMO!</strong> para abrir a escotilha ao primeiro sujeito na névoa.
+        </div>
+
+        <!-- IMPRESSORA DE INCIDENTES -->
+        <div class="citation-slot">
+          <div class="citation-slot-label">TERMINAL DE INCIDENTES — SETOR 04</div>
+          <div id="citation-printer" class="citation-printer"></div>
+        </div>
+      </section>
+
+      <!-- PAINEL DIREITO: MESA DE TRIAGEM -->
+      <section id="desk-panel" class="desk-panel">
+        <!-- CÂMERA DO CORREDOR EXTERNO: FILA DE SILHUETAS NA NÉVOA -->
+        <div id="queue-corridor-view" class="queue-corridor-view">
+          <div class="corridor-hud">
+            <span class="corridor-rec">● REC · CAM-02 CORREDOR EXTERNO (NÉVOA)</span>
+            <span id="corridor-count-label" class="corridor-count">AGUARDANDO: 0</span>
+          </div>
+          <div id="corridor-silhouettes" class="corridor-silhouettes"></div>
+          <div class="corridor-floor" aria-hidden="true"></div>
+        </div>
+
+        <!-- FILTRO DE LUZ UV SOBRE A MESA -->
+        <div id="uv-lamp-overlay" class="uv-lamp-overlay hidden" aria-hidden="true"></div>
+
+        <!-- OVERLAY DE APAGÃO (LANTERNA SEGUE O MOUSE) -->
+        <div id="blackout-overlay" class="blackout-overlay hidden" aria-hidden="true"></div>
+
+        <!-- SVG OVERLAY PARA LINHA DE DIVERGÊNCIA -->
+        <svg id="inspect-overlay" class="inspect-overlay" aria-hidden="true">
+          <line id="inspect-line" x1="0" y1="0" x2="0" y2="0" class="hidden" />
+        </svg>
+
+        <!-- ZONA DE DEVOLUÇÃO NO CANTO ESQUERDO DA MESA -->
+        <div id="dropzone-return" class="dropzone-return">
+          <span>SOLTE A FICHA CARIMBADA AQUI PARA CONCLUIR A TRIAGEM</span>
+        </div>
+
+        <!-- REFERÊNCIA FIXA DE DATA NO TOPO DA MESA -->
+        <div class="desk-calendar inspectable" id="desk-calendar" data-inspect-type="today_date" data-inspect-label="Data de Hoje">
+          <div class="cal-header">DATA</div>
+          <div id="cal-day-num" class="cal-day">22/10</div>
+          <div id="cal-year-num" class="cal-year">1984</div>
+        </div>
+
+        <!-- VISOR DA BALANÇA -->
+        <div id="scale-readout" class="scale-readout hidden inspectable" data-inspect-type="scale_weight" data-inspect-label="Peso na Balança">
+          <div class="scale-header">⚖️ BALANÇA</div>
+          <div id="scale-kg-value" class="scale-kg">-- kg</div>
+        </div>
+
+        <!-- MANUAL DE PROTOCOLO -->
+        <button id="btn-toggle-manual" class="desk-manual-tab" title="Abrir/Fechar Protocolo de Contenção [M]">
+          📘 PROTOCOLO [M]
+        </button>
+
+        <!-- BOTÃO DA GAVETA DE RELÍQUIAS / OBJETOS DA MESA -->
+        <button id="btn-toggle-trinkets" class="desk-trinkets-btn" title="Abrir/Fechar Gaveta de Relíquias (Colocar ou Guardar objetos na mesa)">
+          🗄️ GAVETA (<span id="trinkets-count-badge">0</span>)
+        </button>
+
+        <!-- BOTÃO DO ESPELHO PESSOAL DO OPERADOR -->
+        <button id="btn-self-mirror" class="desk-self-mirror-btn" title="Olhar seu próprio reflexo no espelho — verifique doenças, condições anômalas e estado mental">
+          🪞 REFLEXO <span id="self-cond-badge" class="hidden">!</span>
+        </button>
+
+        <!-- PAINEL DO ESPELHO PESSOAL DO OPERADOR -->
+        <div id="self-mirror-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span>🪞 MEU REFLEXO — AUTOEXAME DO OPERADOR</span>
+            <button id="btn-close-self-mirror" class="manual-close">✕</button>
+          </div>
+          <div class="self-mirror-body">
+            <canvas id="self-mirror-canvas" width="80" height="80" class="pixel-canvas self-mirror-canvas"></canvas>
+            <div id="self-mirror-summary" class="self-mirror-summary"></div>
+            <div id="self-conditions-list" class="self-conditions-list"></div>
+            <button id="btn-treat-self" type="button" class="pixel-btn primary hidden" style="width:100%;margin-top:8px;">
+              💊 TRATAMENTO DE EMERGÊNCIA (-R$ 35)
+            </button>
+          </div>
+        </div>
+
+        <!-- PAINEL DA GAVETA DE RELÍQUIAS -->
+        <div id="trinkets-drawer-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span>🗄️ GAVETA DE RELÍQUIAS &amp; OBJETOS</span>
+            <button id="btn-close-trinkets" class="manual-close">✕</button>
+          </div>
+          <div id="trinkets-drawer-list" class="trinkets-drawer-list"></div>
+        </div>
+
+        <!-- BANNER DE ALERTA DE RÁDIO AO VIVO -->
+        <div id="radio-alert-banner" class="radio-alert-banner hidden"></div>
+
+        <!-- CAMADA DE RELÍQUIAS / OBJETOS NA MESA -->
+        <div id="desk-trinkets" class="desk-trinkets"></div>
+
+        <!-- CAMADA DE DOCUMENTOS ARRASTÁVEIS -->
+        <div id="desk-documents" class="desk-documents"></div>
+
+        <!-- MODAL DE INSPEÇÃO DE PERTENCES / ESTEIRA -->
+        <div id="luggage-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span id="luggage-panel-title">💼 INSPEÇÃO DE PERTENCES</span>
+            <button id="btn-close-luggage" class="manual-close">✕</button>
+          </div>
+          <div id="luggage-panel-sub" class="tool-panel-sub">Clique em qualquer objeto anômalo ou biológico proibido para registrar contaminação:</div>
+          <div id="luggage-grid" class="luggage-grid"></div>
+          <div id="belt-false-bottom-wrap" class="belt-actions hidden">
+            <button id="btn-belt-false-bottom" type="button" class="pixel-btn accent">🔎 CHECAR FUNDO FALSO</button>
+          </div>
+          <div id="belt-actions" class="belt-actions hidden">
+            <button id="btn-belt-approve" type="button" class="pixel-btn primary">✅ LIBERAR OBJETOS</button>
+            <button id="btn-belt-confiscate" type="button" class="pixel-btn warn-btn">🔥 INCINERAR</button>
+          </div>
+        </div>
+
+        <!-- MODAL DE TELEFONE (LINHA INTERNA / CONTATO FAMILIAR) -->
+        <div id="phone-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span>☎️ LINHA INTERNA — VERIFICAÇÃO DE IDENTIDADE</span>
+            <button id="btn-close-phone" class="manual-close">✕</button>
+          </div>
+          <div class="phone-body">
+            <div id="phone-target" class="phone-target">Discando...</div>
+            <div id="phone-transcript" class="phone-transcript">...</div>
+            <div id="phone-verdict" class="fp-verdict"></div>
+          </div>
+        </div>
+
+        <!-- MODAL DE COMPARAÇÃO DE DIGITAIS -->
+        <div id="fp-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span>🧬 SCANNER BIOMÉTRICO DE DIGITAIS</span>
+            <button id="btn-close-fp" class="manual-close">✕</button>
+          </div>
+          <div class="fp-compare">
+            <div class="fp-box">
+              <div class="fp-label">ARQUIVO DO PASSE</div>
+              <canvas id="fp-rg-canvas" width="32" height="32" class="pixel-canvas fp-canvas"></canvas>
+            </div>
+            <div class="fp-box">
+              <div class="fp-label">COLETA NO VIDRO</div>
+              <canvas id="fp-live-canvas" width="32" height="32" class="pixel-canvas fp-canvas"></canvas>
+            </div>
+          </div>
+          <div id="fp-verdict" class="fp-verdict"></div>
+        </div>
+
+        <!-- MODAL UNIFICADO DE INSPEÇÃO AVANÇADA (TÉRMICA, BOCA, GEIGER, EMF, OLHOS, ÁGUA, SOMBRA) -->
+        <div id="adv-tool-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span id="adv-tool-title">🔬 INSPEÇÃO AVANÇADA</span>
+            <button id="btn-close-adv-tool" class="manual-close">✕</button>
+          </div>
+          <div class="tool-canvas-wrap">
+            <canvas id="adv-tool-canvas" width="64" height="64" class="pixel-canvas tool-preview-canvas"></canvas>
+            <div id="adv-tool-verdict" class="fp-verdict"></div>
+          </div>
+        </div>
+
+        <!-- MODAL DE ESPECTROGRAMA DE VOZ -->
+        <div id="voice-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span>🎙️ ESPECTROGRAMA DE VOZ — ANÁLISE ACÚSTICA</span>
+            <button id="btn-close-voice" class="manual-close">✕</button>
+          </div>
+          <div class="tool-canvas-wrap">
+            <canvas id="voice-canvas" width="64" height="40" class="pixel-canvas tool-preview-canvas" style="height:96px;"></canvas>
+            <div id="voice-verdict" class="fp-verdict"></div>
+          </div>
+        </div>
+
+        <!-- MODAL DE TESTE DE RORSCHACH (EMPATIA VISUAL) -->
+        <div id="rorschach-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span>🖼️ TESTE DE RORSCHACH — RESPOSTA EMOCIONAL</span>
+            <button id="btn-close-rorschach" class="manual-close">✕</button>
+          </div>
+          <div class="tool-canvas-wrap">
+            <canvas id="rorschach-canvas" width="64" height="64" class="pixel-canvas tool-preview-canvas"></canvas>
+            <div id="rorschach-verdict" class="fp-verdict"></div>
+          </div>
+        </div>
+
+        <!-- MODAL DE MONITOR CARDÍACO / ESTETOSCÓPIO -->
+        <div id="pulse-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span>🩺 ESTETOSCÓPIO — MONITOR DE BATIMENTO</span>
+            <button id="btn-close-pulse" class="manual-close">✕</button>
+          </div>
+          <div class="tool-canvas-wrap">
+            <canvas id="pulse-canvas" width="64" height="40" class="pixel-canvas tool-preview-canvas" style="height:96px;"></canvas>
+            <div id="pulse-verdict" class="fp-verdict"></div>
+          </div>
+        </div>
+
+        <!-- MODAL DE INSPEÇÃO DAS MÃOS NA BANDEJA -->
+        <div id="hands-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span>🖐️ INSPEÇÃO DAS MÃOS NA FRESTA</span>
+            <button id="btn-close-hands" class="manual-close">✕</button>
+          </div>
+          <div class="tool-canvas-wrap">
+            <canvas id="hands-canvas" width="64" height="64" class="pixel-canvas tool-preview-canvas"></canvas>
+            <div id="hands-verdict" class="fp-verdict"></div>
+          </div>
+        </div>
+
+        <!-- MODAL DE ESPELHO / SOMBRA NA PAREDE -->
+        <div id="mirror-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span>🪞 ESPELHO DE CONTENÇÃO — REFLEXO &amp; SOMBRA</span>
+            <button id="btn-close-mirror" class="manual-close">✕</button>
+          </div>
+          <div class="tool-canvas-wrap">
+            <canvas id="mirror-canvas" width="64" height="64" class="pixel-canvas tool-preview-canvas"></canvas>
+            <div id="mirror-verdict" class="fp-verdict"></div>
+          </div>
+        </div>
+
+        <!-- MODAL DE TESTE DE SANGUE (FIO QUENTE) & FERRO FRIO -->
+        <div id="blood-panel" class="desk-tool-panel hidden">
+          <div class="tool-panel-header">
+            <span>🩸 TESTE DE SANGUE (FIO QUENTE) &amp; FERRO FRIO</span>
+            <button id="btn-close-blood" class="manual-close">✕</button>
+          </div>
+          <div class="tool-canvas-wrap">
+            <canvas id="blood-canvas" width="64" height="64" class="pixel-canvas tool-preview-canvas"></canvas>
+            <div id="blood-verdict" class="fp-verdict"></div>
+          </div>
+        </div>
+
+        <!-- LIVRETO DO PROTOCOLO DE CONTENÇÃO -->
+        <div id="manual-book" class="manual-book hidden">
+          <div class="manual-header">
+            <span>PROTOCOLO DE CONTENÇÃO — NOITE <span id="manual-day-num">1</span></span>
+            <button id="btn-close-manual" class="manual-close">✕</button>
+          </div>
+          <div class="manual-tabs">
+            <button class="manual-tab active" data-tab="rules">NORMAS</button>
+            <button class="manual-tab" data-tab="species">ESPÉCIES</button>
+            <button class="manual-tab" data-tab="cities">SETORES</button>
+            <button class="manual-tab" data-tab="seals">SELOS</button>
+            <button class="manual-tab" data-tab="wanted">SIMULACROS</button>
+          </div>
+          <div id="manual-content" class="manual-content"></div>
+        </div>
+
+        <!-- GAVETA DA PISTOLA DE CONTENÇÃO -->
+        <div id="gun-drawer" class="gun-drawer">
+          <button id="btn-toggle-drawer" class="gun-drawer-handle" title="Abrir/Fechar Cofre da Arma [G]">
+            🔒 COFRE [G]
+          </button>
+          <div class="gun-drawer-body">
+            <div class="gun-info-row">
+              <span>PISTOLA DE PRATA</span>
+              <span id="gun-ammo-count" class="gun-ammo">BALAS: 3</span>
+            </div>
+            <button id="btn-equip-gun" class="gun-equip-btn">
+              🔫 SACAR ARMA
+            </button>
+            <div class="gun-hint">Clique na entidade na escotilha para neutralizar!</div>
+          </div>
+        </div>
+
+        <!-- BARRA DE CARIMBOS DESLIZANTE -->
+        <div id="stamp-tray" class="stamp-tray">
+          <button id="btn-toggle-stamps" class="stamp-tray-handle" title="Abrir/Fechar Carimbos [C]">
+            <span>CARIMBOS</span>
+          </button>
+          <div class="stamp-tray-body">
+            <button id="btn-mobile-inspect" type="button" class="pixel-btn inspect-btn mobile-only-btn">🔍</button>
+            <button id="btn-stamp-approve" class="stamp-tool approve" title="Carimbar HUMANO (Liberar entrada no abrigo)">
+              <div class="stamp-handle-top"></div>
+              <div class="stamp-pad">HUMANO</div>
+            </button>
+            <button id="btn-stamp-deny" class="stamp-tool deny" title="Carimbar ANOMALIA (Negar entrada)">
+              <div class="stamp-handle-top"></div>
+              <div class="stamp-pad">ANOMALIA</div>
+            </button>
+            <button id="btn-mobile-return" type="button" class="pixel-btn primary mobile-only-btn" disabled>ENVIAR</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- TELA DE BALANÇO DO TURNO + ARSENAL / SUPRIMENTOS -->
+  <div id="screen-endday" class="modal-screen">
+    <div class="endday-layout">
+      <div class="ledger-card">
+        <div class="ledger-header">
+          <h2 id="endday-title">FIM DA NOITE 1</h2>
+          <div id="endday-subtitle" class="ledger-subtitle">RELATÓRIO DE CONTENÇÃO — SETOR 04</div>
+        </div>
+        <div class="ledger-table">
+          <div class="ledger-row">
+            <span>Créditos anteriores</span>
+            <span id="ledger-prev">R$ 50</span>
+          </div>
+          <div class="ledger-row positive">
+            <span>Triagens corretas (<span id="ledger-correct-count">0</span> × R$ 10)</span>
+            <span id="ledger-salary">+ R$ 0</span>
+          </div>
+          <div class="ledger-row positive" id="ledger-bonus-row">
+            <span>Bônus de Contenção / Expurgo</span>
+            <span id="ledger-bonus">+ R$ 0</span>
+          </div>
+          <div class="ledger-row negative">
+            <span>Penalidades por falhas (<span id="ledger-fine-count">0</span>)</span>
+            <span id="ledger-fines">- R$ 0</span>
+          </div>
+          <div class="ledger-row negative hidden" id="ledger-damage-row">
+            <span>Reparo de Escotilha / Ataque</span>
+            <span id="ledger-damage">- R$ 0</span>
+          </div>
+          <div class="ledger-divider"></div>
+          <div class="ledger-row negative">
+            <span>Manutenção do Bunker</span>
+            <span id="ledger-rent">- R$ 20</span>
+          </div>
+          <div class="ledger-row negative">
+            <label class="ledger-check-label">
+              <input type="checkbox" id="chk-pay-food" class="ledger-chk hidden" checked />
+              <span>Rações &amp; Gerador</span>
+            </label>
+            <span id="ledger-food">- R$ 15</span>
+          </div>
+          <div class="ledger-row negative hidden" id="ledger-heat-row">
+            <label class="ledger-check-label">
+              <input type="checkbox" id="chk-pay-heat" class="ledger-chk" checked />
+              <span>Filtros de Ar &amp; Sedativos</span>
+            </label>
+            <span id="ledger-heat">- R$ 15</span>
+          </div>
+          <div class="ledger-divider double"></div>
+          <div class="ledger-row total">
+            <span>CRÉDITOS DISPONÍVEIS</span>
+            <span id="ledger-total">R$ 0</span>
+          </div>
+        </div>
+        <div id="endday-status-msg" class="endday-status-msg"></div>
+        <div class="ledger-actions">
+          <button id="btn-next-day" class="pixel-btn primary">PRÓXIMA NOITE</button>
+          <button id="btn-restart-from-end" class="pixel-btn hidden">REINICIAR PROTOCOLO</button>
+        </div>
+      </div>
+
+      <!-- SOBREVIVENTES NO ABRIGO -->
+      <div id="family-card" class="family-card">
+        <div class="ledger-header">
+          <h2>🏚️ SOBREVIVENTES NO ABRIGO</h2>
+          <div class="ledger-subtitle">MANTENHA O MORAL E A SEGURANÇA DO BUNKER</div>
+        </div>
+        <div id="family-members-list" class="family-members-list"></div>
+        <div class="shop-section-title" style="margin-top:10px;">OCORRÊNCIAS NO ABRIGO</div>
+        <div id="family-crises-list" class="family-crises-list"></div>
+      </div>
+
+      <!-- ALMOXARIFADO DE CONTENÇÃO -->
+      <div id="shop-card" class="shop-card">
+        <div class="ledger-header">
+          <h2>EQUIPAMENTOS DE CONTENÇÃO</h2>
+          <div class="ledger-subtitle">MELHORE O POSTO ANTES DA PRÓXIMA NOITE</div>
+        </div>
+        <div id="shop-items-list" class="shop-items-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA DE FINAIS MÚLTIPLOS / GAME OVER -->
+  <div id="screen-ending" class="modal-screen">
+    <div class="title-card ending-card">
+      <div id="ending-badge" class="briefing-stamp">REGISTRO ENCERRADO</div>
+      <h2 id="ending-title" class="game-title" style="font-size:22px;">FINAL</h2>
+      <div id="ending-desc" class="title-briefing"></div>
+      <div id="ending-stats" class="ending-stats"></div>
+      <div class="title-actions">
+        <button id="btn-ending-continue" class="pixel-btn primary hidden">CONTINUAR NO MODO INFINITO</button>
+        <button id="btn-ending-restart" class="pixel-btn warn-btn">REINICIAR PROTOCOLO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE AJUDA -->
+  <div id="screen-help" class="modal-screen">
+    <div class="briefing-card help-card">
+      <div class="briefing-header">
+        <span class="briefing-stamp">MANUAL DE SOBREVIVÊNCIA</span>
+        <h2>COMO IDENTIFICAR NÃO-HUMANOS</h2>
+      </div>
+      <div class="briefing-body">
+        <ol id="help-list" class="help-list">
+          <li><strong>PRÓXIMO!</strong> chama o sujeito da névoa. Observe o rosto com atenção: olhos pretos, sorriso largo demais ou marcas anômalas entregam Simulacros.</li>
+          <li><strong>CONFERIR [Espaço]</strong> cruza dois elementos suspeitos (ex.: Foto do Passe + Rosto na Escotilha, Validade + Data, Nome no Passe + Ficha).</li>
+          <li>Consulte o <strong>📘 PROTOCOLO [M]</strong> para ver setores contaminados, selos válidos e lista de Simulacros conhecidos.</li>
+          <li>Abra os <strong>CARIMBOS [C]</strong>, carimbe <strong>HUMANO</strong> ou <strong>ANOMALIA</strong> e devolva a ficha — ou acione <strong>🚨 CONTER</strong> contra entidades perigosas.</li>
+        </ol>
+      </div>
+      <div class="briefing-actions">
+        <button id="btn-close-help" class="pixel-btn primary">ENTENDIDO</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js?v=27"></script>
+  <script src="js/portrait.js?v=27"></script>
+  <script src="js/data.js?v=27"></script>
+  <script src="js/species.js?v=27"></script>
+  <script src="js/ai.js?v=27"></script>
+  <script src="js/generator.js?v=27"></script>
+  <script src="js/game.js?v=27"></script>
+</body>
+</html>
