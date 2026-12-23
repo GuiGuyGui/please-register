@@ -18,6 +18,7 @@ window.CitizenGenerator = (() => {
     PHONE_STORIES_VALID,
     PHONE_STORIES_FAKE,
     PURPOSES,
+    generateWeirdPurpose,
     WANTED_LIST,
     NORMAL_LUGGAGE_ITEMS,
     CONTRABAND_LUGGAGE_ITEMS,
@@ -273,10 +274,16 @@ window.CitizenGenerator = (() => {
     } else if (issueType === 'missing_tax' || issueType === 'tax_unpaid' || issueType === 'tax_name_mismatch') {
       purpose = pick(PURPOSES.filter(p => p.needsTax));
     } else if (week < 3) {
-      purpose = pick(PURPOSES.filter(p => !p.needsTax && !p.requiresMarried));
+      purpose = Math.random() < 0.85 ? generateWeirdPurpose() : pick(PURPOSES.filter(p => !p.needsTax && !p.requiresMarried));
     } else {
-      const pool = PURPOSES.filter(p => !p.requiresMarried || maritalStatus === 'CASADO');
-      purpose = pick(pool);
+      const rollP = Math.random();
+      if (rollP < 0.25) {
+        purpose = pick(PURPOSES.filter(p => p.needsTax));
+      } else if (rollP < 0.35 && maritalStatus === 'CASADO') {
+        purpose = PURPOSES.find(p => p.id === 'pensao');
+      } else {
+        purpose = generateWeirdPurpose();
+      }
     }
     const needsTaxNow = (week >= 3 && purpose.needsTax) || Boolean(taxAllDecree);
 
