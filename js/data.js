@@ -369,12 +369,29 @@ window.GameData = (() => {
       cost: 280,
       autoDay: null,
       desc: 'Proteção total contra mafiosos violentos. Reduz dano de tiros e impede quebra do vidro.'
+    },
+    {
+      id: 'gas_chamber',
+      name: '☠️ Câmara de Gás na Cabine',
+      cost: 340,
+      autoDay: null,
+      reqGovRep: 65,
+      desc: 'EXIGE 🏛️ GOVERNO ≥ 65%. Tranca a cabine e libera gás verde contra terroristas, rebeldes e criminosos armados (2 cargas inclusas)!'
+    },
+    {
+      id: 'tactical_shotgun',
+      name: '🔫 Escopeta Tática Estatal',
+      cost: 390,
+      autoDay: null,
+      reqGovRep: 80,
+      desc: 'EXIGE 🏛️ GOVERNO ≥ 80%. Substitui o .38: +1,8s extras em duelos/atentados e bônus de +R$ 50 por ameaça neutralizada!'
     }
   ];
 
   // --- CONSUMÍVEIS REPETÍVEIS DA LOJA ---
   const CONSUMABLES_CATALOG = [
-    { id: 'ammo', name: '🔫 Munição (+3 Balas)', cost: 45, desc: 'Recarrega o Revólver Cal. 38 da gaveta.' },
+    { id: 'ammo', name: '🔫 Munição (+3 Balas)', cost: 45, desc: 'Recarrega o Revólver / Escopeta da gaveta.' },
+    { id: 'gas_canister', name: '🧪 Cilindro de Gás (+2 Cargas)', cost: 65, desc: 'Recarrega a Câmara de Gás Embutida da cabine.' },
     { id: 'ink', name: '🖋️ Refil de Tinta (+12 Carimbos)', cost: 40, desc: 'Recarrega a almofada dos carimbos (Semana 22+).' },
     { id: 'medkit', name: '🩹 Kit Médico (+40 Saúde)', cost: 55, desc: 'Tapa buracos de bala e arranhões de vidro.' },
     { id: 'sedative', name: '💊 Calmante Estatal (+40 Sanidade)', cost: 45, desc: 'Faz você esquecer o que viu na mala do último cidadão.' }

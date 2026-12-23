@@ -3643,3 +3643,99 @@ body.mobile-mode .corridor-queue-strip {
   font-weight: bold;
   color: #592020;
 }
+
+/* ==========================================================
+   BARRAS DE REPUTAÇÃO (🏛️ GOVERNO vs ☠️ BANDIDOS) & CÂMARA DE GÁS
+   ========================================================== */
+.faction-bars-strip {
+  display: flex;
+  gap: 8px;
+  padding: 4px 8px;
+  background: #141713;
+  border-bottom: 2px solid #0c0d0b;
+  flex-shrink: 0;
+}
+
+.faction-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.faction-lbl {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  white-space: nowrap;
+}
+
+.faction-lbl.gov { color: #82e6a1; }
+.faction-lbl.outlaw { color: #f07b6e; }
+
+.faction-track {
+  flex: 1;
+  height: 9px;
+  background: #0a0c09;
+  border: 2px solid #2b3027;
+  overflow: hidden;
+}
+
+.faction-fill {
+  height: 100%;
+  transition: width 0.35s ease;
+}
+
+.faction-fill.gov {
+  background: linear-gradient(90deg, #2d7a47, #6ee08d);
+}
+
+.faction-fill.outlaw {
+  background: linear-gradient(90deg, #8c221d, #e86841);
+}
+
+.faction-val {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #d9d3be;
+  min-width: 28px;
+  text-align: right;
+}
+
+.gadget-btn.gas {
+  background: #234729;
+  border-color: #4ea85c;
+  color: #d6ffdb;
+}
+
+.gadget-btn.gas:hover:not(:disabled) {
+  background: #2f6338;
+}
+
+.gas-chamber-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: radial-gradient(circle at 50% 60%, rgba(74, 214, 96, 0.72), rgba(26, 94, 38, 0.92));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: gasSwirl 0.45s ease-in-out infinite alternate;
+}
+
+.gas-chamber-banner {
+  background: #112414;
+  color: #9effab;
+  border: 3px solid #63eb77;
+  padding: 8px 10px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  text-align: center;
+  line-height: 1.5;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+}
+
+@keyframes gasSwirl {
+  from { filter: brightness(0.92) saturate(1.1); }
+  to { filter: brightness(1.12) saturate(1.45); }
+}

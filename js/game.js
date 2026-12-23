@@ -8,6 +8,9 @@
     health: 100,
     sanity: 100,
     ammo: 3,
+    gasCharges: 2,
+    govRep: 50,
+    outlawRep: 15,
     power: 100, // Semana 20+: Racionamento de energia
     ink: 12,    // Semana 22+: Tinta do carimbo
     toolsUsedOnCitizen: 0,
@@ -162,6 +165,11 @@
     boothWeatherLayer: document.getElementById('booth-weather-layer'),
     boothWeatherBadge: document.getElementById('booth-weather-badge'),
     boothScarsLayer: document.getElementById('booth-scars-layer'),
+    gasChamberOverlay: document.getElementById('gas-chamber-overlay'),
+    govRepBar: document.getElementById('gov-rep-bar'),
+    govRepVal: document.getElementById('gov-rep-val'),
+    outlawRepBar: document.getElementById('outlaw-rep-bar'),
+    outlawRepVal: document.getElementById('outlaw-rep-val'),
     boothArmorBadge: document.getElementById('booth-armor-badge'),
     boothLuggageBadge: document.getElementById('booth-luggage-badge'),
     heightRulerOverlay: document.getElementById('height-ruler-overlay'),
@@ -197,6 +205,7 @@
     btnGadgetPolygraph: document.getElementById('btn-gadget-polygraph'),
     btnGadgetCivic: document.getElementById('btn-gadget-civic'),
     btnGadgetCrank: document.getElementById('btn-gadget-crank'),
+    btnGadgetGas: document.getElementById('btn-gadget-gas'),
     btnGadgetGuard: document.getElementById('btn-gadget-guard'),
 
     corridorQueueStrip: document.getElementById('corridor-queue-strip'),
@@ -420,6 +429,15 @@
       els.btnGadgetCrank.classList.toggle('spy-alert', powerMode && state.power <= 25);
     }
 
+    // Câmara de Gás Embutida na Cabine (desbloqueada via 🏛️ Governo ≥ 65% na Loja!)
+    if (els.btnGadgetGas) {
+      const hasGas = unlocked.has('gas_chamber');
+      els.btnGadgetGas.classList.toggle('hidden', !hasGas);
+      els.btnGadgetGas.disabled = !hasGas || !hasCit || state.gasCharges <= 0;
+      els.btnGadgetGas.textContent = `☠️ GÁS (${state.gasCharges})`;
+      els.btnGadgetGas.classList.toggle('spy-alert', hasGas && state.duelActive && state.gasCharges > 0);
+    }
+
     // Guarda: só aparece a partir da Semana 2 (Dia 6+, quando entram extorsionários/contrabando)
     const guardUnlocked = state.day >= 6;
     els.btnGadgetGuard.classList.toggle('hidden', !guardUnlocked);
@@ -505,6 +523,9 @@
         health: state.health,
         sanity: state.sanity,
         ammo: state.ammo,
+        gasCharges: state.gasCharges,
+        govRep: state.govRep,
+        outlawRep: state.outlawRep,
         ink: state.ink,
         boughtUpgrades: state.boughtUpgrades,
         trinkets: state.trinkets,
@@ -569,6 +590,14 @@
     }
     els.hudMoney.textContent = `R$ ${state.money}`;
     if (els.hudQueueCount) els.hudQueueCount.textContent = state.queue.length;
+    if (els.govRepBar && els.govRepVal) {
+      els.govRepBar.style.width = `${state.govRep}%`;
+      els.govRepVal.textContent = `${state.govRep}%`;
+    }
+    if (els.outlawRepBar && els.outlawRepVal) {
+      els.outlawRepBar.style.width = `${state.outlawRep}%`;
+      els.outlawRepVal.textContent = `${state.outlawRep}%`;
+    }
     document.body.classList.toggle('low-sanity', state.sanity <= 25);
 
     const activeEvts = (cfg.activeEvents || (cfg.event && cfg.event.badge ? [cfg.event] : [])).filter(e => e && e.badge);
@@ -594,6 +623,12 @@
     if (state.health <= 0 && !state.dayEnded) {
       triggerEnding('shot_dead');
     }
+  }
+
+  function changeFactionRep(govDelta, outlawDelta) {
+    state.govRep = Math.max(0, Math.min(100, (state.govRep ?? 50) + (govDelta || 0)));
+    state.outlawRep = Math.max(0, Math.min(100, (state.outlawRep ?? 15) + (outlawDelta || 0)));
+    updateHUD();
   }
 
   function setStatus(html, variant = '') {
@@ -1374,10 +1409,20 @@
       if (isStrike && hasUpgrade('gun_drawer')) {
         setStatus('<strong>⚠ EXTORSIONÁRIO EM DIA DE GREVE!</strong> Abra a <strong>GAVETA [G]</strong> e prepare o revólver!', 'match-found');
       } else {
-        setStatus('<strong>⚠ EXTORSÃO VIOLENTA!</strong> Use <strong>🚨 GUARDA</strong> ou o <strong>🔫 REVÓLVER [G]</strong> se ele sacar a arma!', 'match-found');
+        setStatus('<strong>⚠ EXTORSÃO VIOLENTA!</strong> Use <strong>🚨 GUARDA</strong>, <strong>☠️ GÁS</strong> ou o <strong>🔫 REVÓLVER [G]</strong>!', 'match-found');
       }
     } else {
       setStatus('Analise documentos e ferramentas. Use <strong>CONFERIR [Espaço]</strong> ou abra os <strong>CARIMBOS</strong>.');
+    }
+
+    // ATENTADO TERRORISTA DOS BANDIDOS (quando a barra de Bandidos está baixa e você irritou a facção!)
+    const canTerroristAttack = state.day >= 5 && state.outlawRep <= 22 && (citizen.isExtortionist || citizen.isRebel || (citizen.guardJustified && Math.random() < 0.35));
+    if (canTerroristAttack && (hasUpgrade('gun_drawer') || hasUpgrade('gas_chamber')) && !state.duelActive) {
+      setTimeout(() => {
+        if (state.currentCitizen === citizen && !state.duelActive && !state.dayEnded) {
+          startDuel(true);
+        }
+      }, 1400);
     }
   }
 
@@ -1932,19 +1977,22 @@
         setStatus('<strong>ARMADILHA! AUDITOR DISFARÇADO!</strong> Você levou multa de <strong>-R$ 40</strong> por aceitar propina!', 'match-found');
       } else {
         citizen.bribe.status = 'accepted';
-        state.money += citizen.bribe.amount;
+        const paidBribe = state.outlawRep >= 65 ? Math.round(citizen.bribe.amount * 1.5) : citizen.bribe.amount;
+        state.money += paidBribe;
         state.bribesToday++;
         state.totalBribesAccepted++;
+        changeFactionRep(-6, 9);
         window.RetroAudio.playCash();
         citizen.faceAppearance.expression = 'smug';
         window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
         showDialogue('CIDADÃO (SORRISO MALICIOSO)', 'Sábia escolha, oficial... agora passa esse carimbo verde aí.', citizen.voicePitch);
-        setStatus(`Você embolsou <strong>+R$ ${citizen.bribe.amount}</strong> de suborno! (Atenção: aprovar fraude ainda gera advertência do Ministério!)`);
+        setStatus(`Você embolsou <strong>+R$ ${paidBribe}</strong> de suborno (-6% GOV / +9% BAND)!`);
       }
     } else {
       citizen.bribe.status = 'rejected';
       const bonus = citizen.bribe.isAuditorTrap ? 10 : 5;
       state.bonusToday += bonus;
+      changeFactionRep(4, -3);
       window.RetroAudio.playMatchOk();
       if (citizen.bribe.isAuditorTrap) {
         showDialogue('AUDITOR DO MINISTÉRIO', 'Excelente, oficial! Era um teste de corrupção do Ministério. Bônus de integridade +R$ 10! Agora prossiga com meu cadastro.', 150);
@@ -2542,12 +2590,13 @@
     updateGadgetButtons();
   }
 
-  function startDuel() {
+  function startDuel(isTerrorist = false) {
     const citizen = state.currentCitizen;
     if (!citizen || state.duelActive || state.dayEnded) return;
 
     state.duelActive = true;
-    state.duelRemainingMs = 5200;
+    const totalMs = (isTerrorist ? 6000 : 5200) + (hasUpgrade('tactical_shotgun') ? 1800 : 0);
+    state.duelRemainingMs = totalMs;
     if (mobileMode) setMobileTab('booth');
     stopDistractionTimer();
     closeAllGadgetPanels();
@@ -2560,11 +2609,16 @@
     els.duelOverlay.classList.remove('hidden');
     els.duelTimerBar.style.width = '100%';
     els.btnToggleDrawer.classList.add('alert');
+    updateGadgetButtons();
 
-    showDialogue('CRIMINOSO ARMADO!', 'NÃO SE MEXE, BUROCRATA! VOU ESTOURAR ESSE GUICHÊ!', 95, { menacing: true });
-    setStatus('<strong>🔫 DUELO!</strong> Aperte <strong>[G]</strong>, saque o <strong>REVÓLVER</strong> e <strong>CLIQUE NO CRIMINOSO</strong> antes do tempo acabar!', 'match-found');
+    if (isTerrorist) {
+      showDialogue('💣 TERRORISTA DOS BANDIDOS!', 'VOCÊ TRAIU O SUBMUNDO PELO GOVERNO! VOU EXPLODIR ESSA CABINE AGORA!', 90, { menacing: true });
+      setStatus('<strong>💣 ATENTADO TERRORISTA!</strong> Ative a <strong>☠️ CÂMARA DE GÁS</strong> ou saque a <strong>🔫 ARMA [G]</strong> e ATIRE AGORA!', 'match-found');
+    } else {
+      showDialogue('CRIMINOSO ARMADO!', 'NÃO SE MEXE, BUROCRATA! VOU ESTOURAR ESSE GUICHÊ!', 95, { menacing: true });
+      setStatus('<strong>🔫 DUELO!</strong> Aperte <strong>[G]</strong>, saque a <strong>ARMA</strong> (ou use <strong>☠️ GÁS</strong>) e neutralize o alvo!', 'match-found');
+    }
 
-    const totalMs = 5200;
     if (state.duelTimer) clearInterval(state.duelTimer);
     state.duelTimer = setInterval(() => {
       state.duelRemainingMs -= 80;
@@ -2573,6 +2627,10 @@
 
       if (state.duelRemainingMs <= 0) {
         stopDuel();
+        if (isTerrorist) {
+          addBoothScar('scorch');
+          addBoothScar('scorch');
+        }
         handleEnemyShootsPlayer();
       }
     }, 80);
@@ -2661,18 +2719,20 @@
     }
 
     // Criminoso neutralizado em legítima defesa!
+    const killBonus = hasUpgrade('tactical_shotgun') ? 50 : 35;
     state.processedCount++;
     state.correctCount++;
-    state.bonusToday += 35;
+    state.bonusToday += killBonus;
     state.killsToday++;
     state.totalKills++;
     changeSanity(-4);
+    changeFactionRep(5, -12);
     awardTrinket('bullet');
     addBoothScar('bullet', 38 + Math.floor(Math.random() * 26), 34 + Math.floor(Math.random() * 28));
     addBoothScar('blood', 35 + Math.floor(Math.random() * 32), 40 + Math.floor(Math.random() * 30));
 
-    showDialogue('OFICIAL (GUICHÊ 04)', 'Ameaça neutralizada em legítima defesa! Alguém chama a limpeza... (+R$ 35)', 120);
-    setStatus('<strong>🔫 ALVO NEUTRALIZADO!</strong> Prêmio de legítima defesa: <strong>+R$ 35</strong>!', 'no-match');
+    showDialogue('OFICIAL (GUICHÊ 04)', `Ameaça neutralizada em legítima defesa! Alguém chama a limpeza... (+R$ ${killBonus})`, 120);
+    setStatus(`<strong>🔫 ALVO NEUTRALIZADO!</strong> Prêmio de legítima defesa: <strong>+R$ ${killBonus}</strong> (+5% GOV / -12% BAND)!`, 'no-match');
 
     clearDesk();
     state.currentCitizen = null;
@@ -2693,6 +2753,66 @@
     }, 950);
   }
 
+  // --- CÂMARA DE GÁS EMBUTIDA NA CABINE (REQUER 🏛️ GOVERNO ≥ 65%) ---
+  function activateGasChamber() {
+    const citizen = state.currentCitizen;
+    if (!citizen || !hasUpgrade('gas_chamber') || state.dayEnded) return;
+    if (state.gasCharges <= 0) {
+      window.RetroAudio.playEmptyClick();
+      setStatus('<strong>☠️ SEM CILINDROS DE GÁS!</strong> Compre refil na Loja no fim do dia!', 'match-found');
+      return;
+    }
+
+    state.gasCharges--;
+    window.RetroAudio.playSiren();
+    const isJustifiedGas = state.duelActive || citizen.isRebel || citizen.isExtortionist || citizen.guardJustified || (citizen.xrayFinding && citizen.xrayFinding.illegal);
+    stopDuel();
+    stopDistractionTimer();
+    stopPatienceTimer();
+    stopBombTimer();
+    setGunArmed(false);
+    closeAllGadgetPanels();
+
+    if (els.gasChamberOverlay) {
+      els.gasChamberOverlay.classList.remove('hidden');
+      setTimeout(() => els.gasChamberOverlay.classList.add('hidden'), 1450);
+    }
+
+    if (!isJustifiedGas) {
+      setTimeout(() => triggerEnding('arrested'), 700);
+      return;
+    }
+
+    state.processedCount++;
+    state.correctCount++;
+    state.bonusToday += 45;
+    state.killsToday++;
+    state.totalKills++;
+    changeSanity(-3);
+    changeFactionRep(7, -14);
+
+    showDialogue('SISTEMA DA CABINE', '*SSSSSHHHHH!* Gás estatal liberado! Rebelde/criminoso neutralizado sem riscar o vidro (+R$ 45)!', 110);
+    setStatus('<strong>☠️ CÂMARA DE GÁS EFETIVA!</strong> Ameaça neutralizada: <strong>+R$ 45</strong> (+7% GOV / -14% BAND)!', 'no-match');
+
+    clearDesk();
+    state.currentCitizen = null;
+    els.boothWindow.classList.remove('extortion-alert');
+    els.btnAskDoc.classList.add('hidden');
+    els.btnReturnDocs.disabled = true;
+    updateGadgetButtons();
+    updateHUD();
+
+    setTimeout(() => {
+      els.citizenStage.classList.add('leaving');
+      setTimeout(() => {
+        clearCanvas(els.citizenCanvas);
+        hideDialogue();
+        if (state.dayEndingPending || state.queue.length === 0) finishDay();
+        else els.btnCallNext.disabled = false;
+      }, 380);
+    }, 1250);
+  }
+
   // --- CHAMAR A GUARDA ---
   function callGuard() {
     const citizen = state.currentCitizen;
@@ -2711,6 +2831,7 @@
     if (citizen.guardJustified) {
       state.correctCount++;
       state.bonusToday += 20;
+      changeFactionRep(5, -8);
       citizen.faceAppearance.expression = 'nervous';
       window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
       showDialogue('GUARDA DO CARTÓRIO', 'Mãos ao alto! Mais um cliente VIP pro porão do Ministério. Bom trabalho, oficial! (+R$ 20)', 110);
@@ -3136,13 +3257,16 @@
     if (approved && citizen.isRebel) {
       state.rebelRep++;
       state.rebelsHelpedToday++;
+      changeFactionRep(-10, 14);
       awardTrinket('rebel_pin');
     }
 
     // Checa vingança de extorsionário violento se INDEFERIDO sem chamar a guarda (quando ainda não tem arma)
     let extortionAttack = false;
     if (citizen.isExtortionist && !approved) {
-      if (hasUpgrade('armored_glass')) {
+      if (state.outlawRep >= 65) {
+        printCitation('☠️ PACTO COM OS BANDIDOS: O extorsionário respeitou sua parceria com o submundo e poupou o vidro!', 0);
+      } else if (hasUpgrade('armored_glass')) {
         window.RetroAudio.playStamp();
         printCitation('ATAQUE BLOQUEADO: O extorsionário golpeou o guichê, mas seu VIDRO BLINDADO resistiu intacto!', 0);
       } else {
@@ -3181,6 +3305,7 @@
 
     if (isCorrect) {
       state.correctCount++;
+      changeFactionRep(2, 0);
       if (approved && Math.random() < 0.07) {
         const giftPool = ['cactus', 'pickle', 'radio'];
         awardTrinket(giftPool[Math.floor(Math.random() * giftPool.length)]);
@@ -3207,6 +3332,7 @@
       }
       state.finesToday += fine;
       changeSanity(-8);
+      changeFactionRep(-3, 0);
       const reason = approved
         ? `Registro indevido aprovado: ${citizen.issueReason}.`
         : 'Cidadão com documentação regular foi indeferido.';
@@ -3410,6 +3536,7 @@
     // 1. Consumíveis repetíveis (só mostra Munição se já tiver a Gaveta do Revólver!)
     const visibleConsumables = window.GameData.CONSUMABLES_CATALOG.filter(item => {
       if (item.id === 'ammo' && !unlockedNext.has('gun_drawer')) return false;
+      if (item.id === 'gas_canister' && !unlockedNext.has('gas_chamber')) return false;
       if (item.id === 'ink' && nextDay < 106) return false;
       if (item.id === 'medkit' && nextDay < 2 && state.health >= 100) return false;
       return true;
@@ -3439,6 +3566,7 @@
         if (state.money < item.cost) return;
         state.money -= item.cost;
         if (item.id === 'ammo') state.ammo += 3;
+        if (item.id === 'gas_canister') state.gasCharges += 2;
         if (item.id === 'ink') state.ink += 12;
         if (item.id === 'medkit') state.health = Math.min(100, state.health + 40);
         if (item.id === 'sedative') state.sanity = Math.min(100, state.sanity + 40);
@@ -3462,7 +3590,9 @@
       turbo_stamp: 2,
       armored_glass: 2,
       polygraph: 3,
+      gas_chamber: 5,
       muzak: 6,
+      tactical_shotgun: 8,
       spy_radar: 20
     };
 
@@ -3475,14 +3605,15 @@
 
     visibleShopItems.forEach(item => {
       const owned = unlockedNext.has(item.id);
-      const canAfford = state.money >= item.cost;
+      const govLocked = Boolean(item.reqGovRep && state.govRep < item.reqGovRep);
+      const canAfford = state.money >= item.cost && !govLocked;
 
       const row = document.createElement('div');
       row.className = 'shop-item' + (owned ? ' owned' : '');
 
       const autoNote = item.autoDay !== null && !owned
         ? `<div class="shop-item-auto">Instalação gratuita no Dia ${item.autoDay} (ou compre já!)</div>`
-        : '';
+        : (govLocked ? `<div class="shop-item-auto" style="color:#f07b6e;">🔒 Bloqueado: exige 🏛️ Governo ≥ ${item.reqGovRep}% (atual: ${state.govRep}%)</div>` : '');
 
       row.innerHTML = `
         <div>
@@ -3491,16 +3622,17 @@
           ${autoNote}
         </div>
         <button type="button" class="pixel-btn shop-buy-btn ${owned ? '' : 'primary'}" ${owned || !canAfford ? 'disabled' : ''}>
-          ${owned ? 'INSTALADO' : `R$ ${item.cost}`}
+          ${owned ? 'INSTALADO' : (govLocked ? `🏛️ ${item.reqGovRep}%` : `R$ ${item.cost}`)}
         </button>
       `;
 
       if (!owned) {
         row.querySelector('.shop-buy-btn').addEventListener('click', () => {
-          if (state.money < item.cost) return;
+          if (state.money < item.cost || govLocked) return;
           state.money -= item.cost;
           state.boughtUpgrades.push(item.id);
           if (item.id === 'gun_drawer' && state.ammo < 3) state.ammo = 3;
+          if (item.id === 'gas_chamber' && state.gasCharges < 2) state.gasCharges = 2;
           window.RetroAudio.playBuy();
           saveProgress();
           els.ledgerTotal.textContent = `R$ ${state.money}`;
@@ -3704,6 +3836,9 @@
     state.health = 100;
     state.sanity = 100;
     state.ammo = 3;
+    state.gasCharges = 2;
+    state.govRep = 50;
+    state.outlawRep = 15;
     state.power = 100;
     state.ink = 12;
     state.boughtUpgrades = [];
@@ -3858,6 +3993,9 @@
         state.health = saved.health ?? 100;
         state.sanity = saved.sanity ?? 100;
         state.ammo = saved.ammo ?? 3;
+        state.gasCharges = saved.gasCharges ?? 2;
+        state.govRep = saved.govRep ?? 50;
+        state.outlawRep = saved.outlawRep ?? 15;
         state.ink = saved.ink ?? 12;
         state.boughtUpgrades = Array.isArray(saved.boughtUpgrades) ? saved.boughtUpgrades : [];
         state.trinkets = Array.isArray(saved.trinkets) ? saved.trinkets : [];
@@ -3940,6 +4078,9 @@
     }
     if (els.btnGadgetPolygraph) {
       els.btnGadgetPolygraph.addEventListener('click', openPolygraphPanel);
+    }
+    if (els.btnGadgetGas) {
+      els.btnGadgetGas.addEventListener('click', activateGasChamber);
     }
     if (els.btnClosePolygraph) {
       els.btnClosePolygraph.addEventListener('click', () => {
