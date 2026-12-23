@@ -1122,6 +1122,156 @@ window.GameData = (() => {
     };
   }
 
+  // --- CARTÕES / PANFLETOS DE SERVIÇOS COM MENSAGEM ESCONDIDA ATRÁS (> 43.000 COMBINAÇÕES DE VERSO!) ---
+  const SERVICE_CATEGORIES = [
+    { icon: '💋', theme: 'pink', title: 'ACOMPANHANTES "NOITE SEM CARIMBO"', tag: 'SIGILO ABSOLUTO · 24H', phone: '555-6969' },
+    { icon: '🏠', theme: 'blue', title: 'IMOBILIÁRIA "CATIVEIRO PREMIUM"', tag: 'KITNETS SEM JANELA', phone: '555-0142' },
+    { icon: '⚖️', theme: 'gold', title: 'DR. MALAQUIAS — ADVOGADO', tag: 'PORTA DE CADEIA & HABEAS', phone: '555-0190' },
+    { icon: '🗂️', theme: 'green', title: 'DESPACHANTE FANTASMA 24H', tag: 'SUMIMOS COM MULTAS', phone: '555-0404' },
+    { icon: '🥩', theme: 'red', title: 'CLÍNICA ESTÉTICA & AÇOUGUE DO ZÉ', tag: 'BOTOX E PICANHA', phone: '555-0192' },
+    { icon: '💰', theme: 'gold', title: 'AGIOTA EXPRESS "QUEBRA-OSSO"', tag: 'CRÉDITO SEM CONSULTA', phone: '555-0138' },
+    { icon: '⚰️', theme: 'purple', title: 'FUNERÁRIA "SORRISO ETERNO"', tag: 'PLANO FAMILIAR VIP', phone: '555-0666' },
+    { icon: '🕵️', theme: 'blue', title: 'DETETIVE "OLHO NO BURACO"', tag: 'INVESTIGAÇÃO CONJUGAL', phone: '555-0007' },
+    { icon: '🔮', theme: 'purple', title: 'MÃE DINÁ QUÂNTICA & COACH', tag: 'TRAGO SEU EX EM 3 DIAS', phone: '555-0777' },
+    { icon: '🏩', theme: 'pink', title: 'MOTEL "ESTRELA SOLITÁRIA"', tag: 'PERNOITE COM ESPELHO', phone: '555-0169' },
+    { icon: '🔑', theme: 'green', title: 'CHAVEIRO & ARROMBAMENTOS LTDA', tag: 'ABRIMOS ATÉ COFRE', phone: '555-0155' },
+    { icon: '🖨️', theme: 'red', title: 'GRÁFICA DO PORÃO OFICIAL*', tag: 'SELOS E CARIMBOS', phone: '555-0137' },
+    { icon: '🩺', theme: 'blue', title: 'CLÍNICA DE ATESTADOS MÁGICOS', tag: 'FOLGA GARANTIDA', phone: '555-0911' },
+    { icon: '📉', theme: 'gold', title: 'CURSO DE SONEGAÇÃO AVANÇADA', tag: 'PAGUE ZERO AO ESTADO', phone: '555-0037' },
+    { icon: '🦷', theme: 'green', title: 'BORRACHARIA & DENTISTA POPULAR', tag: 'CALIBRAMOS SUA ARCADA', phone: '555-0244' },
+    { icon: '🫀', theme: 'red', title: 'CONSÓRCIO DE RINS & GELADEIRAS', tag: 'TROQUE HOJE MESMO', phone: '555-0235' }
+  ];
+
+  const SERVICE_SLOGANS = [
+    'Atendimento discreto até no horário do expediente!',
+    'Aceitamos notas de R$ 37, cheques sem fundo e favores!',
+    'Desconto especial de 40% para funcionários do Guichê 04!',
+    'Qualidade duvidosa, mas satisfação quase garantida!',
+    'Não fazemos perguntas — e esperamos que você também não!',
+    'Mais rápido que a Guarda, mais barato que o Ministro!',
+    'Traga seu carimbo e ganhe um brinde suspeito na hora!',
+    'Aberto de madrugada no beco atrás do Ministério!',
+    'O único serviço que o governo ainda não conseguiu taxar!',
+    'Recomendado por 9 em cada 10 cidadãos com ficha suja!'
+  ];
+
+  const SERVICE_PROMOS = [
+    '🎁 PROMOÇÃO: Na 3ª visita o café é por nossa conta!',
+    '🔥 SÓ HOJE: Pague em 12x no carnê ou com 1 documento!',
+    '⭐ VIP: Apresente este panfleto e entre pela porta dos fundos.',
+    '💸 DESCONTO: 50% OFF pra quem trabalha atrás do vidro!',
+    '🤫 CORTESIA: Primeira consulta sem testemunhas!',
+    '🚨 URGENTE: Vagas limitadas antes da próxima batida policial!',
+    '🍷 BRINDE: Vinho estatal vencido em 1979 incluso!',
+    '🎟️ CUPOM: Vale 1 favor sem recibo e sem nota fiscal.',
+    '⚡ EXPRESS: Resolvemos em 15 minutos ou devolvemos seu medo!',
+    '🏆 GARANTIA: Se der cadeia, o advogado vai junto!'
+  ];
+
+  const BACK_OPENINGS = [
+    { tone: 'ousada', badge: '🔥 PROPOSTA OUSADA', text: 'Ei, bonitão(ona) do Guichê 04... vi você carimbando com firmeza e' },
+    { tone: 'ousada', badge: '🔥 PROPOSTA OUSADA', text: 'Psst... depois das 17:00 eu passo aí atrás do balcão porque' },
+    { tone: 'ousada', badge: '🔥 PROPOSTA OUSADA', text: 'Não mostra pro guarda! Se você me liberar hoje, prometo que' },
+    { tone: 'ousada', badge: '🔥 PROPOSTA OUSADA', text: 'Fiquei 2 horas na fila só admirando seu uniforme apertado e' },
+    { tone: 'absurda', badge: '😂 ABSURDO', text: 'Confissão urgente: eu não precisava de registro nenhum, mas' },
+    { tone: 'absurda', badge: '😂 ABSURDO', text: 'Atenção oficial: o pombo da janela é espião do síndico e' },
+    { tone: 'absurda', badge: '😂 ABSURDO', text: 'Escrevi isso às 3h da manhã no banheiro do cartório porque' },
+    { tone: 'absurda', badge: '😂 ABSURDO', text: 'Minha sogra mandou te avisar no verso deste cartão que' },
+    { tone: 'ameaca', badge: '☠️ AMEAÇA', text: 'Escuta bem, ratinho de cartório: nós sabemos onde você mora e' },
+    { tone: 'ameaca', badge: '☠️ AMEAÇA', text: 'Não se faça de santo! Temos fotos do que você fez no expediente e' },
+    { tone: 'ameaca', badge: '☠️ AMEAÇA', text: 'Último aviso amigável da firma: se o próximo amigo nosso for barrado,' },
+    { tone: 'ameaca', badge: '☠️ AMEAÇA', text: 'Seu nome já está no caderninho preto do submundo, então' },
+    { tone: 'esquema', badge: '🤫 ESQUEMA', text: 'Negócio sigiloso entre adultos cansados de pagar aluguel:' },
+    { tone: 'esquema', badge: '🤫 ESQUEMA', text: 'Quer triplicar seu salário de miséria até sexta-feira?' },
+    { tone: 'esquema', badge: '🤫 ESQUEMA', text: 'Um contato no Ministério me garantiu que você é "flexível" e' },
+    { tone: 'esquema', badge: '🤫 ESQUEMA', text: 'Esquece o manual de normas por um segundo:' }
+  ];
+
+  const BACK_CORES = [
+    'quero testar se você tem essa mesma energia fora do guichê',
+    'tenho uma suíte reservada com espelho no teto e zero burocracia',
+    'preciso de alguém que saiba usar as mãos tão bem quanto esse carimbo',
+    'tô te devendo uma massagem "relaxante" que nenhum RH aprovaria',
+    'meu advogado jurou que suborno com carinho não dá processo',
+    'escondi um queijo vencido de 1978 embaixo da cadeira do Ministro',
+    'descobri que o café estatal é feito com água de radiador e lágrimas',
+    'tentei alugar um cativeiro de 4m² e o corretor pediu 3 fiadores',
+    'vamos riscar o vidro do seu guichê e mandar a conta pro seu sogro',
+    'o pessoal do beco vai aparecer na sua porta cobrando "taxa de proteção"',
+    'sua coleção de carimbos vai acordar nadando no esgoto municipal',
+    'vamos vazar pro jornal que você aceita propina em vale-mortadela',
+    'pago R$ 500 por fora pra você "perder" a pasta do meu processo',
+    'temos um carregamento de pepinos suspeitos chegando na terça-feira',
+    'posso arrumar um atestado médico de 90 dias com assinatura do prefeito',
+    'se você fingir que não viu nada, eu quito seu aluguel do mês inteiro'
+  ];
+
+  const BACK_PUNCHLINES = [
+    '— me liga hoje à noite usando o codinome "CARIMBO QUENTE".',
+    '— traz o uniforme, mas deixa a gravata em casa. 😉',
+    '— prometo que vai ser bem melhor do que atender essa fila infernal!',
+    '— se topar, pisca duas vezes pro vidro antes de chamar o próximo.',
+    '— juro que não conto pra sua família no apartamento!',
+    '— mas por favor, lava a mão antes porque esse balcão tá nojento.',
+    '— se recusar, vou espalhar que você gosta de pagar imposto.',
+    '— não diga que eu não avisei quando a sirene tocar!',
+    '— rasga esse cartão depois de ler (ou engole logo de uma vez).',
+    '— o pagamento cai em notas de R$ 37 fresquinhas do porão.',
+    '— responda pelo telefone público da esquina às 23:45.',
+    '— lembre-se: ninguém aqui é santo em Burocrátia.',
+    '— assinado com tinta de batom barato e desespero.',
+    '— PS: adorei o vasinho... quer dizer, o jeito que você olha pro RG!'
+  ];
+
+  const BACK_SIGNATURES = [
+    '— Sua Admiradora Secreta da Fila',
+    '— "A Gerência" do Beco 09',
+    '— Dr. Malaquias (OAB Cassada)',
+    '— Fã nº 1 do Guichê 04',
+    '— Sindicato dos Sonegadores',
+    '— Corretor Clandestino',
+    '— Uma Vizinha Solitária',
+    '— O Primo da Gráfica',
+    '— Cliente Insatisfeito(a)',
+    '— Agente Sem Carimbo',
+    '— Acompanhante VIP #12',
+    '— Anônimo Armado'
+  ];
+
+  const BACK_UV_SECRETS = [
+    'UV: "SALA 69 DO MOTEL ESTRELA — SENHA: DEFERIDO"',
+    'UV: "A CÂMERA DO CORREDOR ESTÁ DESLIGADA HOJE ÀS 16H"',
+    'UV: "NÃO CONFIE NO PRÓXIMO CIDADÃO DE CHAPÉU"',
+    'UV: "O MINISTRO TAMBÉM É CLIENTE VIP DESTE SERVIÇO"',
+    'UV: "SE ESTIVER LENDO ISSO NA LUZ UV, VOCÊ É CURIOSO DEMAIS!"',
+    'UV: "DEIXEI UM ENVELOPE ATRÁS DA LIXEIRA DO BANHEIRO"'
+  ];
+
+  function generateServiceFlyer() {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const cat = pick(SERVICE_CATEGORIES);
+    const slogan = pick(SERVICE_SLOGANS);
+    const promo = pick(SERVICE_PROMOS);
+    const open = pick(BACK_OPENINGS);
+    const core = pick(BACK_CORES);
+    const punch = pick(BACK_PUNCHLINES);
+    const sig = pick(BACK_SIGNATURES);
+    return {
+      icon: cat.icon,
+      theme: cat.theme,
+      title: cat.title,
+      tag: cat.tag,
+      phone: cat.phone,
+      slogan,
+      promo,
+      backTone: open.tone,
+      backBadge: open.badge,
+      backMessage: `${open.text} ${core} ${punch}`,
+      backSignature: sig,
+      uvSecret: pick(BACK_UV_SECRETS)
+    };
+  }
+
   function formatDate(dObj) {
     const dd = String(dObj.d).padStart(2, '0');
     const mm = String(dObj.m).padStart(2, '0');
@@ -1168,6 +1318,7 @@ window.GameData = (() => {
     APPROVE_LINES,
     DENY_LINES,
     generateHiddenNote,
+    generateServiceFlyer,
     generateNewspaper,
     getDayConfig,
     formatDate

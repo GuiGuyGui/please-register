@@ -3525,3 +3525,121 @@ body.mobile-mode .corridor-queue-strip {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.1); filter: drop-shadow(0 0 6px rgba(255, 70, 60, 0.8)); }
 }
+
+/* ==========================================================
+   CARTÕES / PANFLETOS DE SERVIÇOS VIRÁVEIS (MENSAGEM NO VERSO)
+   ========================================================== */
+.doc-service-card {
+  width: 268px;
+  border: 3px solid #161412;
+  background: #f4ebd2;
+  color: #1c1915;
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.52);
+  font-family: var(--font-retro);
+}
+
+.doc-service-card.theme-pink .service-header { background: #a8295c; color: #ffe8f1; }
+.doc-service-card.theme-blue .service-header { background: #214e78; color: #e2f1ff; }
+.doc-service-card.theme-gold .service-header { background: #8a6418; color: #fff5d1; }
+.doc-service-card.theme-green .service-header { background: #245c38; color: #e2fae9; }
+.doc-service-card.theme-purple .service-header { background: #562c6e; color: #f3e4ff; }
+.doc-service-card.theme-red .service-header { background: #8c221d; color: #ffe6e3; }
+
+.service-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  line-height: 1.35;
+  border-bottom: 2px solid #161412;
+}
+
+.service-header.back-hdr {
+  background: #2b2720 !important;
+  color: #f2cf7e !important;
+}
+
+.btn-flip-card {
+  flex-shrink: 0;
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  padding: 3px 5px;
+  background: #f2d57e;
+  color: #1a1712;
+  border: 2px solid #161412;
+  cursor: pointer;
+}
+
+.btn-flip-card:hover {
+  background: #ffe7a3;
+}
+
+.service-body {
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.service-tag {
+  font-family: var(--font-pixel);
+  font-size: 6.5px;
+  color: #4f4638;
+  border-bottom: 1px dashed #8a7f68;
+  padding-bottom: 3px;
+}
+
+.service-slogan {
+  font-size: 17px;
+  font-weight: bold;
+  line-height: 1.15;
+}
+
+.service-promo {
+  font-size: 15px;
+  background: rgba(0, 0, 0, 0.06);
+  border-left: 3px solid #8c221d;
+  padding: 4px 6px;
+  line-height: 1.15;
+}
+
+.service-flip-hint {
+  font-size: 14px;
+  font-style: italic;
+  color: #7a2626;
+  margin-top: 2px;
+}
+
+.service-back-body {
+  padding: 9px 10px;
+  background: #e6dac0;
+  background-image: repeating-linear-gradient(180deg, transparent 0 18px, rgba(80, 68, 50, 0.12) 18px 19px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.service-back-body.tone-ameaca {
+  background-color: #e6d1cc;
+}
+
+.service-back-body.tone-ousada {
+  background-color: #edd8df;
+}
+
+.service-handwriting {
+  font-size: 17px;
+  line-height: 1.22;
+  font-style: italic;
+  color: #1f1726;
+}
+
+.service-sig {
+  text-align: right;
+  font-size: 15px;
+  font-weight: bold;
+  color: #592020;
+}

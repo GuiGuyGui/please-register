@@ -25,7 +25,8 @@ window.CitizenGenerator = (() => {
     AUDITOR_TRAP_LINES,
     EXTORTION_LINES,
     EXCUSES,
-    generateHiddenNote
+    generateHiddenNote,
+    generateServiceFlyer
   } = window.GameData;
 
   function pick(arr) {
@@ -462,6 +463,7 @@ window.CitizenGenerator = (() => {
     } : null;
 
     let hiddenNote = (options.forceNote || Math.random() < 0.48) ? generateHiddenNote() : null;
+    const serviceFlyer = (options.forceServiceFlyer || Math.random() < 0.45) ? generateServiceFlyer() : null;
     if (isRebel) {
       hiddenNote = {
         title: '✊ A ORDEM SEM CARIMBO (MENSAGEM CODIFICADA):',
@@ -542,6 +544,7 @@ window.CitizenGenerator = (() => {
       pocketTaxDoc,
       bribe,
       hiddenNote,
+      serviceFlyer,
       guardJustified,
       faceAppearance,
       actualWeight,
@@ -595,7 +598,7 @@ window.CitizenGenerator = (() => {
     const count = dayConfig.citizenCount;
     for (let i = 0; i < count; i++) {
       if (dayConfig.day === 1 && i === 0) {
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: false, forceNote: true }));
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: false, forceNote: true, forceServiceFlyer: true }));
       } else if (dayConfig.day === 1 && i === 1) {
         queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'name_typo', forceBribe: true }));
       } else if (dayConfig.day === 6 && i === 0) {

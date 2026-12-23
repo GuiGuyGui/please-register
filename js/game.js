@@ -13,7 +13,8 @@
     toolsUsedOnCitizen: 0,
     checkedLuggageOnCitizen: false,
     boughtUpgrades: [],
-    trinkets: [], // [{ id, x, y }] bugigangas colecionadas na mesa
+    trinkets: [], // [{ id, x, y }] objetos animados colecionados na mesa (com grandes intervalos!)
+    lastTrinketDay: 0,
     boothScars: [], // [{ type: 'bullet'|'blood'|'scorch'|'grime', x, y, rot }] marcas acumuladas ao longo das semanas
     family: [], // membros aleatórios morando no apartamento
     familyCrisesToday: [],
@@ -507,6 +508,7 @@
         ink: state.ink,
         boughtUpgrades: state.boughtUpgrades,
         trinkets: state.trinkets,
+        lastTrinketDay: state.lastTrinketDay,
         boothScars: state.boothScars,
         family: state.family,
         rebelRep: state.rebelRep,
@@ -944,16 +946,21 @@
     `;
   }
 
-  function awardTrinket(trinketId) {
+  function awardTrinket(trinketId, forceMilestone = false) {
     if (state.trinkets.some(t => t.id === trinketId)) return false;
+    // Grandes intervalos: no máximo 1 objeto novo a cada 3 dias (exceto marcos raros)
+    if (!forceMilestone && state.lastTrinketDay > 0 && (state.day - state.lastTrinketDay) < 3) {
+      return false;
+    }
     const def = window.GameData.DESK_TRINKETS.find(t => t.id === trinketId);
     if (!def) return false;
     const idx = state.trinkets.length;
     const deskW = els.deskPanel.clientWidth || 760;
-    const baseX = deskW >= 720 ? 345 : 220;
+    const baseX = deskW >= 720 ? 245 : 220;
     const x = Math.min(deskW - 190, baseX + (idx % 4) * 62);
     const y = 116 + Math.floor(idx / 4) * 58;
     state.trinkets.push({ id: trinketId, x: Math.max(120, x), y });
+    state.lastTrinketDay = state.day;
     saveProgress();
     renderDeskTrinkets();
     window.RetroAudio.playMatchOk();
@@ -963,7 +970,6 @@
 
   function renderDeskTrinkets() {
     if (!els.deskTrinkets) return;
-    ensureStarterTrinkets();
     els.deskTrinkets.innerHTML = '';
     state.trinkets.forEach(entry => {
       const def = window.GameData.DESK_TRINKETS.find(t => t.id === entry.id);
@@ -1244,7 +1250,10 @@
     renderQueue();
     renderManualContent();
     updateHUD();
-    if (state.day >= 6) awardTrinket('medal');
+    // Objetos animados chegam aos poucos, com grandes intervalos ao longo das semanas!
+    if (state.day >= 4 && !state.trinkets.some(t => t.id === 'flower_pot')) awardTrinket('flower_pot', true);
+    else if (state.day >= 9 && !state.trinkets.some(t => t.id === 'photo_frame')) awardTrinket('photo_frame', true);
+    else if (state.day >= 15 && !state.trinkets.some(t => t.id === 'medal')) awardTrinket('medal', true);
     setStatus('Expediente aberto! Clique em <strong>PRÓXIMO!</strong> para chamar o cidadão.');
 
     if (state.clockInterval) clearInterval(state.clockInterval);
@@ -1787,6 +1796,59 @@
       `;
       els.deskDocuments.appendChild(noteEl);
       makeDraggable(noteEl);
+    }
+
+    // 4B. CARTÃO / PANFLETO DE SERVIÇO VIRÁVEL (MENSAGEM ESCONDIDA NO VERSO!)
+    if (citizen.serviceFlyer) {
+      const f = citizen.serviceFlyer;
+      const flyerEl = document.createElement('div');
+      flyerEl.className = `doc-card doc-service-card theme-${f.theme}`;
+      flyerEl.dataset.docType = 'service_flyer';
+      flyerEl.style.left = `${Math.max(120, Math.min(deskW - 285, wideDesk ? 340 : 140))}px`;
+      flyerEl.style.top = `${Math.min(deskH - 175, 365)}px`;
+      flyerEl.style.zIndex = ++state.zCounter;
+
+      flyerEl.innerHTML = `
+        <div class="service-front">
+          <div class="service-header">
+            <span>${f.icon} ${f.title}</span>
+            <button type="button" class="btn-flip-card" title="Virar cartão para ver o verso">🔄 VIRAR</button>
+          </div>
+          <div class="service-body">
+            <div class="service-tag">${f.tag} · TEL: ${f.phone}</div>
+            <div class="service-slogan">${f.slogan}</div>
+            <div class="service-promo">${f.promo}</div>
+            <div class="service-flip-hint">✍️ Parece haver algo rabiscado atrás... clique em VIRAR!</div>
+          </div>
+        </div>
+        <div class="service-back hidden">
+          <div class="service-header back-hdr">
+            <span>✍️ VERSO — ${f.backBadge}</span>
+            <button type="button" class="btn-flip-card" title="Voltar para a frente">🔄 FRENTE</button>
+          </div>
+          <div class="service-back-body tone-${f.backTone}">
+            <div class="service-handwriting">${f.backMessage}</div>
+            <div class="service-sig">${f.backSignature}</div>
+            <div class="uv-secret-mark">${f.uvSecret}</div>
+          </div>
+        </div>
+      `;
+
+      const frontEl = flyerEl.querySelector('.service-front');
+      const backEl = flyerEl.querySelector('.service-back');
+      flyerEl.querySelectorAll('.btn-flip-card').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.RetroAudio.playPaperPick();
+          const showingBack = backEl.classList.contains('hidden');
+          frontEl.classList.toggle('hidden', showingBack);
+          backEl.classList.toggle('hidden', !showingBack);
+          flyerEl.classList.toggle('flipped', showingBack);
+        });
+      });
+
+      els.deskDocuments.appendChild(flyerEl);
+      makeDraggable(flyerEl);
     }
 
     // 5. ENVELOPE DE SUBORNO
@@ -3119,7 +3181,7 @@
 
     if (isCorrect) {
       state.correctCount++;
-      if (approved && Math.random() < 0.25) {
+      if (approved && Math.random() < 0.07) {
         const giftPool = ['cactus', 'pickle', 'radio'];
         awardTrinket(giftPool[Math.floor(Math.random() * giftPool.length)]);
       }
@@ -3646,6 +3708,7 @@
     state.ink = 12;
     state.boughtUpgrades = [];
     state.trinkets = [];
+    state.lastTrinketDay = 0;
     state.boothScars = [];
     state.family = window.GameData.generateRandomFamily();
     state.familyCrisesToday = [];
@@ -3798,6 +3861,7 @@
         state.ink = saved.ink ?? 12;
         state.boughtUpgrades = Array.isArray(saved.boughtUpgrades) ? saved.boughtUpgrades : [];
         state.trinkets = Array.isArray(saved.trinkets) ? saved.trinkets : [];
+        state.lastTrinketDay = saved.lastTrinketDay ?? 0;
         state.boothScars = Array.isArray(saved.boothScars) ? saved.boothScars : [];
         state.family = Array.isArray(saved.family) && saved.family.length ? saved.family : window.GameData.generateRandomFamily();
         state.rebelRep = saved.rebelRep ?? 0;
