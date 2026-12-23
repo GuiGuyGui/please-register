@@ -1465,7 +1465,7 @@ body.inspect-mode .inspectable:hover {
 .dropzone-return {
   position: absolute;
   left: 0;
-  top: 0;
+  top: 104px;
   bottom: 0;
   width: 106px;
   background: rgba(18, 20, 16, 0.45);
@@ -1492,7 +1492,7 @@ body.inspect-mode .inspectable:hover {
 /* CALENDÁRIO E BALANÇA DE MESA */
 .desk-calendar {
   position: absolute;
-  top: 12px;
+  top: 114px;
   left: 118px;
   width: 88px;
   background: #e8e1cc;
@@ -1525,7 +1525,7 @@ body.inspect-mode .inspectable:hover {
 
 .scale-readout {
   position: absolute;
-  top: 12px;
+  top: 114px;
   left: 218px;
   width: 112px;
   background: #1a241d;
@@ -1553,7 +1553,7 @@ body.inspect-mode .inspectable:hover {
 /* BOTÃO MANUAL */
 .desk-manual-tab {
   position: absolute;
-  top: 12px;
+  top: 114px;
   right: 14px;
   z-index: 25;
   font-family: var(--font-pixel);
@@ -1573,7 +1573,7 @@ body.inspect-mode .inspectable:hover {
 /* PAINÉIS DE FERRAMENTA NA MESA (MALA / DIGITAIS) */
 .desk-tool-panel {
   position: absolute;
-  top: 60px;
+  top: 116px;
   left: 50%;
   transform: translateX(-50%);
   width: 390px;
@@ -2801,7 +2801,7 @@ body.mobile-mode .shop-card {
 .booth-weather-badge {
   position: absolute;
   top: 8px;
-  left: 8px;
+  right: 8px;
   z-index: 6;
   background: rgba(16, 19, 15, 0.78);
   color: #dcd6c2;
@@ -3012,4 +3012,516 @@ body.mobile-mode .shop-card {
   transform: translate(-50%, -50%);
   background: linear-gradient(135deg, rgba(20, 22, 17, 0.48), rgba(62, 54, 38, 0.35), transparent);
   border-top: 1px solid rgba(15, 16, 13, 0.55);
+}
+
+/* ==========================================================
+   FAIXA PANORÂMICA DA FILA (TOPO DA MESA — SILHUETAS ANIMADAS)
+   ========================================================== */
+.corridor-queue-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 102px;
+  z-index: 22;
+  background: linear-gradient(180deg, #323934 0%, #272d28 62%, #1d211d 63%, #171a16 100%);
+  border-bottom: 4px solid #0c0d0b;
+  box-shadow: inset 0 -4px 0 #3f4539, 0 4px 12px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.corridor-sky {
+  position: absolute;
+  inset: 0 0 34px 0;
+  background: linear-gradient(180deg, rgba(72, 86, 78, 0.38), rgba(34, 40, 36, 0.25));
+}
+
+.corridor-fence {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 34px;
+  height: 26px;
+  background:
+    repeating-linear-gradient(90deg, rgba(16, 18, 15, 0.72) 0 3px, transparent 3px 22px),
+    repeating-linear-gradient(180deg, rgba(18, 20, 17, 0.5) 0 2px, transparent 2px 9px);
+  border-top: 2px solid #141713;
+}
+
+.corridor-sign {
+  position: absolute;
+  top: 7px;
+  left: 10px;
+  background: #23261f;
+  color: #e6d8ad;
+  border: 2px solid #0c0d0b;
+  padding: 2px 7px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  letter-spacing: 0.5px;
+  z-index: 4;
+}
+
+.corridor-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34px;
+  background: repeating-linear-gradient(90deg, #272b24 0 28px, #232720 28px 56px);
+  border-top: 2px solid #3c4237;
+}
+
+/* Guarda patrulhando no fundo do pátio */
+.corridor-guard {
+  position: absolute;
+  bottom: 35px;
+  right: 26px;
+  width: 14px;
+  height: 28px;
+  background: #2c3e2f;
+  border: 2px solid #0d110e;
+  border-radius: 3px 3px 0 0;
+  z-index: 2;
+  animation: guardPatrol 9s ease-in-out infinite alternate;
+}
+
+.corridor-guard::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 1px;
+  width: 8px;
+  height: 8px;
+  background: #1b241d;
+  border: 2px solid #0d110e;
+  box-shadow: 0 -2px 0 #7d2520;
+}
+
+@keyframes guardPatrol {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-65px); }
+}
+
+/* Container das silhuetas humanas esperando na fila */
+.corridor-silhouettes {
+  position: absolute;
+  left: 14px;
+  right: 16px;
+  bottom: 10px;
+  height: 54px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.corridor-person {
+  position: relative;
+  width: 22px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  animation: queueIdleBob 1.9s ease-in-out infinite;
+  transition: transform 0.35s ease;
+}
+
+.corridor-person.walking {
+  animation: queueWalkStep 0.45s ease-in-out 2;
+}
+
+.corridor-head {
+  width: 11px;
+  height: 11px;
+  background: var(--p-head, #1d211c);
+  border: 2px solid #0c0d0b;
+  border-radius: 2px;
+  position: relative;
+}
+
+.corridor-person.has-hat .corridor-head::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -3px;
+  width: 13px;
+  height: 4px;
+  background: #121411;
+  border-bottom: 1px solid #594b34;
+}
+
+.corridor-body {
+  width: 16px;
+  height: 22px;
+  background: var(--p-coat, #2b302a);
+  border: 2px solid #0c0d0b;
+  border-radius: 3px 3px 1px 1px;
+  margin-top: -1px;
+  position: relative;
+}
+
+.corridor-person.has-bag .corridor-body::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  bottom: -2px;
+  width: 6px;
+  height: 9px;
+  background: #5c4328;
+  border: 1px solid #0c0d0b;
+}
+
+.corridor-legs {
+  display: flex;
+  gap: 3px;
+  margin-top: -1px;
+}
+
+.corridor-legs span {
+  width: 5px;
+  height: 9px;
+  background: #141713;
+  border: 1px solid #0a0b09;
+}
+
+.corridor-person.extortion-hint .corridor-body {
+  box-shadow: 0 0 6px rgba(217, 56, 46, 0.55);
+}
+
+@keyframes queueIdleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes queueWalkStep {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(-6px) translateY(-3px); }
+}
+
+body.mobile-mode .corridor-queue-strip {
+  display: none;
+}
+
+/* ==========================================================
+   PAINEL DO POLÍGRAFO COM PERGUNTAS PRONTAS
+   ========================================================== */
+.polygraph-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.polygraph-wave-canvas {
+  width: 100%;
+  height: 58px;
+  background: #0d1710;
+  border: 2px solid #2b4a34;
+  image-rendering: pixelated;
+}
+
+.polygraph-questions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 175px;
+  overflow-y: auto;
+}
+
+.polygraph-q-btn {
+  text-align: left;
+  padding: 6px 8px;
+  font-family: var(--font-retro);
+  font-size: 16px;
+  background: #252b22;
+  color: #ebe6d5;
+  border: 2px solid #0e100d;
+  cursor: pointer;
+}
+
+.polygraph-q-btn:hover {
+  background: #333c2e;
+  border-color: var(--accent-amber);
+}
+
+.polygraph-q-btn.asked {
+  opacity: 0.65;
+  border-color: #4a5443;
+}
+
+/* ==========================================================
+   OBJETOS ANIMADOS NA MESA (NO LUGAR DOS CARTÕEZINHOS!)
+   ========================================================== */
+.desk-trinket.animated-prop {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  user-select: none;
+  filter: drop-shadow(2px 4px 0 rgba(0, 0, 0, 0.5));
+  transition: transform 0.15s ease;
+}
+
+.desk-trinket.animated-prop:hover {
+  transform: scale(1.08);
+  border: none;
+}
+
+.desk-trinket.animated-prop .desk-trinket-name {
+  background: rgba(14, 16, 13, 0.72);
+  padding: 1px 4px;
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.desk-trinket.animated-prop:hover .desk-trinket-name {
+  opacity: 1;
+}
+
+.prop-art {
+  position: relative;
+  width: 44px;
+  height: 46px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* 1. VASINHO DE FLOR ANIMADO */
+.prop-flower_pot .pot-base {
+  width: 24px;
+  height: 16px;
+  background: linear-gradient(180deg, #b55b33 0%, #8f4120 100%);
+  border: 2px solid #16120e;
+  border-radius: 2px 2px 5px 5px;
+  position: relative;
+}
+
+.prop-flower_pot .pot-rim {
+  position: absolute;
+  top: -5px;
+  left: -3px;
+  width: 26px;
+  height: 5px;
+  background: #cc6d41;
+  border: 2px solid #16120e;
+}
+
+.prop-flower_pot .flower-stem {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  width: 4px;
+  height: 20px;
+  margin-left: -2px;
+  background: #4e8c45;
+  border: 1px solid #152413;
+  transform-origin: bottom center;
+  animation: flowerSway 2.8s ease-in-out infinite;
+}
+
+.prop-flower_pot .flower-leaf {
+  position: absolute;
+  bottom: 7px;
+  left: 3px;
+  width: 9px;
+  height: 5px;
+  background: #5ca650;
+  border: 1px solid #152413;
+  border-radius: 0 6px 0 6px;
+}
+
+.prop-flower_pot .flower-bloom {
+  position: absolute;
+  top: -9px;
+  left: -5px;
+  width: 12px;
+  height: 12px;
+  background: #f2c94c;
+  border: 2px solid #16120e;
+  border-radius: 50%;
+  box-shadow:
+    0 -5px 0 -1px #e86b7a,
+    0 5px 0 -1px #e86b7a,
+    -5px 0 0 -1px #e86b7a,
+    5px 0 0 -1px #e86b7a;
+}
+
+@keyframes flowerSway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(7deg); }
+}
+
+/* 2. PORTA-RETRATOS DA FAMÍLIA ANIMADO */
+.prop-photo_frame .frame-outer {
+  width: 36px;
+  height: 40px;
+  background: #6b492b;
+  border: 2px solid #18120c;
+  padding: 4px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px #9c7246;
+}
+
+.prop-photo_frame .frame-pic {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #9fb0a2 0%, #7d8f82 65%, #4d594f 100%);
+  border: 1px solid #2b241c;
+  position: relative;
+  overflow: hidden;
+}
+
+.prop-photo_frame .frame-pic::before {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 4px;
+  width: 7px;
+  height: 12px;
+  background: #232824;
+  border-radius: 3px 3px 0 0;
+  box-shadow: 9px 2px 0 #343d36, 17px 4px 0 -1px #232824;
+}
+
+.prop-photo_frame .frame-pic::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: -18px;
+  width: 10px;
+  height: 46px;
+  background: rgba(255, 255, 255, 0.35);
+  transform: rotate(25deg);
+  animation: frameGlint 4.2s ease-in-out infinite;
+}
+
+@keyframes frameGlint {
+  0%, 72%, 100% { transform: translateX(0) rotate(25deg); opacity: 0; }
+  82% { transform: translateX(48px) rotate(25deg); opacity: 0.9; }
+}
+
+/* 3. VELA COM CHAMA TREMENDO */
+.prop-candle .candle-wax {
+  width: 14px;
+  height: 24px;
+  background: linear-gradient(180deg, #2d2a33, #17151c);
+  border: 2px solid #09080b;
+  position: relative;
+}
+
+.prop-candle .candle-flame {
+  position: absolute;
+  top: -14px;
+  left: 2px;
+  width: 8px;
+  height: 12px;
+  background: radial-gradient(circle at 50% 70%, #fff7b2 0%, #ff9d2e 65%, #e8451e 100%);
+  border-radius: 50% 50% 40% 40%;
+  box-shadow: 0 0 10px rgba(255, 165, 45, 0.8);
+  animation: flameFlicker 0.28s ease-in-out infinite alternate;
+}
+
+@keyframes flameFlicker {
+  0% { transform: scaleY(0.92) rotate(-4deg); }
+  100% { transform: scaleY(1.12) rotate(5deg); }
+}
+
+/* 4. CACTO ANIMADO */
+.prop-cactus .cactus-pot {
+  width: 22px;
+  height: 13px;
+  background: #9c5233;
+  border: 2px solid #16120e;
+  position: relative;
+}
+
+.prop-cactus .cactus-body {
+  position: absolute;
+  bottom: 13px;
+  left: 50%;
+  width: 12px;
+  height: 22px;
+  margin-left: -6px;
+  background: #3d7a3c;
+  border: 2px solid #122112;
+  border-radius: 6px 6px 0 0;
+  transform-origin: bottom center;
+  animation: flowerSway 3.6s ease-in-out infinite;
+}
+
+.prop-cactus .cactus-body::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: -6px;
+  width: 5px;
+  height: 8px;
+  background: #3d7a3c;
+  border: 1px solid #122112;
+  border-radius: 3px 0 0 3px;
+}
+
+.prop-cactus .cactus-body::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  background: #f06595;
+  border-radius: 50%;
+}
+
+/* 5. OUTROS OBJETOS ANIMADOS (PATO, RÁDIO, CAVEIRA, ETC.) */
+.prop-emoji-anim {
+  font-size: 30px;
+  line-height: 1;
+  display: inline-block;
+}
+
+.prop-duck .prop-emoji-anim { animation: propBounce 1.8s ease-in-out infinite; }
+.prop-radio .prop-emoji-anim { animation: propVibrate 0.55s ease-in-out infinite; }
+.prop-skull .prop-emoji-anim { animation: propFloat 2.6s ease-in-out infinite; }
+.prop-pickle .prop-emoji-anim { animation: propFloat 2.9s ease-in-out infinite; }
+.prop-medal .prop-emoji-anim,
+.prop-trophy .prop-emoji-anim,
+.prop-bullet .prop-emoji-anim { animation: propGleam 2.4s ease-in-out infinite; }
+.prop-rebel_pin .prop-emoji-anim { animation: propPulse 1.5s ease-in-out infinite; }
+
+@keyframes propBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(-6deg); }
+}
+
+@keyframes propVibrate {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-1px) rotate(-1deg); }
+  75% { transform: translateX(1px) rotate(1deg); }
+}
+
+@keyframes propFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes propGleam {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.35) drop-shadow(0 0 6px rgba(255, 224, 115, 0.75)); }
+}
+
+@keyframes propPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); filter: drop-shadow(0 0 6px rgba(255, 70, 60, 0.8)); }
 }

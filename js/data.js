@@ -266,39 +266,74 @@ window.GameData = (() => {
   // --- CATÁLOGO DE FERRAMENTAS & UPGRADES (PREÇOS SALGADOS) ---
   const SHOP_CATALOG = [
     {
-      id: 'luggage',
-      name: '💼 Inspeção de Mala',
-      cost: 95,
+      id: 'xray',
+      name: '☢️ Scanner Raio-X',
+      cost: 180,
       autoDay: 11,
-      desc: 'Instalado após 2 semanas (Dia 11) ou compre já! Vasculha malas de cidadãos com bagagem em busca de contrabando e itens.'
+      desc: 'Instalado na Semana 3 (Dia 11) ou compre já! Vê tudo por baixo da roupa — armas, dinamite ou "próteses" curiosas.'
+    },
+    {
+      id: 'gun_drawer',
+      name: '🔫 Gaveta do Revólver',
+      cost: 160,
+      autoDay: 11,
+      desc: 'Instalado na Semana 3 (Dia 11) ou compre já! Gaveta secreta com Revólver Cal. 38 (3 balas) contra criminosos armados.'
+    },
+    {
+      id: 'uv',
+      name: '🔦 Lâmpada UV',
+      cost: 145,
+      autoDay: 16,
+      desc: 'Instalado na Semana 4 (Dia 16) ou compre já! Revela marcas d’água ocultas no RG e tinta invisível nos bilhetes!'
     },
     {
       id: 'scale',
       name: '⚖️ Balança de Piso',
       cost: 120,
-      autoDay: 5,
-      desc: 'Pesa o cidadão no guichê e compara com o RG (entrega quem carrega "volume extra").'
+      autoDay: 21,
+      desc: 'Instalado na Semana 5 (Dia 21) ou compre já! Pesa o cidadão no guichê e compara com o RG.'
+    },
+    {
+      id: 'luggage',
+      name: '💼 Inspeção de Mala',
+      cost: 95,
+      autoDay: 26,
+      desc: 'Instalado na Semana 6 (Dia 26) ou compre já! Vasculha malas de cidadãos em busca de contrabando e itens.'
+    },
+    {
+      id: 'fingerprint',
+      name: '🧬 Leitor de Digitais',
+      cost: 220,
+      autoDay: 31,
+      desc: 'Instalado na Semana 7 (Dia 31) ou compre já! Compara a digital ao vivo com o RG para pegar impostores.'
     },
     {
       id: 'phone',
       name: '☎️ Telefone de Verificação',
       cost: 135,
-      autoDay: 7,
-      desc: 'Liga para o local de trabalho declarado no Formulário para confirmar se o cidadão trabalha lá mesmo.'
+      autoDay: 36,
+      desc: 'Instalado na Semana 8 (Dia 36) ou compre já! Liga para o trabalho declarado no Formulário para confirmar o emprego.'
     },
     {
       id: 'height_ruler',
       name: '📐 Régua de Altura (Parede)',
       cost: 155,
-      autoDay: 8,
-      desc: 'Instala faixas de altura na parede do guichê para comparar com a Altura do RG (pega impostores!).'
+      autoDay: 41,
+      desc: 'Instalado na Semana 9 (Dia 41) ou compre já! Compara a altura na parede com a Altura do RG.'
     },
     {
       id: 'thermometer',
       name: '🌡️ Termômetro Infravermelho',
       cost: 210,
-      autoDay: 12,
-      desc: 'Mede a temperatura do cidadão (>38,5°C = Quarentena obrigatória! Aprovar febril contamina você).'
+      autoDay: 46,
+      desc: 'Instalado na Semana 10 (Dia 46) ou compre já! Mede temperatura (>38,5°C = Quarentena obrigatória!).'
+    },
+    {
+      id: 'polygraph',
+      name: '🎙️ Polígrafo de Interrogatório',
+      cost: 250,
+      autoDay: 51,
+      desc: 'Instalado na Semana 11 (Dia 51) ou compre já! Painel com perguntas prontas e agulha detectora de mentiras!'
     },
     {
       id: 'muzak',
@@ -319,28 +354,7 @@ window.GameData = (() => {
       name: '☕ Café Radioativo',
       cost: 130,
       autoDay: null,
-      desc: 'Reduz em 30% a velocidade do relógio do expediente. Seu coração bate a 200bpm, mas rende mais.'
-    },
-    {
-      id: 'uv',
-      name: '🔦 Lâmpada UV',
-      cost: 145,
-      autoDay: 4,
-      desc: 'Revela marcas d’água ocultas no RG, manchas suspeitas e tinta invisível nos bilhetes!'
-    },
-    {
-      id: 'xray',
-      name: '☢️ Scanner Raio-X',
-      cost: 180,
-      autoDay: 3,
-      desc: 'Vê tudo por baixo da roupa do cidadão — armas, dinamite ou "próteses" curiosas.'
-    },
-    {
-      id: 'gun_drawer',
-      name: '🔫 Gaveta do Revólver',
-      cost: 160,
-      autoDay: 3,
-      desc: 'Instala uma gaveta secreta com Revólver Cal. 38 (3 balas) para abater criminosos armados antes que atirem!'
+      desc: 'Reduz em 35% a velocidade do relógio do expediente. Seu coração bate a 200bpm, mas rende mais.'
     },
     {
       id: 'turbo_stamp',
@@ -348,20 +362,6 @@ window.GameData = (() => {
       cost: 190,
       autoDay: null,
       desc: 'Mantém a bandeja aberta e libera atalhos [1] DEFERIDO / [2] INDEFERIDO.'
-    },
-    {
-      id: 'fingerprint',
-      name: '🧬 Leitor de Digitais',
-      cost: 220,
-      autoDay: 6,
-      desc: 'Compara a digital ao vivo com o RG para pegar impostores idênticos.'
-    },
-    {
-      id: 'polygraph',
-      name: '🎙️ Polígrafo de Guichê',
-      cost: 250,
-      autoDay: null,
-      desc: 'Ao INTERROGAR, mede o suor e entrega se o cidadão está mentindo descaradamente.'
     },
     {
       id: 'armored_glass',
@@ -432,8 +432,74 @@ window.GameData = (() => {
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
-  // --- COLECIONÁVEIS / BUGIGANGAS PARA COLOCAR NA MESA ---
+  // --- PERGUNTAS PRONTAS DO POLÍGRAFO (SEMANA 11+ OU LOJA) ---
+  const POLYGRAPH_QUESTIONS = [
+    {
+      id: 'origin',
+      label: '1. Seus documentos são 100% originais?',
+      truthReplies: [
+        'Com certeza, oficial! Enfrentei 14 horas de fila no cartório só pra tirar isso.',
+        'Sim! O papel tá até cheirando a mofo estatal original.'
+      ],
+      lieReplies: [
+        'Cl-claro que são! ...Quer dizer, meu primo trabalha numa gráfica, mas não tem nada a ver!',
+        'Óbvio! Por que esse ponteiro tá pulando desse jeito? Essa máquina tá com defeito!'
+      ]
+    },
+    {
+      id: 'intent',
+      label: '2. Qual é sua real intenção em Burocrátia?',
+      truthReplies: [
+        'Só pagar imposto, sofrer em silêncio e voltar pra casa vivo.',
+        'Resolver esse registro antes que inventem mais uma taxa amanhã.'
+      ],
+      lieReplies: [
+        'Turismo... é... visitar os buracos da estrada! Juro que não vou aplicar golpe nenhum!',
+        'Vim só "visitar um amigo"... que por acaso imprime notas de R$ 37 no porão.'
+      ]
+    },
+    {
+      id: 'hiding',
+      label: '3. Você está escondendo algo ilegal?',
+      truthReplies: [
+        'Só a vontade de chorar e uma marmita azeda de ontem.',
+        'Nada! Nem troco pro ônibus eu tenho escondido.'
+      ],
+      lieReplies: [
+        'Eu?! Jamais! Esse suor escorrendo é só... alergia a carimbo!',
+        'Depende do que o senhor considera "ilegal"... mas juro que não é meu!'
+      ]
+    },
+    {
+      id: 'identity',
+      label: '4. Você é mesmo a pessoa deste documento?',
+      truthReplies: [
+        'Infelizmente sim, nasci com essa cara cansada mesmo.',
+        'Sou eu! Pode conferir até as cicatrizes da fila do INSS.'
+      ],
+      lieReplies: [
+        'S-sim! Eu só... mudei o corte de cabelo, a altura e a voz desde ontem!',
+        'Com certeza! E se eu errar minha própria data de nascimento é por nervosismo!'
+      ]
+    },
+    {
+      id: 'bribe_rebels',
+      label: '5. Tem ligação com fraudadores ou rebeldes?',
+      truthReplies: [
+        'Deus me livre! Mal tenho energia pra reclamar do síndico.',
+        'Nenhuma! Sou um cidadão obediente e sem esperança.'
+      ],
+      lieReplies: [
+        'Rebeldes? Que absurdo! *cof* Viva a... digo, Glória ao Registro!',
+        'Nunca ouvi falar! Por que a agulha quase rasgou o papel?!'
+      ]
+    }
+  ];
+
+  // --- COLECIONÁVEIS / OBJETOS ANIMADOS PARA COLOCAR NA MESA ---
   const DESK_TRINKETS = [
+    { id: 'flower_pot', icon: '🪴', name: 'Vasinho de Flor', quip: 'Única coisa viva no Guichê 04 — balança feliz mesmo com gás tóxico.' },
+    { id: 'photo_frame', icon: '🖼️', name: 'Porta-Retratos da Família', quip: 'Foto dos seus parentes no apartamento. Lembre-se por quem você sofre!' },
     { id: 'duck', icon: '🦆', name: 'Pato de Borracha', quip: '*QUACK!* Ele julga cada carimbo que você dá.' },
     { id: 'trophy', icon: '🏆', name: 'Troféu de Plástico', quip: 'Prêmio "Oficial do Dia" (já veio rachado do almoxarifado).' },
     { id: 'cactus', icon: '🌵', name: 'Cacto Burocrático', quip: 'Sobrevive sem água, luz ou aumento — igual a você.' },
@@ -885,87 +951,82 @@ window.GameData = (() => {
     const m = ((11 + mOffset) % 12) + 1;
     const y = 1984 + Math.floor((11 + mOffset) / 12);
 
+    // --- PROGRESSÃO SEMANAL ESPAÇADA (1 GRANDE CAMADA POR SEMANA — SEM PRESSA NA SEMANA 1!) ---
     const rules = [
-      '<strong>RG + Formulário</strong> obrigatórios: RG na validade e Nome 100% idêntico (cuidado com erro de 1 letra!).'
+      '<strong>[SEMANA 1]</strong> <strong>RG + Formulário:</strong> Confira apenas se o <strong>RG está na validade</strong> e se o <strong>Nome é 100% idêntico</strong> (cuidado com erro de 1 letra!).'
     ];
     const allowedIssues = ['expired_rg', 'name_mismatch', 'name_typo'];
 
-    if (dayNumber >= 2) {
-      rules.push('Confira <strong>Foto vs Rosto</strong> no guichê (e cuidado com extorsionários e auditores disfarçados!).');
-      allowedIssues.push('photo_mismatch');
+    if (week >= 2) {
+      rules.push('<strong>[SEMANA 2+]</strong> Confira <strong>Foto vs Rosto</strong> e <strong>🛂 Cidades do Passaporte</strong> (Manual → Cidades: rotacionam todo dia entre Liberadas e Bloqueadas!).');
+      allowedIssues.push('photo_mismatch', 'invalid_city');
     }
-    if (dayNumber >= 3) {
-      rules.push('<strong>Abertura de Firma / Certidão</strong> exigem <strong>Guia de Taxa (DAR) PAGA</strong>. Use <strong>☢️ RAIO-X</strong> e <strong>🔫 REVÓLVER [G]</strong>.');
+    if (week >= 3) {
+      rules.push('<strong>[SEMANA 3+]</strong> <strong>Abertura de Firma / Certidão</strong> exigem <strong>Guia de Taxa (DAR) PAGA</strong>. Instalados: <strong>☢️ RAIO-X</strong> e <strong>🔫 REVÓLVER [G]</strong>!');
       allowedIssues.push('missing_tax', 'tax_unpaid', 'tax_name_mismatch', 'xray_contraband');
     }
-    if (dayNumber >= 4) {
-      rules.push('Selo Verde (★) + <strong>🔦 LUZ UV [U]</strong> (marca oficial) + <strong>Maior de 18 anos</strong>.');
+    if (week >= 4) {
+      rules.push('<strong>[SEMANA 4+]</strong> Confira <strong>Selo Verde (★)</strong> + <strong>🔦 LUZ UV [U]</strong> (marca oficial) + <strong>Maior de 18 anos</strong>.');
       allowedIssues.push('forged_seal', 'uv_forged', 'underage');
     }
-    if (dayNumber >= 5) {
-      rules.push('Consulte <strong>RESTRITOS</strong> no Manual e use <strong>⚖️ PESAR</strong> (tolerância ±5kg).');
+    if (week >= 5) {
+      rules.push('<strong>[SEMANA 5+]</strong> Consulte <strong>RESTRITOS</strong> no Manual e use a <strong>⚖️ BALANÇA</strong> (tolerância ±5kg).');
       allowedIssues.push('wanted_person', 'weight_mismatch');
     }
-
-    // --- NOVAS INFORMAÇÕES A CADA NOVA SEMANA (SEM FIM!) ---
-    if (week >= 2) {
-      rules.push('<strong>[SEMANA 2+]</strong> <strong>🛂 PASSAPORTE / CIDADES DE TRAVESSIA:</strong> Confira na aba <strong>CIDADES</strong> do Manual quais cidades inventadas estão <strong>LIBERADAS</strong> ou <strong>BLOQUEADAS</strong> hoje (muda todo dia!).');
-      rules.push('<strong>[SEMANA 2+]</strong> Confira <strong>🧬 DIGITAIS</strong>, <strong>Tipo Sanguíneo</strong> (RG vs Formulário) e <strong>Data do Formulário</strong> (deve ser HOJE).');
-      allowedIssues.push('invalid_city', 'fingerprint_mismatch', 'blood_mismatch', 'wrong_form_date');
+    const baggageQuota = week >= 6 ? Math.min(18, 3 + (week - 6) * 2) : 0;
+    if (week >= 6) {
+      rules.push(`<strong>[SEMANA 6+]</strong> <strong>💼 MALAS &amp; ESTEIRA (${baggageQuota} malas):</strong> Inspecione malas dos cidadãos e cumpra a cota de <strong>${baggageQuota} bagagens</strong> na <strong>🚚 ESTEIRA</strong> (+R$ 8 cada; faltar na cota = -R$ 25)!`);
+      allowedIssues.push('luggage_contraband');
     }
-    if (dayNumber >= 7) {
-      rules.push('<strong>[DIA 7+]</strong> Use o <strong>☎️ TELEFONE</strong> para ligar no trabalho declarado e confirmar se o cidadão ainda trabalha lá!');
+    if (week >= 7) {
+      rules.push('<strong>[SEMANA 7+]</strong> Confira <strong>🧬 DIGITAIS</strong>, <strong>Tipo Sanguíneo</strong> (RG vs Formulário) e <strong>Data do Formulário</strong> (deve ser HOJE).');
+      allowedIssues.push('fingerprint_mismatch', 'blood_mismatch', 'wrong_form_date');
+    }
+    if (week >= 8) {
+      rules.push('<strong>[SEMANA 8+]</strong> Use o <strong>☎️ TELEFONE</strong> para ligar no trabalho declarado e confirmar se o cidadão ainda trabalha lá!');
       allowedIssues.push('fake_job');
     }
-    if (dayNumber >= 8) {
-      rules.push('<strong>[DIA 8+]</strong> Confira a <strong>📐 ALTURA</strong> na régua da parede contra a Altura do RG (tolerância ±10cm).');
-      allowedIssues.push('height_mismatch');
+    if (week >= 9) {
+      rules.push(`<strong>[SEMANA 9+]</strong> Confira a <strong>📐 ALTURA</strong> na régua da parede (±10cm), <strong>Assinatura</strong> e Protocolo <strong>"${protocolPrefix}-"</strong>.`);
+      allowedIssues.push('height_mismatch', 'missing_signature', 'wrong_protocol');
     }
-    const baggageQuota = week >= 3 ? Math.min(18, 3 + (week - 3) * 2) : 0;
-    if (week >= 3) {
-      rules.push(`<strong>[SEMANA 3+]</strong> <strong>💼 MALAS &amp; ESTEIRA (${baggageQuota} malas):</strong> Inspecione malas dos cidadãos e cumpra a cota de <strong>${baggageQuota} bagagens</strong> na <strong>🚚 ESTEIRA</strong> (+R$ 8 cada; faltar na cota = -R$ 25)!`);
-      rules.push(`<strong>[SEMANA 3+]</strong> Formulário exige <strong>Assinatura</strong> e Protocolo <strong>"${protocolPrefix}-"</strong>.`);
-      allowedIssues.push('luggage_contraband', 'missing_signature', 'wrong_protocol');
+    if (week >= 10) {
+      rules.push(`<strong>[SEMANA 10+]</strong> Use o <strong>🌡️ TERMÔMETRO</strong> (&gt;38,5°C = Quarentena!) e confira a <strong>Carteira de Vacinação</strong> (${requiredVaccine}).`);
+      allowedIssues.push('fever_quarantine', 'vaccine_invalid');
     }
-    if (dayNumber >= 12) {
-      rules.push('<strong>[DIA 12+]</strong> Use o <strong>🌡️ TERMÔMETRO</strong>! Febre <strong>&gt; 38,5°C</strong> = Quarentena (INDEFERIDO, senão te contamina!).');
-      allowedIssues.push('fever_quarantine');
+    if (week >= 11) {
+      rules.push('<strong>[SEMANA 11+]</strong> <strong>🎙️ POLÍGRAFO (Perguntas Prontas):</strong> Use as perguntas do polígrafo para pegar mentirosos com documentos aparentemente limpos + <strong>📑 Contradições Lógicas</strong> (Solteiro/Pensão e CEP)!');
+      allowedIssues.push('polygraph_liar', 'logic_contradiction');
     }
-    if (week >= 4) {
-      rules.push(`<strong>[SEMANA 4+]</strong> <strong>Carteira de Vacinação</strong> EM DIA (${requiredVaccine}).`);
-      allowedIssues.push('vaccine_invalid');
-    }
-    if (dayNumber >= 17) {
-      rules.push('<strong>[DIA 17+]</strong> <strong>📑 CONTRADIÇÕES LÓGICAS:</strong> Solteiro não pode pedir Pensão Conjugal, e o <strong>CEP</strong> no Formulário deve bater com a Cidade (Manual).');
-      allowedIssues.push('logic_contradiction');
-    }
-    if (dayNumber >= 22) {
+
+    // --- SEMANAS AVANÇADAS (SEMANA 12 A 16+ — ESCALADA INFINITA!) ---
+    if (week >= 12) {
       const cq = CIVIC_QUESTIONS[(week - 1) % CIVIC_QUESTIONS.length];
-      rules.push(`<strong>[DIA 22+]</strong> <strong>🕵️ TESTE CÍVICO:</strong> Espiões infiltrados erram a pergunta da semana ("${cq.question}" → <strong>${cq.correctHint}</strong>).`);
+      rules.push(`<strong>[SEMANA 12+]</strong> <strong>🕵️ TESTE CÍVICO:</strong> Espiões infiltrados erram a pergunta da semana ("${cq.question}" → <strong>${cq.correctHint}</strong>) + <strong>⛓️ PRISÃO OBRIGATÓRIA</strong> para criminosos graves!`);
       allowedIssues.push('spy_infiltrator');
     }
 
-    // --- SEMANAS AVANÇADAS (SEMANA 6 A 10+ — ESCALADA INFINITA!) ---
-    const taxRate = week >= 6 ? (week % 2 === 0 ? 0.1 : 0.2) : 0;
+    const taxRate = week >= 13 ? (week % 2 === 0 ? 0.1 : 0.2) : 0;
     const taxRatePct = Math.round(taxRate * 100);
-    if (week >= 6) {
-      rules.push(`<strong>[SEMANA 6+]</strong> <strong>🧾 IMPOSTO (${taxRatePct}%):</strong> Confira se o valor pago na DAR é igual a <strong>${taxRatePct}% da Renda Mensal</strong> do Formulário!`);
-      allowedIssues.push('tax_evasion');
+    if (week >= 13) {
+      rules.push(`<strong>[SEMANA 13+]</strong> <strong>🧾 IMPOSTO (${taxRatePct}%):</strong> Confira se a DAR paga <strong>${taxRatePct}% da Renda</strong> + rejeite <strong>📅 Datas Impossíveis</strong> e <strong>🏦 Bancos Clandestinos</strong>!`);
+      allowedIssues.push('tax_evasion', 'impossible_date', 'fake_bank');
     }
-    if (week >= 7) {
-      rules.push('<strong>[SEMANA 7+]</strong> <strong>📑 CERTIDÃO DE ANTECEDENTES:</strong> Exige status <strong>NADA CONSTA</strong> e <strong>Número do RG idêntico</strong>.');
+    if (week >= 14) {
+      rules.push('<strong>[SEMANA 14+]</strong> <strong>📑 ANTECEDENTES CRIMINAIS</strong> (NADA CONSTA + Nº RG) + <strong>🧾 Contas Escolhíveis</strong> no fim do dia!');
       allowedIssues.push('record_mismatch');
     }
-    if (week >= 8) {
-      rules.push('<strong>[SEMANA 8+]</strong> <strong>📻 RÁDIO AO VIVO:</strong> Atenção às 12:00 — o governo pode alterar regras ou lançar procurados no meio do turno!');
+    if (week >= 15) {
+      rules.push('<strong>[SEMANA 15+]</strong> <strong>📻 RÁDIO AO VIVO (12:00)</strong> + <strong>🔧 Falha/Superaquecimento</strong> de equipamentos!');
     }
-    if (week >= 9) {
-      rules.push('<strong>[SEMANA 9+]</strong> <strong>💣 PACOTES SUSPEITOS:</strong> Se alguém largar uma caixa fazendo TIC-TAC na mesa, clique rápido para desarmar antes de explodir!');
+    if (week >= 16) {
+      rules.push('<strong>[SEMANA 16+]</strong> <strong>💣 PACOTES-BOMBA</strong> na mesa + <strong>✍️ Caligrafia</strong> (assinatura desenhada) + <strong>🌀 Modo Pesadelo</strong> (2 eventos)!');
+      allowedIssues.push('forged_signature');
     }
 
-    // Semana 10+: Anistia Pegadinha + Quota Mínima + Inflação
+    // Anistia Pegadinha (Semana 14+ dias pares) + Meta Mínima (Semana 2+) + Inflação
     let amnesty = null;
-    if (week >= 10 && dayNumber % 2 === 0) {
+    if (week >= 14 && dayNumber % 2 === 0) {
       amnesty = {
         id: 'amnesty_1983',
         label: '🃏 ANISTIA DE HOJE: RGs vencidos em <strong>1983</strong> estão temporariamente LIBERADOS (NÃO indefira por isso!)'
@@ -982,28 +1043,6 @@ window.GameData = (() => {
     const rentCost = 20 + (week - 1) * 9;
     const foodCost = 15 + (week - 1) * 7;
     const heatCost = week >= 14 ? 18 + (week - 14) * 5 : 0;
-
-    // --- SEMANAS ENDGAME (SEMANA 11 A 16+ ∞) ---
-    if (week >= 11) {
-      rules.push('<strong>[SEMANA 11+]</strong> <strong>✍️ CALIGRAFIA:</strong> Compare o traço da assinatura desenhada no RG e no Formulário!');
-      allowedIssues.push('forged_signature');
-    }
-    if (week >= 12) {
-      rules.push('<strong>[SEMANA 12+]</strong> <strong>⛓️ PRISÃO OBRIGATÓRIA:</strong> Criminosos graves (Procurado, Espião, Arma/Dinamite) EXIGEM <strong>🚨 GUARDA</strong> ou <strong>🔫 REVÓLVER</strong> — só indeferir dá multa de -R$ 25!');
-    }
-    if (week >= 13) {
-      rules.push('<strong>[SEMANA 13+]</strong> <strong>📅 DATAS IMPOSSÍVEIS &amp; 🏦 BANCOS:</strong> Rejeite datas inexistentes (ex: 31/02) e DARs de bancos clandestinos (confira no Manual!).');
-      allowedIssues.push('impossible_date', 'fake_bank');
-    }
-    if (week >= 14) {
-      rules.push('<strong>[SEMANA 14+]</strong> <strong>🧾 CONTAS ESCOLHÍVEIS:</strong> No fechamento do dia, decida quais contas pagar (pular comida/aquecimento drena Saúde/Sanidade!).');
-    }
-    if (week >= 15) {
-      rules.push('<strong>[SEMANA 15+]</strong> <strong>🔧 FALHA DE EQUIPAMENTOS:</strong> Ferramentas podem superaquecer no meio do turno — clique para recalibrar!');
-    }
-    if (week >= 16) {
-      rules.push('<strong>[SEMANA 16+ ∞]</strong> <strong>🌀 MODO PESADELO:</strong> Dois eventos simultâneos ativos + paciência mais curta a cada semana!');
-    }
 
     // --- SEMANAS EXTREME (SEMANA 17 A 22+ ∞) ---
     if (week >= 17) {
@@ -1037,17 +1076,11 @@ window.GameData = (() => {
 
     let intro = `Semana ${week} · Dia ${dayNumber} — A fila lá fora cresceu para ${citizenCount} cidadãos. Mantenha o foco apesar das distrações e armadilhas!`;
     if (dayNumber === 1) {
-      intro = 'Semana 1 · Dia 1 — Bem-vindo ao Guichê 04. O oficial anterior "pulou voluntariamente" do 3º andar após ver o preço do aluguel.';
-    } else if (dayNumber === 2) {
-      intro = 'INSTALAÇÃO: 💼 Mala + 🚨 Botão da Guarda! Mafiosos e auditores disfarçados já circulam na fila.';
-    } else if (dayNumber === 3) {
-      intro = 'INSTALAÇÃO: ☢️ Scanner Raio-X! Agora você vê o que os cidadãos escondem por baixo do casaco.';
-    } else if (dayNumber === 4) {
-      intro = 'INSTALAÇÃO: 🔦 Lâmpada UV! Revela selos falsos de porão e mensagens secretas nos bilhetes.';
-    } else if (dayNumber === 5) {
-      intro = 'INSTALAÇÃO: ⚖️ Balança de Piso + Lista de Restritos! Último dia da Semana 1.';
+      intro = 'Semana 1 · Dia 1 — Bem-vindo ao Guichê 04! Nesta primeira semana, foque apenas em conferir Validade do RG e Nome idêntico.';
+    } else if (week === 1) {
+      intro = `Semana 1 · Dia ${dayNumber} — Continue treinando Validade do RG e Nome exato (cuidado com erros de 1 letra e subornos!).`;
     } else if (dayInWeek === 1) {
-      intro = `NOVA SEMANA (SEMANA ${week})! O Ministério adicionou NOVAS verificações obrigatórias e a fila aumentou para ${citizenCount} pessoas!`;
+      intro = `NOVA SEMANA (SEMANA ${week})! O Ministério adicionou uma NOVA verificação obrigatória e a fila aumentou para ${citizenCount} pessoas!`;
     }
 
     const note = week === 1
@@ -1121,6 +1154,7 @@ window.GameData = (() => {
     SHOP_CATALOG,
     CONSUMABLES_CATALOG,
     DESK_TRINKETS,
+    POLYGRAPH_QUESTIONS,
     STUPID_POLITICS_NEWS,
     DAILY_EVENTS,
     NORMAL_LUGGAGE_ITEMS,

@@ -121,6 +121,7 @@ window.CitizenGenerator = (() => {
       if (issue === 'fake_job' && !unlockedSet.has('phone')) return false;
       if (issue === 'height_mismatch' && !unlockedSet.has('height_ruler')) return false;
       if (issue === 'fever_quarantine' && !unlockedSet.has('thermometer')) return false;
+      if (issue === 'polygraph_liar' && !unlockedSet.has('polygraph')) return false;
       if (issue === 'decree_violation' && decrees.length === 0) return false;
       return true;
     });
@@ -134,13 +135,13 @@ window.CitizenGenerator = (() => {
     // Armadilha: Auditor Disfarçado do Ministério (cidadão VÁLIDO que oferece propina falsa!)
     const isAuditorTrap = !isFraud && (options.forceAuditorTrap || Math.random() < (dayConfig.auditorTrapRate || 0));
 
-    // Extorsão violenta (apenas em cidadãos inválidos a partir do Dia 2)
+    // Extorsão violenta (apenas em cidadãos inválidos a partir da Semana 2)
     const isExtortionist = options.forceExtortion
       ? true
-      : (isFraud && dayConfig.day >= 2 && Math.random() < (dayConfig.extortionRate || 0));
+      : (isFraud && week >= 2 && Math.random() < (dayConfig.extortionRate || 0));
 
     // Facção Rebelde ("A Ordem Sem Carimbo") — agente infiltrado com falha proposital pedindo passagem!
-    const isRebel = !isExtortionist && !isAuditorTrap && isFraud && dayConfig.day >= 2
+    const isRebel = !isExtortionist && !isAuditorTrap && isFraud && week >= 2
       && (options.forceRebel || Math.random() < 0.16);
 
     // Criminoso armado disposto a atirar no duelo em tempo real
@@ -269,13 +270,13 @@ window.CitizenGenerator = (() => {
       }
     } else if (issueType === 'missing_tax' || issueType === 'tax_unpaid' || issueType === 'tax_name_mismatch') {
       purpose = pick(PURPOSES.filter(p => p.needsTax));
-    } else if (dayConfig.day < 3) {
+    } else if (week < 3) {
       purpose = pick(PURPOSES.filter(p => !p.needsTax && !p.requiresMarried));
     } else {
       const pool = PURPOSES.filter(p => !p.requiresMarried || maritalStatus === 'CASADO');
       purpose = pick(pool);
     }
-    const needsTaxNow = (dayConfig.day >= 3 && purpose.needsTax) || Boolean(taxAllDecree);
+    const needsTaxNow = (week >= 3 && purpose.needsTax) || Boolean(taxAllDecree);
 
     // Nome no Formulário (diferente ou armadilha de 1 letra!)
     let formName = realName;
@@ -323,17 +324,17 @@ window.CitizenGenerator = (() => {
       }
     }
 
-    // Guia de Taxa (DAR) — Semana 6+ exige cálculo de imposto sobre Renda Mensal!
+    // Guia de Taxa (DAR) — Semana 13+ exige cálculo de imposto sobre Renda Mensal!
     const monthlyIncome = pick([200, 300, 400, 500, 600, 800, 1000]);
     const taxRate = dayConfig.taxRate || 0;
-    const expectedTaxNum = week >= 6 ? Math.round(monthlyIncome * taxRate) : (purpose.id === 'firma' ? 45 : 20);
+    const expectedTaxNum = week >= 13 ? Math.round(monthlyIncome * taxRate) : (purpose.id === 'firma' ? 45 : 20);
     const paidTaxNum = issueType === 'tax_evasion'
       ? Math.max(10, Math.round(expectedTaxNum * 0.5))
       : expectedTaxNum;
 
     let taxDoc = null;
     const skipTaxForDecree = issueType === 'decree_violation' && decreeViolationText && decreeViolationText.includes('Confisco');
-    const mustHaveTax = needsTaxNow || week >= 6;
+    const mustHaveTax = needsTaxNow || week >= 13;
     if (mustHaveTax && issueType !== 'missing_tax' && !skipTaxForDecree) {
       taxDoc = {
         name: issueType === 'tax_name_mismatch' ? randomName([realName, ...WANTED_LIST]) : realName,
@@ -347,10 +348,10 @@ window.CitizenGenerator = (() => {
       };
     }
 
-    // Certidão de Antecedentes Criminais (Semana 7+ — 4º documento na mesa!)
+    // Certidão de Antecedentes Criminais (Semana 14+ — 4º documento na mesa!)
     const regNumber = randomRegNumber();
     let recordDoc = null;
-    if (week >= 7) {
+    if (week >= 14) {
       const recWrong = issueType === 'record_mismatch';
       const recCriminal = recWrong && Math.random() < 0.5;
       let recRegNum = regNumber;
@@ -367,12 +368,12 @@ window.CitizenGenerator = (() => {
       };
     }
 
-    // Pacote Suspeito Tic-Tac (Semana 9+ — bomba cronometrada na mesa!)
-    const hasBombPackage = week >= 9 && Math.random() < 0.24;
+    // Pacote Suspeito Tic-Tac (Semana 16+ — bomba cronometrada na mesa!)
+    const hasBombPackage = week >= 16 && Math.random() < 0.24;
 
-    // Carteira de Vacinação (Semana 4+)
+    // Carteira de Vacinação (Semana 10+)
     let vaccineDoc = null;
-    if (week >= 4) {
+    if (week >= 10) {
       const vacWrong = issueType === 'vaccine_invalid';
       const vacExpired = vacWrong && Math.random() < 0.5;
       const vacName = (vacWrong && !vacExpired)
@@ -508,6 +509,7 @@ window.CitizenGenerator = (() => {
       fake_job: `Emprego falso na "${job.company}" (confirmado por telefone)`,
       height_mismatch: `Altura incompatível (${(actualHeight / 100).toFixed(2)}m na régua vs ${(rgHeight / 100).toFixed(2)}m no RG)`,
       fever_quarantine: `Febre alta (${temperature}°C) — risco de contaminação / Quarentena`,
+      polygraph_liar: 'Mentiroso detectado no Polígrafo (respostas falsas no interrogatório!)',
       logic_contradiction: logicReason,
       spy_infiltrator: 'Espião infiltrado — falhou no Teste Cívico da semana',
       tax_evasion: `Sonegação fiscal! Pagou R$ ${paidTaxNum},00 mas devia R$ ${expectedTaxNum},00 (${dayConfig.taxRatePct}% de R$ ${monthlyIncome})`,
@@ -596,16 +598,18 @@ window.CitizenGenerator = (() => {
         queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: false, forceNote: true }));
       } else if (dayConfig.day === 1 && i === 1) {
         queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'name_typo', forceBribe: true }));
-      } else if (dayConfig.day === 2 && i === 1) {
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'photo_mismatch', forceExtortion: true }));
       } else if (dayConfig.day === 6 && i === 0) {
         queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'invalid_city' }));
-      } else if (dayConfig.day === 7 && i === 0) {
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'fake_job' }));
-      } else if (dayConfig.day === 11 && i === 0) {
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'luggage_contraband' }));
-      } else if (dayConfig.day === 2 && i === 2) {
+      } else if (dayConfig.day === 6 && i === 1) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'photo_mismatch', forceExtortion: true }));
+      } else if (dayConfig.day === 6 && i === 2) {
         queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: false, forceAuditorTrap: true }));
+      } else if (dayConfig.day === 26 && i === 0) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'luggage_contraband' }));
+      } else if (dayConfig.day === 36 && i === 0) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'fake_job' }));
+      } else if (dayConfig.day === 51 && i === 0) {
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'polygraph_liar' }));
       } else {
         queue.push(generateCitizen(dayConfig, { unlockedSet }));
       }

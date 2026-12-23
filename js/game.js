@@ -193,9 +193,19 @@
     btnGadgetFp: document.getElementById('btn-gadget-fp'),
     btnGadgetPhone: document.getElementById('btn-gadget-phone'),
     btnGadgetThermo: document.getElementById('btn-gadget-thermo'),
+    btnGadgetPolygraph: document.getElementById('btn-gadget-polygraph'),
     btnGadgetCivic: document.getElementById('btn-gadget-civic'),
     btnGadgetCrank: document.getElementById('btn-gadget-crank'),
     btnGadgetGuard: document.getElementById('btn-gadget-guard'),
+
+    corridorQueueStrip: document.getElementById('corridor-queue-strip'),
+    corridorSilhouettes: document.getElementById('corridor-silhouettes'),
+    polygraphPanel: document.getElementById('polygraph-panel'),
+    btnClosePolygraph: document.getElementById('btn-close-polygraph'),
+    polygraphWaveCanvas: document.getElementById('polygraph-wave-canvas'),
+    polygraphVerdict: document.getElementById('polygraph-verdict'),
+    polygraphAnswer: document.getElementById('polygraph-answer'),
+    polygraphQuestionsList: document.getElementById('polygraph-questions-list'),
 
     btnInspect: document.getElementById('btn-inspect'),
     btnInterrogate: document.getElementById('btn-interrogate'),
@@ -389,10 +399,11 @@
     configure(els.btnGadgetFp, 'fingerprint', '🧬 DIGITAL');
     configure(els.btnGadgetPhone, 'phone', '☎️ LIGAR');
     configure(els.btnGadgetThermo, 'thermometer', '🌡️ FEBRE');
+    configure(els.btnGadgetPolygraph, 'polygraph', '🎙️ POLÍGRAFO');
 
-    // Teste Cívico (só aparece a partir do Dia 22 / Semana 5)
+    // Teste Cívico (só aparece a partir do Dia 56 / Semana 12)
     if (els.btnGadgetCivic) {
-      const civicUnlocked = state.day >= 22;
+      const civicUnlocked = state.day >= 56;
       els.btnGadgetCivic.classList.toggle('hidden', !civicUnlocked);
       els.btnGadgetCivic.disabled = !civicUnlocked || !hasCit;
       els.btnGadgetCivic.textContent = '🕵️ CÍVICO';
@@ -408,8 +419,8 @@
       els.btnGadgetCrank.classList.toggle('spy-alert', powerMode && state.power <= 25);
     }
 
-    // Guarda: só aparece a partir do Dia 2 (quando entram extorsionários/contrabando)
-    const guardUnlocked = state.day >= 2;
+    // Guarda: só aparece a partir da Semana 2 (Dia 6+, quando entram extorsionários/contrabando)
+    const guardUnlocked = state.day >= 6;
     els.btnGadgetGuard.classList.toggle('hidden', !guardUnlocked);
     const isGuardStrike = hasEvent('guard_strike');
     if (guardUnlocked) {
@@ -642,13 +653,38 @@
     els.polygraphBadge.classList.add('hidden');
   }
 
-  function renderQueue() {
+  function renderQueue(walkAnim = false) {
     els.queueSilhouettes.innerHTML = '';
     if (els.hudQueueCount) els.hudQueueCount.textContent = state.queue.length;
     for (let i = 0; i < state.queue.length; i++) {
       const div = document.createElement('div');
       div.className = 'queue-person' + (i === 0 ? ' next' : '');
       els.queueSilhouettes.appendChild(div);
+    }
+
+    // Faixa panorâmica da fila no topo da mesa (silhuetas humanas animadas)
+    if (els.corridorSilhouettes) {
+      els.corridorSilhouettes.innerHTML = '';
+      const coats = ['#2b312a', '#35302a', '#262f36', '#3a2d2d', '#2d362c', '#333229'];
+      const heads = ['#1e221d', '#25211d', '#1c2024', '#241e1e'];
+      const maxVisible = Math.min(state.queue.length, 24);
+      for (let i = 0; i < maxVisible; i++) {
+        const cit = state.queue[i];
+        const p = document.createElement('div');
+        p.className = 'corridor-person'
+          + (walkAnim ? ' walking' : '')
+          + (cit && cit.faceAppearance && cit.faceAppearance.hat ? ' has-hat' : '')
+          + (cit && cit.hasLuggage ? ' has-bag' : '');
+        p.style.setProperty('--p-coat', coats[i % coats.length]);
+        p.style.setProperty('--p-head', heads[i % heads.length]);
+        p.style.animationDelay = `${(i % 6) * 0.28}s`;
+        p.innerHTML = `
+          <div class="corridor-head"></div>
+          <div class="corridor-body"></div>
+          <div class="corridor-legs"><span></span><span></span></div>
+        `;
+        els.corridorSilhouettes.appendChild(p);
+      }
     }
   }
 
@@ -737,15 +773,15 @@
       const t = btn.dataset.tab;
       const unlockedTab = t === 'rules'
         || (t === 'cities' && state.day >= 6)
-        || (t === 'seals' && state.day >= 4)
-        || (t === 'wanted' && state.day >= 5);
+        || (t === 'seals' && state.day >= 16)
+        || (t === 'wanted' && state.day >= 21);
       btn.classList.toggle('hidden', !unlockedTab);
     });
 
     if (
       (state.manualTab === 'cities' && state.day < 6) ||
-      (state.manualTab === 'seals' && state.day < 4) ||
-      (state.manualTab === 'wanted' && state.day < 5)
+      (state.manualTab === 'seals' && state.day < 16) ||
+      (state.manualTab === 'wanted' && state.day < 21)
     ) {
       state.manualTab = 'rules';
     }
@@ -757,17 +793,17 @@
 
     if (tab === 'rules') {
       const rulesHtml = cfg.rules.map(r => `<li>${r}</li>`).join('');
-      const taxRuleBlock = state.day >= 3
+      const taxRuleBlock = state.day >= 11
         ? `<div class="doc-field inspectable" data-inspect-type="manual_rule_tax" data-inspect-label="Norma de Taxa (DAR)" style="margin-top:8px;border:2px solid #59503d;padding:6px;background:#ddd3b8;">
              <strong>PORTARIA FISCAL:</strong> Abertura de Firma e Certidão Oficial exigem <strong>Guia de Taxa (DAR) PAGA</strong> no mesmo nome.
            </div>`
         : '';
-      const weekMetaBlock = cfg.week >= 3
+      const weekMetaBlock = cfg.week >= 9
         ? `<div class="doc-field inspectable" data-inspect-type="manual_week_rules" data-inspect-label="Normas da Semana ${cfg.week}" style="margin-top:8px;border:2px solid #7d2828;padding:6px;background:#e3d4b8;">
              <strong>CÓDIGOS DA SEMANA ${cfg.week}:</strong><br />
              • Prefixo do Protocolo: <strong>${cfg.protocolPrefix}-</strong><br />
              • Assinatura no Formulário: <strong>OBRIGATÓRIA</strong><br />
-             ${cfg.week >= 4 ? `• Vacina Vigente: <strong>${cfg.requiredVaccine}</strong><br />` : ''}
+             ${cfg.week >= 10 ? `• Vacina Vigente: <strong>${cfg.requiredVaccine}</strong><br />` : ''}
              ${cfg.decrees.length ? `• <strong>${cfg.decrees.length} Decreto(s) ativo(s)</strong> (leia acima!)` : ''}
            </div>`
         : '';
@@ -850,7 +886,64 @@
     bindInspectables(els.manualContent);
   }
 
-  // --- BUGIGANGAS / TROFÉUS PERMANENTES NA MESA ---
+  // --- OBJETOS ANIMADOS PERMANENTES NA MESA (VASINHO DE FLOR, PORTA-RETRATOS, ETC.) ---
+  function ensureStarterTrinkets() {
+    if (!Array.isArray(state.trinkets)) state.trinkets = [];
+    const deskW = (els.deskPanel && els.deskPanel.clientWidth) || 760;
+    if (!state.trinkets.some(t => t.id === 'flower_pot')) {
+      state.trinkets.push({ id: 'flower_pot', x: Math.max(225, Math.min(deskW - 210, 240)), y: 118 });
+    }
+    if (!state.trinkets.some(t => t.id === 'photo_frame')) {
+      state.trinkets.push({ id: 'photo_frame', x: Math.max(280, Math.min(deskW - 155, 298)), y: 118 });
+    }
+  }
+
+  function buildAnimatedPropHtml(def) {
+    if (def.id === 'flower_pot') {
+      return `
+        <div class="prop-art prop-flower_pot">
+          <div class="flower-stem">
+            <div class="flower-leaf"></div>
+            <div class="flower-bloom"></div>
+          </div>
+          <div class="pot-base"><div class="pot-rim"></div></div>
+        </div>
+        <span class="desk-trinket-name">${def.name}</span>
+      `;
+    }
+    if (def.id === 'photo_frame') {
+      return `
+        <div class="prop-art prop-photo_frame">
+          <div class="frame-outer"><div class="frame-pic"></div></div>
+        </div>
+        <span class="desk-trinket-name">${def.name}</span>
+      `;
+    }
+    if (def.id === 'candle') {
+      return `
+        <div class="prop-art prop-candle">
+          <div class="candle-wax"><div class="candle-flame"></div></div>
+        </div>
+        <span class="desk-trinket-name">${def.name}</span>
+      `;
+    }
+    if (def.id === 'cactus') {
+      return `
+        <div class="prop-art prop-cactus">
+          <div class="cactus-body"></div>
+          <div class="cactus-pot"></div>
+        </div>
+        <span class="desk-trinket-name">${def.name}</span>
+      `;
+    }
+    return `
+      <div class="prop-art prop-${def.id}">
+        <span class="prop-emoji-anim">${def.icon}</span>
+      </div>
+      <span class="desk-trinket-name">${def.name}</span>
+    `;
+  }
+
   function awardTrinket(trinketId) {
     if (state.trinkets.some(t => t.id === trinketId)) return false;
     const def = window.GameData.DESK_TRINKETS.find(t => t.id === trinketId);
@@ -858,8 +951,8 @@
     const idx = state.trinkets.length;
     const deskW = els.deskPanel.clientWidth || 760;
     const baseX = deskW >= 720 ? 345 : 220;
-    const x = Math.min(deskW - 210, baseX + (idx % 3) * 76);
-    const y = 14 + Math.floor(idx / 3) * 62;
+    const x = Math.min(deskW - 190, baseX + (idx % 4) * 62);
+    const y = 116 + Math.floor(idx / 4) * 58;
     state.trinkets.push({ id: trinketId, x: Math.max(120, x), y });
     saveProgress();
     renderDeskTrinkets();
@@ -870,19 +963,18 @@
 
   function renderDeskTrinkets() {
     if (!els.deskTrinkets) return;
+    ensureStarterTrinkets();
     els.deskTrinkets.innerHTML = '';
     state.trinkets.forEach(entry => {
       const def = window.GameData.DESK_TRINKETS.find(t => t.id === entry.id);
       if (!def) return;
+      if (entry.y < 108) entry.y = 116;
       const el = document.createElement('div');
-      el.className = 'desk-trinket';
+      el.className = 'desk-trinket animated-prop';
       el.style.left = `${entry.x}px`;
       el.style.top = `${entry.y}px`;
       el.title = `${def.name}: ${def.quip}`;
-      el.innerHTML = `
-        <span class="desk-trinket-icon">${def.icon}</span>
-        <span class="desk-trinket-name">${def.name}</span>
-      `;
+      el.innerHTML = buildAnimatedPropHtml(def);
 
       let dragging = false;
       let moved = false;
@@ -903,7 +995,7 @@
         if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
         const deskRect = els.deskPanel.getBoundingClientRect();
         entry.x = Math.max(110, Math.min(ox + dx, deskRect.width - 70));
-        entry.y = Math.max(8, Math.min(oy + dy, deskRect.height - 60));
+        entry.y = Math.max(108, Math.min(oy + dy, deskRect.height - 60));
         el.style.left = `${entry.x}px`;
         el.style.top = `${entry.y}px`;
       });
@@ -1200,6 +1292,7 @@
     els.luggagePanel.classList.add('hidden');
     els.fpPanel.classList.add('hidden');
     if (els.phonePanel) els.phonePanel.classList.add('hidden');
+    if (els.polygraphPanel) els.polygraphPanel.classList.add('hidden');
   }
 
   // --- CHAMAR PRÓXIMO CIDADÃO ---
@@ -1227,7 +1320,7 @@
         state.jammedGadget = candidates[Math.floor(Math.random() * candidates.length)];
       }
     }
-    renderQueue();
+    renderQueue(true);
     closeAllGadgetPanels();
 
     els.btnCallNext.disabled = true;
@@ -1289,13 +1382,13 @@
     const wideDesk = deskW >= 780;
 
     const rgLeft = wideDesk ? 124 : 114;
-    const rgTop = wideDesk ? 104 : 96;
+    const rgTop = wideDesk ? 190 : 184;
     const formLeft = wideDesk
       ? Math.min(458, Math.max(rgLeft + 328, deskW - 325))
       : Math.max(114, deskW - 322);
-    const formTop = wideDesk ? 114 : Math.min(310, Math.max(250, deskH - 270));
+    const formTop = wideDesk ? 196 : Math.min(350, Math.max(280, deskH - 250));
     const taxLeft = wideDesk ? 250 : 132;
-    const taxTop = Math.min(365, Math.max(220, deskH - 215));
+    const taxTop = Math.min(395, Math.max(255, deskH - 205));
 
     // 1. RG
     const rgEl = document.createElement('div');
@@ -1312,7 +1405,7 @@
     const uvMarkText = citizen.rg.uvValid ? '★ UV: OFICIAL 1984' : '⚠ UV: FEITO NO PORÃO';
 
     const week = (state.dayConfig && state.dayConfig.week) || 1;
-    const bloodRgHtml = week >= 2
+    const bloodRgHtml = week >= 7
       ? `<div class="doc-field inspectable" data-inspect-type="rg_blood" data-inspect-label="Tipo Sanguíneo no RG">
            <span class="doc-field-label">Sangue</span>
            <span class="doc-field-value">${citizen.rg.bloodType}</span>
@@ -1326,14 +1419,14 @@
          </div>`
       : '';
 
-    const regRgHtml = week >= 7
+    const regRgHtml = week >= 14
       ? `<div class="doc-field inspectable" data-inspect-type="rg_regnum" data-inspect-label="Nº Registro no RG">
            <span class="doc-field-label">Reg. Geral</span>
            <span class="doc-field-value" style="font-size:15px;">${citizen.rg.regNumber}</span>
          </div>`
       : '';
 
-    const maritalRgHtml = state.day >= 17
+    const maritalRgHtml = week >= 11
       ? `<div class="doc-field inspectable" data-inspect-type="rg_marital" data-inspect-label="Estado Civil no RG">
            <span class="doc-field-label">Est. Civil</span>
            <span class="doc-field-value" style="font-size:15px;">${citizen.rg.maritalStatus}</span>
@@ -1354,14 +1447,14 @@
          </div>`
       : '';
 
-    const rgSigHtml = week >= 11
+    const rgSigHtml = week >= 16
       ? `<div class="doc-field inspectable" data-inspect-type="rg_sig" data-inspect-label="Assinatura no RG">
            <span class="doc-field-label">Assinatura</span>
            <canvas width="110" height="24" class="sig-canvas rg-sig-canvas"></canvas>
          </div>`
       : '';
 
-    const sealRgHtml = state.day >= 4
+    const sealRgHtml = week >= 4
       ? `<div class="rg-seal ${sealClass} inspectable" data-inspect-type="rg_seal" data-inspect-label="Selo do RG">
            <span class="rg-seal-icon">${sealIcon}</span>
            <span>${sealText}</span>
@@ -1421,33 +1514,33 @@
     formEl.style.top = `${formTop}px`;
     formEl.style.zIndex = ++state.zCounter;
 
-    const bloodFormHtml = week >= 2
+    const bloodFormHtml = week >= 7
       ? `<div class="doc-field inspectable" data-inspect-type="form_blood" data-inspect-label="Tipo Sanguíneo no Formulário">
            <span class="doc-field-label">Tipo Sanguíneo</span>
            <span class="doc-field-value">${citizen.form.bloodType}</span>
          </div>`
       : '';
 
-    const cepFormHtml = state.day >= 17
+    const cepFormHtml = week >= 11
       ? `<div class="doc-field inspectable" data-inspect-type="form_cep" data-inspect-label="CEP no Formulário">
            <span class="doc-field-label">CEP</span>
            <span class="doc-field-value">${citizen.form.cep}</span>
          </div>`
       : '';
 
-    const incomeFormHtml = week >= 6
+    const incomeFormHtml = week >= 13
       ? `<div class="doc-field inspectable" data-inspect-type="form_income" data-inspect-label="Renda Mensal no Formulário">
            <span class="doc-field-label">Renda (${state.dayConfig.taxRatePct}% DAR)</span>
            <span class="doc-field-value">R$ ${citizen.form.income},00</span>
          </div>`
       : '';
 
-    const sigFormHtml = week >= 11
+    const sigFormHtml = week >= 16
       ? `<div class="doc-field inspectable" data-inspect-type="form_sig" data-inspect-label="Caligrafia no Formulário">
            <span class="doc-field-label">Assinatura (Caligrafia)</span>
            ${citizen.form.signed ? '<canvas width="110" height="24" class="sig-canvas form-sig-canvas"></canvas>' : '<div class="form-signature missing">[SEM ASSINATURA]</div>'}
          </div>`
-      : (week >= 3
+      : (week >= 9
         ? `<div class="doc-field inspectable" data-inspect-type="form_signature" data-inspect-label="Assinatura no Formulário">
              <span class="doc-field-label">Assinatura</span>
              <div class="form-signature ${citizen.form.signed ? '' : 'missing'}">${citizen.form.signed ? citizen.form.name : '[SEM ASSINATURA]'}</div>
@@ -2100,6 +2193,114 @@
     }
   }
 
+  // --- PAINEL DO POLÍGRAFO COM PERGUNTAS PRONTAS (SEMANA 11+ OU LOJA) ---
+  function drawPolygraphWave(mode = 'idle') {
+    const canvas = els.polygraphWaveCanvas;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.fillStyle = '#0d1710';
+    ctx.fillRect(0, 0, w, h);
+
+    // Grade verde retrô
+    ctx.strokeStyle = 'rgba(72, 130, 86, 0.25)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 20) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 14) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    ctx.strokeStyle = mode === 'lie' ? '#ff5449' : (mode === 'truth' ? '#6df296' : '#94b89c');
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const mid = h / 2;
+    for (let x = 0; x <= w; x += 4) {
+      let amp = 2;
+      if (mode === 'truth') {
+        amp = (x % 36 === 0) ? 9 : ((x % 36 === 4) ? -6 : (Math.sin(x * 0.2) * 2));
+      } else if (mode === 'lie') {
+        amp = (Math.sin(x * 0.7) * 18) + ((x % 12 === 0) ? 10 : -8);
+      } else {
+        amp = Math.sin(x * 0.15) * 3;
+      }
+      const y = Math.max(4, Math.min(h - 4, mid + amp));
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  function openPolygraphPanel() {
+    const citizen = state.currentCitizen;
+    if (!citizen || !hasUpgrade('polygraph') || !els.polygraphPanel) return;
+    if (!consumePower(15)) return;
+    window.RetroAudio.playClick();
+    closeAllGadgetPanels();
+    els.polygraphPanel.classList.remove('hidden');
+    drawPolygraphWave('idle');
+
+    if (els.polygraphVerdict) {
+      els.polygraphVerdict.className = 'fp-verdict';
+      els.polygraphVerdict.style.color = '';
+      els.polygraphVerdict.textContent = 'Selecione uma pergunta pronta para detectar mentiras:';
+    }
+    if (els.polygraphAnswer) {
+      els.polygraphAnswer.textContent = 'Sensores conectados no cidadão. Aguardando pergunta...';
+    }
+    if (els.polygraphQuestionsList) {
+      els.polygraphQuestionsList.innerHTML = '';
+      const questions = window.GameData.POLYGRAPH_QUESTIONS || [];
+      questions.forEach(q => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'polygraph-q-btn';
+        btn.textContent = q.label;
+        btn.addEventListener('click', () => {
+          btn.classList.add('asked');
+          askPolygraphQuestion(q);
+        });
+        els.polygraphQuestionsList.appendChild(btn);
+      });
+    }
+  }
+
+  function askPolygraphQuestion(q) {
+    const citizen = state.currentCitizen;
+    if (!citizen || state.dayEnded) return;
+    state.toolsUsedOnCitizen++;
+
+    const isLying = !citizen.isValid;
+    window.RetroAudio.playPolygraph(isLying);
+    drawPolygraphWave(isLying ? 'lie' : 'truth');
+
+    const pool = isLying ? q.lieReplies : q.truthReplies;
+    const reply = pool[Math.floor(Math.random() * pool.length)];
+    const pct = isLying ? (91 + Math.floor(Math.random() * 8)) : (86 + Math.floor(Math.random() * 10));
+
+    if (els.polygraphAnswer) els.polygraphAnswer.textContent = `"${reply}"`;
+    if (els.polygraphVerdict) {
+      els.polygraphVerdict.className = 'fp-verdict ' + (isLying ? 'mismatch' : 'match');
+      els.polygraphVerdict.textContent = isLying
+        ? `🚨 MENTIRA DETECTADA (${pct}%) — FRAUDADOR!`
+        : `✓ VERDADE (${pct}%) — BATIMENTOS ESTÁVEIS`;
+    }
+
+    citizen.faceAppearance.expression = isLying ? 'nervous' : 'neutral';
+    window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
+    showDialogue('CIDADÃO (POLÍGRAFO)', reply, citizen.voicePitch + (isLying ? 25 : 0), { polygraph: isLying ? 'lie' : 'truth' });
+
+    if (isLying) {
+      state.detectedDiscrepancy = true;
+      els.btnInterrogate.classList.remove('hidden');
+      setStatus(`<strong>🎙️ POLÍGRAFO ACUSOU MENTIRA (${pct}%)!</strong> Cidadão suando frio — <strong>INDEFERIR</strong>!`, 'match-found');
+    } else {
+      setStatus(`<strong>🎙️ POLÍGRAFO:</strong> Resposta consistente com a verdade (${pct}%).`, 'no-match');
+    }
+  }
+
   // --- RÁDIO DE EMERGÊNCIA AO VIVO (SEMANA 8+) & PACOTE BOMBA (SEMANA 9+) ---
   function triggerLiveRadioAlert() {
     window.RetroAudio.playSiren();
@@ -2516,8 +2717,9 @@
 
       const maxLeft = Math.max(0, deskRect.width - el.offsetWidth + 40);
       const maxTop = Math.max(0, deskRect.height - el.offsetHeight + 40);
+      const minTop = mobileMode ? 0 : 106;
       const nextLeft = Math.max(-20, Math.min(origLeft + dx, maxLeft));
-      const nextTop = Math.max(0, Math.min(origTop + dy, maxTop));
+      const nextTop = Math.max(minTop, Math.min(origTop + dy, maxTop));
 
       el.style.left = `${nextLeft}px`;
       el.style.top = `${nextTop}px`;
@@ -3670,6 +3872,15 @@
       els.btnGadgetGunQuick.addEventListener('click', () => {
         window.RetroAudio.playDrawer();
         setGunArmed(!state.gunArmed);
+      });
+    }
+    if (els.btnGadgetPolygraph) {
+      els.btnGadgetPolygraph.addEventListener('click', openPolygraphPanel);
+    }
+    if (els.btnClosePolygraph) {
+      els.btnClosePolygraph.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        if (els.polygraphPanel) els.polygraphPanel.classList.add('hidden');
       });
     }
 
