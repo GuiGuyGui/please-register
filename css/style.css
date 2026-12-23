@@ -3739,3 +3739,102 @@ body.mobile-mode .corridor-queue-strip {
   from { filter: brightness(0.92) saturate(1.1); }
   to { filter: brightness(1.12) saturate(1.45); }
 }
+
+/* ==========================================================
+   CONSOLE DE INVESTIGAÇÃO ENDGAME (20 FERRAMENTAS — SEM. 23-42+)
+   ========================================================== */
+.gadget-btn.endgame {
+  background: #2b2347;
+  border-color: #7c66c9;
+  color: #e9e0ff;
+}
+
+.gadget-btn.endgame:hover:not(:disabled) {
+  background: #3d3166;
+}
+
+.endgame-panel {
+  width: 440px;
+  max-width: calc(100% - 20px);
+}
+
+.endgame-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.endgame-terminal {
+  background: #0c140e;
+  border: 2px solid #2e5938;
+  padding: 8px 10px;
+  font-family: var(--font-retro);
+  color: #82f0a9;
+  min-height: 74px;
+}
+
+.endgame-terminal.danger {
+  background: #1c0c0c;
+  border-color: #b8332a;
+  color: #ff9c94;
+}
+
+.endgame-term-header {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #d9d38f;
+  margin-bottom: 5px;
+  border-bottom: 1px dashed rgba(130, 240, 169, 0.3);
+  padding-bottom: 4px;
+}
+
+.endgame-term-output {
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.endgame-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  max-height: 225px;
+  overflow-y: auto;
+}
+
+.endgame-tool-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 7px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  background: #232822;
+  color: #ebe6d5;
+  border: 2px solid #0e100d;
+  cursor: pointer;
+  text-align: left;
+}
+
+.endgame-tool-btn:hover {
+  background: #323a30;
+  border-color: var(--accent-amber);
+}
+
+.endgame-tool-btn.checked-ok {
+  border-color: #469e5d;
+  background: #1c2e20;
+}
+
+.endgame-tool-btn.checked-fail {
+  border-color: #d9382e;
+  background: #3d1816;
+  color: #ffd1cd;
+}
+
+.endgame-tool-cost {
+  font-size: 6px;
+  color: #f5d76e;
+  white-space: nowrap;
+}

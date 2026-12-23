@@ -205,8 +205,17 @@
     btnGadgetPolygraph: document.getElementById('btn-gadget-polygraph'),
     btnGadgetCivic: document.getElementById('btn-gadget-civic'),
     btnGadgetCrank: document.getElementById('btn-gadget-crank'),
+    btnGadgetEndgame: document.getElementById('btn-gadget-endgame'),
     btnGadgetGas: document.getElementById('btn-gadget-gas'),
     btnGadgetGuard: document.getElementById('btn-gadget-guard'),
+
+    endgamePanel: document.getElementById('endgame-panel'),
+    endgamePanelTitle: document.getElementById('endgame-panel-title'),
+    btnCloseEndgame: document.getElementById('btn-close-endgame'),
+    endgameTerminal: document.getElementById('endgame-terminal'),
+    endgameTermHeader: document.getElementById('endgame-term-header'),
+    endgameTermOutput: document.getElementById('endgame-term-output'),
+    endgameToolsGrid: document.getElementById('endgame-tools-grid'),
 
     corridorQueueStrip: document.getElementById('corridor-queue-strip'),
     corridorSilhouettes: document.getElementById('corridor-silhouettes'),
@@ -427,6 +436,16 @@
       els.btnGadgetCrank.classList.toggle('hidden', !powerMode);
       els.btnGadgetCrank.disabled = !powerMode || state.dayEnded;
       els.btnGadgetCrank.classList.toggle('spy-alert', powerMode && state.power <= 25);
+    }
+
+    // Console de Investigação Endgame (20 ferramentas — desbloqueia 1 por semana a partir da Semana 23 / Dia 111!)
+    if (els.btnGadgetEndgame) {
+      const curWeek = (state.dayConfig && state.dayConfig.week) || Math.floor((state.day - 1) / 5) + 1;
+      const unlockedEndgameCount = (window.GameData.ENDGAME_TOOLS || []).filter(t => curWeek >= t.unlockWeek).length;
+      const showEndgame = unlockedEndgameCount > 0;
+      els.btnGadgetEndgame.classList.toggle('hidden', !showEndgame);
+      els.btnGadgetEndgame.disabled = !showEndgame || !hasCit;
+      els.btnGadgetEndgame.textContent = `🧪 ENDGAME (${unlockedEndgameCount})`;
     }
 
     // Câmara de Gás Embutida na Cabine (desbloqueada via 🏛️ Governo ≥ 65% na Loja!)
@@ -1337,6 +1356,7 @@
     els.fpPanel.classList.add('hidden');
     if (els.phonePanel) els.phonePanel.classList.add('hidden');
     if (els.polygraphPanel) els.polygraphPanel.classList.add('hidden');
+    if (els.endgamePanel) els.endgamePanel.classList.add('hidden');
   }
 
   // --- CHAMAR PRÓXIMO CIDADÃO ---
@@ -2411,6 +2431,85 @@
     }
   }
 
+  // --- CONSOLE DE INVESTIGAÇÃO ENDGAME (20 FERRAMENTAS — SEMANAS 23 A 42+ ∞) ---
+  function openEndgameConsole() {
+    const citizen = state.currentCitizen;
+    if (!citizen || !els.endgamePanel) return;
+    const curWeek = (state.dayConfig && state.dayConfig.week) || Math.floor((state.day - 1) / 5) + 1;
+    const tools = (window.GameData.ENDGAME_TOOLS || []).filter(t => curWeek >= t.unlockWeek);
+    if (tools.length === 0) return;
+
+    window.RetroAudio.playClick();
+    closeAllGadgetPanels();
+    els.endgamePanel.classList.remove('hidden');
+    if (els.endgamePanelTitle) {
+      els.endgamePanelTitle.textContent = `🧪 CONSOLE ENDGAME (${tools.length}/20)`;
+    }
+    if (els.endgameTerminal) els.endgameTerminal.classList.remove('danger');
+    if (els.endgameTermHeader) els.endgameTermHeader.textContent = `CIDADÃO: ${citizen.rg.name.toUpperCase()} — SEMANA ${curWeek}`;
+    if (els.endgameTermOutput) els.endgameTermOutput.textContent = 'Selecione uma ferramenta abaixo para rodar a análise forense:';
+
+    if (els.endgameToolsGrid) {
+      els.endgameToolsGrid.innerHTML = '';
+      tools.forEach(tool => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'endgame-tool-btn';
+        btn.title = `${tool.name}: ${tool.rule}`;
+        const costTag = tool.powerCost > 0 ? `<span class="endgame-tool-cost">⚡-${tool.powerCost}%</span>` : '<span class="endgame-tool-cost">GRÁTIS</span>';
+        btn.innerHTML = `<span>${tool.icon} ${tool.shortName}</span>${costTag}`;
+        btn.addEventListener('click', () => runEndgameTool(tool, btn));
+        els.endgameToolsGrid.appendChild(btn);
+      });
+    }
+  }
+
+  function runEndgameTool(tool, btnEl) {
+    const citizen = state.currentCitizen;
+    if (!citizen || state.dayEnded) return;
+    if (tool.powerCost > 0 && !consumePower(tool.powerCost)) return;
+
+    state.toolsUsedOnCitizen++;
+    const isHit = citizen.issueType === tool.issueId;
+
+    const finishScan = () => {
+      if (state.currentCitizen !== citizen || state.dayEnded) return;
+      if (els.endgameTerminal) els.endgameTerminal.classList.toggle('danger', isHit);
+      if (els.endgameTermHeader) {
+        els.endgameTermHeader.textContent = `${tool.icon} ${tool.name.toUpperCase()} — ${isHit ? 'ANOMALIA DETECTADA!' : 'REGULAR'}`;
+      }
+      if (els.endgameTermOutput) {
+        els.endgameTermOutput.textContent = isHit ? tool.failMsg : tool.okMsg;
+      }
+      if (btnEl) {
+        btnEl.classList.remove('checked-ok', 'checked-fail');
+        btnEl.classList.add(isHit ? 'checked-fail' : 'checked-ok');
+      }
+
+      if (isHit) {
+        window.RetroAudio.playDiscrepancy();
+        state.detectedDiscrepancy = true;
+        els.btnInterrogate.classList.remove('hidden');
+        citizen.faceAppearance.expression = 'nervous';
+        window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
+        setStatus(`<strong>${tool.icon} ${tool.name.toUpperCase()}:</strong> ${tool.failMsg}`, 'match-found');
+      } else {
+        window.RetroAudio.playMatchOk();
+        setStatus(`<strong>${tool.icon} ${tool.name}:</strong> ${tool.okMsg}`, 'no-match');
+      }
+    };
+
+    if (tool.delayMs) {
+      window.RetroAudio.playPhoneRing();
+      if (els.endgameTerminal) els.endgameTerminal.classList.remove('danger');
+      if (els.endgameTermHeader) els.endgameTermHeader.textContent = `${tool.icon} TRANSMITINDO FAX AO CARTÓRIO CENTRAL...`;
+      if (els.endgameTermOutput) els.endgameTermOutput.textContent = 'BEEEEP-CRRRRSHHHH... aguardando resposta do Ministério...';
+      setTimeout(finishScan, tool.delayMs);
+    } else {
+      finishScan();
+    }
+  }
+
   // --- RÁDIO DE EMERGÊNCIA AO VIVO (SEMANA 8+) & PACOTE BOMBA (SEMANA 9+) ---
   function triggerLiveRadioAlert() {
     window.RetroAudio.playSiren();
@@ -3348,6 +3447,10 @@
       changeHealth(-15);
       printCitation('CONTAMINAÇÃO! Você aprovou um cidadão com febre alta em vez de aplicar quarentena (-15% Saúde)!', 0);
     }
+    if (approved && citizen.issueType === 'radiation_danger') {
+      changeHealth(-15);
+      printCitation('RADIAÇÃO! Você aprovou um cidadão radioativo e sofreu exposição severa (-15% Saúde)!', 0);
+    }
 
     if (state.health <= 0 || state.sanity <= 0) return;
 
@@ -4081,6 +4184,15 @@
     }
     if (els.btnGadgetGas) {
       els.btnGadgetGas.addEventListener('click', activateGasChamber);
+    }
+    if (els.btnGadgetEndgame) {
+      els.btnGadgetEndgame.addEventListener('click', openEndgameConsole);
+    }
+    if (els.btnCloseEndgame) {
+      els.btnCloseEndgame.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        if (els.endgamePanel) els.endgamePanel.classList.add('hidden');
+      });
     }
     if (els.btnClosePolygraph) {
       els.btnClosePolygraph.addEventListener('click', () => {

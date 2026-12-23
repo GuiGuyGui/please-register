@@ -83,6 +83,190 @@ window.GameData = (() => {
     '31/02/1987', '30/02/1988', '31/04/1987', '31/06/1988', '31/09/1987', '31/11/1988'
   ];
 
+  // --- 20 FERRAMENTAS DE ANÁLISE & INVESTIGAÇÃO ENDGAME (SEMANAS 23 A 42+ ∞) ---
+  const ENDGAME_TOOLS = [
+    {
+      id: 'iris', unlockWeek: 23, icon: '👁️', name: 'Scanner de Íris', shortName: 'ÍRIS',
+      issueId: 'iris_mismatch', powerCost: 10,
+      rule: 'Compare a íris ao vivo com o RG — pega olhos de vidro, lentes roubadas e clones!',
+      okMsg: 'Padrão biométrico de íris 99,4% compatível com o RG.',
+      failMsg: 'ALERTA: ÍRIS DIVERGENTE! Lente de contato roubada / olho de vidro detectado!',
+      reason: 'Íris divergente no Scanner Biométrico',
+      excuse: 'Troquei minha lente de contato com meu cunhado no ônibus, oficial!'
+    },
+    {
+      id: 'dental', unlockWeek: 24, icon: '🦷', name: 'Ficha Odontológica', shortName: 'DENTES',
+      issueId: 'dental_mismatch', powerCost: 5,
+      rule: 'Confira a arcada dentária — dentes de ouro ou faltando devem bater com o prontuário!',
+      okMsg: 'Arcada dentária compatível (3 cáries estatais e 1 dente torto conferem).',
+      failMsg: 'DIVERGÊNCIA ODONTOLÓGICA! Ficha diz 2 dentes de ouro, mas cidadão usa dentadura falsa!',
+      reason: 'Arcada dentária não bate com a Ficha Odontológica',
+      excuse: 'Empenhei meus dentes de ouro pra pagar a DAR de ontem!'
+    },
+    {
+      id: 'breathalyzer', unlockWeek: 25, icon: '🍺', name: 'Bafômetro Estatal', shortName: 'BAFÔMETRO',
+      issueId: 'drunk_breath', powerCost: 8,
+      rule: 'Teor alcoólico > 0,2 mg/L = INDEFERIDO (Lei Seca Burocrática)!',
+      okMsg: 'Leitura: 0,00 mg/L — apenas cheiro de café estatal frio e desespero.',
+      failMsg: 'ALERTA: 1,42 mg/L! Cidadão completamente embriagado de cachaça clandestina!',
+      reason: 'Reprovado no Bafômetro Estatal (embriaguez severa)',
+      excuse: 'Isso não é álcool, é meu enxaguante bucal de 51 graus!'
+    },
+    {
+      id: 'geiger', unlockWeek: 26, icon: '☢️', name: 'Contador Geiger', shortName: 'GEIGER',
+      issueId: 'radiation_danger', powerCost: 10,
+      rule: 'Radiação > 2,0 mSv = Zona Proibida / contrabando nuclear (aprovar tira -15% Saúde)!',
+      okMsg: '0,12 mSv — nível normal de radiação da sopa da cantina.',
+      failMsg: 'CRACK-CRACK-BEEP! 9,8 mSv! Cidadão brilhando no escuro com urânio no bolso!',
+      reason: 'Nível letal de radiação no Contador Geiger',
+      excuse: 'Eu só dei um mergulho no rio atrás da usina estatal!'
+    },
+    {
+      id: 'voice', unlockWeek: 27, icon: '🎙️', name: 'Espectrograma de Voz', shortName: 'VOZ',
+      issueId: 'voice_mismatch', powerCost: 10,
+      rule: 'Compare a frequência de voz ao vivo com a assinatura vocal do Passaporte!',
+      okMsg: 'Frequência vocal (172 Hz) bate com o registro oficial.',
+      failMsg: 'FRAUDE VOCAL! Imitador usando modulador barato escondido no colarinho!',
+      reason: 'Frequência de voz incompatível no Espectrograma',
+      excuse: 'Peguei um resfriado terrível esperando 9 horas nessa fila!'
+    },
+    {
+      id: 'microscope', unlockWeek: 28, icon: '🔬', name: 'Microscópio de Fibra', shortName: 'FIBRA',
+      issueId: 'fake_paper_fiber', powerCost: 8,
+      rule: 'Verifique a fibra do papel — RG falso usa papel higiênico prensado de porão!',
+      okMsg: 'Microfibra estatal confirmada (algodão + poeira de cartório 1984).',
+      failMsg: 'PAPEL FALSIFICADO! Fibra de papel higiênico reciclado com cola escolar!',
+      reason: 'Documento impresso em papel falsificado (Microscópio)',
+      excuse: 'O cartório oficial estava sem papel e imprimiu no guardanapo!'
+    },
+    {
+      id: 'doc_scale', unlockWeek: 29, icon: '⚖️', name: 'Balança de Passaporte', shortName: 'PESO DOC',
+      issueId: 'heavy_passport', powerCost: 5,
+      rule: 'Passaporte oficial pesa 42g (±2g) — mais pesado = microchip/lâmina oculta na capa!',
+      okMsg: 'Peso do documento: 42,1g — dentro do padrão oficial.',
+      failMsg: 'PESO ANORMAL: 69,4g! Há um microchip espião e uma lâmina costurados na capa!',
+      reason: 'Passaporte adulterado com objeto oculto na capa (peso irregular)',
+      excuse: 'Deixei uma foto pesada da minha sogra colada dentro da capa!'
+    },
+    {
+      id: 'acid_ink', unlockWeek: 30, icon: '🧪', name: 'Reagente Químico', shortName: 'REAGENTE',
+      issueId: 'acid_ink_fail', powerCost: 5,
+      rule: 'Gota de reagente na tinta: tinta oficial fica PRETA; tinta pirata derrete em ROXO!',
+      okMsg: 'Reação estável: tinta permaneceu preta e intacta.',
+      failMsg: 'REAÇÃO ROXA! A tinta do RG derreteu na hora — falsificação de gráfica pirata!',
+      reason: 'Tinta falsificada derreteu no Teste Químico',
+      excuse: 'Esse seu ácido derreteria até a Constituição, oficial!'
+    },
+    {
+      id: 'barcode', unlockWeek: 31, icon: '🧮', name: 'Leitor Código de Barras', shortName: 'CÓDIGO',
+      issueId: 'barcode_mismatch', powerCost: 8,
+      rule: 'Escaneie o código de barras do RG para conferir se decodifica o mesmo cidadão!',
+      okMsg: 'Código decodificado: OK — confere com Nome e Registro.',
+      failMsg: 'ERRO DE DECODIFICAÇÃO! Código de barras pertence a "JUREMA DA PADARIA"!',
+      reason: 'Código de barras do RG pertence a outra pessoa',
+      excuse: 'A máquina do cartório misturou meu código com o da moça do pão!'
+    },
+    {
+      id: 'stamps', unlockWeek: 32, icon: '📅', name: 'Carimbos de Fronteira', shortName: 'ROTAS',
+      issueId: 'impossible_stamps', powerCost: 5,
+      rule: 'Confira o histórico de carimbos de viagem — rotas impossíveis ou cidades inimigas = FRAUDE!',
+      okMsg: 'Histórico de travessias coerente e dentro do território aliado.',
+      failMsg: 'ROTA IMPOSSÍVEL! Carimbo de "Cidade Fantasma 404" às 07:55 e "Subsolo" às 07:58!',
+      reason: 'Histórico de carimbos de fronteira impossível/ilegal',
+      excuse: 'Eu corro muito rápido quando o ônibus estatal passa no ponto!'
+    },
+    {
+      id: 'wiretap', unlockWeek: 33, icon: '📻', name: 'Interceptador de Rádio', shortName: 'ESCUTA',
+      issueId: 'hidden_wiretap', powerCost: 12,
+      rule: 'Varre frequências no bolso do cidadão — código Morse ou transmissor oculto = ESPIÃO!',
+      okMsg: 'Silêncio de rádio — nenhuma transmissão clandestina detectada.',
+      failMsg: 'BIP-BIP-BIP! Transmissor oculto no sapato enviando coordenadas do Guichê 04!',
+      reason: 'Transmissor espião oculto detectado na Rádio-Escuta',
+      excuse: 'É só meu marca-passo sintonizando a rádio AM do bairro!'
+    },
+    {
+      id: 'terminal', unlockWeek: 34, icon: '💻', name: 'Terminal MS-DOS (CPF)', shortName: 'MS-DOS',
+      issueId: 'dead_in_db', powerCost: 12,
+      rule: 'Consulta o Banco de Dados Central — rejeite quem consta como FALECIDO (RG de defunto)!',
+      okMsg: 'C:\\MINISTERIO> STATUS: VIVO (INFELIZMENTE) · DÍVIDA ATIVA: REGULAR.',
+      failMsg: 'C:\\MINISTERIO> ERRO FATAL: CIDADÃO CONSTA COMO FALECIDO DESDE 1979!',
+      reason: 'Cidadão consta como FALECIDO no Terminal do Ministério (RG de defunto)',
+      excuse: 'Eu melhorei depois do velório, oficial! Milagre burocrático!'
+    },
+    {
+      id: 'sniffer_dog', unlockWeek: 35, icon: '🐕', name: 'Cão Farejador "Imposto Jr."', shortName: 'CÃO',
+      issueId: 'sniffer_dog_alert', powerCost: 0,
+      rule: 'Libera o cão farejador — late ferozmente para drogas/explosivos (ignora mortadela!).',
+      okMsg: 'Imposto Jr. cheirou, abanou o rabo e só roubou um farelo de mortadela. Limpo!',
+      failMsg: 'AU! AU! GRRRR! Imposto Jr. travou no bolso do cidadão — contrabando químico pesado!',
+      reason: 'Contrabando ilícito farejado pelo cão Imposto Jr.',
+      excuse: 'Esse cachorro tá viciado em cheirar minha cueca, tira ele daqui!'
+    },
+    {
+      id: 'rorschach', unlockWeek: 36, icon: '🧠', name: 'Teste de Rorschach', shortName: 'MANCHA',
+      issueId: 'psychopath_rorschach', powerCost: 5,
+      rule: 'Mostre a mancha de tinta — quem vê explosões/massacres é ameaça psicológica (INDEFERIR)!',
+      okMsg: 'Cidadão respondeu: "Vejo uma borboleta triste pagando boleto." Normal.',
+      failMsg: 'Cidadão sorriu e disse: "Vejo o Guichê 04 em chamas e o Ministro sem cabeça!"',
+      reason: 'Reprovado no Teste de Rorschach (tendência violenta extrema)',
+      excuse: 'Arte é subjetiva, oficial! Você que não entende expressionismo!'
+    },
+    {
+      id: 'tattoo', unlockWeek: 37, icon: '📸', name: 'Scanner de Tatuagens', shortName: 'TATTOO',
+      issueId: 'gang_tattoo', powerCost: 8,
+      rule: 'Inspecione marcas no pulso/pescoço — tatuagem da Ordem Sem Carimbo ou máfia = INDEFERIR!',
+      okMsg: 'Apenas uma tatuagem borrada dizendo "Mãe" e um código de barras de mercado.',
+      failMsg: 'MARCA DE FACÇÃO! Tatuagem secreta da "Máfia do Carimbo Quebrado" no pescoço!',
+      reason: 'Tatuagem de facção criminosa/rebelde identificada',
+      excuse: 'Fiz bêbado no carnaval de 1982, achei que era uma âncora!'
+    },
+    {
+      id: 'spouse_audit', unlockWeek: 38, icon: '🧾', name: 'Auditoria de Cônjuge', shortName: 'CÔNJUGE',
+      issueId: 'spouse_name_lie', powerCost: 5,
+      rule: 'Confere se o cidadão sabe o nome e dados do próprio cônjuge/família registrados!',
+      okMsg: 'Cidadão acertou o nome do cônjuge e reclamou da sogra com precisão.',
+      failMsg: 'IMPOSTOR! Disse que é casado com "Maria... ou era Cláudia? Ah, esqueci!"',
+      reason: 'Falhou na Auditoria Familiar (não sabe o nome do próprio cônjuge)',
+      excuse: 'A gente só se chama de "ei você" há 12 anos, perdi o costume!'
+    },
+    {
+      id: 'metal_wand', unlockWeek: 39, icon: '🧲', name: 'Detector de Metais', shortName: 'METAL',
+      issueId: 'metal_detector_hit', powerCost: 8,
+      rule: 'Passa a varinha metálica — apito agudo na bota/casaco = faca, chave de cela ou moeda falsa!',
+      okMsg: 'Varredura limpa (apenas 1 fivela de cinto enferrujada).',
+      failMsg: 'BEEEEEEP! Metal denso na bota esquerda: faca de açougueiro e molde de moedas!',
+      reason: 'Objeto metálico proibido detectado sob a roupa',
+      excuse: 'É só minha placa de titânio... no formato exato de uma peixeira!'
+    },
+    {
+      id: 'curfew', unlockWeek: 40, icon: '🕰️', name: 'Toque de Recolher', shortName: 'HORÁRIO',
+      issueId: 'curfew_violation', powerCost: 0,
+      rule: 'Confere a licença de horário do cidadão contra o relógio do turno — fora da janela = INDEFERIR!',
+      okMsg: 'Janela de circulação válida para o horário atual do expediente.',
+      failMsg: 'VIOLAÇÃO DE TOQUE DE RECOLHER! Passe só permite trânsito entre 02:00 e 04:00!',
+      reason: 'Violação de janela horária / Toque de Recolher',
+      excuse: 'Meu relógio de pulso parou em 1981 por falta de pilha!'
+    },
+    {
+      id: 'thermal', unlockWeek: 41, icon: '🔦', name: 'Lente Térmica Facial', shortName: 'TÉRMICO',
+      issueId: 'latex_mask_thermal', powerCost: 12,
+      rule: 'Mapa de calor do rosto — rosto frio (22°C) indica MÁSCARA DE LÁTEX de impostor!',
+      okMsg: 'Mapa térmico facial normal (36,6°C uniforme na pele).',
+      failMsg: 'ALERTA TÉRMICO: ROSTO A 21,4°C! Cidadão está usando MÁSCARA DE LÁTEX!',
+      reason: 'Máscara de látex detectada pela Lente Térmica Facial',
+      excuse: 'É só meu creme hidratante industrial de parafina, oficial!'
+    },
+    {
+      id: 'central_fax', unlockWeek: 42, icon: '📡', name: 'Fax do Cartório Central', shortName: 'FAX',
+      issueId: 'revoked_fax', powerCost: 10, delayMs: 2200,
+      rule: 'Envia o RG por Fax pro Ministério — confirma se o documento foi REVOGADO/ROUBADO ontem!',
+      okMsg: 'FAX RECEBIDO: Registro ATIVO e sem queixa de furto no Cartório Central.',
+      failMsg: 'FAX URGENTE: DOCUMENTO REVOGADO E DADO COMO ROUBADO ONTEM À NOITE!',
+      reason: 'Documento REVOGADO/ROUBADO conforme Fax do Cartório Central',
+      excuse: 'Fui eu mesmo que roubei... digo, perdi e achei de volta!'
+    }
+  ];
+
   // --- PAÍSES VIZINHOS FALIDOS (SEMANA 21+ — ALIADOS VS EM GUERRA) ---
   const FOREIGN_COUNTRIES = [
     'Ducado da Fila Infinita',
@@ -1086,6 +1270,14 @@ window.GameData = (() => {
       rules.push('<strong>[SEMANA 22+ ∞]</strong> <strong>🖋️ TINTA LIMITADA &amp; MULTA EXPONENCIAL:</strong> Carimbos gastam tinta e cada erro no mesmo dia dobra a multa (-R$10 → -R$20 → -R$40 → -R$80)!');
     }
 
+    // --- 20 FERRAMENTAS ENDGAME SUPREMO (SEMANAS 23 A 42+ ∞) ---
+    ENDGAME_TOOLS.forEach(tool => {
+      if (week >= tool.unlockWeek) {
+        rules.push(`<strong>[SEMANA ${tool.unlockWeek}+]</strong> <strong>${tool.icon} ${tool.name}:</strong> ${tool.rule}`);
+        allowedIssues.push(tool.issueId);
+      }
+    });
+
     if (decrees.length > 0) {
       decrees.forEach(dec => rules.push(`<strong>[DECRETO]</strong> ${dec.label}`));
       allowedIssues.push('decree_violation');
@@ -1307,6 +1499,7 @@ window.GameData = (() => {
     FAKE_BANKS,
     IMPOSSIBLE_DATES,
     FOREIGN_COUNTRIES,
+    ENDGAME_TOOLS,
     FAMILY_ARCHETYPES,
     generateRandomFamily,
     generateFamilyCrisis,

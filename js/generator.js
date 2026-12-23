@@ -11,6 +11,7 @@ window.CitizenGenerator = (() => {
     FAKE_BANKS,
     IMPOSSIBLE_DATES,
     FOREIGN_COUNTRIES,
+    ENDGAME_TOOLS,
     BLOOD_TYPES,
     VACCINES,
     EMPLOYERS,
@@ -482,6 +483,11 @@ window.CitizenGenerator = (() => {
       || issueType === 'xray_contraband'
       || issueType === 'wanted_person'
       || issueType === 'spy_infiltrator'
+      || issueType === 'radiation_danger'
+      || issueType === 'hidden_wiretap'
+      || issueType === 'psychopath_rorschach'
+      || issueType === 'gang_tattoo'
+      || issueType === 'metal_detector_hit'
       || (xrayFinding && xrayFinding.illegal);
 
     const reasonMap = {
@@ -523,6 +529,12 @@ window.CitizenGenerator = (() => {
       decree_violation: decreeViolationText || 'Violação de Decreto Semanal'
     };
 
+    // Adiciona automaticamente motivos e desculpas das 20 ferramentas Endgame (Semanas 23-42+)
+    const endgameToolHit = (ENDGAME_TOOLS || []).find(t => t.issueId === issueType);
+    if (endgameToolHit) {
+      reasonMap[endgameToolHit.issueId] = endgameToolHit.reason;
+    }
+
     const greeting = isExtortionist
       ? pick(EXTORTION_LINES)
       : (isAuditorTrap ? pick(AUDITOR_TRAP_LINES) : (hasBribe ? pick(BRIBE_LINES) : pick(GREETINGS)));
@@ -531,7 +543,9 @@ window.CitizenGenerator = (() => {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       voicePitch: isExtortionist ? randInt(95, 125) : randInt(130, 235),
       greeting,
-      excuse: issueType ? pick(EXCUSES[issueType] || ['Isso é um mal-entendido burocrático!']) : 'Está tudo certinho, oficial! Nem o polígrafo duvida de mim.',
+      excuse: issueType
+        ? (endgameToolHit ? endgameToolHit.excuse : pick(EXCUSES[issueType] || ['Isso é um mal-entendido burocrático!']))
+        : 'Está tudo certinho, oficial! Nem o polígrafo duvida de mim.',
       isValid: !isFraud,
       issueType,
       issueReason: issueType ? reasonMap[issueType] : null,
