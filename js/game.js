@@ -5343,10 +5343,12 @@
     e.preventDefault();
     const citizen = state.currentCitizen;
     if (!citizen || state.dayEnded) return;
-    const question = els.citizenChatInput.value.trim();
-    if (!question) return;
+    const question = (els.citizenChatInput.value || '').trim();
+    if (!question) {
+      setStatus('Escolha uma das perguntas prontas antes de clicar em <strong>PERGUNTAR</strong>.');
+      return;
+    }
 
-    els.citizenChatInput.value = '';
     els.citizenChatInput.disabled = true;
     els.btnChatSend.disabled = true;
     window.RetroAudio.playClick();
@@ -5365,7 +5367,6 @@
       showDialogue(tag, reply, citizen.voicePitch, polyOptions);
       els.citizenChatInput.disabled = false;
       els.btnChatSend.disabled = false;
-      els.citizenChatInput.focus();
     }
   }
 

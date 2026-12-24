@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=30" />
+  <link rel="stylesheet" href="css/style.css?v=31" />
 </head>
 <body>
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -347,10 +347,20 @@
           </button>
         </div>
 
-        <!-- INTERROGATÓRIO LIVRE (CHAT DIRETO COM O CIDADÃO) -->
+        <!-- INTERROGATÓRIO COM PERGUNTAS PRÉ-ESCOLHIDAS -->
         <form id="citizen-chat-form" class="citizen-chat-form">
-          <input id="citizen-chat-input" type="text" class="citizen-chat-input" placeholder="Pergunte ao cidadão (Enter)..." autocomplete="off" disabled />
-          <button id="btn-chat-send" type="submit" class="pixel-btn small" disabled>FALAR</button>
+          <select id="citizen-chat-input" class="citizen-chat-input" disabled>
+            <option value="">Escolha uma pergunta ao cidadão...</option>
+            <option value="Qual é o motivo real da sua visita hoje?">1. Qual é o motivo real da sua visita hoje?</option>
+            <option value="De qual cidade você acabou de chegar?">2. De qual cidade você acabou de chegar?</option>
+            <option value="Qual é a sua profissão e onde você trabalha?">3. Qual é a sua profissão e onde trabalha?</option>
+            <option value="Seus documentos são 100% originais?">4. Seus documentos são 100% originais?</option>
+            <option value="O que você está escondendo na roupa ou na mala?">5. O que está escondendo na roupa ou mala?</option>
+            <option value="Você tem ligação com bandidos, espiões ou rebeldes?">6. Tem ligação com bandidos ou rebeldes?</option>
+            <option value="Por que você está suando frio desse jeito?">7. Por que está suando frio desse jeito?</option>
+            <option value="Você já tentou subornar alguém hoje?">8. Já tentou subornar alguém hoje?</option>
+          </select>
+          <button id="btn-chat-send" type="submit" class="pixel-btn small" disabled>PERGUNTAR</button>
         </form>
 
         <!-- STATUS DE CONFERÊNCIA -->
@@ -721,11 +731,11 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=30"></script>
-  <script src="js/portrait.js?v=30"></script>
-  <script src="js/data.js?v=30"></script>
-  <script src="js/ai.js?v=30"></script>
-  <script src="js/generator.js?v=30"></script>
-  <script src="js/game.js?v=30"></script>
+  <script src="js/audio.js?v=31"></script>
+  <script src="js/portrait.js?v=31"></script>
+  <script src="js/data.js?v=31"></script>
+  <script src="js/ai.js?v=31"></script>
+  <script src="js/generator.js?v=31"></script>
+  <script src="js/game.js?v=31"></script>
 </body>
 </html>
