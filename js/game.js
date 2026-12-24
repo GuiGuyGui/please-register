@@ -24,6 +24,12 @@
     escortVisits: 0,
     hasSecondFamily: false,
     prestigeLevel: 0,
+    prestigeSkills: [], // Árvore de Talentos de Prestígio ('slow_clock', 'bm_master', 'gun_master', 'pol_master')
+    skillPoints: 0,
+    frontierPost: 'central', // Mapa de 4 Fronteiras ('central', 'nuclear', 'airport', 'underworld')
+    generation: 1, // Dinastia Familiar (passa o guichê para herdeiro no Game Over!)
+    weeklyContract: null, // { id, week, title, target, progress, reward, done }
+    globalVoted: false,
     achievements: [],
     loanSharkDebt: 0,
     stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
@@ -108,6 +114,7 @@
     screenHelp: document.getElementById('screen-help'),
     screenAchievements: document.getElementById('screen-achievements'),
     screenLeaderboard: document.getElementById('screen-leaderboard'),
+    globalPoliticsBox: document.getElementById('global-politics-box'),
     leaderboardStatus: document.getElementById('leaderboard-status'),
     leaderboardList: document.getElementById('leaderboard-list'),
     btnOpenRanking: document.getElementById('btn-open-ranking'),
@@ -177,6 +184,7 @@
     endingTitle: document.getElementById('ending-title'),
     endingDesc: document.getElementById('ending-desc'),
     endingStats: document.getElementById('ending-stats'),
+    btnEndingHeir: document.getElementById('btn-ending-heir'),
     btnEndingContinue: document.getElementById('btn-ending-continue'),
     btnEndingRestart: document.getElementById('btn-ending-restart'),
 
@@ -634,6 +642,12 @@
       escortVisits: state.escortVisits,
       hasSecondFamily: state.hasSecondFamily,
       prestigeLevel: state.prestigeLevel,
+      prestigeSkills: state.prestigeSkills,
+      skillPoints: state.skillPoints,
+      frontierPost: state.frontierPost,
+      generation: state.generation,
+      weeklyContract: state.weeklyContract,
+      globalVoted: state.globalVoted,
       achievements: state.achievements,
       loanSharkDebt: state.loanSharkDebt,
       stocks: state.stocks,
@@ -843,14 +857,75 @@
     } catch (_) {}
   }
 
+  function contributeGlobalGoal(count = 1) {
+    fetch('/api/account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'global_contrib', count })
+    }).catch(() => {});
+  }
+
+  function renderGlobalPoliticsBox(gp) {
+    if (!els.globalPoliticsBox || !gp) return;
+    const votes = gp.votes || { gov: 0, outlaw: 0, rebel: 0 };
+    const totalVotes = Math.max(1, (votes.gov || 0) + (votes.outlaw || 0) + (votes.rebel || 0));
+    const arrests = gp.arrests || 0;
+    const goal = gp.goal || 500;
+    const pct = Math.min(100, Math.round((arrests / goal) * 100));
+    const leaderLabel = gp.leader === 'outlaw' ? '☠️ SINDICATO' : (gp.leader === 'rebel' ? '✊ REBELDES' : '🏛️ MINISTRO');
+
+    els.globalPoliticsBox.classList.remove('hidden');
+    els.globalPoliticsBox.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <strong style="color:#ffd86b;">🌍 POLÍTICA GLOBAL ONLINE · Líder: ${leaderLabel}</strong>
+        <span style="font-size:13px;color:#b8c7ab;">🏛️ ${votes.gov || 0} (${Math.round(((votes.gov || 0) / totalVotes) * 100)}%) · ☠️ ${votes.outlaw || 0} · ✊ ${votes.rebel || 0}</span>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
+        <button type="button" class="pixel-btn primary btn-gv" data-cand="gov" style="font-size:6px;padding:3px 6px;" ${state.globalVoted ? 'disabled' : ''}>🏛️ VOTAR MINISTRO</button>
+        <button type="button" class="pixel-btn warn-btn btn-gv" data-cand="outlaw" style="font-size:6px;padding:3px 6px;" ${state.globalVoted ? 'disabled' : ''}>☠️ VOTAR SINDICATO</button>
+        <button type="button" class="pixel-btn btn-gv" data-cand="rebel" style="font-size:6px;padding:3px 6px;" ${state.globalVoted ? 'disabled' : ''}>✊ VOTAR REBELDES</button>
+        ${state.globalVoted ? '<span style="font-size:13px;color:#82f0a9;align-self:center;">✓ Voto registrado!</span>' : ''}
+      </div>
+      <div style="margin-top:6px;font-size:13px;color:#d6e3cc;">
+        🚨 <strong>META COLETIVA GLOBAL:</strong> ${arrests}/${goal} criminosos neutralizados (${pct}%)
+        <div style="height:8px;background:#1a1d17;border:1px solid #4d5944;margin-top:3px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#f2b749,#78e08f);"></div>
+        </div>
+      </div>
+    `;
+    els.globalPoliticsBox.querySelectorAll('.btn-gv').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (state.globalVoted) return;
+        const cand = btn.dataset.cand;
+        btn.disabled = true;
+        try {
+          const resp = await fetch('/api/account', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'global_vote', candidate: cand })
+          });
+          const resData = await resp.json().catch(() => ({}));
+          state.globalVoted = true;
+          saveProgress();
+          window.RetroAudio.playStamp();
+          if (resData.globalPolitics) renderGlobalPoliticsBox(resData.globalPolitics);
+        } catch (_) {
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
   async function openLeaderboardModal() {
     leaderboardReturnScreen = document.querySelector('.modal-screen.active');
     showScreen(els.screenLeaderboard);
     if (els.leaderboardStatus) els.leaderboardStatus.textContent = 'Carregando classificação global...';
     if (els.leaderboardList) els.leaderboardList.innerHTML = '';
+    if (els.globalPoliticsBox) els.globalPoliticsBox.classList.add('hidden');
     try {
       const resp = await fetch('/api/account?action=leaderboard');
       const data = await resp.json().catch(() => ({}));
+      if (data.globalPolitics) renderGlobalPoliticsBox(data.globalPolitics);
       const list = Array.isArray(data.leaderboard) ? data.leaderboard : [];
       const myPrestige = state.prestigeLevel || 0;
       if (els.leaderboardStatus) {
@@ -1085,11 +1160,59 @@
     }
   }
 
+  function hasSkill(skillId) {
+    return Array.isArray(state.prestigeSkills) && state.prestigeSkills.includes(skillId);
+  }
+
+  function getCurrentFrontier() {
+    const list = window.GameData.FRONTIER_POSTS || [];
+    return list.find(f => f.id === (state.frontierPost || 'central')) || list[0] || { id: 'central', name: '🏛️ Fronteira Central', salaryMult: 1, killBonus: 0, beltBonus: 0 };
+  }
+
+  function getCurrentEra() {
+    const w = (state.dayConfig && state.dayConfig.week) || Math.floor((state.day - 1) / 5) + 1;
+    return (state.dayConfig && state.dayConfig.era) || (window.GameData.getPoliticalEra ? window.GameData.getPoliticalEra(w) : { id: 'classic', name: '🏛️ ERA CLÁSSICA', salaryMult: 1, fineMult: 1 });
+  }
+
+  function ensureWeeklyContract(week) {
+    if (week < 2) return;
+    if (state.weeklyContract && state.weeklyContract.week === week) return;
+    const pool = window.GameData.WEEKLY_CONTRACTS || [];
+    if (!pool.length) return;
+    const picked = pool[(week - 2) % pool.length];
+    state.weeklyContract = {
+      id: picked.id,
+      week,
+      title: picked.title,
+      type: picked.type,
+      target: picked.target,
+      progress: 0,
+      reward: picked.reward + Math.floor(week / 2) * 15,
+      done: false
+    };
+  }
+
+  function progressWeeklyContract(type, amount = 1) {
+    const c = state.weeklyContract;
+    if (!c || c.done || c.type !== type) return;
+    c.progress = Math.min(c.target, (c.progress || 0) + amount);
+    if (c.progress >= c.target) {
+      c.done = true;
+      state.money += c.reward;
+      state.bonusToday += c.reward;
+      window.RetroAudio.playCash();
+      setStatus(`<strong>📜 CONTRATO SEMANAL CONCLUÍDO!</strong> ${c.title} — Recompensa: <strong>+R$ ${c.reward}</strong>!`, 'no-match');
+      updateHUD();
+    }
+  }
+
   function changeFactionRep(govDelta, outlawDelta, rebelDelta = 0, cultDelta = 0) {
-    state.govRep = Math.max(0, Math.min(100, (state.govRep ?? 50) + (govDelta || 0)));
-    state.outlawRep = Math.max(0, Math.min(100, (state.outlawRep ?? 15) + (outlawDelta || 0)));
-    state.rebelFactionRep = Math.max(0, Math.min(100, (state.rebelFactionRep ?? 10) + (rebelDelta || 0)));
-    state.cultRep = Math.max(0, Math.min(100, (state.cultRep ?? 10) + (cultDelta || 0)));
+    const mult = hasSkill('pol_master') ? 1.5 : 1;
+    const adj = (d) => (d > 0 ? Math.round(d * mult) : (d || 0));
+    state.govRep = Math.max(0, Math.min(100, (state.govRep ?? 50) + adj(govDelta)));
+    state.outlawRep = Math.max(0, Math.min(100, (state.outlawRep ?? 15) + adj(outlawDelta)));
+    state.rebelFactionRep = Math.max(0, Math.min(100, (state.rebelFactionRep ?? 10) + adj(rebelDelta)));
+    state.cultRep = Math.max(0, Math.min(100, (state.cultRep ?? 10) + adj(cultDelta)));
     updateHUD();
   }
 
@@ -1752,6 +1875,17 @@
     els.briefingDayTitle.textContent = `SEMANA ${cfg.week} · DIA ${cfg.day} — ${window.GameData.formatDate(cfg.date)}`;
     els.briefingIntro.textContent = cfg.intro;
     const allRules = [...cfg.rules];
+    const era = getCurrentEra();
+    const frontier = getCurrentFrontier();
+    if (cfg.week >= 11 || (era && era.id !== 'classic')) {
+      allRules.unshift(`<strong>[ERA POLÍTICA] ${era.name}</strong> — ${era.desc}`);
+    }
+    if (frontier && frontier.id !== 'central') {
+      allRules.unshift(`<strong>[POSTO ATUAL] ${frontier.name}</strong> — ${frontier.desc}`);
+    }
+    if (state.generation > 1) {
+      allRules.unshift(`<strong>[DINASTIA] Geração #${state.generation}</strong> — Você herdou o Guichê da família!`);
+    }
     (cfg.activeEvents || []).forEach(ev => {
       allRules.unshift(`<strong>[EVENTO DE HOJE] ${ev.title}</strong> ${ev.desc}`);
     });
@@ -1775,6 +1909,10 @@
     if (hasEvent('guard_strike') && unlocked.has('gun_drawer') && state.ammo < 2) {
       state.ammo = 2;
     }
+    if (hasSkill('gun_master') && unlocked.has('gun_drawer')) {
+      state.ammo = Math.min(12, state.ammo + 2);
+    }
+    ensureWeeklyContract((state.dayConfig && state.dayConfig.week) || 1);
     // Café radioativo drena 5 de saúde no início do turno
     if (unlocked.has('radioactive_coffee')) {
       state.health = Math.max(10, state.health - 5);
@@ -1891,7 +2029,8 @@
     if (state.clockInterval) clearInterval(state.clockInterval);
     const curWeek = (state.dayConfig && state.dayConfig.week) || 1;
     const baseTickMs = Math.max(2200, 4100 - (curWeek - 1) * 180);
-    const tickMs = unlocked.has('radioactive_coffee') ? Math.round(baseTickMs * 1.35) : baseTickMs;
+    let tickMs = unlocked.has('radioactive_coffee') ? Math.round(baseTickMs * 1.35) : baseTickMs;
+    if (hasSkill('slow_clock')) tickMs = Math.round(tickMs * 1.15);
     state.clockInterval = setInterval(() => {
       if (state.dayEnded) return;
       state.clockMinutes += 10;
@@ -3066,14 +3205,17 @@
     if (els.beltActions) els.beltActions.classList.add('hidden');
 
     if (correct) {
-      state.bonusToday += 8;
+      const beltReward = 8 + (getCurrentFrontier().beltBonus || 0);
+      state.bonusToday += beltReward;
       window.RetroAudio.playMatchOk();
-      setStatus(`<strong>🚚 MALA ${bag.tag} TRIADA CORRETAMENTE!</strong> (+R$ 8 · Cota: ${state.baggageDoneToday}/${state.dayConfig.baggageQuota})`, 'no-match');
+      setStatus(`<strong>🚚 MALA ${bag.tag} TRIADA CORRETAMENTE!</strong> (+R$ ${beltReward} · Cota: ${state.baggageDoneToday}/${state.dayConfig.baggageQuota})`, 'no-match');
     } else {
       state.citationsToday++;
       let fine = 10;
       if (hasEvent('hyperinflation')) fine = Math.max(20, fine * 2);
       if (hasLaw('law_overtime')) fine = Math.round(fine * 1.3);
+      const eraFineMult = getCurrentEra().fineMult || 1;
+      if (eraFineMult !== 1 && fine > 0) fine = Math.max(5, Math.round(fine * eraFineMult));
       state.finesToday += fine;
       printCitation(
         confiscated
@@ -3598,7 +3740,7 @@
     if (!citizen || state.duelActive || state.dayEnded) return;
 
     state.duelActive = true;
-    const totalMs = (isTerrorist ? 6000 : 5200) + (hasUpgrade('tactical_shotgun') ? 1800 : 0);
+    const totalMs = (isTerrorist ? 6000 : 5200) + (hasUpgrade('tactical_shotgun') ? 1800 : 0) + (hasSkill('gun_master') ? 1200 : 0);
     state.duelRemainingMs = totalMs;
     if (mobileMode) setMobileTab('booth');
     stopDistractionTimer();
@@ -3722,12 +3864,15 @@
     }
 
     // Criminoso neutralizado em legítima defesa!
-    const killBonus = hasUpgrade('tactical_shotgun') ? 50 : 35;
+    const killBonus = (hasUpgrade('tactical_shotgun') ? 50 : 35) + (getCurrentFrontier().killBonus || 0);
     state.processedCount++;
     state.correctCount++;
     state.bonusToday += killBonus;
     state.killsToday++;
     state.totalKills++;
+    contributeGlobalGoal(1);
+    progressWeeklyContract('arrests', 1);
+    progressWeeklyContract('correct', 1);
     changeSanity(-4);
     changeFactionRep(5, -12);
     awardTrinket('bullet');
@@ -3786,17 +3931,21 @@
       return;
     }
 
+    const gasBonus = 45 + (getCurrentFrontier().killBonus || 0);
     state.processedCount++;
     state.correctCount++;
-    state.bonusToday += 45;
+    state.bonusToday += gasBonus;
     state.killsToday++;
     state.totalKills++;
+    contributeGlobalGoal(1);
+    progressWeeklyContract('arrests', 1);
+    progressWeeklyContract('correct', 1);
     changeSanity(-3);
     changeFactionRep(7, -14);
     unlockAchievement('gas_vip');
 
-    showDialogue('SISTEMA DA CABINE', '*SSSSSHHHHH!* Gás estatal liberado! Rebelde/criminoso neutralizado sem riscar o vidro (+R$ 45)!', 110);
-    setStatus('<strong>☠️ CÂMARA DE GÁS EFETIVA!</strong> Ameaça neutralizada: <strong>+R$ 45</strong> (+7% GOV / -14% BAND)!', 'no-match');
+    showDialogue('SISTEMA DA CABINE', `*SSSSSHHHHH!* Gás estatal liberado! Rebelde/criminoso neutralizado sem riscar o vidro (+R$ ${gasBonus})!`, 110);
+    setStatus(`<strong>☠️ CÂMARA DE GÁS EFETIVA!</strong> Ameaça neutralizada: <strong>+R$ ${gasBonus}</strong> (+7% GOV / -14% BAND)!`, 'no-match');
 
     clearDesk();
     state.currentCitizen = null;
@@ -3836,6 +3985,9 @@
       state.correctCount++;
       state.bonusToday += 20;
       changeFactionRep(5, -8);
+      contributeGlobalGoal(1);
+      progressWeeklyContract('arrests', 1);
+      progressWeeklyContract('correct', 1);
       citizen.faceAppearance.expression = 'nervous';
       window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
       showDialogue('GUARDA DO CARTÓRIO', 'Mãos ao alto! Mais um cliente VIP pro porão do Ministério. Bom trabalho, oficial! (+R$ 20)', 110);
@@ -4341,6 +4493,7 @@
 
     if (isCorrect) {
       state.correctCount++;
+      progressWeeklyContract('correct', 1);
       changeFactionRep(2, 0);
       if (citizen.isLiveTv) {
         state.bonusToday += 30;
@@ -4376,6 +4529,8 @@
       }
       if (hasEvent('hyperinflation')) fine = Math.max(20, fine * 2);
       if (hasLaw('law_overtime')) fine = Math.round(fine * 1.3);
+      const eraFineMult = getCurrentEra().fineMult || 1;
+      if (eraFineMult !== 1 && fine > 0) fine = Math.max(5, Math.round(fine * eraFineMult));
       state.finesToday += fine;
       changeSanity(-8);
       changeFactionRep(-3, 0);
@@ -4703,12 +4858,13 @@
     }
 
     stash.forEach((item, idx) => {
-      const effRisk = Math.min(85, item.riskPct + Math.floor(heat * 0.45));
+      const bmSkill = hasSkill('bm_master');
+      const effRisk = Math.max(5, Math.min(85, Math.round((item.riskPct + Math.floor(heat * 0.45)) * (bmSkill ? 0.75 : 1))));
       const row = document.createElement('div');
       row.className = 'bm-stash-item';
       row.innerHTML = `
         <div><strong>${item.icon} ${item.name}</strong> <span style="color:#d49d98;">(${item.category})</span></div>
-        <div style="font-size:14px;color:#7ef29d;">Revenda: R$ ${item.sellMin}–${item.sellMax} · <span style="color:#ff857a;">Risco de Batida: ${effRisk}%</span></div>
+        <div style="font-size:14px;color:#7ef29d;">Revenda: R$ ${Math.round(item.sellMin * (bmSkill ? 1.3 : 1))}–${Math.round(item.sellMax * (bmSkill ? 1.3 : 1))} · <span style="color:#ff857a;">Risco de Batida: ${effRisk}%</span></div>
         <div class="bm-stash-actions">
           <button type="button" class="pixel-btn primary btn-bm-sell" style="font-size:7px;padding:5px 7px;">💰 VENDER AGORA</button>
           <button type="button" class="pixel-btn btn-bm-hold" style="font-size:7px;padding:5px 7px;" ${item.heldToday ? 'disabled' : ''}>${item.heldToday ? '⏳ SEGURADO' : '⏳ +25% AMANHÃ'}</button>
@@ -4730,12 +4886,14 @@
           window.RetroAudio.playSiren();
           els.enddayStatusMsg.textContent = `🚨 BATIDA DA CORREGEDORIA! ${item.name} confiscado! Multa -R$ ${penalty}, -10% Saúde, -12% Sanidade!`;
         } else {
-          const salePrice = item.sellMin + Math.floor(Math.random() * (item.sellMax - item.sellMin + 1));
+          const baseSale = item.sellMin + Math.floor(Math.random() * (item.sellMax - item.sellMin + 1));
+          const salePrice = bmSkill ? Math.round(baseSale * 1.3) : baseSale;
           state.money += salePrice;
           state.endDayBaseNet += salePrice;
           state.bmHeat = Math.min(100, heat + 8);
           changeFactionRep(-3, 6);
           unlockAchievement('bm_baron');
+          progressWeeklyContract('bm', 1);
           window.RetroAudio.playCash();
           els.enddayStatusMsg.textContent = `💰 VENDA NO MERCADO NEGRO CONCLUÍDA! ${item.icon} ${item.name} vendido por +R$ ${salePrice} limpos por fora!`;
         }
@@ -4924,6 +5082,78 @@
     });
     els.enddayExtrasBody.appendChild(intelCard);
 
+    // 3C. Contrato Semanal Ativo (Semana 2+)
+    if (state.weeklyContract) {
+      const c = state.weeklyContract;
+      const conCard = document.createElement('div');
+      conCard.className = 'extra-mini-card';
+      conCard.style.borderColor = c.done ? '#78e08f' : '#d6b45c';
+      conCard.innerHTML = `
+        <strong style="color:${c.done ? '#82f0a9' : '#ffd86b'};">📜 CONTRATO DA SEMANA ${c.week} ${c.done ? '✓ CONCLUÍDO!' : ''}</strong>
+        <div class="extra-row" style="margin-top:3px;">
+          <span>${c.title} (${c.progress || 0}/${c.target})</span>
+          <strong style="color:#82f0a9;">Prêmio: +R$ ${c.reward}</strong>
+        </div>
+      `;
+      els.enddayExtrasBody.appendChild(conCard);
+    }
+
+    // 3D. Mapa de 4 Fronteiras (escolha seu posto para o próximo expediente!)
+    const frontiers = window.GameData.FRONTIER_POSTS || [];
+    if (frontiers.length) {
+      const mapCard = document.createElement('div');
+      mapCard.className = 'extra-mini-card';
+      const curF = getCurrentFrontier();
+      mapCard.innerHTML = `<strong style="color:#8ecae6;">🗺️ MAPA DE FRONTEIRAS (POSTO ATUAL: ${curF.name})</strong>`;
+      frontiers.forEach(fp => {
+        const active = fp.id === curF.id;
+        const row = document.createElement('div');
+        row.className = 'extra-row';
+        row.innerHTML = `
+          <span><strong>${fp.name}</strong> · <span style="font-size:13px;color:#b8c7ab;">${fp.desc}</span></span>
+          <button type="button" class="pixel-btn ${active ? 'primary' : ''} btn-fp-sel" style="font-size:6px;padding:3px 6px;" ${active ? 'disabled' : ''}>${active ? 'ATUAL' : 'TRANSFERIR'}</button>
+        `;
+        row.querySelector('.btn-fp-sel').addEventListener('click', () => {
+          state.frontierPost = fp.id;
+          window.RetroAudio.playStamp();
+          els.enddayStatusMsg.textContent = `🗺️ Transferência aprovada! Amanhã você assume o posto: ${fp.name}!`;
+          saveProgress();
+          renderEnddayExtras();
+        });
+        mapCard.appendChild(row);
+      });
+      els.enddayExtrasBody.appendChild(mapCard);
+    }
+
+    // 3E. Árvore de Talentos de Prestígio (permanentes entre carreiras!)
+    if ((state.prestigeLevel || 0) >= 1 || (state.skillPoints || 0) > 0) {
+      const skCard = document.createElement('div');
+      skCard.className = 'extra-mini-card';
+      skCard.style.borderColor = '#b39ddb';
+      skCard.innerHTML = `<strong style="color:#d4b8ff;">🧬 ÁRVORE DE TALENTOS DE PRESTÍGIO (Pontos disponíveis: ${state.skillPoints || 0})</strong>`;
+      (window.GameData.PRESTIGE_SKILLS || []).forEach(sk => {
+        const owned = hasSkill(sk.id);
+        const row = document.createElement('div');
+        row.className = 'extra-row';
+        row.innerHTML = `
+          <span><strong>${sk.name}</strong> · <span style="font-size:13px;color:#d6d0e6;">${sk.desc}</span></span>
+          <button type="button" class="pixel-btn ${owned ? 'primary' : ''} btn-sk-buy" style="font-size:6px;padding:3px 6px;" ${(owned || (state.skillPoints || 0) < sk.cost) ? 'disabled' : ''}>${owned ? '✓ ATIVO' : `DESBLOQUEAR (${sk.cost} PT)`}</button>
+        `;
+        row.querySelector('.btn-sk-buy').addEventListener('click', () => {
+          if (owned || (state.skillPoints || 0) < sk.cost) return;
+          state.skillPoints -= sk.cost;
+          if (!Array.isArray(state.prestigeSkills)) state.prestigeSkills = [];
+          state.prestigeSkills.push(sk.id);
+          window.RetroAudio.playBuy();
+          els.enddayStatusMsg.textContent = `🧬 TALENTO PERMANENTE DESBLOQUEADO: ${sk.name}!`;
+          saveProgress();
+          renderEnddayExtras();
+        });
+        skCard.appendChild(row);
+      });
+      els.enddayExtrasBody.appendChild(skCard);
+    }
+
     // 4. Modo Prestígio (Dia 50+ / Semana 10+)
     if (state.day >= 50) {
       const presCard = document.createElement('div');
@@ -4931,16 +5161,24 @@
       presCard.style.borderColor = '#ffd86b';
       presCard.innerHTML = `
         <div class="extra-row">
-          <span style="color:#ffd86b;">🏆 <strong>MODO PRESTÍGIO (DIRETOR)</strong>: +25% salário permanente!</span>
+          <span style="color:#ffd86b;">🏆 <strong>MODO PRESTÍGIO (DIRETOR)</strong>: +25% salário + 2 Pontos de Talento!</span>
           <button type="button" class="pixel-btn primary btn-prestige-go" style="font-size:6.5px;padding:4px 7px;">SUBIR DE CARGO</button>
         </div>
       `;
       presCard.querySelector('.btn-prestige-go').addEventListener('click', () => {
         const nextP = (state.prestigeLevel || 0) + 1;
         const savedAch = [...(state.achievements || [])];
+        const savedSkills = [...(state.prestigeSkills || [])];
+        const nextSkillPts = (state.skillPoints || 0) + 2;
+        const savedFrontier = state.frontierPost || 'central';
+        const savedGen = state.generation || 1;
         resetCareer();
         state.prestigeLevel = nextP;
         state.achievements = savedAch;
+        state.prestigeSkills = savedSkills;
+        state.skillPoints = nextSkillPts;
+        state.frontierPost = savedFrontier;
+        state.generation = savedGen;
         state.money = 100 + nextP * 50;
         unlockAchievement('prestige_1');
         saveProgress();
@@ -5229,12 +5467,20 @@
     els.endingTitle.textContent = end.title;
     els.endingDesc.innerHTML = `<p>${end.desc}</p>`;
     els.endingStats.innerHTML = `
-      • <strong>Dia alcançado:</strong> Dia ${state.day} (Semana ${Math.floor((state.day - 1) / 5) + 1})<br />
+      • <strong>Dia alcançado:</strong> Dia ${state.day} (Semana ${Math.floor((state.day - 1) / 5) + 1}) · <strong>Geração:</strong> #${state.generation || 1}<br />
       • <strong>Saldo final:</strong> R$ ${state.money} · <strong>Saúde:</strong> ${state.health}% · <strong>Sanidade:</strong> ${state.sanity}%<br />
       • <strong>Criminosos abatidos:</strong> ${state.totalKills} · <strong>Subornos aceitos:</strong> ${state.totalBribesAccepted} · <strong>Aliados Rebeldes:</strong> ${state.rebelRep}
     `;
+    const livingHeir = Array.isArray(state.family) ? state.family.find(m => !m.lost) : null;
+    if (els.btnEndingHeir) {
+      const canPass = !end.allowContinue && Boolean(livingHeir);
+      els.btnEndingHeir.classList.toggle('hidden', !canPass);
+      if (canPass) {
+        els.btnEndingHeir.textContent = `👨‍👩‍👧‍👦 PASSAR GUICHÊ PARA ${livingHeir.name.toUpperCase()} (GERAÇÃO #${(state.generation || 1) + 1})`;
+      }
+    }
     els.btnEndingContinue.classList.toggle('hidden', !end.allowContinue);
-    if (!end.allowContinue) clearSave();
+    if (!end.allowContinue && !livingHeir) clearSave();
     showScreen(els.screenEnding);
   }
 
@@ -5263,10 +5509,19 @@
 
       const prevMoney = state.money;
       const isBonusPayDay = hasEvent('audit_day') || hasEvent('overtime_rush');
-      const basePay = (isBonusPayDay ? 15 : 10) * (hasEvent('hyperinflation') ? 2 : 1) * (hasLaw('law_overtime') ? 1.3 : 1);
+      const era = getCurrentEra();
+      const frontier = getCurrentFrontier();
+      const basePay = (isBonusPayDay ? 15 : 10)
+        * (hasEvent('hyperinflation') ? 2 : 1)
+        * (hasLaw('law_overtime') ? 1.3 : 1)
+        * (era.salaryMult || 1)
+        * (frontier.salaryMult || 1);
       const payRate = Math.round(basePay * (1 + (state.prestigeLevel || 0) * 0.25));
       const salary = state.correctCount * payRate;
       if (hasEvent('opposite_day')) unlockAchievement('opposite_win');
+      if (state.citationsToday === 0 && state.processedCount >= 3) {
+        progressWeeklyContract('perfect', 1);
+      }
       const bonus = state.bonusToday;
       const quotaMissed = (state.dayConfig.minQuota > 0 && state.processedCount < state.dayConfig.minQuota) ? 30 : 0;
       const baggageQuotaMissed = (state.dayConfig.baggageQuota > 0 && state.baggageDoneToday < state.dayConfig.baggageQuota) ? 25 : 0;
@@ -5379,6 +5634,8 @@
     state.houseLevel = 0;
     state.escortVisits = 0;
     state.hasSecondFamily = false;
+    state.frontierPost = 'central';
+    state.weeklyContract = null;
     state.loanSharkDebt = 0;
     state.stocks = { carimbo_sa: 0, burocoin: 0, mortadela: 0 };
     state.stockPrices = { carimbo_sa: 40, burocoin: 75, mortadela: 28 };
@@ -5550,6 +5807,12 @@
         state.escortVisits = saved.escortVisits ?? 0;
         state.hasSecondFamily = Boolean(saved.hasSecondFamily);
         state.prestigeLevel = saved.prestigeLevel ?? 0;
+        state.prestigeSkills = Array.isArray(saved.prestigeSkills) ? saved.prestigeSkills : [];
+        state.skillPoints = saved.skillPoints ?? 0;
+        state.frontierPost = saved.frontierPost || 'central';
+        state.generation = saved.generation ?? 1;
+        state.weeklyContract = saved.weeklyContract || null;
+        state.globalVoted = Boolean(saved.globalVoted);
         state.achievements = Array.isArray(saved.achievements) ? saved.achievements : [];
         state.loanSharkDebt = saved.loanSharkDebt ?? 0;
         if (saved.stocks) state.stocks = saved.stocks;
@@ -5731,6 +5994,31 @@
       els.btnAudio.textContent = on ? 'SFX: ON' : 'SFX: OFF';
       if (on) window.RetroAudio.playClick();
     });
+
+    if (els.btnEndingHeir) {
+      els.btnEndingHeir.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        const livingIdx = Array.isArray(state.family) ? state.family.findIndex(m => !m.lost) : -1;
+        if (livingIdx >= 0) {
+          state.family.splice(livingIdx, 1);
+        }
+        if (state.family.length < 2) {
+          const fresh = window.GameData.generateRandomFamily();
+          if (fresh && fresh.length) state.family.push(fresh[0]);
+        }
+        state.generation = (state.generation || 1) + 1;
+        state.money = Math.max(80, Math.floor(Math.max(0, state.money) * 0.5));
+        state.health = 100;
+        state.sanity = 100;
+        state.ammo = Math.max(3, state.ammo);
+        state.loanSharkDebt = 0;
+        state.bmHeat = Math.floor((state.bmHeat || 0) * 0.4);
+        state.day = Math.max(1, state.day - 2);
+        state.dayEnded = false;
+        saveProgress();
+        openMorningFlow();
+      });
+    }
 
     els.btnEndingContinue.addEventListener('click', () => {
       window.RetroAudio.playClick();

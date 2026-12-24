@@ -4557,3 +4557,15 @@ body.hacker-glitch .desk-calendar {
   background: #4e226e;
   color: #f7d6ff;
 }
+
+.global-politics-box {
+  background: #1a211b;
+  border: 2px solid #495e4c;
+  color: #e6ead8;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  font-size: 15.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

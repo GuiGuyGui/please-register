@@ -24,6 +24,32 @@ function findRedisCredentials() {
 const memUsers = new Map();
 const memBooths = new Set();
 const memGifts = new Map();
+const memGlobal = { votes: { minister: 0, syndicate: 0, rebels: 0 }, arrests: 0 };
+
+async function getGlobalPolitics() {
+  if (!hasCloudDb()) {
+    return {
+      votes: { ...memGlobal.votes },
+      arrests: memGlobal.arrests,
+      goal: 500
+    };
+  }
+  const [vMin, vSyn, vReb, arr] = await Promise.all([
+    redisCmd(['HGET', 'pr:global:votes', 'minister']),
+    redisCmd(['HGET', 'pr:global:votes', 'syndicate']),
+    redisCmd(['HGET', 'pr:global:votes', 'rebels']),
+    redisCmd(['GET', 'pr:global:arrests'])
+  ]);
+  return {
+    votes: {
+      minister: Number(vMin || 0),
+      syndicate: Number(vSyn || 0),
+      rebels: Number(vReb || 0)
+    },
+    arrests: Number(arr || 0),
+    goal: 500
+  };
+}
 
 async function pushGift(targetUsername, gift) {
   const key = `pr:gifts:${targetUsername}`;
@@ -169,8 +195,11 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const leaderboard = await getLeaderboard();
-      return res.status(200).json({ ok: true, cloud: hasCloudDb(), leaderboard });
+      const [leaderboard, globalPolitics] = await Promise.all([
+        getLeaderboard(),
+        getGlobalPolitics()
+      ]);
+      return res.status(200).json({ ok: true, cloud: hasCloudDb(), leaderboard, globalPolitics });
     }
 
     if (req.method !== 'POST') {
@@ -311,6 +340,30 @@ module.exports = async function handler(req, res) {
       if (!record || record.token !== token) return res.status(401).json({ error: 'Sessão inválida.' });
       const gifts = await popAllGifts(username);
       return res.status(200).json({ ok: true, gifts });
+    }
+
+    if (action === 'global_vote') {
+      const choice = String(body.choice || '');
+      if (!['minister', 'syndicate', 'rebels'].includes(choice)) {
+        return res.status(400).json({ error: 'Candidato inválido.' });
+      }
+      if (!hasCloudDb()) {
+        memGlobal.votes[choice] = (memGlobal.votes[choice] || 0) + 1;
+      } else {
+        await redisCmd(['HINCRBY', 'pr:global:votes', choice, 1]);
+      }
+      const globalPolitics = await getGlobalPolitics();
+      return res.status(200).json({ ok: true, globalPolitics });
+    }
+
+    if (action === 'global_contrib') {
+      const amount = Math.max(1, Math.min(5, Number(body.amount || 1)));
+      if (!hasCloudDb()) {
+        memGlobal.arrests += amount;
+      } else {
+        await redisCmd(['INCRBY', 'pr:global:arrests', amount]);
+      }
+      return res.status(200).json({ ok: true });
     }
 
     return res.status(400).json({ error: 'Ação inválida.' });

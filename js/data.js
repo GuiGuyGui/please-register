@@ -456,6 +456,46 @@ window.GameData = (() => {
     'Baronato do Café Frio'
   ];
 
+  // --- ERAS POLÍTICAS (A CADA 10 SEMANAS), 4 FRONTEIRAS, TALENTOS DE PRESTÍGIO & CONTRATOS ---
+  const POLITICAL_ERAS = [
+    { id: 'classic', name: 'Era da Burocracia Clássica', icon: '🏛️', desc: 'Regras tradicionais da República de Burocrátia.', salaryMult: 1, fineMult: 1, queueBonus: 0 },
+    { id: 'nuclear', name: 'Era da Paranóia Nuclear', icon: '☢️', desc: 'Tensão atômica: +15% salário, atenção dobrada a saúde e radiação!', salaryMult: 1.15, fineMult: 1.1, queueBonus: 1 },
+    { id: 'privatized', name: 'Era da Privatização Total', icon: '💼', desc: 'Tudo é lucro: +40% salário por acerto, MAS +40% nas multas!', salaryMult: 1.4, fineMult: 1.4, queueBonus: 0 },
+    { id: 'dictatorship', name: 'Era da Ditadura do Carimbo', icon: '🎖️', desc: 'Fila +2 cidadãos/dia, mas +R$ 15 extra por prisão/abate!', salaryMult: 1.2, fineMult: 1.25, queueBonus: 2 },
+    { id: 'anarchy', name: 'Era da Anarquia Fiscal', icon: '🔥', desc: 'Caos econômico: subornos +50% e salários +30%!', salaryMult: 1.3, fineMult: 1.2, queueBonus: 1 }
+  ];
+
+  function getPoliticalEra(week) {
+    const idx = Math.floor((Math.max(1, week) - 1) / 10);
+    const base = POLITICAL_ERAS[idx % POLITICAL_ERAS.length];
+    const cycle = Math.floor(idx / POLITICAL_ERAS.length) + 1;
+    return {
+      ...base,
+      displayName: cycle > 1 ? `${base.name} (Ciclo ${cycle})` : base.name
+    };
+  }
+
+  const FRONTIER_POSTS = [
+    { id: 'central', icon: '🏙️', name: 'Posto Central', desc: 'Equilibrado — burocracia clássica e política.', salaryMult: 1, killBonus: 0, beltBonus: 0 },
+    { id: 'nuclear', icon: '☢️', name: 'Zona Nuclear', desc: '+20% salário fixo em área de alto risco biológico.', salaryMult: 1.2, killBonus: 5, beltBonus: 0 },
+    { id: 'airport', icon: '✈️', name: 'Aeroporto Internacional', desc: '+R$ 5 extras por cada mala triada na esteira!', salaryMult: 1.1, killBonus: 0, beltBonus: 5 },
+    { id: 'underworld', icon: '🕳️', name: 'Fronteira do Submundo', desc: '+R$ 25 extras por criminoso neutralizado / suborno!', salaryMult: 1.15, killBonus: 25, beltBonus: 0 }
+  ];
+
+  const PRESTIGE_SKILLS = [
+    { id: 'slow_clock', icon: '⏱️', name: 'Burocrata Zen', desc: 'Relógio do turno 15% mais lento permanentemente.' },
+    { id: 'bm_master', icon: '🕶️', name: 'Barão das Sombras', desc: '+30% lucro no Mercado Negro e -25% risco de batida.' },
+    { id: 'gun_master', icon: '🔫', name: 'Pistoleiro Estatal', desc: '+1,2s extras em duelos + 2 balas grátis toda manhã.' },
+    { id: 'pol_master', icon: '🏛️', name: 'Articulador Político', desc: 'Ganhos de reputação com todas as 4 facções +50% maiores.' }
+  ];
+
+  const WEEKLY_CONTRACTS = [
+    { id: 'c_process', type: 'correct', target: 20, reward: 160, title: '📋 Meta de Excelência: 20 cadastros corretos na semana (+R$ 160)' },
+    { id: 'c_arrests', type: 'neutralize', target: 3, reward: 210, title: '🚨 Caça-Criminosos: neutralize 3 ameaças com Guarda/Arma/Gás (+R$ 210)' },
+    { id: 'c_perfect', type: 'perfect_days', target: 2, reward: 190, title: '🏅 Rigor Absoluto: feche 2 dias com ZERO advertências (+R$ 190)' },
+    { id: 'c_bm', type: 'bm_sell', target: 1, reward: 150, title: '🕶️ Contrato do Submundo: conclua 1 venda no Mercado Negro (+R$ 150)' }
+  ];
+
   // --- PLEBISCITO DE LEIS PERMANENTES (A CADA 5 SEMANAS) ---
   const PLEBISCITE_LAWS = [
     {
@@ -1924,7 +1964,8 @@ window.GameData = (() => {
     const professionDecree = week >= 2 ? getDailyProfessionDecree(dayNumber) : null;
     // Golpe de Estado Semanal (a cada 4 semanas a partir da Semana 11: 11, 15, 19, 23...)
     const coupActive = week >= 11 && ((week - 11) % 4 === 0);
-    const regimeName = coupActive ? 'IMPÉRIO DO CARIMBO SUPREMO (GOLPE!)' : 'REPÚBLICA DE BUROCRÁTIA';
+    const era = getPoliticalEra(week);
+    const regimeName = coupActive ? 'IMPÉRIO DO CARIMBO SUPREMO (GOLPE!)' : `REPÚBLICA DE BUROCRÁTIA · ${era.icon} ${era.displayName}`;
 
     // Fila com curva de dificuldade inclinada! (Sem 1: 6-10; Sem 2: 11-13; Sem 3: 14-16; Sem 4: 17-19...)
     const event = rollDailyEvent(dayNumber);
@@ -2118,6 +2159,7 @@ window.GameData = (() => {
       blockedCities,
       professionDecree,
       coupActive,
+      era,
       regimeName,
       warCountries,
       decrees,
@@ -2301,6 +2343,11 @@ window.GameData = (() => {
     FOREIGN_COUNTRIES,
     ENDGAME_TOOLS,
     HOUSE_TIERS,
+    POLITICAL_ERAS,
+    getPoliticalEra,
+    FRONTIER_POSTS,
+    PRESTIGE_SKILLS,
+    WEEKLY_CONTRACTS,
     PLEBISCITE_LAWS,
     STOCK_MARKET_LIST,
     RECURRING_NPCS,
