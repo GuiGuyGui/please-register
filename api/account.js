@@ -3,21 +3,37 @@
 // (ou UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN).
 const crypto = require('crypto');
 
-const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
-const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+// Detecta automaticamente qualquer variável Vercel KV / Upstash Redis (com ou sem prefixo customizado!)
+function findRedisCredentials() {
+  const directUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
+  const directToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+  if (directUrl && directToken) return { url: directUrl, token: directToken };
+
+  const keys = Object.keys(process.env);
+  const urlKey = keys.find(k => /(_KV_REST_API_URL|_REDIS_REST_URL)$/i.test(k) && process.env[k]);
+  if (urlKey) {
+    const tokenKey = urlKey.replace(/_URL$/i, '_TOKEN');
+    if (process.env[tokenKey]) {
+      return { url: process.env[urlKey], token: process.env[tokenKey] };
+    }
+  }
+  return { url: '', token: '' };
+}
 
 // Fallback em memória (útil apenas em testes locais sem Redis configurado)
 const memUsers = new Map();
 
 function hasCloudDb() {
-  return Boolean(REDIS_URL && REDIS_TOKEN);
+  const { url, token } = findRedisCredentials();
+  return Boolean(url && token);
 }
 
 async function redisCmd(args) {
-  const resp = await fetch(REDIS_URL, {
+  const { url, token } = findRedisCredentials();
+  const resp = await fetch(url, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${REDIS_TOKEN}`,
+      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(args)
