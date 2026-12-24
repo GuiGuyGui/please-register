@@ -3895,6 +3895,14 @@ body.mobile-mode .corridor-queue-strip {
   margin-bottom: 12px;
 }
 
+.news-prof-box {
+  background: #e3d8c1;
+  border: 2px solid #7d1c17;
+  border-left: 5px solid #7d1c17;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
 .news-secret-head {
   display: flex;
   align-items: center;

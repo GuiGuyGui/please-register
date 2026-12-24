@@ -159,6 +159,8 @@
     newsPoliticsText: document.getElementById('news-politics-text'),
     newsCityText: document.getElementById('news-city-text'),
     newsOddText: document.getElementById('news-odd-text'),
+    newsProfBox: document.getElementById('news-prof-box'),
+    newsProfText: document.getElementById('news-prof-text'),
     newsSecretBox: document.getElementById('news-secret-box'),
     newsSecretDisguise: document.getElementById('news-secret-disguise'),
     newsSecretDecoded: document.getElementById('news-secret-decoded'),
@@ -1195,9 +1197,17 @@
              ${cfg.warCountries.map(c => `⛔ ${c}`).join('<br />')}
            </div>`
         : '';
+      const profBlock = cfg.week >= 2 && cfg.professionDecree
+        ? `<div class="doc-field inspectable" data-inspect-type="manual_professions" data-inspect-label="Decreto de Profissões Hoje" style="margin-top:8px;border:2px solid #7d2828;padding:6px;background:#e6d9c3;">
+             <strong>💼 PROFISSÕES HOJE (DIA ${state.day}):</strong><br />
+             • ⛔ PROIBIDAS: <strong>${cfg.professionDecree.bannedRoles.join('</strong>, <strong>')}</strong><br />
+             • ⭐ ENTRADA GARANTIDA: <strong>${cfg.professionDecree.vipRoles.join('</strong>, <strong>')}</strong>
+           </div>`
+        : '';
       els.manualContent.innerHTML = `
         <h4>SEMANA ${cfg.week} — DIA ${state.day}</h4>
         <ul class="manual-list">${rulesHtml}</ul>
+        ${profBlock}
         ${taxRuleBlock}
         ${weekMetaBlock}
         ${banksBlock}
@@ -1525,6 +1535,10 @@
     if (els.newsPoliticsText) els.newsPoliticsText.textContent = paper.stupidNews;
     if (els.newsCityText) els.newsCityText.textContent = paper.cityNews || '';
     if (els.newsOddText) els.newsOddText.textContent = paper.oddNews || '';
+    if (els.newsProfBox && els.newsProfText) {
+      els.newsProfBox.classList.toggle('hidden', !paper.profNote);
+      els.newsProfText.textContent = paper.profNote || '';
+    }
     els.newsEventBox.textContent = paper.eventForecast;
 
     if (els.newsSecretBox && els.newsSecretDisguise && els.newsSecretDecoded) {
@@ -2039,10 +2053,10 @@
            </div>`
         : '');
 
-    const jobFormHtml = hasUpgrade('phone') && citizen.job
-      ? `<div class="doc-field">
-           <span class="doc-field-label">Profissão / Local (Tel: ${citizen.job.phone})</span>
-           <span class="doc-field-value" style="font-size:16px;">${citizen.job.role} — ${citizen.job.company}</span>
+    const jobFormHtml = (week >= 2 || hasUpgrade('phone')) && citizen.job
+      ? `<div class="doc-field inspectable" data-inspect-type="form_profession" data-inspect-label="Profissão no Formulário">
+           <span class="doc-field-label">${hasUpgrade('phone') ? `Profissão / Local (Tel: ${citizen.job.phone})` : 'Profissão Declarada'}</span>
+           <span class="doc-field-value" style="font-size:16px;">${hasUpgrade('phone') ? `${citizen.job.role} — ${citizen.job.company}` : citizen.job.role}</span>
          </div>`
       : '';
 
@@ -3777,6 +3791,15 @@
   function evaluateDiscrepancyPair(a, b, citizen) {
     const issue = citizen.issueType;
 
+    if (pairIs(a, b, 'form_profession', 'manual_professions')) {
+      if (issue === 'banned_profession') {
+        return { discrepancy: true, message: `PROFISSÃO PROIBIDA HOJE! "${citizen.job.role}" foi banida no Jornal de hoje!` };
+      }
+      if (citizen.job && citizen.job.isVipProfession) {
+        return { discrepancy: false, message: `⭐ ENTRADA GARANTIDA! "${citizen.job.role}" está na lista VIP de hoje!` };
+      }
+      return { discrepancy: false, message: `Profissão "${citizen.job ? citizen.job.role : ''}" permitida hoje.` };
+    }
     if (pairIs(a, b, 'rg_name', 'form_name')) {
       return (issue === 'name_mismatch' || issue === 'name_typo')
         ? { discrepancy: true, message: `Nomes divergentes: "${citizen.rg.name}" vs "${citizen.form.name}"!` }

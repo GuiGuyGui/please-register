@@ -687,7 +687,7 @@ window.GameData = (() => {
     'PESTE DA FILA 84'
   ];
 
-  // --- PROFISSÕES E EMPREGADORES BIZARROS (SEMANA 2 / DIA 7+ OU LOJA) ---
+  // --- PROFISSÕES E EMPREGADORES BIZARROS (REGISTRO SEMANA 2+ / TELEFONE SEMANA 8+) ---
   const EMPLOYERS = [
     { role: 'Embalador de Presunto', company: 'Açougue & Clínica Estética do Zé', phone: '555-0192' },
     { role: 'Atendente Noturno', company: 'Funerária Sorriso Eterno', phone: '555-0666' },
@@ -698,8 +698,82 @@ window.GameData = (() => {
     { role: 'Estagiário Sênior', company: 'Ministério do Nada', phone: '555-0000' },
     { role: 'Faxineiro de Subsolo', company: 'Hospital Municipal "Boa Sorte"', phone: '555-0911' },
     { role: 'Degustador de Sopa', company: 'Cantina Radioativa Central', phone: '555-0235' },
-    { role: 'Vigia de Cemitério', company: 'Jardim do Sossego (Lotado)', phone: '555-0777' }
+    { role: 'Vigia de Cemitério', company: 'Jardim do Sossego (Lotado)', phone: '555-0777' },
+    { role: 'Domador de Pombos', company: 'Correio Aéreo Clandestino', phone: '555-0314' },
+    { role: 'Sommelier de Mortadela', company: 'Empório do Vale-Refeição', phone: '555-0288' },
+    { role: 'Técnico em Carimbos', company: 'Oficina do Tinteiro Torto', phone: '555-0144' },
+    { role: 'Motorista de Kombi', company: 'Lotação Fantasma da Zona B', phone: '555-0512' },
+    { role: 'Fiscal de Fila', company: 'Sindicato do Cansaço Eterno', phone: '555-0888' },
+    { role: 'Consultor de Boletos', company: 'Despachante Beco Escuro', phone: '555-0999' }
   ];
+
+  // Gerador combinatório de +21.500 razões estúpidas e ácidas para proibição / entrada garantida de profissões!
+  // 16 causas × 16 eventos absurdos × 14 desfechos × 6 tags = 21.504 razões únicas!
+  const PROF_REASON_TRIGGERS = [
+    'porque o Ministro sonhou ontem que', 'após o Presidente descobrir bêbado que',
+    'por ordem da primeira-dama depois que', 'devido a um estudo secreto de 5 minutos provando que',
+    'porque o horóscopo estatal alertou que', 'depois de um escândalo no motel revelando que',
+    'porque a sogra do Governador jurou que', 'segundo um gráfico desenhado no guardanapo onde',
+    'após uma votação de 14 segundos no Senado concluindo que', 'porque faltou café na cantina e alguém gritou que',
+    'por pressão do sindicato dos pombos alegando que', 'porque um vidente quântico cobrou R$ 37 pra dizer que',
+    'após o cachorro do Ministro latir duas vezes confirmando que', 'porque o estagiário trocou a pasta e escreveu que',
+    'por motivo de "segurança estética nacional", já que', 'porque um decreto de 1912 esquecido no banheiro dizia que'
+  ];
+  const PROF_BAN_CORES = [
+    'essa categoria anda respirando ar demais nas filas', 'eles sabem demais sobre o gosto estranho da sopa estatal',
+    'estão escondendo notas de R$ 37 dentro dos sapatos', 'olharam feio para a estátua tortinha do Presidente',
+    'recusaram aplaudir o aumento de 400% dos deputados', 'cheiram suspeitamente a competência e dignidade',
+    'podem contaminar o cartório com bom senso', 'foram vistos rindo durante o hino da burocracia',
+    'tentaram pagar imposto usando bom humor em vez de lágrimas', 'estão treinando ratos para carimbar formulários',
+    'espalharam o boato de que o aluguel está caro', 'têm cara de quem não gosta de esperar 9 horas em pé',
+    'usaram caneta azul em vez de preta no banheiro público', 'ameaçaram abrir uma padaria sem 14 alvarás',
+    'estão fazendo concorrência desleal aos políticos', 'causaram inveja no chefe do almoxarifado'
+  ];
+  const PROF_VIP_CORES = [
+    'essa categoria prometeu votar duas vezes no Ministro', 'eles forneceram mortadela grátis para o congresso',
+    'o Presidente precisa de favores urgentes dessa profissão', 'eles nunca perguntam de onde vem o dinheiro do cofre',
+    'conseguiram consertar a privada do palácio com chiclete', 'aceitaram receber o salário em carimbos vencidos',
+    'são os únicos que ainda aguentam o cheiro do subsolo', 'doaram 3 caixas de calmantes pro gabinete presidencial',
+    'prometeram não contar o que viram no motel na terça-feira', 'pagaram a "taxa de simpatia" em notas novinhas',
+    'ganharam o sorteio da rifa oficial do Ministério', 'elogiarem a peruca nova do Secretário da Fazenda',
+    'trouxeram café quente que não brilha no escuro', 'foram declarados "patrimônio duvidoso da nação"',
+    'deram desconto de 90% pra sogra do Prefeito', 'sabem esconder qualquer problema embaixo do tapete'
+  ];
+  const PROF_REASON_ENDINGS = [
+    '— cumpra sem questionar!', '— quem reclamar leva multa dupla!', '— ordem irrecorrível até meia-noite!',
+    '— aprovado por unanimidade no bar da esquina!', '— Glória ao Registro e à falta de noção!',
+    '— o Ministério não aceita choro nem recurso!', '— decreto assinado com tinta de pastel!',
+    '— válido enquanto o Ministro lembrar disso!', '— sujeito a mudança se chover!',
+    '— a lógica está oficialmente suspensa hoje!', '— parabéns aos envolvidos!',
+    '— leia duas vezes antes de carimbar!', '— fonte: vozes da cabeça do governo.',
+    '— rigor absoluto no Guichê!'
+  ];
+  const PROF_REASON_TAGS = ['', ' (OFICIAL)', ' (URGENTE)', ' (IRRECORRÍVEL)', ' (DECRETO BÊBADO)', ' (SIGILO ZERO)'];
+
+  function generateProfessionReason(isBan, seed) {
+    const p = (arr, mult) => arr[Math.abs(seed * mult + Math.floor(Math.random() * arr.length)) % arr.length];
+    const cores = isBan ? PROF_BAN_CORES : PROF_VIP_CORES;
+    return `${p(PROF_REASON_TRIGGERS, 3)} ${p(cores, 7)} ${p(PROF_REASON_ENDINGS, 11)}${p(PROF_REASON_TAGS, 5)}`;
+  }
+
+  function getDailyProfessionDecree(dayNumber) {
+    const total = EMPLOYERS.length;
+    const offset = (dayNumber * 5 + 3) % total;
+    const bannedRoles = [
+      EMPLOYERS[offset % total].role,
+      EMPLOYERS[(offset + 4) % total].role
+    ];
+    const vipRoles = [
+      EMPLOYERS[(offset + 8) % total].role,
+      EMPLOYERS[(offset + 12) % total].role
+    ];
+    return {
+      bannedRoles,
+      vipRoles,
+      banReason: generateProfessionReason(true, dayNumber),
+      vipReason: generateProfessionReason(false, dayNumber + 17)
+    };
+  }
 
   const PHONE_STORIES_VALID = [
     'Alô? {name}?! Trabalha aqui sim! Ontem quase perdeu três dedos na máquina e mesmo assim bateu o ponto pra não perder o vale-mortadela. Pode aprovar!',
@@ -1241,6 +1315,10 @@ window.GameData = (() => {
       ? `ALERTA DE HOJE: ${dayConfig.event.title} ${dayConfig.event.desc}`
       : 'PREVISÃO DO TEMPO: Chuva ácida leve e 98% de chance de dor de cabeça na fila.';
 
+    const profNote = dayConfig.professionDecree
+      ? `⛔ PROIBIDOS HOJE: ${dayConfig.professionDecree.bannedRoles.join(' & ')} (${dayConfig.professionDecree.banReason}) | ⭐ ENTRADA GARANTIDA: ${dayConfig.professionDecree.vipRoles.join(' & ')} (${dayConfig.professionDecree.vipReason})`
+      : '';
+
     return {
       dateStr: formatDate(dayConfig.date),
       edition: `EDIÇÃO Nº ${1400 + dayConfig.day}`,
@@ -1249,6 +1327,7 @@ window.GameData = (() => {
       stupidNews,
       cityNews,
       oddNews,
+      profNote,
       secretMsg,
       eventForecast
     };
@@ -1425,6 +1504,10 @@ window.GameData = (() => {
     wanted_by_photo: [
       'Aquele rosto no cartaz de procurados?! É meu irmão gêmeo malvado! Eu juro que meu nome é outro!',
       'Vocês estão comparando FOTO agora?! Droga, gastei R$ 200 nesse nome falso à toa!'
+    ],
+    banned_profession: [
+      'Minha profissão foi proibida hoje?! Eu acabei de bater o ponto e já virei ilegal?!',
+      'Que motivo idiota do jornal! Eu só trabalho nisso pra pagar o aluguel do síndico!'
     ],
     luggage_contraband: [
       'Isso na minha mala?! Nunca vi! Alguém enfiou aí atrás enquanto eu tava distraído na fila!',
@@ -1807,6 +1890,7 @@ window.GameData = (() => {
     const { allowedCities, blockedCities } = week >= 2
       ? getDailyPassportCities(dayNumber)
       : { allowedCities: VALID_CITIES, blockedCities: [] };
+    const professionDecree = week >= 2 ? getDailyProfessionDecree(dayNumber) : null;
 
     // Fila com curva de dificuldade inclinada! (Sem 1: 6-10; Sem 2: 11-13; Sem 3: 14-16; Sem 4: 17-19...)
     const event = rollDailyEvent(dayNumber);
@@ -1832,7 +1916,10 @@ window.GameData = (() => {
 
     if (week >= 2) {
       rules.push('<strong>[SEMANA 2+]</strong> Confira <strong>Foto vs Rosto</strong> e <strong>🛂 Cidades do Passaporte</strong> (Manual → Cidades: rotacionam todo dia entre Liberadas e Bloqueadas!).');
-      allowedIssues.push('photo_mismatch', 'invalid_city');
+      if (professionDecree) {
+        rules.push(`<strong>[SEMANA 2+]</strong> <strong>💼 PROFISSÕES HOJE:</strong> ⛔ PROIBIDAS: <strong>${professionDecree.bannedRoles.join(', ')}</strong> · ⭐ ENTRADA GARANTIDA: <strong>${professionDecree.vipRoles.join(', ')}</strong> (veja o motivo idiota no Jornal!).`);
+      }
+      allowedIssues.push('photo_mismatch', 'invalid_city', 'banned_profession');
     }
     if (week >= 3) {
       rules.push('<strong>[SEMANA 3+]</strong> <strong>Abertura de Firma / Certidão</strong> exigem <strong>Guia de Taxa (DAR) PAGA</strong>. Instalados: <strong>☢️ RAIO-X</strong> e <strong>🔫 REVÓLVER [G]</strong>!');
@@ -1991,6 +2078,7 @@ window.GameData = (() => {
       heatCost,
       allowedCities,
       blockedCities,
+      professionDecree,
       warCountries,
       decrees,
       event,

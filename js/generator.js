@@ -446,9 +446,23 @@ window.CitizenGenerator = (() => {
       };
     }
 
-    // Profissão e Empregador (Dia 7+ ou Telefone comprado)
-    // Semana 18+ (Dia 86+): comparsa fingindo ser chefe (diz empresa errada!)
-    const emp = pick(EMPLOYERS);
+    // Profissão e Empregador (Registro na Semana 2+ com Proibidas/VIP; Telefone na Semana 8+; Comparsa na Semana 18+)
+    const profDecree = dayConfig.professionDecree || null;
+    const bannedRoles = profDecree ? profDecree.bannedRoles : [];
+    const vipRoles = profDecree ? profDecree.vipRoles : [];
+    let emp;
+    if (issueType === 'banned_profession' && bannedRoles.length) {
+      const bannedPool = EMPLOYERS.filter(e => bannedRoles.includes(e.role));
+      emp = pick(bannedPool.length ? bannedPool : EMPLOYERS);
+    } else if (!isFraud && vipRoles.length && Math.random() < 0.34) {
+      const vipPool = EMPLOYERS.filter(e => vipRoles.includes(e.role));
+      emp = pick(vipPool.length ? vipPool : EMPLOYERS);
+    } else {
+      const safePool = EMPLOYERS.filter(e => !bannedRoles.includes(e.role));
+      emp = pick(safePool.length ? safePool : EMPLOYERS);
+    }
+    const isBannedProfession = bannedRoles.includes(emp.role);
+    const isVipProfession = vipRoles.includes(emp.role);
     const jobEmployed = issueType !== 'fake_job';
     const fakeBossAccomplice = !jobEmployed && week >= 18 && Math.random() < 0.55;
     let fallbackStory;
@@ -465,6 +479,8 @@ window.CitizenGenerator = (() => {
       phone: emp.phone,
       employed: jobEmployed,
       fakeBossAccomplice,
+      isBannedProfession,
+      isVipProfession,
       fallbackStory
     };
 
@@ -572,6 +588,7 @@ window.CitizenGenerator = (() => {
       underage: 'Solicitante menor de 18 anos',
       wanted_person: 'Cidadão na lista de RESTRITOS',
       wanted_by_photo: `Bandido PROCURADO POR FOTO no Manual (${wantedPhotoMatch ? wantedPhotoMatch.crime : 'nome falsificado!'})`,
+      banned_profession: `Profissão PROIBIDA hoje conforme Jornal/Manual ("${job.role}")`,
       luggage_contraband: 'Contrabando encontrado na mala',
       xray_contraband: 'Arma ou contrabando detectado no Raio-X',
       uv_forged: 'Marca d’água UV falsificada no RG',
