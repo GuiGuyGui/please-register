@@ -22,6 +22,32 @@ function findRedisCredentials() {
 
 // Fallback em memória (útil apenas em testes locais sem Redis configurado)
 const memUsers = new Map();
+const memBooths = new Set();
+
+function formatBooth(num) {
+  return String(num).padStart(2, '0');
+}
+
+async function allocateUniqueBooth() {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const candidate = Math.floor(Math.random() * 999) + 1;
+    const key = formatBooth(candidate);
+    if (!hasCloudDb()) {
+      if (!memBooths.has(key)) {
+        memBooths.add(key);
+        return key;
+      }
+    } else {
+      const added = await redisCmd(['SADD', 'pr:booths', key]);
+      if (added === 1) return key;
+    }
+  }
+  // Fallback garantido acima de 999 se todos 1..999 forem ocupados
+  const fallback = String(1000 + Math.floor(Math.random() * 8999));
+  if (hasCloudDb()) await redisCmd(['SADD', 'pr:booths', fallback]);
+  else memBooths.add(fallback);
+  return fallback;
+}
 
 function hasCloudDb() {
   const { url, token } = findRedisCredentials();
@@ -93,6 +119,7 @@ async function getLeaderboard() {
       const achCount = Array.isArray(s.achievements) ? s.achievements.length : 0;
       return {
         username: r.displayName || r.username,
+        boothNumber: r.boothNumber || '04',
         prestige: bestPrestige,
         day: bestDay,
         week: Math.floor((bestDay - 1) / 5) + 1,
@@ -141,10 +168,12 @@ module.exports = async function handler(req, res) {
       const salt = crypto.randomBytes(8).toString('hex');
       const passHash = hashPassword(password, salt);
       const token = crypto.randomBytes(24).toString('hex');
+      const boothNumber = await allocateUniqueBooth();
       const initialSave = body.save && typeof body.save === 'object' ? body.save : null;
       const record = {
         username,
         displayName: rawUser.slice(0, 20) || username,
+        boothNumber,
         salt,
         passHash,
         token,
@@ -159,6 +188,7 @@ module.exports = async function handler(req, res) {
         cloud: hasCloudDb(),
         username: record.username,
         displayName: record.displayName,
+        boothNumber: record.boothNumber,
         token,
         save: record.save
       });
@@ -176,11 +206,16 @@ module.exports = async function handler(req, res) {
       if (checkHash !== record.passHash) {
         return res.status(401).json({ error: 'Senha incorreta!' });
       }
+      if (!record.boothNumber) {
+        record.boothNumber = await allocateUniqueBooth();
+        await saveUserRecord(username, record);
+      }
       return res.status(200).json({
         ok: true,
         cloud: hasCloudDb(),
         username: record.username,
         displayName: record.displayName,
+        boothNumber: record.boothNumber,
         token: record.token,
         save: record.save || null
       });

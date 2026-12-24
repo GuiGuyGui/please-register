@@ -672,20 +672,38 @@
     }
   }
 
+  function getMyBoothNumber() {
+    return (authSession && authSession.boothNumber) ? String(authSession.boothNumber) : '04';
+  }
+
+  function applyBoothNumberToUI() {
+    const bNum = getMyBoothNumber();
+    const wallSign = document.querySelector('.booth-wall-sign');
+    if (wallSign) wallSign.innerHTML = `GUICHÊ ${bNum}<br /><span>CHORAR DÁ MULTA</span>`;
+    const corrSign = document.querySelector('.corridor-sign');
+    if (corrSign) corrSign.textContent = `← ENTRADA · GUICHÊ ${bNum}`;
+    const subTitle = document.querySelector('.game-subtitle');
+    if (subTitle) subTitle.textContent = `DEPARTAMENTO CENTRAL DE REGISTRO CIVIL — GUICHÊ ${bNum}`;
+  }
+
   function updateAuthUI(cloudReady = true) {
     const logged = Boolean(authSession && authSession.username);
+    const bNum = getMyBoothNumber();
     if (els.authLoggedOut) els.authLoggedOut.classList.toggle('hidden', logged);
     if (els.authLoggedIn) els.authLoggedIn.classList.toggle('hidden', !logged);
-    if (els.authUserDisplay && logged) els.authUserDisplay.textContent = (authSession.displayName || authSession.username).toUpperCase();
+    if (els.authUserDisplay && logged) {
+      els.authUserDisplay.textContent = `${(authSession.displayName || authSession.username).toUpperCase()} · GUICHÊ ${bNum}`;
+    }
     if (els.hudUserBadge && els.hudUserName) {
       els.hudUserBadge.classList.toggle('hidden', !logged);
-      if (logged) els.hudUserName.textContent = authSession.displayName || authSession.username;
+      if (logged) els.hudUserName.textContent = `${authSession.displayName || authSession.username} (G-${bNum})`;
     }
     if (els.authSyncNote && logged) {
       els.authSyncNote.textContent = cloudReady
-        ? '☁️ Nuvem ativa — progresso sincronizado entre PC e Celular!'
-        : '💾 Conta ativa (conecte Upstash/Vercel KV para sincronizar entre dispositivos).';
+        ? `☁️ Guichê exclusivo #${bNum} — progresso sincronizado entre PC e Celular!`
+        : `💾 Guichê exclusivo #${bNum} ativo!`;
     }
+    applyBoothNumberToUI();
   }
 
   async function handleAuth(action) {
@@ -714,7 +732,12 @@
         }
         return;
       }
-      authSession = { username: data.username, displayName: data.displayName || data.username, token: data.token };
+      authSession = {
+        username: data.username,
+        displayName: data.displayName || data.username,
+        boothNumber: data.boothNumber || '04',
+        token: data.token
+      };
       try { localStorage.setItem(AUTH_KEY, JSON.stringify(authSession)); } catch (_) {}
       if (data.save && typeof data.save === 'object') {
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(data.save)); } catch (_) {}
@@ -752,10 +775,11 @@
         const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
         const isMe = authSession && (row.username.toLowerCase() === (authSession.displayName || authSession.username).toLowerCase());
         const topCls = idx < 3 ? `top${idx + 1}` : '';
+        const bTag = `<span style="color:#f2b749;font-family:var(--font-pixel);font-size:7px;">[GUICHÊ ${row.boothNumber || '04'}]</span>`;
         return `
           <div class="lb-row ${topCls} ${isMe ? 'me' : ''}">
             <span class="lb-rank">${medal}</span>
-            <span><strong>${row.username}</strong> ${row.prestige > 0 ? `<span style="color:#ffd86b;">★P${row.prestige}</span>` : ''}</span>
+            <span>${bTag} <strong>${row.username}</strong> ${row.prestige > 0 ? `<span style="color:#ffd86b;">★P${row.prestige}</span>` : ''}</span>
             <span class="lb-stat">SEM ${row.week} · DIA ${row.day}</span>
             <span class="lb-stat" style="color:#ffe382;">R$ ${row.money}</span>
           </div>
