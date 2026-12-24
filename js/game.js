@@ -775,6 +775,74 @@
     }
   }
 
+  async function claimIncomingGifts() {
+    if (!authSession || !authSession.token) return;
+    try {
+      const resp = await fetch('/api/account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'claim_gifts',
+          username: authSession.username,
+          token: authSession.token
+        })
+      });
+      const data = await resp.json().catch(() => ({}));
+      const gifts = Array.isArray(data.gifts) ? data.gifts : [];
+      if (!gifts.length) return;
+      const msgs = [];
+      gifts.forEach(g => {
+        const senderTag = `Diretor ★P${g.fromPrestige} [GUICHÊ ${g.fromBooth}] ${g.fromName}`;
+        if (g.giftType === 'money') {
+          state.money += 60;
+          msgs.push(`💵 ${senderTag} enviou +R$ 60!`);
+        } else if (g.giftType === 'supplies') {
+          state.ammo += 3;
+          state.gasCharges += 1;
+          msgs.push(`📦 ${senderTag} enviou +3 Balas e +1 Gás!`);
+        } else if (g.giftType === 'clean_heat') {
+          state.bmHeat = Math.max(0, (state.bmHeat || 0) - 25);
+          changeFactionRep(10, 0);
+          msgs.push(`🧼 ${senderTag} abafou sua ficha (-25% Calor / +10% GOV)!`);
+        } else if (g.giftType === 'meds') {
+          state.health = Math.min(100, state.health + 25);
+          state.sanity = Math.min(100, state.sanity + 25);
+          msgs.push(`☕ ${senderTag} enviou +25% ❤️ Saúde e +25% 🧠 Sanidade!`);
+        }
+      });
+      saveProgress();
+      updateHUD();
+      window.RetroAudio.playMatchOk();
+      setStatus(`<strong>🎁 AJUDA DE PRESTÍGIO RECEBIDA:</strong> ${msgs.join(' | ')}`, 'no-match');
+    } catch (_) {}
+  }
+
+  async function sendPrestigeHelp(targetUsernameKey, targetDisplay, giftType) {
+    if (!authSession || !authSession.token) return;
+    try {
+      const resp = await fetch('/api/account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send_help',
+          username: authSession.username,
+          token: authSession.token,
+          targetUsername: targetUsernameKey,
+          giftType
+        })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok) {
+        if (els.leaderboardStatus) els.leaderboardStatus.textContent = `⚠ ${data.error || 'Erro ao enviar ajuda.'}`;
+        return;
+      }
+      window.RetroAudio.playMatchOk();
+      if (els.leaderboardStatus) {
+        els.leaderboardStatus.textContent = `✅ Ajuda enviada para ${targetDisplay}! (Total de ajudas enviadas: ${data.helpsGiven})`;
+      }
+    } catch (_) {}
+  }
+
   async function openLeaderboardModal() {
     leaderboardReturnScreen = document.querySelector('.modal-screen.active');
     showScreen(els.screenLeaderboard);
@@ -784,29 +852,56 @@
       const resp = await fetch('/api/account?action=leaderboard');
       const data = await resp.json().catch(() => ({}));
       const list = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+      const myPrestige = state.prestigeLevel || 0;
       if (els.leaderboardStatus) {
+        const prestigeHint = myPrestige >= 1
+          ? ` · ★ Seu cargo de Prestígio (★P${myPrestige}) libera envio de ajuda aos colegas abaixo!`
+          : ' · Alcance Prestígio (★P1+) para enviar ajuda a outros jogadores!';
         els.leaderboardStatus.textContent = data.cloud
-          ? `☁️ Ranking Global Online (${list.length} oficiais registrados)`
-          : `🏅 Ranking (${list.length} oficiais — conecte Vercel KV / Upstash Redis para ranking global permanente!)`;
+          ? `☁️ Ranking Global Online (${list.length} oficiais)${prestigeHint}`
+          : `🏅 Ranking (${list.length} oficiais)${prestigeHint}`;
       }
       if (list.length === 0) {
         els.leaderboardList.innerHTML = '<div style="font-size:17px;color:#5a5343;padding:8px;">Nenhum oficial cadastrado ainda. Crie sua conta na tela inicial para aparecer no topo!</div>';
         return;
       }
-      els.leaderboardList.innerHTML = list.map((row, idx) => {
+      els.leaderboardList.innerHTML = '';
+      list.forEach((row, idx) => {
         const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
-        const isMe = authSession && (row.username.toLowerCase() === (authSession.displayName || authSession.username).toLowerCase());
+        const isMe = authSession && (row.usernameKey === authSession.username);
         const topCls = idx < 3 ? `top${idx + 1}` : '';
         const bTag = `<span style="color:#f2b749;font-family:var(--font-pixel);font-size:7px;">[GUICHÊ ${row.boothNumber || '04'}]</span>`;
-        return `
-          <div class="lb-row ${topCls} ${isMe ? 'me' : ''}">
-            <span class="lb-rank">${medal}</span>
-            <span>${bTag} <strong>${row.username}</strong> ${row.prestige > 0 ? `<span style="color:#ffd86b;">★P${row.prestige}</span>` : ''}</span>
-            <span class="lb-stat">SEM ${row.week} · DIA ${row.day}</span>
-            <span class="lb-stat" style="color:#ffe382;">R$ ${row.money}</span>
-          </div>
+        const titleTag = row.prestige >= 3 ? '★CHANCELER' : (row.prestige === 2 ? '★INSPETOR-CHEFE' : (row.prestige === 1 ? '★DIRETOR' : ''));
+        const helpsTag = row.helpsGiven > 0 ? ` <span style="color:#82f0a9;font-size:13px;">(🤝${row.helpsGiven})</span>` : '';
+
+        const el = document.createElement('div');
+        el.className = `lb-row ${topCls} ${isMe ? 'me' : ''}`;
+        el.innerHTML = `
+          <span class="lb-rank">${medal}</span>
+          <span>${bTag} <strong>${row.username}</strong> ${titleTag ? `<span style="color:#ffd86b;font-size:12px;">${titleTag}</span>` : ''}${helpsTag}</span>
+          <span class="lb-stat">SEM ${row.week} · DIA ${row.day}</span>
+          <span class="lb-stat" style="color:#ffe382;">R$ ${row.money}</span>
         `;
-      }).join('');
+        if (authSession && myPrestige >= 1 && !isMe && row.usernameKey) {
+          const helpBar = document.createElement('div');
+          helpBar.style.cssText = 'grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;padding-top:4px;border-top:1px dashed #3e4538;';
+          helpBar.innerHTML = `
+            <span style="font-size:13px;color:#c9d4be;align-self:center;">🎁 Enviar como Diretor:</span>
+            <button type="button" class="pixel-btn primary" data-g="money" style="font-size:6px;padding:3px 5px;">💵 +R$60</button>
+            <button type="button" class="pixel-btn" data-g="supplies" style="font-size:6px;padding:3px 5px;">📦 +3 Balas/1 Gás</button>
+            <button type="button" class="pixel-btn" data-g="clean_heat" style="font-size:6px;padding:3px 5px;">🧼 Abafar Ficha</button>
+            <button type="button" class="pixel-btn" data-g="meds" style="font-size:6px;padding:3px 5px;">☕ +25% ❤️/🧠</button>
+          `;
+          helpBar.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => {
+              btn.disabled = true;
+              sendPrestigeHelp(row.usernameKey, row.username, btn.dataset.g);
+            });
+          });
+          el.appendChild(helpBar);
+        }
+        els.leaderboardList.appendChild(el);
+      });
     } catch (_) {
       if (els.leaderboardStatus) els.leaderboardStatus.textContent = 'Não foi possível carregar o Ranking agora.';
     }
@@ -1786,6 +1881,7 @@
     renderQueue();
     renderManualContent();
     updateHUD();
+    claimIncomingGifts();
     // Objetos animados chegam aos poucos, com grandes intervalos ao longo das semanas!
     if (state.day >= 4 && !state.trinkets.some(t => t.id === 'flower_pot')) awardTrinket('flower_pot', true);
     else if (state.day >= 9 && !state.trinkets.some(t => t.id === 'photo_frame')) awardTrinket('photo_frame', true);

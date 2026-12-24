@@ -23,6 +23,33 @@ function findRedisCredentials() {
 // Fallback em memória (útil apenas em testes locais sem Redis configurado)
 const memUsers = new Map();
 const memBooths = new Set();
+const memGifts = new Map();
+
+async function pushGift(targetUsername, gift) {
+  const key = `pr:gifts:${targetUsername}`;
+  if (!hasCloudDb()) {
+    const arr = memGifts.get(key) || [];
+    arr.push(gift);
+    memGifts.set(key, arr);
+    return;
+  }
+  await redisCmd(['RPUSH', key, JSON.stringify(gift)]);
+}
+
+async function popAllGifts(username) {
+  const key = `pr:gifts:${username}`;
+  if (!hasCloudDb()) {
+    const arr = memGifts.get(key) || [];
+    memGifts.delete(key);
+    return arr;
+  }
+  const items = await redisCmd(['LRANGE', key, '0', '-1']);
+  if (Array.isArray(items) && items.length > 0) {
+    await redisCmd(['DEL', key]);
+    return items.map(x => { try { return JSON.parse(x); } catch (_) { return null; } }).filter(Boolean);
+  }
+  return [];
+}
 
 function formatBooth(num) {
   return String(num).padStart(2, '0');
@@ -118,9 +145,11 @@ async function getLeaderboard() {
       const bestPrestige = Math.max(prestige, Number(r.bestPrestige || 0));
       const achCount = Array.isArray(s.achievements) ? s.achievements.length : 0;
       return {
+        usernameKey: r.username,
         username: r.displayName || r.username,
         boothNumber: r.boothNumber || '04',
         prestige: bestPrestige,
+        helpsGiven: Number(r.helpsGiven || 0),
         day: bestDay,
         week: Math.floor((bestDay - 1) / 5) + 1,
         money,
@@ -236,6 +265,52 @@ module.exports = async function handler(req, res) {
       record.updatedAt = new Date().toISOString();
       await saveUserRecord(username, record);
       return res.status(200).json({ ok: true, cloud: hasCloudDb() });
+    }
+
+    if (action === 'send_help') {
+      const token = String(body.token || '');
+      const targetUser = normalizeUser(body.targetUsername);
+      const giftType = String(body.giftType || 'money');
+      const allowedGifts = ['money', 'supplies', 'clean_heat', 'meds'];
+      if (!username || !token || !targetUser || !allowedGifts.includes(giftType)) {
+        return res.status(400).json({ error: 'Dados inválidos para envio de ajuda.' });
+      }
+      if (targetUser === username) {
+        return res.status(400).json({ error: 'Você não pode enviar ajuda para si mesmo!' });
+      }
+      const sender = await getUserRecord(username);
+      if (!sender || sender.token !== token) {
+        return res.status(401).json({ error: 'Sessão inválida.' });
+      }
+      const senderPrestige = Math.max(Number(sender.bestPrestige || 0), Number((sender.save && sender.save.prestigeLevel) || 0));
+      if (senderPrestige < 1) {
+        return res.status(403).json({ error: 'Exige cargo de Prestígio (★P1+) para enviar ajuda a outros jogadores!' });
+      }
+      const target = await getUserRecord(targetUser);
+      if (!target) {
+        return res.status(404).json({ error: 'Jogador destinatário não encontrado.' });
+      }
+      const gift = {
+        id: crypto.randomBytes(6).toString('hex'),
+        fromName: sender.displayName || sender.username,
+        fromBooth: sender.boothNumber || '04',
+        fromPrestige: senderPrestige,
+        giftType,
+        sentAt: new Date().toISOString()
+      };
+      await pushGift(targetUser, gift);
+      sender.helpsGiven = Number(sender.helpsGiven || 0) + 1;
+      await saveUserRecord(username, sender);
+      return res.status(200).json({ ok: true, helpsGiven: sender.helpsGiven });
+    }
+
+    if (action === 'claim_gifts') {
+      const token = String(body.token || '');
+      if (!username || !token) return res.status(400).json({ error: 'Dados incompletos.' });
+      const record = await getUserRecord(username);
+      if (!record || record.token !== token) return res.status(401).json({ error: 'Sessão inválida.' });
+      const gifts = await popAllGifts(username);
+      return res.status(200).json({ ok: true, gifts });
     }
 
     return res.status(400).json({ error: 'Ação inválida.' });
