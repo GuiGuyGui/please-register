@@ -456,6 +456,53 @@ window.GameData = (() => {
     'Baronato do Café Frio'
   ];
 
+  // --- BOLSA DE VALORES DE BUROCRÁTIA, NPCS RECORRENTES & CONQUISTAS ---
+  const STOCK_MARKET_LIST = [
+    { id: 'carimbo_sa', name: 'Carimbo S/A', icon: '🏷️', basePrice: 40 },
+    { id: 'burocoin', name: 'BuroCoin (Cripto)', icon: '🪙', basePrice: 75 },
+    { id: 'mortadela', name: 'Mortadela Futures', icon: '🥪', basePrice: 28 }
+  ];
+
+  const RECURRING_NPCS = [
+    {
+      id: 'jorginho',
+      name: 'Jorginho do Carimbo',
+      gender: 'M',
+      greetings: [
+        'E aí, amigão do Guichê 04! Voltei! Desenhei esse RG novo com giz de cera — ficou idêntico, né?!',
+        'Oi, chefe! Eu sei que você me barrou semana passada, mas hoje eu trouxe meu RG laminado com fita durex!',
+        'Jorginho na área! Prometo que dessa vez eu não escrevi o nome do país errado... acho!'
+      ],
+      excuse: 'Poxa, amigo! Eu passei a madrugada inteira pintando o selo verde com canetinha!'
+    },
+    {
+      id: 'creuza',
+      name: 'Dona Creuza da Fila',
+      gender: 'F',
+      greetings: [
+        'Meu filho, eu tô voltando aqui toda semana só pra ver sua carinha cansada! Aprova a velhinha vai!',
+        'Oi, querido! Trouxe bolo de fubá vencido em 1981 e um RG que eu achei no quintal!',
+        'Dona Creuza voltou! Se me indeferir de novo eu vou sentar na sua mesa e contar a história da minha vesícula!'
+      ],
+      excuse: 'Ai meu Deus, na minha idade a gente confunde mesmo o nome do marido com o do prefeito!'
+    }
+  ];
+
+  const ACHIEVEMENTS_CATALOG = [
+    { id: 'survive_w1', icon: '📅', name: 'Sobrevivente da Semana 1', desc: 'Chegue ao Dia 6 sem falir ou enlouquecer.' },
+    { id: 'own_house', icon: '🏡', name: 'Adeus Aluguel!', desc: 'Compre sua Casa Própria no fim do dia.' },
+    { id: 'second_family', icon: '💍', name: 'Mestre da Logística Conjugal', desc: 'Monte uma Segunda Família secreta no Apartamento B.' },
+    { id: 'bm_baron', icon: '🕶️', name: 'Barão do Mercado Negro', desc: 'Lucre vendendo mercadoria clandestina de bilhetes.' },
+    { id: 'gas_vip', icon: '☠️', name: 'Cabine Selada', desc: 'Desbloqueie e use a Câmara de Gás Embutida.' },
+    { id: 'rat_slayer', icon: '🐀', name: 'Dedetizador do Guichê', desc: 'Espante um rato comedor de documentos na mesa.' },
+    { id: 'intern_hero', icon: '👔', name: 'Babá de Estagiário', desc: 'Salve o estagiário do Guichê 05 de aprovar um criminoso.' },
+    { id: 'election_rig', icon: '🗳️', name: 'Democracia Criativa', desc: 'Participe de uma Urna Eleitoral no guichê.' },
+    { id: 'stock_profit', icon: '📈', name: 'Lobo de Burocrátia', desc: 'Venda ações na Bolsa de Valores de Burocrátia.' },
+    { id: 'casino_win', icon: '🎰', name: 'Sortudo da Rinha', desc: 'Ganhe uma aposta no Cassino Clandestino do Porão.' },
+    { id: 'opposite_win', icon: '🔀', name: 'Cérebro Invertido', desc: 'Sobreviva a um Dia do Tudo Ao Contrário.' },
+    { id: 'prestige_1', icon: '🏆', name: 'Diretor da Fronteira', desc: 'Ative o Modo Prestígio após a Semana 10.' }
+  ];
+
   // --- SISTEMA IMOBILIÁRIO (ATUALIZAÇÕES DA CASA & COMPRA DE CASA PRÓPRIA) ---
   const HOUSE_TIERS = [
     {
@@ -825,6 +872,13 @@ window.GameData = (() => {
       desc: 'Mantém a bandeja aberta e libera atalhos [1] DEFERIDO / [2] INDEFERIDO.'
     },
     {
+      id: 'desk_pet',
+      name: '🐕 Mascote "Imposto" (Alerta)',
+      cost: 290,
+      autoDay: null,
+      desc: 'Cãozinho de mesa que rosna (*GRRRR!*) avisando quando um fraudador ou espião entra no guichê!'
+    },
+    {
       id: 'armored_glass',
       name: '🛡️ Vidro Blindado',
       cost: 280,
@@ -889,12 +943,19 @@ window.GameData = (() => {
       badge: '🔥 MUTIRÃO',
       title: '🔥 MUTIRÃO DA BUROCRACIA!',
       desc: '+3 cidadãos extras na fila hoje, mas o Ministério paga +R$ 5 de bônus extra por cadastro correto!'
+    },
+    opposite_day: {
+      id: 'opposite_day',
+      badge: '🔀 AO CONTRÁRIO!',
+      title: '🔀 DECRETO BÊBADO: DIA DO TUDO AO CONTRÁRIO!',
+      desc: 'HOJE AS REGRAS ESTÃO INVERTIDAS! Carimbe DEFERIDO em quem tem FRAUDE e INDEFERIDO em quem está VÁLIDO!'
     }
   };
 
   function rollDailyEvent(dayNumber) {
     if (dayNumber <= 1) return DAILY_EVENTS.normal;
     if (dayNumber === 3) return DAILY_EVENTS.guard_strike;
+    if (dayNumber >= 86 && dayNumber % 7 === 0) return DAILY_EVENTS.opposite_day;
     const roll = Math.random();
     if (roll < 0.34) return DAILY_EVENTS.normal;
     if (roll < 0.52) return DAILY_EVENTS.blackout;
@@ -2108,6 +2169,9 @@ window.GameData = (() => {
     FOREIGN_COUNTRIES,
     ENDGAME_TOOLS,
     HOUSE_TIERS,
+    STOCK_MARKET_LIST,
+    RECURRING_NPCS,
+    ACHIEVEMENTS_CATALOG,
     generateEscortInvite,
     FAMILY_ARCHETYPES,
     generateRandomFamily,

@@ -12,6 +12,7 @@ window.CitizenGenerator = (() => {
     IMPOSSIBLE_DATES,
     FOREIGN_COUNTRIES,
     ENDGAME_TOOLS,
+    RECURRING_NPCS,
     BLOOD_TYPES,
     VACCINES,
     EMPLOYERS,
@@ -158,7 +159,11 @@ window.CitizenGenerator = (() => {
       || (!isExtortionist && !isRebel && isFraud && (options.forceBribe || Math.random() < (dayConfig.bribeRate || 0.25)));
 
     let realName = randomName(WANTED_LIST);
-    if (issueType === 'wanted_person') {
+    let recurringNpc = null;
+    if (options.forceRecurringNpc && RECURRING_NPCS && RECURRING_NPCS.length) {
+      recurringNpc = pick(RECURRING_NPCS);
+      realName = recurringNpc.name;
+    } else if (issueType === 'wanted_person') {
       realName = pick(WANTED_LIST);
     }
 
@@ -554,9 +559,22 @@ window.CitizenGenerator = (() => {
       reasonMap[endgameToolHit.issueId] = endgameToolHit.reason;
     }
 
-    const greeting = isExtortionist
-      ? pick(EXTORTION_LINES)
-      : (isAuditorTrap ? pick(AUDITOR_TRAP_LINES) : (hasBribe ? pick(BRIBE_LINES) : generateGreeting()));
+    const greeting = recurringNpc
+      ? pick(recurringNpc.greetings)
+      : (isExtortionist
+        ? pick(EXTORTION_LINES)
+        : (isAuditorTrap ? pick(AUDITOR_TRAP_LINES) : (hasBribe ? pick(BRIBE_LINES) : generateGreeting())));
+
+    // 📺 Câmera de TV Ao Vivo (Semana 10+) & 👥 Cidadãos em Dupla (Semana 15+) & 🗳️ Urna Eleitoral (a cada 3 semanas)
+    const isLiveTv = week >= 10 && Math.random() < 0.14;
+    const pairCompanion = week >= 15 && Math.random() < 0.16
+      ? {
+          name: randomName([realName]),
+          relation: pick(['Cônjuge', 'Irmão Gêmeo', 'Sócio', 'Primo']),
+          impostorHint: isFraud ? '⚠ Um dos dois está nervoso e evitando olhar pro vidro!' : 'Ambos parecem igualmente cansados da fila.'
+        }
+      : null;
+    const hasElectionBallot = Boolean(options.forceElection);
 
     return {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -579,6 +597,10 @@ window.CitizenGenerator = (() => {
       hiddenNote,
       serviceFlyer,
       blackMarketOffer,
+      recurringNpc,
+      isLiveTv,
+      pairCompanion,
+      hasElectionBallot,
       guardJustified,
       faceAppearance,
       actualWeight,
@@ -667,7 +689,9 @@ window.CitizenGenerator = (() => {
       } else if (dayConfig.day === 51 && i === 0) {
         queue.push(generateCitizen(dayConfig, { unlockedSet, forceIssue: 'polygraph_liar', forceServiceFlyer, forceBlackMarket }));
       } else {
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceServiceFlyer, forceBlackMarket }));
+        const forceRecurringNpc = dayConfig.day >= 3 && i === 2 && (dayConfig.day % 4 === 3);
+        const forceElection = dayConfig.day >= 6 && i === 1 && (dayConfig.day % 15 === 6);
+        queue.push(generateCitizen(dayConfig, { unlockedSet, forceServiceFlyer, forceBlackMarket, forceRecurringNpc, forceElection }));
       }
     }
     return queue;

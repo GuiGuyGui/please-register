@@ -4161,3 +4161,159 @@ body.mobile-mode .corridor-queue-strip {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* ==========================================================
+   20 SISTEMAS ENDGAME EXTRAS (CAOS, BOLSA, CASSINO, CONQUISTAS)
+   ========================================================== */
+.booth-tv-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  z-index: 16;
+  background: #a81919;
+  color: #fff;
+  border: 2px solid #0c0d0b;
+  padding: 2px 6px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  animation: duelBlink 0.55s infinite alternate;
+}
+
+.booth-pet-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 16;
+  background: #3d2c19;
+  color: #ffe382;
+  border: 2px solid #f2b749;
+  padding: 2px 6px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+}
+
+.desk-chaos-banner {
+  position: absolute;
+  top: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 190;
+  background: #7d1a16;
+  color: #fff2b2;
+  border: 3px solid #0c0d0b;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 90%;
+  font-family: var(--font-retro);
+  font-size: 17px;
+  animation: duelBlink 0.5s infinite alternate;
+}
+
+body.hacker-glitch .top-bar,
+body.hacker-glitch .desk-calendar {
+  filter: hue-rotate(150deg) contrast(1.4);
+}
+
+.doc-election {
+  width: 266px;
+  background: #e2e8f0;
+  color: #151b24;
+  border: 3px solid #1e3a5f;
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.52);
+}
+
+.doc-election .doc-header {
+  background: #1e3a5f;
+  color: #ffe382;
+}
+
+.doc-pair {
+  width: 245px;
+  background: #e6dfd0;
+  color: #1f1b16;
+  border: 3px solid #5c462e;
+}
+
+.endday-extras-section {
+  background: #1a1e18;
+  border: 2px solid #495240;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+.endday-extras-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.extra-mini-card {
+  background: #232820;
+  border: 1px solid #3f473a;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.extra-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.endday-drama-box {
+  background: #2e1517;
+  border: 2px solid #b8332a;
+  padding: 8px 10px;
+  margin-top: 8px;
+  font-size: 15.5px;
+  color: #ffe2de;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.achievements-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+  .achievements-list { grid-template-columns: 1fr; }
+}
+
+.ach-card {
+  background: #1c201a;
+  border: 2px solid #3a4035;
+  padding: 7px 9px;
+  opacity: 0.55;
+}
+
+.ach-card.unlocked {
+  opacity: 1;
+  border-color: #d4a644;
+  background: #26291d;
+}
+
+.ach-title {
+  font-family: var(--font-pixel);
+  font-size: 7.5px;
+  color: #ffe382;
+  margin-bottom: 3px;
+}
+
+.ach-desc {
+  font-size: 15px;
+  color: #cfd4c4;
+}

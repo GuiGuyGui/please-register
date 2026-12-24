@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=24" />
+  <link rel="stylesheet" href="css/style.css?v=25" />
 </head>
 <body>
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -144,6 +144,8 @@
         <span id="hud-event-badge" class="event-badge hidden"></span>
       </div>
       <div class="top-group">
+        <span id="hud-prestige-badge" class="badge-value hidden" style="color:#ffd86b;" title="Nível de Prestígio (Diretor da Fronteira)">★P<span id="hud-prestige-num">1</span></span>
+        <button id="btn-achievements" class="pixel-btn small" title="Mural de Conquistas">🏆</button>
         <button id="btn-open-news" class="pixel-btn small" title="Abrir Jornal de Hoje a qualquer momento [N]">📰 JORNAL</button>
         <button id="btn-mobile-mode" class="pixel-btn small" title="Alternar Modo Celular / PC">📱 MODO</button>
         <button id="btn-music" class="pixel-btn small" title="Ligar/Desligar Trilha Sonora">MÚS: ON</button>
@@ -192,6 +194,8 @@
             <div class="booth-wall-sign">GUICHÊ 04<br /><span>CHORAR DÁ MULTA</span></div>
             <div id="booth-armor-badge" class="booth-armor-badge hidden">🛡️ BLINDADO</div>
             <div id="booth-luggage-badge" class="booth-luggage-badge hidden">💼 COM MALA</div>
+            <div id="booth-tv-badge" class="booth-tv-badge hidden">🔴 AO VIVO — TV</div>
+            <div id="booth-pet-badge" class="booth-pet-badge hidden">🐕 *GRRRR!*</div>
             <!-- RÉGUA DE ALTURA NA PAREDE (DIA 8+ OU LOJA) -->
             <div id="height-ruler-overlay" class="height-ruler-overlay hidden inspectable" data-inspect-type="wall_height" data-inspect-label="Régua de Altura na Parede">
               <div class="ruler-mark" style="top:18%">1,95m</div>
@@ -362,6 +366,12 @@
 
         <!-- BANNER DE BOLETIM DE EMERGÊNCIA AO VIVO (SEMANA 8+) -->
         <div id="radio-alert-banner" class="radio-alert-banner hidden"></div>
+
+        <!-- ALERTA INTERATIVO DE CAOS NA MESA (RATOS, INCÊNDIO, HACKER, ESTAGIÁRIO) -->
+        <div id="desk-chaos-banner" class="desk-chaos-banner hidden">
+          <span id="desk-chaos-text"></span>
+          <button id="btn-desk-chaos-act" type="button" class="pixel-btn warn-btn" style="font-size:7px;padding:5px 8px;">RESOLVER!</button>
+        </div>
 
         <!-- CAMADA DE BUGIGANGAS / TROFÉUS COLECIONÁVEIS NA MESA -->
         <div id="desk-trinkets" class="desk-trinkets"></div>
@@ -556,6 +566,7 @@
           </div>
         </div>
         <div id="endday-status-msg" class="endday-status-msg"></div>
+        <div id="endday-drama-box" class="endday-drama-box hidden"></div>
         <div class="ledger-actions">
           <button id="btn-next-day" class="pixel-btn primary">PRÓXIMO DIA</button>
           <button id="btn-restart-from-end" class="pixel-btn hidden">RECOMEÇAR CARREIRA</button>
@@ -585,7 +596,27 @@
           <div class="shop-section-title" style="color:#ff857a;">🕶️ MERCADO NEGRO — SEU ESTOQUE (<span id="bm-heat-val">0%</span> CALOR POLICIAL)</div>
           <div id="blackmarket-stash-list" class="blackmarket-stash-list"></div>
         </div>
+        <div id="endday-extras-section" class="endday-extras-section">
+          <div class="shop-section-title" style="color:#ffd86b;">🎲 BOLSA, CASSINO, AGIOTA &amp; LAVANDERIA</div>
+          <div id="endday-extras-body" class="endday-extras-body"></div>
+        </div>
         <div id="shop-items-list" class="shop-items-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA DE CONQUISTAS & MURAL DE TROFÉUS -->
+  <div id="screen-achievements" class="modal-screen">
+    <div class="briefing-card" style="max-width:600px;">
+      <div class="briefing-header">
+        <span class="briefing-stamp">CARREIRA</span>
+        <h2>🏆 MURAL DE CONQUISTAS</h2>
+      </div>
+      <div class="briefing-body">
+        <div id="achievements-list" class="achievements-list"></div>
+      </div>
+      <div class="briefing-actions">
+        <button id="btn-close-achievements" class="pixel-btn primary">FECHAR</button>
       </div>
     </div>
   </div>
@@ -625,11 +656,11 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=24"></script>
-  <script src="js/portrait.js?v=24"></script>
-  <script src="js/data.js?v=24"></script>
-  <script src="js/ai.js?v=24"></script>
-  <script src="js/generator.js?v=24"></script>
-  <script src="js/game.js?v=24"></script>
+  <script src="js/audio.js?v=25"></script>
+  <script src="js/portrait.js?v=25"></script>
+  <script src="js/data.js?v=25"></script>
+  <script src="js/ai.js?v=25"></script>
+  <script src="js/generator.js?v=25"></script>
+  <script src="js/game.js?v=25"></script>
 </body>
 </html>

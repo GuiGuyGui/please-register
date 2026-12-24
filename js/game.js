@@ -16,6 +16,13 @@
     houseLevel: 0, // 0: Kitnet, 1: Reforma, 2: Casa Própria (Aluguel 0), 3: Mansão
     escortVisits: 0,
     hasSecondFamily: false,
+    prestigeLevel: 0,
+    achievements: [],
+    loanSharkDebt: 0,
+    stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
+    stockPrices: { carimbo_sa: 40, burocoin: 75, mortadela: 28 },
+    activeChaos: null,
+    chaosTimer: null,
     power: 100, // Semana 20+: Racionamento de energia
     ink: 12,    // Semana 22+: Tinta do carimbo
     toolsUsedOnCitizen: 0,
@@ -91,6 +98,19 @@
     screenEnding: document.getElementById('screen-ending'),
     screenAiConfig: document.getElementById('screen-ai-config'),
     screenHelp: document.getElementById('screen-help'),
+    screenAchievements: document.getElementById('screen-achievements'),
+    achievementsList: document.getElementById('achievements-list'),
+    btnAchievements: document.getElementById('btn-achievements'),
+    btnCloseAchievements: document.getElementById('btn-close-achievements'),
+    hudPrestigeBadge: document.getElementById('hud-prestige-badge'),
+    hudPrestigeNum: document.getElementById('hud-prestige-num'),
+    boothTvBadge: document.getElementById('booth-tv-badge'),
+    boothPetBadge: document.getElementById('booth-pet-badge'),
+    deskChaosBanner: document.getElementById('desk-chaos-banner'),
+    deskChaosText: document.getElementById('desk-chaos-text'),
+    btnDeskChaosAct: document.getElementById('btn-desk-chaos-act'),
+    enddayDramaBox: document.getElementById('endday-drama-box'),
+    enddayExtrasBody: document.getElementById('endday-extras-body'),
 
     btnTitleAi: document.getElementById('btn-title-ai'),
     btnAiConfig: document.getElementById('btn-ai-config'),
@@ -569,6 +589,11 @@
         houseLevel: state.houseLevel,
         escortVisits: state.escortVisits,
         hasSecondFamily: state.hasSecondFamily,
+        prestigeLevel: state.prestigeLevel,
+        achievements: state.achievements,
+        loanSharkDebt: state.loanSharkDebt,
+        stocks: state.stocks,
+        stockPrices: state.stockPrices,
         ink: state.ink,
         boughtUpgrades: state.boughtUpgrades,
         trinkets: state.trinkets,
@@ -589,10 +614,88 @@
 
   // --- UTILITÁRIOS DE UI ---
   function showScreen(screenEl) {
-    [els.screenTitle, els.screenNewspaper, els.screenBriefing, els.screenEndday, els.screenEnding, els.screenAiConfig, els.screenHelp].forEach(el => {
+    [els.screenTitle, els.screenNewspaper, els.screenBriefing, els.screenEndday, els.screenEnding, els.screenAiConfig, els.screenHelp, els.screenAchievements].forEach(el => {
       if (el) el.classList.remove('active');
     });
     if (screenEl) screenEl.classList.add('active');
+  }
+
+  function unlockAchievement(id) {
+    if (!Array.isArray(state.achievements)) state.achievements = [];
+    if (state.achievements.includes(id)) return;
+    const def = (window.GameData.ACHIEVEMENTS_CATALOG || []).find(a => a.id === id);
+    state.achievements.push(id);
+    saveProgress();
+    if (def) {
+      window.RetroAudio.playMatchOk();
+      setStatus(`<strong>🏆 CONQUISTA DESBLOQUEADA:</strong> ${def.icon} ${def.name} — ${def.desc}`, 'no-match');
+    }
+  }
+
+  function renderAchievementsModal() {
+    if (!els.achievementsList) return;
+    const unlocked = Array.isArray(state.achievements) ? state.achievements : [];
+    els.achievementsList.innerHTML = (window.GameData.ACHIEVEMENTS_CATALOG || []).map(a => {
+      const ok = unlocked.includes(a.id);
+      return `
+        <div class="ach-card ${ok ? 'unlocked' : ''}">
+          <div class="ach-title">${ok ? a.icon : '🔒'} ${a.name}</div>
+          <div class="ach-desc">${a.desc}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function stopDeskChaos() {
+    if (state.chaosTimer) {
+      clearTimeout(state.chaosTimer);
+      state.chaosTimer = null;
+    }
+    state.activeChaos = null;
+    document.body.classList.remove('hacker-glitch');
+    if (els.deskChaosBanner) els.deskChaosBanner.classList.add('hidden');
+  }
+
+  function maybeTriggerDeskChaos() {
+    if (state.dayEnded || state.activeChaos || !state.currentCitizen) return;
+    const week = (state.dayConfig && state.dayConfig.week) || 1;
+    if (week < 7 || Math.random() > 0.24) return;
+
+    const pool = [];
+    if (week >= 7) pool.push({ id: 'intern', text: '👔 ESTAGIÁRIO (Guichê 05): "Chefe, esse cara trouxe dinamite, aprovo?!"', btn: '🚨 BARRAR!', reward: 15, penMoney: 25, penHp: 0, penSan: 5, ach: 'intern_hero' });
+    if (week >= 8) pool.push({ id: 'rat', text: '🐀 RATO NA MESA! Um rato gigante está roendo os documentos oficiais!', btn: '🥾 ESPANTAR!', reward: 5, penMoney: 15, penHp: 0, penSan: 10, ach: 'rat_slayer' });
+    if (week >= 12) pool.push({ id: 'fire', text: '🔥 INCÊNDIO / ☣️ GÁS TÓXICO NO ARQUIVO! Fumaça entrando na cabine!', btn: '🧯 EXTINTOR!', reward: 10, penMoney: 10, penHp: 12, penSan: 5, ach: null });
+    if (week >= 14) pool.push({ id: 'hacker', text: '⚡ HACKERS NO SISTEMA! Painéis invertidos — reinicie o disjuntor!', btn: '⚡ DISJUNTOR!', reward: 10, penMoney: 15, penHp: 0, penSan: 8, ach: null });
+    if (!pool.length) return;
+
+    const ev = pool[Math.floor(Math.random() * pool.length)];
+    state.activeChaos = ev;
+    if (ev.id === 'hacker') document.body.classList.add('hacker-glitch');
+    window.RetroAudio.playDuelAlert();
+    if (els.deskChaosText) els.deskChaosText.textContent = ev.text;
+    if (els.btnDeskChaosAct) els.btnDeskChaosAct.textContent = ev.btn;
+    if (els.deskChaosBanner) els.deskChaosBanner.classList.remove('hidden');
+
+    state.chaosTimer = setTimeout(() => {
+      if (state.activeChaos !== ev || state.dayEnded) return;
+      stopDeskChaos();
+      state.finesToday += ev.penMoney;
+      if (ev.penHp) changeHealth(-ev.penHp);
+      if (ev.penSan) changeSanity(-ev.penSan);
+      printCitation(`CAOS NO GUICHÊ! Você não resolveu a emergência a tempo (-R$ ${ev.penMoney})!`, ev.penMoney);
+    }, 6500);
+  }
+
+  function resolveDeskChaos() {
+    const ev = state.activeChaos;
+    if (!ev) return;
+    stopDeskChaos();
+    state.bonusToday += ev.reward;
+    if (ev.id === 'intern') changeFactionRep(3, 0);
+    if (ev.ach) unlockAchievement(ev.ach);
+    window.RetroAudio.playMatchOk();
+    setStatus(`<strong>✅ EMERGÊNCIA RESOLVIDA!</strong> Bônus rápido: <strong>+R$ ${ev.reward}</strong>!`, 'no-match');
+    updateHUD();
   }
 
   function updateHUD() {
@@ -632,6 +735,10 @@
       els.hudInk.textContent = state.ink;
     }
     els.hudMoney.textContent = `R$ ${state.money}`;
+    if (els.hudPrestigeBadge && els.hudPrestigeNum) {
+      els.hudPrestigeBadge.classList.toggle('hidden', !(state.prestigeLevel > 0));
+      els.hudPrestigeNum.textContent = state.prestigeLevel || 0;
+    }
     if (els.hudQueueCount) els.hudQueueCount.textContent = state.queue.length;
     if (els.govRepBar && els.govRepVal) {
       els.govRepBar.style.width = `${state.govRep}%`;
@@ -1313,6 +1420,19 @@
       });
     }
 
+    // Flutuação diária da Bolsa de Valores de Burocrátia + Juros do Agiota!
+    (window.GameData.STOCK_MARKET_LIST || []).forEach(st => {
+      const prev = (state.stockPrices && state.stockPrices[st.id]) || st.basePrice;
+      const mult = 0.6 + Math.random() * 1.15; // -40% até +75% por dia!
+      if (!state.stockPrices) state.stockPrices = {};
+      state.stockPrices[st.id] = Math.max(8, Math.round(prev * mult));
+    });
+    if (state.loanSharkDebt > 0) {
+      state.loanSharkDebt = Math.round(state.loanSharkDebt * 1.15);
+    }
+    if (state.day >= 6) unlockAchievement('survive_w1');
+    stopDeskChaos();
+
     state.queue = window.CitizenGenerator.generateDayQueue(state.dayConfig, unlocked);
     // Pré-carrega diálogos e bilhetes inéditos da fila em background via IA (zero travamento!)
     if (window.AIEngine && window.AIEngine.isReady()) {
@@ -1471,9 +1591,15 @@
     const missingTax = state.day >= 3 && citizen.form.purposeNeedsTax && !citizen.tax;
     els.btnAskDoc.classList.toggle('hidden', !missingTax);
     els.boothWindow.classList.toggle('extortion-alert', citizen.isExtortionist);
+    if (els.boothTvBadge) els.boothTvBadge.classList.toggle('hidden', !citizen.isLiveTv);
+    if (els.boothPetBadge) {
+      const petAlert = hasUpgrade('desk_pet') && !citizen.isValid;
+      els.boothPetBadge.classList.toggle('hidden', !petAlert);
+    }
     setInspectMode(false);
     setGunArmed(false);
     updateGadgetButtons();
+    setTimeout(() => maybeTriggerDeskChaos(), 2800);
 
     if (citizen.hiddenNote && !citizen.hiddenNote.isRebelNote) {
       changeSanity(-2);
@@ -2084,6 +2210,78 @@
 
       els.deskDocuments.appendChild(bmEl);
       makeDraggable(bmEl);
+    }
+
+    // 4D. CARTÃO DE ACOMPANHANTE / DUPLA NO GUICHÊ (SEMANA 15+)
+    if (citizen.pairCompanion) {
+      const pairEl = document.createElement('div');
+      pairEl.className = 'doc-card doc-pair';
+      pairEl.dataset.docType = 'pair';
+      pairEl.style.left = `${Math.max(120, Math.min(deskW - 265, wideDesk ? 380 : 135))}px`;
+      pairEl.style.top = `${Math.min(deskH - 165, 290)}px`;
+      pairEl.style.zIndex = ++state.zCounter;
+      pairEl.innerHTML = `
+        <div class="doc-header">
+          <span>👥 DUPLA NO GUICHÊ</span>
+          <span>${citizen.pairCompanion.relation.toUpperCase()}</span>
+        </div>
+        <div class="bm-body" style="color:#1f1b16;">
+          <div><strong>Acompanhante:</strong> ${citizen.pairCompanion.name}</div>
+          <div style="font-size:15px;color:#6e221d;">${citizen.pairCompanion.impostorHint}</div>
+        </div>
+      `;
+      els.deskDocuments.appendChild(pairEl);
+      makeDraggable(pairEl);
+    }
+
+    // 4E. URNA ELEITORAL FRAUDULENTA (A CADA 3 SEMANAS)
+    if (citizen.hasElectionBallot) {
+      const elBallot = document.createElement('div');
+      elBallot.className = 'doc-card doc-election';
+      elBallot.dataset.docType = 'election';
+      elBallot.style.left = `${Math.max(120, Math.min(deskW - 280, wideDesk ? 260 : 125))}px`;
+      elBallot.style.top = `${Math.min(deskH - 180, 320)}px`;
+      elBallot.style.zIndex = ++state.zCounter;
+      elBallot.innerHTML = `
+        <div class="doc-header">
+          <span>🗳️ URNA ELEITORAL DE BUROCRÁTIA</span>
+          <span>SECRETO</span>
+        </div>
+        <div class="bm-body" style="color:#151b24;">
+          <div style="font-size:15px;">O governo mandou a urna no balcão! O que você faz com os votos?</div>
+          <div class="bm-actions" style="flex-direction:column;">
+            <button type="button" class="btn-el-gov" style="background:#245c38;color:#fff;">🏛️ FRAUDAR PRO GOVERNO (+12% GOV)</button>
+            <button type="button" class="btn-el-band" style="background:#8c221d;color:#ffe382;">☠️ PROS BANDIDOS (+R$ 80 / +12% BAND)</button>
+            <button type="button" class="btn-el-clean" style="background:#3b4a5e;color:#fff;">🗳️ VOTO LIMPO (+10% Sanidade)</button>
+          </div>
+        </div>
+      `;
+      elBallot.querySelector('.btn-el-gov').addEventListener('click', (e) => {
+        e.stopPropagation();
+        changeFactionRep(12, -8);
+        unlockAchievement('election_rig');
+        elBallot.remove();
+        setStatus('<strong>🗳️ ELEIÇÃO FRAUDADA PRO GOVERNO!</strong> (+12% GOV / -8% BAND)', 'no-match');
+      });
+      elBallot.querySelector('.btn-el-band').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.money += 80;
+        changeFactionRep(-10, 12);
+        unlockAchievement('election_rig');
+        elBallot.remove();
+        updateHUD();
+        setStatus('<strong>🗳️ VOTOS VENDIDOS PROS BANDIDOS!</strong> (+R$ 80 / +12% BAND / -10% GOV)', 'match-found');
+      });
+      elBallot.querySelector('.btn-el-clean').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.sanity = Math.min(100, state.sanity + 10);
+        unlockAchievement('election_rig');
+        elBallot.remove();
+        updateHUD();
+        setStatus('<strong>🗳️ VOTO LIMPO REGISTRADO!</strong> Sua consciência agradece (+10% Sanidade).', 'no-match');
+      });
+      els.deskDocuments.appendChild(elBallot);
+      makeDraggable(elBallot);
     }
 
     // 5. ENVELOPE DE SUBORNO
@@ -3060,6 +3258,7 @@
     state.totalKills++;
     changeSanity(-3);
     changeFactionRep(7, -14);
+    unlockAchievement('gas_vip');
 
     showDialogue('SISTEMA DA CABINE', '*SSSSSHHHHH!* Gás estatal liberado! Rebelde/criminoso neutralizado sem riscar o vidro (+R$ 45)!', 110);
     setStatus('<strong>☠️ CÂMARA DE GÁS EFETIVA!</strong> Ameaça neutralizada: <strong>+R$ 45</strong> (+7% GOV / -14% BAND)!', 'no-match');
@@ -3508,7 +3707,9 @@
       return;
     }
 
-    const isCorrect = (approved && citizen.isValid) || (!approved && !citizen.isValid);
+    const rawCorrect = (approved && citizen.isValid) || (!approved && !citizen.isValid);
+    const isOppositeDay = hasEvent('opposite_day');
+    const isCorrect = isOppositeDay ? !rawCorrect : rawCorrect;
 
     state.processedCount++;
     stopDistractionTimer();
@@ -3576,6 +3777,10 @@
     if (isCorrect) {
       state.correctCount++;
       changeFactionRep(2, 0);
+      if (citizen.isLiveTv) {
+        state.bonusToday += 30;
+        printCitation('📺 TV AO VIVO: Atendimento impecável elogiado no Jornal Nacional! (+R$ 30)', 0);
+      }
       if (approved && Math.random() < 0.07) {
         const giftPool = ['cactus', 'pickle', 'radio'];
         awardTrinket(giftPool[Math.floor(Math.random() * giftPool.length)]);
@@ -3599,6 +3804,10 @@
         const weekBaseFine = 10 + Math.floor((curWeek - 1) / 2) * 5;
         const baseFine = state.citationsToday > freeWarnings ? weekBaseFine : 0;
         fine = isAuditDay ? Math.max(weekBaseFine, baseFine * 2) : baseFine;
+      }
+      if (citizen.isLiveTv) {
+        fine = Math.max(20, fine * 2);
+        changeFactionRep(-6, 0);
       }
       state.finesToday += fine;
       changeSanity(-8);
@@ -3762,6 +3971,7 @@
           state.money -= next.cost;
           state.endDayBaseNet -= next.cost;
           state.houseLevel = next.level;
+          if (next.level >= 2) unlockAchievement('own_house');
           state.family.forEach(m => { if (!m.lost) m.comfort = Math.min(100, m.comfort + 20); });
           state.sanity = Math.min(100, state.sanity + 15);
           window.RetroAudio.playBuy();
@@ -3799,6 +4009,7 @@
               state.money -= 150;
               state.endDayBaseNet -= 150;
               state.hasSecondFamily = true;
+              unlockAchievement('second_family');
               const fam2 = window.GameData.generateRandomFamily(true);
               state.family = [...state.family, ...fam2];
               window.RetroAudio.playSiren();
@@ -3957,6 +4168,7 @@
           state.endDayBaseNet += salePrice;
           state.bmHeat = Math.min(100, heat + 8);
           changeFactionRep(-3, 6);
+          unlockAchievement('bm_baron');
           window.RetroAudio.playCash();
           els.enddayStatusMsg.textContent = `💰 VENDA NO MERCADO NEGRO CONCLUÍDA! ${item.icon} ${item.name} vendido por +R$ ${salePrice} limpos por fora!`;
         }
@@ -3987,9 +4199,238 @@
     });
   }
 
+  // --- BOLSA DE VALORES, CASSINO, AGIOTA, LAVANDERIA & PRESTÍGIO (FIM DO DIA) ---
+  function renderEnddayExtras() {
+    if (!els.enddayExtrasBody) return;
+    els.enddayExtrasBody.innerHTML = '';
+
+    // 1. Bolsa de Valores de Burocrátia
+    const stockCard = document.createElement('div');
+    stockCard.className = 'extra-mini-card';
+    stockCard.innerHTML = '<strong style="color:#ffd86b;">📈 BOLSA DE VALORES DE BUROCRÁTIA</strong>';
+    (window.GameData.STOCK_MARKET_LIST || []).forEach(st => {
+      const price = (state.stockPrices && state.stockPrices[st.id]) || st.basePrice;
+      const owned = (state.stocks && state.stocks[st.id]) || 0;
+      const row = document.createElement('div');
+      row.className = 'extra-row';
+      row.innerHTML = `
+        <span>${st.icon} ${st.name}: <strong>R$ ${price}</strong> (${owned}x)</span>
+        <span style="display:flex;gap:4px;">
+          <button type="button" class="pixel-btn primary btn-st-buy" style="font-size:6.5px;padding:3px 6px;" ${state.money < price ? 'disabled' : ''}>COMPRAR</button>
+          <button type="button" class="pixel-btn warn-btn btn-st-sell" style="font-size:6.5px;padding:3px 6px;" ${owned <= 0 ? 'disabled' : ''}>VENDER</button>
+        </span>
+      `;
+      row.querySelector('.btn-st-buy').addEventListener('click', () => {
+        if (state.money < price) return;
+        state.money -= price;
+        state.endDayBaseNet -= price;
+        if (!state.stocks) state.stocks = {};
+        state.stocks[st.id] = owned + 1;
+        window.RetroAudio.playBuy();
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        saveProgress(); updateHUD(); renderShop();
+      });
+      row.querySelector('.btn-st-sell').addEventListener('click', () => {
+        if (owned <= 0) return;
+        state.money += price;
+        state.endDayBaseNet += price;
+        state.stocks[st.id] = owned - 1;
+        unlockAchievement('stock_profit');
+        window.RetroAudio.playCash();
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        saveProgress(); updateHUD(); renderShop();
+      });
+      stockCard.appendChild(row);
+    });
+    els.enddayExtrasBody.appendChild(stockCard);
+
+    // 2. Cassino Clandestino (Rinha de Pombos)
+    const casCard = document.createElement('div');
+    casCard.className = 'extra-mini-card';
+    casCard.innerHTML = `
+      <div class="extra-row">
+        <span><strong style="color:#ff9e7d;">🎰 CASSINO DO PORÃO</strong> (45% chance de 2×)</span>
+        <span style="display:flex;gap:4px;">
+          <button type="button" class="pixel-btn btn-cas-30" style="font-size:6.5px;padding:3px 6px;" ${state.money < 30 ? 'disabled' : ''}>APOSTAR R$30</button>
+          <button type="button" class="pixel-btn warn-btn btn-cas-75" style="font-size:6.5px;padding:3px 6px;" ${state.money < 75 ? 'disabled' : ''}>APOSTAR R$75</button>
+        </span>
+      </div>
+    `;
+    const playCasino = (bet) => {
+      if (state.money < bet) return;
+      const win = Math.random() < 0.45;
+      if (win) {
+        state.money += bet;
+        state.endDayBaseNet += bet;
+        unlockAchievement('casino_win');
+        window.RetroAudio.playCash();
+        els.enddayStatusMsg.textContent = `🎰 VITÓRIA NA RINHA DE POMBOS! Você ganhou +R$ ${bet}!`;
+      } else {
+        state.money -= bet;
+        state.endDayBaseNet -= bet;
+        window.RetroAudio.playDiscrepancy();
+        els.enddayStatusMsg.textContent = `🎰 PERDEU NO CASSINO! Seu pombo fugiu com -R$ ${bet}!`;
+      }
+      els.ledgerTotal.textContent = `R$ ${state.money}`;
+      saveProgress(); updateHUD(); renderShop();
+    };
+    casCard.querySelector('.btn-cas-30').addEventListener('click', () => playCasino(30));
+    casCard.querySelector('.btn-cas-75').addEventListener('click', () => playCasino(75));
+    els.enddayExtrasBody.appendChild(casCard);
+
+    // 3. Agiota & Lavanderia de Dinheiro
+    const finCard = document.createElement('div');
+    finCard.className = 'extra-mini-card';
+    finCard.innerHTML = `
+      <div class="extra-row">
+        <span>🏦 <strong>AGIOTA</strong> (Dívida: <strong style="color:#ff857a;">R$ ${state.loanSharkDebt || 0}</strong>)</span>
+        <span style="display:flex;gap:4px;">
+          <button type="button" class="pixel-btn btn-loan-take" style="font-size:6.5px;padding:3px 6px;">+R$ 200</button>
+          ${state.loanSharkDebt > 0 ? `<button type="button" class="pixel-btn primary btn-loan-pay" style="font-size:6.5px;padding:3px 6px;" ${state.money < state.loanSharkDebt ? 'disabled' : ''}>QUITAR</button>` : ''}
+        </span>
+      </div>
+      <div class="extra-row">
+        <span>🧺 <strong>LAVANDERIA</strong> (-30% Calor Policial)</span>
+        <button type="button" class="pixel-btn btn-launder" style="font-size:6.5px;padding:3px 6px;" ${(state.money < 25 || (state.bmHeat || 0) <= 0) ? 'disabled' : ''}>LAVAR (-R$ 25)</button>
+      </div>
+    `;
+    finCard.querySelector('.btn-loan-take').addEventListener('click', () => {
+      state.money += 200;
+      state.endDayBaseNet += 200;
+      state.loanSharkDebt = (state.loanSharkDebt || 0) + 230;
+      window.RetroAudio.playCash();
+      els.ledgerTotal.textContent = `R$ ${state.money}`;
+      els.enddayStatusMsg.textContent = '🏦 Agiota entregou +R$ 200! Cuidado com os juros de 15%/dia!';
+      saveProgress(); updateHUD(); renderShop();
+    });
+    const payLoanBtn = finCard.querySelector('.btn-loan-pay');
+    if (payLoanBtn) {
+      payLoanBtn.addEventListener('click', () => {
+        if (state.money < state.loanSharkDebt) return;
+        state.money -= state.loanSharkDebt;
+        state.endDayBaseNet -= state.loanSharkDebt;
+        state.loanSharkDebt = 0;
+        window.RetroAudio.playBuy();
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        els.enddayStatusMsg.textContent = '🏦 Dívida com o Agiota 100% quitada! Suas pernas estão salvas.';
+        saveProgress(); updateHUD(); renderShop();
+      });
+    }
+    finCard.querySelector('.btn-launder').addEventListener('click', () => {
+      if (state.money < 25) return;
+      state.money -= 25;
+      state.endDayBaseNet -= 25;
+      state.bmHeat = Math.max(0, (state.bmHeat || 0) - 30);
+      window.RetroAudio.playMatchOk();
+      els.ledgerTotal.textContent = `R$ ${state.money}`;
+      els.enddayStatusMsg.textContent = '🧺 Dinheiro lavado na Padaria de Fachada! (-30% Calor Policial)';
+      saveProgress(); updateHUD(); renderShop();
+    });
+    els.enddayExtrasBody.appendChild(finCard);
+
+    // 4. Modo Prestígio (Dia 50+ / Semana 10+)
+    if (state.day >= 50) {
+      const presCard = document.createElement('div');
+      presCard.className = 'extra-mini-card';
+      presCard.style.borderColor = '#ffd86b';
+      presCard.innerHTML = `
+        <div class="extra-row">
+          <span style="color:#ffd86b;">🏆 <strong>MODO PRESTÍGIO (DIRETOR)</strong>: +25% salário permanente!</span>
+          <button type="button" class="pixel-btn primary btn-prestige-go" style="font-size:6.5px;padding:4px 7px;">SUBIR DE CARGO</button>
+        </div>
+      `;
+      presCard.querySelector('.btn-prestige-go').addEventListener('click', () => {
+        const nextP = (state.prestigeLevel || 0) + 1;
+        const savedAch = [...(state.achievements || [])];
+        resetCareer();
+        state.prestigeLevel = nextP;
+        state.achievements = savedAch;
+        state.money = 100 + nextP * 50;
+        unlockAchievement('prestige_1');
+        saveProgress();
+        openMorningFlow();
+      });
+      els.enddayExtrasBody.appendChild(presCard);
+    }
+  }
+
+  function renderEnddayDrama() {
+    if (!els.enddayDramaBox) return;
+    els.enddayDramaBox.classList.add('hidden');
+    els.enddayDramaBox.innerHTML = '';
+
+    // 1. Auditoria da Receita Federal (a cada 4 semanas com Calor Policial alto!)
+    if (state.day % 20 === 0 && (state.bmHeat || 0) >= 35 && state.money > 60) {
+      const taxConfiscate = Math.round(state.money * 0.3);
+      state.money -= taxConfiscate;
+      state.endDayBaseNet -= taxConfiscate;
+      els.ledgerTotal.textContent = `R$ ${state.money}`;
+      els.enddayDramaBox.classList.remove('hidden');
+      els.enddayDramaBox.innerHTML = `<strong>🕵️ AUDITORIA DA RECEITA FEDERAL!</strong> Dinheiro não lavado detectado (Calor ${state.bmHeat}%) — confisco imediato de <strong>-R$ ${taxConfiscate}</strong>! Use a Lavanderia!`;
+      return;
+    }
+
+    // 2. Sequestro de Membro da Família (Bandidos furiosos <= 15% a partir do Dia 8!)
+    const kidnapTarget = state.day >= 8 && state.outlawRep <= 15 && Math.random() < 0.4
+      ? state.family.find(m => !m.lost)
+      : null;
+    if (kidnapTarget) {
+      els.enddayDramaBox.classList.remove('hidden');
+      els.enddayDramaBox.innerHTML = `
+        <strong>🚨 SEQUESTRO!</strong> Os Bandidos sequestraram <strong>${kidnapTarget.icon} ${kidnapTarget.role} ${kidnapTarget.name}</strong>!
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="btn-ransom-pay" class="pixel-btn primary" style="font-size:7px;padding:5px 8px;" ${state.money < 90 ? 'disabled' : ''}>PAGAR RESGATE (-R$ 90)</button>
+          <button type="button" id="btn-ransom-skip" class="pixel-btn warn-btn" style="font-size:7px;padding:5px 8px;">FINGIR QUE NÃO CONHECE</button>
+        </div>
+      `;
+      els.enddayDramaBox.querySelector('#btn-ransom-pay').addEventListener('click', () => {
+        if (state.money < 90) return;
+        state.money -= 90;
+        state.endDayBaseNet -= 90;
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        els.enddayDramaBox.innerHTML = `✓ Resgate pago! ${kidnapTarget.name} voltou para casa intacto(a).`;
+        saveProgress(); updateHUD(); renderShop();
+      });
+      els.enddayDramaBox.querySelector('#btn-ransom-skip').addEventListener('click', () => {
+        kidnapTarget.lost = true;
+        kidnapTarget.comfort = 0;
+        state.sanity = Math.max(5, state.sanity - 15);
+        els.enddayDramaBox.innerHTML = `☠️ Você ignorou o resgate! ${kidnapTarget.name} desapareceu (-15% Sanidade).`;
+        saveProgress(); updateHUD(); renderFamilyPanel();
+      });
+      return;
+    }
+
+    // 3. Tribunal Burocrático (quando termina o dia com 4+ advertências!)
+    if (state.citationsToday >= 4) {
+      els.enddayDramaBox.classList.remove('hidden');
+      els.enddayDramaBox.innerHTML = `
+        <strong>⚖️ TRIBUNAL BUROCRÁTICO!</strong> Você acumulou ${state.citationsToday} advertências hoje! O Juiz exige explicação:
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="btn-trib-blame" class="pixel-btn" style="font-size:7px;padding:5px 7px;">CULPAR ESTAGIÁRIO (-5% GOV)</button>
+          <button type="button" id="btn-trib-bribe" class="pixel-btn warn-btn" style="font-size:7px;padding:5px 7px;" ${state.money < 55 ? 'disabled' : ''}>SUBORNAR JUIZ (-R$ 55)</button>
+        </div>
+      `;
+      els.enddayDramaBox.querySelector('#btn-trib-blame').addEventListener('click', () => {
+        changeFactionRep(-5, 0);
+        els.enddayDramaBox.innerHTML = '⚖️ O Juiz aceitou culpar o estagiário do Guichê 05! Você escapou da multa extra (-5% GOV).';
+      });
+      els.enddayDramaBox.querySelector('#btn-trib-bribe').addEventListener('click', () => {
+        if (state.money < 55) return;
+        state.money -= 55;
+        state.endDayBaseNet -= 55;
+        changeFactionRep(8, 0);
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        els.enddayDramaBox.innerHTML = '⚖️ Juiz embolsou R$ 55 e arquivou o processo com elogios (+8% GOV)!';
+        saveProgress(); updateHUD(); renderShop();
+      });
+    }
+  }
+
   // --- LOJA DE EQUIPAMENTOS + CONSUMÍVEIS NO FIM DO DIA ---
   function renderShop() {
     renderBlackMarketStash();
+    renderEnddayExtras();
     const nextDay = state.day;
     const unlockedNext = getUnlockedUpgrades(nextDay);
     els.shopItemsList.innerHTML = '';
@@ -4051,6 +4492,7 @@
       turbo_stamp: 2,
       armored_glass: 2,
       polygraph: 3,
+      desk_pet: 4,
       gas_chamber: 5,
       muzak: 6,
       tactical_shotgun: 8,
@@ -4201,8 +4643,9 @@
 
       const prevMoney = state.money;
       const isBonusPayDay = hasEvent('audit_day') || hasEvent('overtime_rush');
-      const payRate = isBonusPayDay ? 15 : 10;
+      const payRate = Math.round((isBonusPayDay ? 15 : 10) * (1 + (state.prestigeLevel || 0) * 0.25));
       const salary = state.correctCount * payRate;
+      if (hasEvent('opposite_day')) unlockAchievement('opposite_win');
       const bonus = state.bonusToday;
       const quotaMissed = (state.dayConfig.minQuota > 0 && state.processedCount < state.dayConfig.minQuota) ? 30 : 0;
       const baggageQuotaMissed = (state.dayConfig.baggageQuota > 0 && state.baggageDoneToday < state.dayConfig.baggageQuota) ? 25 : 0;
@@ -4290,6 +4733,7 @@
       saveProgress();
 
       renderFamilyPanel();
+      renderEnddayDrama();
       renderShop();
       updateHUD();
       showScreen(els.screenEndday);
@@ -4310,6 +4754,9 @@
     state.houseLevel = 0;
     state.escortVisits = 0;
     state.hasSecondFamily = false;
+    state.loanSharkDebt = 0;
+    state.stocks = { carimbo_sa: 0, burocoin: 0, mortadela: 0 };
+    state.stockPrices = { carimbo_sa: 40, burocoin: 75, mortadela: 28 };
     state.power = 100;
     state.ink = 12;
     state.boughtUpgrades = [];
@@ -4472,6 +4919,11 @@
         state.houseLevel = saved.houseLevel ?? 0;
         state.escortVisits = saved.escortVisits ?? 0;
         state.hasSecondFamily = Boolean(saved.hasSecondFamily);
+        state.prestigeLevel = saved.prestigeLevel ?? 0;
+        state.achievements = Array.isArray(saved.achievements) ? saved.achievements : [];
+        state.loanSharkDebt = saved.loanSharkDebt ?? 0;
+        if (saved.stocks) state.stocks = saved.stocks;
+        if (saved.stockPrices) state.stockPrices = saved.stockPrices;
         state.ink = saved.ink ?? 12;
         state.boughtUpgrades = Array.isArray(saved.boughtUpgrades) ? saved.boughtUpgrades : [];
         state.trinkets = Array.isArray(saved.trinkets) ? saved.trinkets : [];
@@ -4592,6 +5044,22 @@
       els.btnCloseEndgame.addEventListener('click', () => {
         window.RetroAudio.playClick();
         if (els.endgamePanel) els.endgamePanel.classList.add('hidden');
+      });
+    }
+    if (els.btnDeskChaosAct) {
+      els.btnDeskChaosAct.addEventListener('click', resolveDeskChaos);
+    }
+    if (els.btnAchievements) {
+      els.btnAchievements.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        renderAchievementsModal();
+        showScreen(els.screenAchievements);
+      });
+    }
+    if (els.btnCloseAchievements) {
+      els.btnCloseAchievements.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        showScreen(null);
       });
     }
     if (els.btnClosePolygraph) {
