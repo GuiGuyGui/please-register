@@ -3992,3 +3992,119 @@ body.mobile-mode .corridor-queue-strip {
   border: 2px solid #0c0d0b;
   white-space: nowrap;
 }
+
+/* ==========================================================
+   BILHETE CLANDESTINO & ESTOQUE DO MERCADO NEGRO
+   ========================================================== */
+.doc-blackmarket {
+  width: 274px;
+  background: #1b1517;
+  color: #f0dfe1;
+  border: 3px solid #8c221d;
+  box-shadow: 0 0 14px rgba(168, 30, 30, 0.45), 4px 5px 0 rgba(0, 0, 0, 0.65);
+  font-family: var(--font-retro);
+}
+
+.doc-blackmarket .doc-header {
+  background: #6e1616;
+  color: #ffe382;
+  border-bottom: 2px solid #0c0a0a;
+}
+
+.bm-body {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bm-broker {
+  font-family: var(--font-pixel);
+  font-size: 6.5px;
+  color: #d49d98;
+}
+
+.bm-item-name {
+  font-size: 19px;
+  font-weight: bold;
+  color: #fff2c2;
+  line-height: 1.1;
+}
+
+.bm-desc {
+  font-size: 15.5px;
+  color: #dbc8ca;
+  line-height: 1.18;
+}
+
+.bm-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px;
+  background: #120d0f;
+  border: 1px dashed #6e2b2b;
+  font-family: var(--font-pixel);
+  font-size: 6.5px;
+}
+
+.bm-stats .profit { color: #7ef29d; }
+.bm-stats .risk { color: #ff7b72; }
+
+.bm-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.bm-actions button {
+  flex: 1;
+  padding: 6px 4px;
+  font-family: var(--font-pixel);
+  font-size: 6.5px;
+  border: 2px solid #0b0909;
+  cursor: pointer;
+}
+
+.btn-bm-buy {
+  background: #8c221d;
+  color: #fff3c4;
+}
+
+.btn-bm-buy:hover:not(:disabled) { background: #b52e28; }
+.btn-bm-buy:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-bm-burn {
+  background: #2f2a2a;
+  color: #d4cbc9;
+}
+
+.blackmarket-stash-section {
+  background: #1b1214;
+  border: 2px solid #7d2222;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+.blackmarket-stash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.bm-stash-item {
+  background: #26181b;
+  border: 1px solid #592020;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 15px;
+}
+
+.bm-stash-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}

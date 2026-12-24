@@ -11,6 +11,8 @@
     gasCharges: 2,
     govRep: 50,
     outlawRep: 15,
+    blackMarketStash: [], // [{ uid, icon, name, category, buyCost, sellMin, sellMax, riskPct, heldDays }]
+    bmHeat: 0, // Calor policial do Mercado Negro (0..100%)
     power: 100, // Semana 20+: Racionamento de energia
     ink: 12,    // Semana 22+: Tinta do carimbo
     toolsUsedOnCitizen: 0,
@@ -311,6 +313,9 @@
     ledgerTotal: document.getElementById('ledger-total'),
     enddayStatusMsg: document.getElementById('endday-status-msg'),
     btnNextDay: document.getElementById('btn-next-day'),
+    blackmarketStashSection: document.getElementById('blackmarket-stash-section'),
+    blackmarketStashList: document.getElementById('blackmarket-stash-list'),
+    bmHeatVal: document.getElementById('bm-heat-val'),
     btnRestartFromEnd: document.getElementById('btn-restart-from-end'),
     familyMembersList: document.getElementById('family-members-list'),
     familyCrisesList: document.getElementById('family-crises-list'),
@@ -554,6 +559,8 @@
         gasCharges: state.gasCharges,
         govRep: state.govRep,
         outlawRep: state.outlawRep,
+        blackMarketStash: state.blackMarketStash,
+        bmHeat: state.bmHeat,
         ink: state.ink,
         boughtUpgrades: state.boughtUpgrades,
         trinkets: state.trinkets,
@@ -819,6 +826,8 @@
       if (cit.aiDistraction && !cit._usedAiDistraction) {
         line = cit.aiDistraction;
         cit._usedAiDistraction = true;
+      } else if (window.GameData.generateDistraction) {
+        line = window.GameData.generateDistraction();
       } else {
         const lines = window.GameData.DISTRACTION_LINES;
         line = lines[Math.floor(Math.random() * lines.length)];
@@ -1280,6 +1289,20 @@
     // Café radioativo drena 5 de saúde no início do turno
     if (unlocked.has('radioactive_coffee')) {
       state.health = Math.max(10, state.health - 5);
+    }
+
+    // Resfria o Calor Policial levemente a cada manhã e valoriza itens segurados no Mercado Negro!
+    state.bmHeat = Math.max(0, (state.bmHeat || 0) - 8);
+    if (Array.isArray(state.blackMarketStash)) {
+      state.blackMarketStash.forEach(item => {
+        if (item.heldToday) {
+          item.heldToday = false;
+          item.heldDays = (item.heldDays || 0) + 1;
+          item.sellMin = Math.round(item.sellMin * 1.25);
+          item.sellMax = Math.round(item.sellMax * 1.25);
+          item.riskPct = Math.min(82, item.riskPct + 8);
+        }
+      });
     }
 
     state.queue = window.CitizenGenerator.generateDayQueue(state.dayConfig, unlocked);
@@ -1961,6 +1984,68 @@
 
       els.deskDocuments.appendChild(flyerEl);
       makeDraggable(flyerEl);
+    }
+
+    // 4C. BILHETE CLANDESTINO DO MERCADO NEGRO (ÓRGÃOS, DROGAS, CONTRABANDO PESADO)
+    if (citizen.blackMarketOffer) {
+      const bm = citizen.blackMarketOffer;
+      const bmEl = document.createElement('div');
+      bmEl.className = 'doc-card doc-blackmarket';
+      bmEl.dataset.docType = 'blackmarket';
+      bmEl.style.left = `${Math.max(120, Math.min(deskW - 290, wideDesk ? 220 : 125))}px`;
+      bmEl.style.top = `${Math.min(deskH - 185, 345)}px`;
+      bmEl.style.zIndex = ++state.zCounter;
+
+      const canAffordBm = state.money >= bm.buyCost;
+      bmEl.innerHTML = `
+        <div class="doc-header">
+          <span>🕶️ MERCADO NEGRO · ${bm.category}</span>
+          <span>SIGILO</span>
+        </div>
+        <div class="bm-body">
+          <div class="bm-broker">FORNECEDOR: ${bm.broker}</div>
+          <div class="bm-item-name">${bm.icon} ${bm.name}</div>
+          <div class="bm-desc">${bm.desc}</div>
+          <div class="bm-stats">
+            <span class="profit">REVENDA: R$ ${bm.sellMin}–${bm.sellMax}</span>
+            <span class="risk">RISCO: ${bm.riskPct}%</span>
+          </div>
+          <div class="bm-actions">
+            <button type="button" class="btn-bm-buy" ${!canAffordBm ? 'disabled' : ''}>🕶️ COMPRAR (-R$ ${bm.buyCost})</button>
+            <button type="button" class="btn-bm-burn">🔥 QUEIMAR</button>
+          </div>
+        </div>
+      `;
+
+      bmEl.querySelector('.btn-bm-buy').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (bm.status !== 'pending' || state.money < bm.buyCost) return;
+        bm.status = 'bought';
+        state.money -= bm.buyCost;
+        if (!Array.isArray(state.blackMarketStash)) state.blackMarketStash = [];
+        state.blackMarketStash.push({ ...bm, heldDays: 0 });
+        state.bmHeat = Math.min(100, (state.bmHeat || 0) + 12);
+        changeFactionRep(-5, 7);
+        window.RetroAudio.playCash();
+        bmEl.remove();
+        saveProgress();
+        updateHUD();
+        setStatus(`<strong>🕶️ COMPRA CLANDESTINA FEITA!</strong> ${bm.icon} ${bm.name} escondido no estoque — venda no fim do dia! (+12% Calor Policial)`, 'match-found');
+      });
+
+      bmEl.querySelector('.btn-bm-burn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (bm.status !== 'pending') return;
+        bm.status = 'burned';
+        state.bmHeat = Math.max(0, (state.bmHeat || 0) - 3);
+        changeFactionRep(2, 0);
+        window.RetroAudio.playPaperDrop();
+        bmEl.remove();
+        setStatus('<strong>🔥 BILHETE DO MERCADO NEGRO QUEIMADO!</strong> Melhor não se meter nisso hoje (+2% GOV).', 'no-match');
+      });
+
+      els.deskDocuments.appendChild(bmEl);
+      makeDraggable(bmEl);
     }
 
     // 5. ENVELOPE DE SUBORNO
@@ -3677,8 +3762,92 @@
     });
   }
 
+  // --- MERCADO NEGRO CLANDESTINO (VENDA, SEGURAR +25%, RISCO DE BATIDA POLICIAL) ---
+  function renderBlackMarketStash() {
+    if (!els.blackmarketStashSection || !els.blackmarketStashList) return;
+    const stash = Array.isArray(state.blackMarketStash) ? state.blackMarketStash : [];
+    const heat = state.bmHeat || 0;
+    if (els.bmHeatVal) els.bmHeatVal.textContent = `${heat}%`;
+
+    if (stash.length === 0 && heat === 0) {
+      els.blackmarketStashSection.classList.add('hidden');
+      return;
+    }
+
+    els.blackmarketStashSection.classList.remove('hidden');
+    els.blackmarketStashList.innerHTML = '';
+
+    if (stash.length === 0) {
+      els.blackmarketStashList.innerHTML = '<div style="font-size:15px;color:#c9b8b8;">Estoque vazio no momento — fique atento aos bilhetes clandestinos no guichê!</div>';
+      return;
+    }
+
+    stash.forEach((item, idx) => {
+      const effRisk = Math.min(85, item.riskPct + Math.floor(heat * 0.45));
+      const row = document.createElement('div');
+      row.className = 'bm-stash-item';
+      row.innerHTML = `
+        <div><strong>${item.icon} ${item.name}</strong> <span style="color:#d49d98;">(${item.category})</span></div>
+        <div style="font-size:14px;color:#7ef29d;">Revenda: R$ ${item.sellMin}–${item.sellMax} · <span style="color:#ff857a;">Risco de Batida: ${effRisk}%</span></div>
+        <div class="bm-stash-actions">
+          <button type="button" class="pixel-btn primary btn-bm-sell" style="font-size:7px;padding:5px 7px;">💰 VENDER AGORA</button>
+          <button type="button" class="pixel-btn btn-bm-hold" style="font-size:7px;padding:5px 7px;" ${item.heldToday ? 'disabled' : ''}>${item.heldToday ? '⏳ SEGURADO' : '⏳ +25% AMANHÃ'}</button>
+          <button type="button" class="pixel-btn warn-btn btn-bm-dump" style="font-size:7px;padding:5px 7px;">🗑️ DESCARTAR</button>
+        </div>
+      `;
+
+      row.querySelector('.btn-bm-sell').addEventListener('click', () => {
+        state.blackMarketStash.splice(idx, 1);
+        const busted = (Math.random() * 100) < effRisk;
+        if (busted) {
+          const penalty = 65 + Math.floor(heat * 0.6);
+          state.money -= penalty;
+          state.endDayBaseNet -= penalty;
+          state.bmHeat = Math.min(100, heat + 15);
+          state.health = Math.max(5, state.health - 10);
+          state.sanity = Math.max(5, state.sanity - 12);
+          changeFactionRep(-15, -5);
+          window.RetroAudio.playSiren();
+          els.enddayStatusMsg.textContent = `🚨 BATIDA DA CORREGEDORIA! ${item.name} confiscado! Multa -R$ ${penalty}, -10% Saúde, -12% Sanidade!`;
+        } else {
+          const salePrice = item.sellMin + Math.floor(Math.random() * (item.sellMax - item.sellMin + 1));
+          state.money += salePrice;
+          state.endDayBaseNet += salePrice;
+          state.bmHeat = Math.min(100, heat + 8);
+          changeFactionRep(-3, 6);
+          window.RetroAudio.playCash();
+          els.enddayStatusMsg.textContent = `💰 VENDA NO MERCADO NEGRO CONCLUÍDA! ${item.icon} ${item.name} vendido por +R$ ${salePrice} limpos por fora!`;
+        }
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        saveProgress();
+        updateHUD();
+        renderShop();
+      });
+
+      row.querySelector('.btn-bm-hold').addEventListener('click', () => {
+        item.heldToday = true;
+        window.RetroAudio.playClick();
+        els.enddayStatusMsg.textContent = `⏳ Você escondeu ${item.name} no piso falso (+25% valor amanhã, mas aumenta o risco!).`;
+        saveProgress();
+        renderBlackMarketStash();
+      });
+
+      row.querySelector('.btn-bm-dump').addEventListener('click', () => {
+        state.blackMarketStash.splice(idx, 1);
+        state.bmHeat = Math.max(0, heat - 12);
+        window.RetroAudio.playPaperDrop();
+        els.enddayStatusMsg.textContent = `🗑️ ${item.name} jogado no esgoto municipal (-12% Calor Policial).`;
+        saveProgress();
+        renderBlackMarketStash();
+      });
+
+      els.blackmarketStashList.appendChild(row);
+    });
+  }
+
   // --- LOJA DE EQUIPAMENTOS + CONSUMÍVEIS NO FIM DO DIA ---
   function renderShop() {
+    renderBlackMarketStash();
     const nextDay = state.day;
     const unlockedNext = getUnlockedUpgrades(nextDay);
     els.shopItemsList.innerHTML = '';
@@ -3989,6 +4158,8 @@
     state.gasCharges = 2;
     state.govRep = 50;
     state.outlawRep = 15;
+    state.blackMarketStash = [];
+    state.bmHeat = 0;
     state.power = 100;
     state.ink = 12;
     state.boughtUpgrades = [];
@@ -4146,6 +4317,8 @@
         state.gasCharges = saved.gasCharges ?? 2;
         state.govRep = saved.govRep ?? 50;
         state.outlawRep = saved.outlawRep ?? 15;
+        state.blackMarketStash = Array.isArray(saved.blackMarketStash) ? saved.blackMarketStash : [];
+        state.bmHeat = saved.bmHeat ?? 0;
         state.ink = saved.ink ?? 12;
         state.boughtUpgrades = Array.isArray(saved.boughtUpgrades) ? saved.boughtUpgrades : [];
         state.trinkets = Array.isArray(saved.trinkets) ? saved.trinkets : [];

@@ -1222,6 +1222,190 @@ window.GameData = (() => {
     'Que absurdo! Você nega tudo, deve ser muito mal-amado nesse guichê!'
   ];
 
+  // --- GERADOR DE +50.000 COMENTÁRIOS ÚNICOS DOS CIDADÃOS (HUMOR ÁCIDO & DUPLO SENTIDO!) ---
+  // Saudações: 20 × 20 × 20 × 4 = 32.000 falas únicas!
+  const GREET_OPENINGS = [
+    'Bom dia, oficial!', 'E aí, chefe do carimbo!', 'Finalmente cheguei na frente!', 'Nossa, que guichê apertadinho...',
+    'Oi, bonitão(ona) atrás do vidro!', 'Glória ao Registro, né?', 'Uf... quase desmaiei nessa fila!', 'Com licença, autoridade!',
+    'Olha só essa cara de quem não dorme desde 1982...', 'Boa tarde — ou já é amanhã?', 'Ei, não me olha com essa cara não!', 'Cheguei! Pode me atender todinho(a)?',
+    'Salve, guardião(ã) da burocracia!', 'Oi! Me disseram que você tem mão pesada...', 'Tô suando frio aqui fora!', 'Finalmente um rosto simpático nesse hospício!',
+    'Atenção, oficial: eu tô com pressa!', 'Oi, querido(a)! Vim resolver minhas pendências.', 'Caramba, que fila dos infernos!', 'Opa! Vim entregar meus papéis quentinhos!'
+  ];
+  const GREET_MIDDLES = [
+    'Fiquei quatro horas espremido lá fora e ninguém nem pagou um drinque',
+    'Dizem que você adora meter o carimbo com força sem perguntar o nome',
+    'Minha esposa jurou que se eu demorar mais, ela troca a fechadura e o marido',
+    'Tô segurando esse documento duro na mão há tanto tempo que já deu câimbra',
+    'O sujeito atrás de mim ficou encostando um volume estranho nas minhas costas',
+    'Tomei três cafés da cantina e agora tô enxergando o futuro em preto e branco',
+    'Se você for gentil comigo, eu prometo não chorar em cima do seu balcão',
+    'Me falaram que no Guichê 04 a revista é tão profunda que dá até saudade',
+    'Trouxe tudo certinho, lavadinho e depilado — quer dizer, autenticado',
+    'A última vez que alguém me examinou desse jeito, eu paguei R$ 80 no motel',
+    'O governo cobrou imposto até pelo meu suspiro antes de entrar aqui',
+    'Prometo que eu não mordo... a menos que você carimbe vermelho sem carinho',
+    'Tô tão quebrado que se me virarem de ponta-cabeça só cai boleto vencido',
+    'Minha sogra mandou avisar que se você me barrar, ela vem morar aqui no guichê',
+    'Escutei uns barulhos estranhos saindo desse posto e fiquei curioso(a)',
+    'Juro que esse suor todo é só emoção de ficar cara a cara com a lei',
+    'Me disseram pra abrir tudo pro oficial, mas vou começar só pelos papéis',
+    'Essa sua lupa aí aumenta tudo mesmo ou só o meu nervosismo?',
+    'Tô precisando de uma liberação urgente antes que o agiota me ache',
+    'Vim só carimbar rapidinho, sem compromisso e sem envolvimento emocional'
+  ];
+  const GREET_ENDINGS = [
+    '— então pega leve comigo hoje, vai!', '— pode olhar à vontade, não tenho vergonha!',
+    '— só não demora senão eu desmaio no vidro!', '— carimba gostoso que eu saio feliz!',
+    '— e não repara na foto, eu tava de ressaca!', '— se achar defeito, finge que foi miragem!',
+    '— juro que sou cidadão de bem (na maioria das terças)!', '— promete que vai ser rápido e indolor?',
+    '— tô nas suas mãos habilidosas agora!', '— pelo amor de Deus, libera logo!',
+    '— e cuidado onde você aponta essa luzinha aí!', '— hoje eu tô obediente, faço tudo que mandar!',
+    '— meu advogado tá esperando na esquina com o motor ligado!', '— só me deixa passar antes que chova imposto!',
+    '— adorei o clima de interrogatório, me deu até arrepio!', '— não conta pro meu chefe que eu fugi pra cá!',
+    '— se me aprovar, rezo pelo seu aumento!', '— olha bem no meu olho e diz que tá tudo certo!',
+    '— eu aguento firme, pode começar a vistoria!', '— Glória ao Registro e piedade pro meu bolso!'
+  ];
+  const GREET_TAGS = ['', ' 😉', ' 😅', ' 👀'];
+
+  // Distrações no meio da análise: 16 × 16 × 16 × 4 = 16.384 falas únicas!
+  const DIST_OPENINGS = [
+    'Ei, oficial...', 'Psst!', 'Desculpa atrapalhar, mas...', 'Olha só...', 'Posso perguntar uma coisa?',
+    'Nossa...', 'Caramba!', 'Sabe o que eu tava reparando?', 'Sem querer ser chato(a), mas...', 'Ei, psiu!',
+    'Falando sério agora...', 'Você não acha estranho?', 'Entre nós dois...', 'Tô começando a ficar preocupado(a)...',
+    'Gente do céu...', 'Peraí, oficial!'
+  ];
+  const DIST_BODIES = [
+    'você sempre olha tão fixamente assim antes de dar o veredito',
+    'esse barulho de carimbo batendo forte me dá uns pensamentos estranhos',
+    'o cara da fila disse que você aceita "agrado" por baixo da mesa',
+    'eu juro que esse cheiro de enxofre não tá saindo de mim',
+    'minha tia jurou que o Ministro é na verdade três guaxinins num terno',
+    'se você demorar mais dois minutos eu vou começar a pagar aluguel aqui na frente',
+    'tô sentindo que essa sua conferência tá ficando íntima demais',
+    'você já pensou em largar tudo e abrir uma barraca de pastel clandestino?',
+    'esse vidro aí aguenta mesmo ou já quebrou na semana passada?',
+    'eu podia jurar que vi um rato usando gravata ali atrás da sua cadeira',
+    'por que tem um cheiro leve de pólvora e café queimado nesse guichê?',
+    'se eu sorrir bonito você esquece qualquer errinho de digitação?',
+    'me disseram que quem fica muito tempo nessa cabine começa a ouvir vozes',
+    'tá olhando tanto pra minha foto por quê? Quer levar pra casa?',
+    'meu vizinho tentou passar ontem com um pepino gigante e nunca mais voltou',
+    'você tem cara de quem precisa de umas férias... ou de um calmante bem forte'
+  ];
+  const DIST_PUNCHLINES = [
+    '— anda logo que meu ônibus só passa em 1986!', '— não precisa ficar vermelho(a), eu não conto!',
+    '— relaxa, eu só tô puxando assunto pra disfarçar o pânico.', '— continua aí, tô adorando ver você trabalhar!',
+    '— qualquer coisa eu pago um café reforçado depois das 17h!', '— só não aperta aquele botão vermelho sem querer!',
+    '— tá me deixando ansioso(a) com todo esse suspense!', '— juro que não tô tentando te distrair... ou tô?',
+    '— minha pressão já tá igual à inflação de Burocrátia!', '— carimba logo antes que inventem outra taxa!',
+    '— você trabalha com tanta paixão que chega a dar medo.', '— promete que não vai chamar a Guarda por besteira?',
+    '— se eu reprovar, minha sogra vai me usar de tapete!', '— nossa, esse silêncio burocrático é bem tenso...',
+    '— vai fundo, oficial, tô completamente aberto(a) à inspeção!', '— olha o relógio, hein! O povo lá atrás tá bufando!'
+  ];
+
+  function generateGreeting() {
+    const p = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    return `${p(GREET_OPENINGS)} ${p(GREET_MIDDLES)} ${p(GREET_ENDINGS)}${p(GREET_TAGS)}`;
+  }
+
+  function generateDistraction() {
+    const p = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    return `${p(DIST_OPENINGS)} ${p(DIST_BODIES)} ${p(DIST_PUNCHLINES)}${p(GREET_TAGS)}`;
+  }
+
+  // --- MERCADO NEGRO CLANDESTINO POR MEIO DOS BILHETES (ÓRGÃOS, DROGAS, CONTRABANDO PESADO) ---
+  const BLACK_MARKET_CATALOG = [
+    {
+      id: 'bm_kidney', category: 'ÓRGÃOS', icon: '🫀',
+      name: 'Rim "Semi-Novo" no Cooler',
+      desc: 'Ainda geladinho no isopor da cantina. Comprador VIP paga fortunas sem fazer perguntas.',
+      buyCost: 65, sellMin: 145, sellMax: 215, riskPct: 32
+    },
+    {
+      id: 'bm_liver', category: 'ÓRGÃOS', icon: '🥩',
+      name: 'Fígado de Estagiário (Pouco Usado)',
+      desc: 'Quase zero álcool (só café estatal). Clínica clandestina do Beco 09 paga à vista.',
+      buyCost: 55, sellMin: 120, sellMax: 180, riskPct: 28
+    },
+    {
+      id: 'bm_cornea', category: 'ÓRGÃOS', icon: '👁️',
+      name: 'Par de Córneas de Fiscal Aposentado',
+      desc: 'Excelente para passar em Scanner de Íris. Alta demanda entre espiões.',
+      buyCost: 80, sellMin: 185, sellMax: 270, riskPct: 36
+    },
+    {
+      id: 'bm_blue_powder', category: 'DROGAS', icon: '🧪',
+      name: 'Pó de Carimbo Azul (Puro 98%)',
+      desc: 'Mistura ilícita que deixa burocratas acordados por 72h. Cartel da Fila paga muito bem.',
+      buyCost: 45, sellMin: 105, sellMax: 165, riskPct: 30
+    },
+    {
+      id: 'bm_pills', category: 'DROGAS', icon: '💊',
+      name: 'Lote de Calmantes Tarja Preta Roubados',
+      desc: 'Desviados do caminhão do Ministério da Saúde. Vende igual água no fim do mês.',
+      buyCost: 40, sellMin: 95, sellMax: 145, riskPct: 24
+    },
+    {
+      id: 'bm_syrup', category: 'DROGAS', icon: '☢️',
+      name: 'Xarope Radioativo da Fronteira',
+      desc: 'Brilha no escuro e cura qualquer gripe (mas faz cair o cabelo). Lucro absurdo.',
+      buyCost: 70, sellMin: 160, sellMax: 245, riskPct: 35
+    },
+    {
+      id: 'bm_passports', category: 'DOCUMENTOS', icon: '🛂',
+      name: 'Pacote com 5 Passaportes em Branco',
+      desc: 'Desviados da Gráfica Estatal. A Ordem Sem Carimbo paga ouro por cada lote.',
+      buyCost: 90, sellMin: 210, sellMax: 310, riskPct: 40
+    },
+    {
+      id: 'bm_notes37', category: 'DINHEIRO', icon: '💵',
+      name: 'Maleta de Notas de R$ 37 "Quentes"',
+      desc: 'Impressas na madrugada com chapa oficial roubada. Risco brutal de batida policial.',
+      buyCost: 110, sellMin: 250, sellMax: 370, riskPct: 44
+    },
+    {
+      id: 'bm_minister_stamp', category: 'CONTRABANDO', icon: '👑',
+      name: 'Carimbo Pessoal Roubado do Ministro',
+      desc: 'Peça de colecionador no submundo! Se a Corregedoria achar isso com você, o estrago é gigante.',
+      buyCost: 130, sellMin: 300, sellMax: 440, riskPct: 48
+    },
+    {
+      id: 'bm_dossier', category: 'CHANTAGEM', icon: '📁',
+      name: 'Dossiê Íntimo do Prefeito no Motel',
+      desc: 'Fotos comprometedoras + recibo de pepinos. Vale uma fortuna na mão da oposição.',
+      buyCost: 75, sellMin: 175, sellMax: 260, riskPct: 34
+    }
+  ];
+
+  const BM_BROKERS = [
+    'Zé do Bisturi (Subsolo 03)', 'Sindicato dos Rins S/A', 'Dona Neide do Beco Escuro',
+    'Cartel da Nota de R$ 37', 'Cirurgião Sem CRM', 'Agiota Fantasma',
+    'Despachante do Submundo', 'Máfia do Carimbo Quebrado'
+  ];
+
+  function generateBlackMarketOffer(week = 1) {
+    const p = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const base = p(BLACK_MARKET_CATALOG);
+    const scale = 1 + Math.min(1.5, (week - 1) * 0.08);
+    const buyCost = Math.round(base.buyCost * scale);
+    const sellMin = Math.round(base.sellMin * scale);
+    const sellMax = Math.round(base.sellMax * scale);
+    return {
+      uid: `bm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id: base.id,
+      category: base.category,
+      icon: base.icon,
+      name: base.name,
+      desc: base.desc,
+      broker: p(BM_BROKERS),
+      buyCost,
+      sellMin,
+      sellMax,
+      riskPct: base.riskPct,
+      status: 'pending'
+    };
+  }
+
   // --- DECRETOS SEMANAIS INFINITOS (SEMANA 5, 6, 7, ... ∞) ---
   // Determinístico por número da semana para consistência durante toda a semana
   function getWeeklyDecrees(weekNumber) {
@@ -1702,6 +1886,9 @@ window.GameData = (() => {
     CONTRABAND_LUGGAGE_ITEMS,
     GREETINGS,
     DISTRACTION_LINES,
+    generateGreeting,
+    generateDistraction,
+    generateBlackMarketOffer,
     BRIBE_LINES,
     AUDITOR_TRAP_LINES,
     EXTORTION_LINES,
