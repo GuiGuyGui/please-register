@@ -1972,9 +1972,10 @@ window.GameData = (() => {
     const secondEvent = rollSecondEvent(dayNumber, event.id);
     const activeEvents = [event, secondEvent].filter(e => e && e.id !== 'normal');
     const extraQueue = activeEvents.some(e => e.id === 'overtime_rush') ? 3 : 0;
+    const infiniteExtra = week > 10 ? Math.floor((week - 10) / 3) : 0;
     const citizenCount = week === 1
       ? 5 + dayInWeek + extraQueue
-      : Math.min(32, 7 + (week - 1) * 3 + Math.min(3, dayInWeek) + extraQueue);
+      : Math.min(32, 7 + (week - 1) * 3 + Math.min(3, dayInWeek)) + infiniteExtra + extraQueue;
 
     // Data fictícia avançando continuamente
     const totalDays = dayNumber - 1;
@@ -2008,7 +2009,9 @@ window.GameData = (() => {
       rules.push('<strong>[SEMANA 5+]</strong> Consulte <strong>RESTRITOS</strong> no Manual e use a <strong>⚖️ BALANÇA</strong> (tolerância ±5kg).');
       allowedIssues.push('wanted_person', 'weight_mismatch');
     }
-    const baggageQuota = week >= 6 ? Math.min(18, 3 + (week - 6) * 2) : 0;
+    const baggageQuota = week >= 6
+      ? (week <= 14 ? 3 + (week - 6) * 2 : 19 + Math.floor((week - 14) / 4))
+      : 0;
     if (week >= 6) {
       rules.push(`<strong>[SEMANA 6+]</strong> <strong>💼 MALAS &amp; ESTEIRA (${baggageQuota} malas):</strong> Inspecione malas dos cidadãos e cumpra a cota de <strong>${baggageQuota} bagagens</strong> na <strong>🚚 ESTEIRA</strong> (+R$ 8 cada; faltar na cota = -R$ 25)!`);
       allowedIssues.push('luggage_contraband');
@@ -2073,7 +2076,7 @@ window.GameData = (() => {
       rules.unshift(`<strong>[ANISTIA PEGADINHA]</strong> ${amnesty.label}`);
     }
 
-    const minQuota = week >= 2 ? Math.min(18, Math.max(5, Math.floor(citizenCount * 0.6))) : 0;
+    const minQuota = week >= 2 ? Math.max(5, Math.floor(citizenCount * 0.55)) : 0;
     if (minQuota > 0) {
       rules.push(`<strong>[META MÍNIMA]</strong> Atenda pelo menos <strong>${minQuota} cidadãos</strong> antes das 17:00 (ou leve multa de -R$ 30 por baixa produtividade!).`);
     }

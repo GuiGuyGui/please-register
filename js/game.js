@@ -861,29 +861,34 @@
     fetch('/api/account', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'global_contrib', count })
+      body: JSON.stringify({ action: 'global_contrib', amount: count })
     }).catch(() => {});
   }
 
   function renderGlobalPoliticsBox(gp) {
     if (!els.globalPoliticsBox || !gp) return;
-    const votes = gp.votes || { gov: 0, outlaw: 0, rebel: 0 };
-    const totalVotes = Math.max(1, (votes.gov || 0) + (votes.outlaw || 0) + (votes.rebel || 0));
-    const arrests = gp.arrests || 0;
-    const goal = gp.goal || 500;
+    const votes = gp.votes || { minister: 0, syndicate: 0, rebels: 0 };
+    const vMin = Number(votes.minister || 0);
+    const vSyn = Number(votes.syndicate || 0);
+    const vReb = Number(votes.rebels || 0);
+    const totalVotes = Math.max(1, vMin + vSyn + vReb);
+    const arrests = Number(gp.arrests || 0);
+    const goal = Number(gp.goal || 500);
     const pct = Math.min(100, Math.round((arrests / goal) * 100));
-    const leaderLabel = gp.leader === 'outlaw' ? '☠️ SINDICATO' : (gp.leader === 'rebel' ? '✊ REBELDES' : '🏛️ MINISTRO');
+    let leaderLabel = '🏛️ MINISTRO';
+    if (vSyn > vMin && vSyn >= vReb) leaderLabel = '☠️ SINDICATO';
+    else if (vReb > vMin && vReb > vSyn) leaderLabel = '✊ REBELDES';
 
     els.globalPoliticsBox.classList.remove('hidden');
     els.globalPoliticsBox.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
         <strong style="color:#ffd86b;">🌍 POLÍTICA GLOBAL ONLINE · Líder: ${leaderLabel}</strong>
-        <span style="font-size:13px;color:#b8c7ab;">🏛️ ${votes.gov || 0} (${Math.round(((votes.gov || 0) / totalVotes) * 100)}%) · ☠️ ${votes.outlaw || 0} · ✊ ${votes.rebel || 0}</span>
+        <span style="font-size:13px;color:#b8c7ab;">🏛️ ${vMin} (${Math.round((vMin / totalVotes) * 100)}%) · ☠️ ${vSyn} · ✊ ${vReb}</span>
       </div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
-        <button type="button" class="pixel-btn primary btn-gv" data-cand="gov" style="font-size:6px;padding:3px 6px;" ${state.globalVoted ? 'disabled' : ''}>🏛️ VOTAR MINISTRO</button>
-        <button type="button" class="pixel-btn warn-btn btn-gv" data-cand="outlaw" style="font-size:6px;padding:3px 6px;" ${state.globalVoted ? 'disabled' : ''}>☠️ VOTAR SINDICATO</button>
-        <button type="button" class="pixel-btn btn-gv" data-cand="rebel" style="font-size:6px;padding:3px 6px;" ${state.globalVoted ? 'disabled' : ''}>✊ VOTAR REBELDES</button>
+        <button type="button" class="pixel-btn primary btn-gv" data-cand="minister" style="font-size:6px;padding:3px 6px;" ${state.globalVoted ? 'disabled' : ''}>🏛️ VOTAR MINISTRO</button>
+        <button type="button" class="pixel-btn warn-btn btn-gv" data-cand="syndicate" style="font-size:6px;padding:3px 6px;" ${state.globalVoted ? 'disabled' : ''}>☠️ VOTAR SINDICATO</button>
+        <button type="button" class="pixel-btn btn-gv" data-cand="rebels" style="font-size:6px;padding:3px 6px;" ${state.globalVoted ? 'disabled' : ''}>✊ VOTAR REBELDES</button>
         ${state.globalVoted ? '<span style="font-size:13px;color:#82f0a9;align-self:center;">✓ Voto registrado!</span>' : ''}
       </div>
       <div style="margin-top:6px;font-size:13px;color:#d6e3cc;">
@@ -896,15 +901,19 @@
     els.globalPoliticsBox.querySelectorAll('.btn-gv').forEach(btn => {
       btn.addEventListener('click', async () => {
         if (state.globalVoted) return;
-        const cand = btn.dataset.cand;
+        const choice = btn.dataset.cand;
         btn.disabled = true;
         try {
           const resp = await fetch('/api/account', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'global_vote', candidate: cand })
+            body: JSON.stringify({ action: 'global_vote', choice })
           });
           const resData = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            btn.disabled = false;
+            return;
+          }
           state.globalVoted = true;
           saveProgress();
           window.RetroAudio.playStamp();
@@ -2028,7 +2037,7 @@
 
     if (state.clockInterval) clearInterval(state.clockInterval);
     const curWeek = (state.dayConfig && state.dayConfig.week) || 1;
-    const baseTickMs = Math.max(2200, 4100 - (curWeek - 1) * 180);
+    const baseTickMs = Math.max(1650, 4100 - (curWeek - 1) * 140);
     let tickMs = unlocked.has('radioactive_coffee') ? Math.round(baseTickMs * 1.35) : baseTickMs;
     if (hasSkill('slow_clock')) tickMs = Math.round(tickMs * 1.15);
     state.clockInterval = setInterval(() => {
@@ -5511,7 +5520,9 @@
       const isBonusPayDay = hasEvent('audit_day') || hasEvent('overtime_rush');
       const era = getCurrentEra();
       const frontier = getCurrentFrontier();
+      const inflationPayMult = 1 + Math.max(0, ((state.dayConfig.week || 1) - 1) * 0.08);
       const basePay = (isBonusPayDay ? 15 : 10)
+        * inflationPayMult
         * (hasEvent('hyperinflation') ? 2 : 1)
         * (hasLaw('law_overtime') ? 1.3 : 1)
         * (era.salaryMult || 1)
