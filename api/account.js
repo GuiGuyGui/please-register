@@ -1,0 +1,194 @@
+// Serverless API para Login, Cadastro, Cloud Save (PC <-> Celular) e Ranking Global
+// Suporta automaticamente Vercel KV / Upstash Redis via KV_REST_API_URL + KV_REST_API_TOKEN
+// (ou UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN).
+const crypto = require('crypto');
+
+const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
+const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+
+// Fallback em memória (útil apenas em testes locais sem Redis configurado)
+const memUsers = new Map();
+
+function hasCloudDb() {
+  return Boolean(REDIS_URL && REDIS_TOKEN);
+}
+
+async function redisCmd(args) {
+  const resp = await fetch(REDIS_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${REDIS_TOKEN}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(args)
+  });
+  if (!resp.ok) {
+    const txt = await resp.text().catch(() => '');
+    throw new Error(`Redis error ${resp.status}: ${txt}`);
+  }
+  const data = await resp.json();
+  return data.result;
+}
+
+function normalizeUser(u) {
+  return String(u || '').trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 20);
+}
+
+function hashPassword(password, salt) {
+  return crypto.createHash('sha256').update(`${salt}:${password}`).digest('hex');
+}
+
+async function getUserRecord(username) {
+  if (!hasCloudDb()) return memUsers.get(username) || null;
+  const raw = await redisCmd(['HGET', 'pr:users', username]);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch (_) { return null; }
+}
+
+async function saveUserRecord(username, record) {
+  if (!hasCloudDb()) {
+    memUsers.set(username, record);
+    return;
+  }
+  await redisCmd(['HSET', 'pr:users', username, JSON.stringify(record)]);
+}
+
+async function getLeaderboard() {
+  let records = [];
+  if (!hasCloudDb()) {
+    records = Array.from(memUsers.values());
+  } else {
+    const all = await redisCmd(['HVALS', 'pr:users']);
+    if (Array.isArray(all)) {
+      records = all.map(r => {
+        try { return JSON.parse(r); } catch (_) { return null; }
+      }).filter(Boolean);
+    }
+  }
+
+  return records
+    .map(r => {
+      const s = r.save || {};
+      const day = Number(s.day || 1);
+      const prestige = Number(s.prestigeLevel || 0);
+      const money = Number(s.money || 50);
+      const bestDay = Math.max(day, Number(r.bestDay || 1));
+      const bestPrestige = Math.max(prestige, Number(r.bestPrestige || 0));
+      const achCount = Array.isArray(s.achievements) ? s.achievements.length : 0;
+      return {
+        username: r.displayName || r.username,
+        prestige: bestPrestige,
+        day: bestDay,
+        week: Math.floor((bestDay - 1) / 5) + 1,
+        money,
+        achCount,
+        updatedAt: r.updatedAt || ''
+      };
+    })
+    .sort((a, b) => (b.prestige - a.prestige) || (b.day - a.day) || (b.money - a.money))
+    .slice(0, 30);
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.status(204).end();
+
+  try {
+    if (req.method === 'GET') {
+      const leaderboard = await getLeaderboard();
+      return res.status(200).json({ ok: true, cloud: hasCloudDb(), leaderboard });
+    }
+
+    if (req.method !== 'POST') {
+      return res.status(405).json({ error: 'Method not allowed' });
+    }
+
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const action = body.action;
+    const rawUser = String(body.username || '').trim();
+    const username = normalizeUser(rawUser);
+    const password = String(body.password || '');
+
+    if (action === 'register') {
+      if (username.length < 3) {
+        return res.status(400).json({ error: 'Usuário deve ter pelo menos 3 letras/números.' });
+      }
+      if (password.length < 4) {
+        return res.status(400).json({ error: 'Senha deve ter pelo menos 4 caracteres.' });
+      }
+      const existing = await getUserRecord(username);
+      if (existing) {
+        return res.status(409).json({ error: 'Este nome de oficial já existe! Escolha outro ou faça Login.' });
+      }
+      const salt = crypto.randomBytes(8).toString('hex');
+      const passHash = hashPassword(password, salt);
+      const token = crypto.randomBytes(24).toString('hex');
+      const initialSave = body.save && typeof body.save === 'object' ? body.save : null;
+      const record = {
+        username,
+        displayName: rawUser.slice(0, 20) || username,
+        salt,
+        passHash,
+        token,
+        save: initialSave,
+        bestDay: initialSave ? Number(initialSave.day || 1) : 1,
+        bestPrestige: initialSave ? Number(initialSave.prestigeLevel || 0) : 0,
+        updatedAt: new Date().toISOString()
+      };
+      await saveUserRecord(username, record);
+      return res.status(200).json({
+        ok: true,
+        cloud: hasCloudDb(),
+        username: record.username,
+        displayName: record.displayName,
+        token,
+        save: record.save
+      });
+    }
+
+    if (action === 'login') {
+      if (!username || !password) {
+        return res.status(400).json({ error: 'Informe usuário e senha.' });
+      }
+      const record = await getUserRecord(username);
+      if (!record) {
+        return res.status(401).json({ error: 'Conta não encontrada. Clique em CADASTRAR para criar!' });
+      }
+      const checkHash = hashPassword(password, record.salt);
+      if (checkHash !== record.passHash) {
+        return res.status(401).json({ error: 'Senha incorreta!' });
+      }
+      return res.status(200).json({
+        ok: true,
+        cloud: hasCloudDb(),
+        username: record.username,
+        displayName: record.displayName,
+        token: record.token,
+        save: record.save || null
+      });
+    }
+
+    if (action === 'save') {
+      const token = String(body.token || '');
+      if (!username || !token || !body.save) {
+        return res.status(400).json({ error: 'Dados incompletos para salvar.' });
+      }
+      const record = await getUserRecord(username);
+      if (!record || record.token !== token) {
+        return res.status(401).json({ error: 'Sessão inválida.' });
+      }
+      record.save = body.save;
+      record.bestDay = Math.max(Number(record.bestDay || 1), Number(body.save.day || 1));
+      record.bestPrestige = Math.max(Number(record.bestPrestige || 0), Number(body.save.prestigeLevel || 0));
+      record.updatedAt = new Date().toISOString();
+      await saveUserRecord(username, record);
+      return res.status(200).json({ ok: true, cloud: hasCloudDb() });
+    }
+
+    return res.status(400).json({ error: 'Ação inválida.' });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Erro interno no servidor de contas.' });
+  }
+};

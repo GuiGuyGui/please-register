@@ -4317,3 +4317,106 @@ body.hacker-glitch .desk-calendar {
   font-size: 15px;
   color: #cfd4c4;
 }
+
+/* ==========================================================
+   LOGIN / CADASTRO & RANKING GLOBAL (PC <-> CELULAR)
+   ========================================================== */
+.auth-box {
+  background: #171a15;
+  border: 2px solid #495240;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.auth-title {
+  font-family: var(--font-pixel);
+  font-size: 7.5px;
+  color: var(--accent-amber);
+  margin-bottom: 7px;
+}
+
+.auth-inputs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 7px;
+  flex-wrap: wrap;
+}
+
+.auth-input {
+  flex: 1;
+  min-width: 130px;
+  background: #0d0f0c;
+  color: #f0ead8;
+  border: 2px solid #3c4236;
+  padding: 5px 8px;
+  font-family: var(--font-retro);
+  font-size: 18px;
+  outline: none;
+  user-select: text;
+}
+
+.auth-input:focus {
+  border-color: var(--accent-amber);
+}
+
+.auth-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.auth-status {
+  margin-top: 6px;
+  font-size: 15px;
+  color: #b7beaa;
+}
+
+.auth-status.err { color: #ff857a; }
+.auth-status.ok { color: #82f0a9; }
+
+.auth-logged-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+.lb-row {
+  display: grid;
+  grid-template-columns: 38px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  background: #1b1e19;
+  color: #ebe6d5;
+  border: 2px solid #353b30;
+  font-size: 17px;
+}
+
+.lb-row.top1 { border-color: #ffd86b; background: #292619; }
+.lb-row.top2 { border-color: #c7d1d9; }
+.lb-row.top3 { border-color: #d48c57; }
+.lb-row.me { box-shadow: inset 0 0 0 2px #82f0a9; }
+
+.lb-rank {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: #ffd86b;
+}
+
+.lb-stat {
+  font-family: var(--font-pixel);
+  font-size: 7.5px;
+  color: #a7d9b0;
+  white-space: nowrap;
+}

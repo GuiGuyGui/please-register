@@ -1,6 +1,9 @@
 // Engine principal de PLEASE, REGISTER! (Humor Negro, Ferramentas, Suborno, Extorsão e Loja)
 (() => {
   const SAVE_KEY = 'please_register_save_v3';
+  const AUTH_KEY = 'please_register_auth_v1';
+  let authSession = null; // { username, displayName, token }
+  let leaderboardReturnScreen = null;
 
   const state = {
     day: 1,
@@ -99,6 +102,26 @@
     screenAiConfig: document.getElementById('screen-ai-config'),
     screenHelp: document.getElementById('screen-help'),
     screenAchievements: document.getElementById('screen-achievements'),
+    screenLeaderboard: document.getElementById('screen-leaderboard'),
+    leaderboardStatus: document.getElementById('leaderboard-status'),
+    leaderboardList: document.getElementById('leaderboard-list'),
+    btnOpenRanking: document.getElementById('btn-open-ranking'),
+    btnOpenRankingTitle: document.getElementById('btn-open-ranking-title'),
+    btnOpenRankingLogged: document.getElementById('btn-open-ranking-logged'),
+    btnRefreshLeaderboard: document.getElementById('btn-refresh-leaderboard'),
+    btnCloseLeaderboard: document.getElementById('btn-close-leaderboard'),
+    authLoggedOut: document.getElementById('auth-logged-out'),
+    authLoggedIn: document.getElementById('auth-logged-in'),
+    authUsername: document.getElementById('auth-username'),
+    authPassword: document.getElementById('auth-password'),
+    authStatus: document.getElementById('auth-status'),
+    authUserDisplay: document.getElementById('auth-user-display'),
+    authSyncNote: document.getElementById('auth-sync-note'),
+    btnAuthLogin: document.getElementById('btn-auth-login'),
+    btnAuthRegister: document.getElementById('btn-auth-register'),
+    btnAuthLogout: document.getElementById('btn-auth-logout'),
+    hudUserBadge: document.getElementById('hud-user-badge'),
+    hudUserName: document.getElementById('hud-user-name'),
     achievementsList: document.getElementById('achievements-list'),
     btnAchievements: document.getElementById('btn-achievements'),
     btnCloseAchievements: document.getElementById('btn-close-achievements'),
@@ -573,39 +596,174 @@
     return null;
   }
 
+  function buildSavePayload() {
+    return {
+      day: state.day,
+      money: state.money,
+      health: state.health,
+      sanity: state.sanity,
+      ammo: state.ammo,
+      gasCharges: state.gasCharges,
+      govRep: state.govRep,
+      outlawRep: state.outlawRep,
+      blackMarketStash: state.blackMarketStash,
+      bmHeat: state.bmHeat,
+      houseLevel: state.houseLevel,
+      escortVisits: state.escortVisits,
+      hasSecondFamily: state.hasSecondFamily,
+      prestigeLevel: state.prestigeLevel,
+      achievements: state.achievements,
+      loanSharkDebt: state.loanSharkDebt,
+      stocks: state.stocks,
+      stockPrices: state.stockPrices,
+      ink: state.ink,
+      boughtUpgrades: state.boughtUpgrades,
+      trinkets: state.trinkets,
+      lastTrinketDay: state.lastTrinketDay,
+      boothScars: state.boothScars,
+      family: state.family,
+      rebelRep: state.rebelRep,
+      totalBribesAccepted: state.totalBribesAccepted,
+      totalKills: state.totalKills,
+      prevStats: state.prevStats
+    };
+  }
+
+  let cloudSaveTimer = null;
+  function syncCloudSave(payload) {
+    if (!authSession || !authSession.token) return;
+    if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(() => {
+      fetch('/api/account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'save',
+          username: authSession.username,
+          token: authSession.token,
+          save: payload
+        })
+      }).catch(() => {});
+    }, 600);
+  }
+
   function saveProgress() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({
-        day: state.day,
-        money: state.money,
-        health: state.health,
-        sanity: state.sanity,
-        ammo: state.ammo,
-        gasCharges: state.gasCharges,
-        govRep: state.govRep,
-        outlawRep: state.outlawRep,
-        blackMarketStash: state.blackMarketStash,
-        bmHeat: state.bmHeat,
-        houseLevel: state.houseLevel,
-        escortVisits: state.escortVisits,
-        hasSecondFamily: state.hasSecondFamily,
-        prestigeLevel: state.prestigeLevel,
-        achievements: state.achievements,
-        loanSharkDebt: state.loanSharkDebt,
-        stocks: state.stocks,
-        stockPrices: state.stockPrices,
-        ink: state.ink,
-        boughtUpgrades: state.boughtUpgrades,
-        trinkets: state.trinkets,
-        lastTrinketDay: state.lastTrinketDay,
-        boothScars: state.boothScars,
-        family: state.family,
-        rebelRep: state.rebelRep,
-        totalBribesAccepted: state.totalBribesAccepted,
-        totalKills: state.totalKills,
-        prevStats: state.prevStats
-      }));
+      const payload = buildSavePayload();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      syncCloudSave(payload);
     } catch (_) {}
+  }
+
+  function loadAuthSession() {
+    try {
+      const raw = localStorage.getItem(AUTH_KEY);
+      if (raw) authSession = JSON.parse(raw);
+    } catch (_) { authSession = null; }
+  }
+
+  function refreshContinueButton() {
+    const saved = loadSave();
+    if (saved && saved.day >= 1) {
+      els.savedDayNum.textContent = saved.day;
+      els.btnContinueGame.classList.remove('hidden');
+    } else {
+      els.btnContinueGame.classList.add('hidden');
+    }
+  }
+
+  function updateAuthUI(cloudReady = true) {
+    const logged = Boolean(authSession && authSession.username);
+    if (els.authLoggedOut) els.authLoggedOut.classList.toggle('hidden', logged);
+    if (els.authLoggedIn) els.authLoggedIn.classList.toggle('hidden', !logged);
+    if (els.authUserDisplay && logged) els.authUserDisplay.textContent = (authSession.displayName || authSession.username).toUpperCase();
+    if (els.hudUserBadge && els.hudUserName) {
+      els.hudUserBadge.classList.toggle('hidden', !logged);
+      if (logged) els.hudUserName.textContent = authSession.displayName || authSession.username;
+    }
+    if (els.authSyncNote && logged) {
+      els.authSyncNote.textContent = cloudReady
+        ? '☁️ Nuvem ativa — progresso sincronizado entre PC e Celular!'
+        : '💾 Conta ativa (conecte Upstash/Vercel KV para sincronizar entre dispositivos).';
+    }
+  }
+
+  async function handleAuth(action) {
+    const username = (els.authUsername && els.authUsername.value || '').trim();
+    const password = (els.authPassword && els.authPassword.value || '');
+    if (els.authStatus) {
+      els.authStatus.className = 'auth-status';
+      els.authStatus.textContent = action === 'register' ? 'Criando conta...' : 'Entrando...';
+    }
+    try {
+      const body = { action, username, password };
+      if (action === 'register') {
+        const localSaved = loadSave();
+        if (localSaved) body.save = localSaved;
+      }
+      const resp = await fetch('/api/account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok) {
+        if (els.authStatus) {
+          els.authStatus.className = 'auth-status err';
+          els.authStatus.textContent = data.error || 'Não foi possível conectar ao servidor de contas.';
+        }
+        return;
+      }
+      authSession = { username: data.username, displayName: data.displayName || data.username, token: data.token };
+      try { localStorage.setItem(AUTH_KEY, JSON.stringify(authSession)); } catch (_) {}
+      if (data.save && typeof data.save === 'object') {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(data.save)); } catch (_) {}
+      }
+      refreshContinueButton();
+      updateAuthUI(Boolean(data.cloud));
+      window.RetroAudio.playMatchOk();
+    } catch (_) {
+      if (els.authStatus) {
+        els.authStatus.className = 'auth-status err';
+        els.authStatus.textContent = 'Servidor de contas indisponível neste ambiente. Você pode jogar normalmente sem conta!';
+      }
+    }
+  }
+
+  async function openLeaderboardModal() {
+    leaderboardReturnScreen = document.querySelector('.modal-screen.active');
+    showScreen(els.screenLeaderboard);
+    if (els.leaderboardStatus) els.leaderboardStatus.textContent = 'Carregando classificação global...';
+    if (els.leaderboardList) els.leaderboardList.innerHTML = '';
+    try {
+      const resp = await fetch('/api/account?action=leaderboard');
+      const data = await resp.json().catch(() => ({}));
+      const list = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+      if (els.leaderboardStatus) {
+        els.leaderboardStatus.textContent = data.cloud
+          ? `☁️ Ranking Global Online (${list.length} oficiais registrados)`
+          : `🏅 Ranking (${list.length} oficiais — conecte Vercel KV / Upstash Redis para ranking global permanente!)`;
+      }
+      if (list.length === 0) {
+        els.leaderboardList.innerHTML = '<div style="font-size:17px;color:#5a5343;padding:8px;">Nenhum oficial cadastrado ainda. Crie sua conta na tela inicial para aparecer no topo!</div>';
+        return;
+      }
+      els.leaderboardList.innerHTML = list.map((row, idx) => {
+        const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+        const isMe = authSession && (row.username.toLowerCase() === (authSession.displayName || authSession.username).toLowerCase());
+        const topCls = idx < 3 ? `top${idx + 1}` : '';
+        return `
+          <div class="lb-row ${topCls} ${isMe ? 'me' : ''}">
+            <span class="lb-rank">${medal}</span>
+            <span><strong>${row.username}</strong> ${row.prestige > 0 ? `<span style="color:#ffd86b;">★P${row.prestige}</span>` : ''}</span>
+            <span class="lb-stat">SEM ${row.week} · DIA ${row.day}</span>
+            <span class="lb-stat" style="color:#ffe382;">R$ ${row.money}</span>
+          </div>
+        `;
+      }).join('');
+    } catch (_) {
+      if (els.leaderboardStatus) els.leaderboardStatus.textContent = 'Não foi possível carregar o Ranking agora.';
+    }
   }
 
   function clearSave() {
@@ -614,7 +772,7 @@
 
   // --- UTILITÁRIOS DE UI ---
   function showScreen(screenEl) {
-    [els.screenTitle, els.screenNewspaper, els.screenBriefing, els.screenEndday, els.screenEnding, els.screenAiConfig, els.screenHelp, els.screenAchievements].forEach(el => {
+    [els.screenTitle, els.screenNewspaper, els.screenBriefing, els.screenEndday, els.screenEnding, els.screenAiConfig, els.screenHelp, els.screenAchievements, els.screenLeaderboard].forEach(el => {
       if (el) el.classList.remove('active');
     });
     if (screenEl) screenEl.classList.add('active');
@@ -5062,6 +5220,28 @@
         showScreen(null);
       });
     }
+    if (els.btnAuthLogin) els.btnAuthLogin.addEventListener('click', () => handleAuth('login'));
+    if (els.btnAuthRegister) els.btnAuthRegister.addEventListener('click', () => handleAuth('register'));
+    if (els.btnAuthLogout) {
+      els.btnAuthLogout.addEventListener('click', () => {
+        authSession = null;
+        try { localStorage.removeItem(AUTH_KEY); } catch (_) {}
+        updateAuthUI(true);
+        window.RetroAudio.playClick();
+      });
+    }
+    [els.btnOpenRanking, els.btnOpenRankingTitle, els.btnOpenRankingLogged].forEach(b => {
+      if (b) b.addEventListener('click', () => { window.RetroAudio.playClick(); openLeaderboardModal(); });
+    });
+    if (els.btnRefreshLeaderboard) {
+      els.btnRefreshLeaderboard.addEventListener('click', () => { window.RetroAudio.playClick(); openLeaderboardModal(); });
+    }
+    if (els.btnCloseLeaderboard) {
+      els.btnCloseLeaderboard.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        showScreen(leaderboardReturnScreen === els.screenTitle ? els.screenTitle : null);
+      });
+    }
     if (els.btnClosePolygraph) {
       els.btnClosePolygraph.addEventListener('click', () => {
         window.RetroAudio.playClick();
@@ -5311,6 +5491,8 @@
   }
 
   function init() {
+    loadAuthSession();
+    updateAuthUI(true);
     initEvents();
     initMobileMode();
     if (window.AIEngine && window.AIEngine.probeLocalProxy) {
