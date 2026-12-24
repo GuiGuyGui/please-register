@@ -30,7 +30,8 @@ window.CitizenGenerator = (() => {
     EXTORTION_LINES,
     EXCUSES,
     generateHiddenNote,
-    generateServiceFlyer
+    generateServiceFlyer,
+    generateEscortInvite
   } = window.GameData;
 
   function pick(arr) {
@@ -474,6 +475,9 @@ window.CitizenGenerator = (() => {
 
     let hiddenNote = (options.forceNote || Math.random() < 0.48) ? generateHiddenNote() : null;
     const serviceFlyer = options.forceServiceFlyer ? generateServiceFlyer() : null;
+    if (serviceFlyer && (serviceFlyer.theme === 'pink' || Math.random() < 0.28)) {
+      serviceFlyer.escortInvite = generateEscortInvite();
+    }
     const blackMarketOffer = options.forceBlackMarket ? generateBlackMarketOffer(week) : null;
     if (isRebel) {
       hiddenNote = {

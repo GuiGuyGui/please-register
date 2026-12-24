@@ -456,6 +456,67 @@ window.GameData = (() => {
     'Baronato do Café Frio'
   ];
 
+  // --- SISTEMA IMOBILIÁRIO (ATUALIZAÇÕES DA CASA & COMPRA DE CASA PRÓPRIA) ---
+  const HOUSE_TIERS = [
+    {
+      level: 0,
+      icon: '🏚️',
+      name: 'Kitnet Alugada com Goteira',
+      cost: 0,
+      rentMult: 1,
+      foodMult: 1,
+      comfortBonus: 0,
+      dailySanity: 0,
+      desc: 'Aluguel integral todo dia. A parede mofa só de olhar.'
+    },
+    {
+      level: 1,
+      icon: '🛋️',
+      name: 'Kitnet Reformada (Sofá & Chuveiro)',
+      cost: 220,
+      rentMult: 0.85,
+      foodMult: 1,
+      comfortBonus: 8,
+      dailySanity: 5,
+      desc: '-15% no aluguel, +8% Conforto diário na família e +5% Sanidade por noite!'
+    },
+    {
+      level: 2,
+      icon: '🏡',
+      name: 'Casa Própria (Escriturada!)',
+      cost: 480,
+      rentMult: 0,
+      foodMult: 0.9,
+      comfortBonus: 12,
+      dailySanity: 8,
+      desc: 'ALUGUEL ZERO PARA SEMPRE! -10% comida, +12% Conforto diário e +8% Sanidade!'
+    },
+    {
+      level: 3,
+      icon: '🏰',
+      name: 'Mansão do Burocrata (Piscina & Muro)',
+      cost: 850,
+      rentMult: 0,
+      foodMult: 0.7,
+      comfortBonus: 18,
+      dailySanity: 12,
+      desc: 'Aluguel ZERO, -30% comida/aquecimento, +18% Conforto diário e +12% Saúde/Sanidade!'
+    }
+  ];
+
+  // --- CONVITES DE ACOMPANHANTES VIP (CURA SAÚDE + SANIDADE MENTAL!) ---
+  const ESCORT_PROFILES = [
+    { name: 'Madame Valéria', club: 'Boate "Carimbo Quente"', cost: 40, health: 20, sanity: 28, line: 'Vem relaxar depois das 17h, oficial... aqui ninguém pede RG nem protocolo!' },
+    { name: 'Lola da Zona B', club: 'Suíte VIP "Sem Fila"', cost: 50, health: 24, sanity: 34, line: 'Tô te esperando com vinho caro e massagem especial pra tirar esse estresse do guichê!' },
+    { name: 'Gigi & Amiga', club: 'Clube Noturno "Deferido"', cost: 65, health: 30, sanity: 42, line: 'Pacote duplo pra quem aguentou o expediente inteiro sem surtar. Sigilo 100%!' },
+    { name: 'Soraia Secreta', club: 'Motel Estrela Solitária', cost: 45, health: 22, sanity: 30, line: 'Deixa o carimbo em casa hoje — eu cuido da sua saúde física e mental todinha!' }
+  ];
+
+  function generateEscortInvite() {
+    const p = ESCORT_PROFILES[Math.floor(Math.random() * ESCORT_PROFILES.length)];
+    return { ...p, accepted: false };
+  }
+
   // --- FAMÍLIA ALEATÓRIA & MILHÕES DE SITUAÇÕES BIZARRAS ENTRE OS DIAS ---
   const FAMILY_ARCHETYPES = [
     { role: 'Sogra', icon: '👵', gender: 'F', quirk: 'Julga seu salário em voz alta' },
@@ -502,21 +563,23 @@ window.GameData = (() => {
     'precisa de pomada radioativa da farmácia', 'exige um banquete de mortadela pra se acalmar'
   ];
 
-  function generateRandomFamily() {
-    const count = 3 + Math.floor(Math.random() * 3); // 3 a 5 membros aleatórios
+  function generateRandomFamily(isSecond = false) {
+    const count = isSecond ? (2 + Math.floor(Math.random() * 2)) : (3 + Math.floor(Math.random() * 3));
     const shuffled = [...FAMILY_ARCHETYPES].sort(() => Math.random() - 0.5).slice(0, count);
     return shuffled.map((arch, idx) => {
       const name = arch.fixedName || (arch.gender === 'F'
         ? FIRST_NAMES_F[Math.floor(Math.random() * FIRST_NAMES_F.length)]
         : FIRST_NAMES_M[Math.floor(Math.random() * FIRST_NAMES_M.length)]);
+      const rolePrefix = isSecond ? `${arch.role} (Fam. 2)` : arch.role;
       return {
-        id: `fam_${idx}_${Date.now()}`,
-        role: arch.role,
+        id: `fam_${isSecond ? '2_' : ''}${idx}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        role: rolePrefix,
         name,
         icon: arch.icon,
-        quirk: arch.quirk,
-        comfort: 75 + Math.floor(Math.random() * 20), // 75..94
-        lost: false
+        quirk: isSecond ? `Apartamento B · ${arch.quirk}` : arch.quirk,
+        comfort: 75 + Math.floor(Math.random() * 20),
+        lost: false,
+        isSecond
       };
     });
   }
@@ -2044,6 +2107,8 @@ window.GameData = (() => {
     IMPOSSIBLE_DATES,
     FOREIGN_COUNTRIES,
     ENDGAME_TOOLS,
+    HOUSE_TIERS,
+    generateEscortInvite,
     FAMILY_ARCHETYPES,
     generateRandomFamily,
     generateFamilyCrisis,

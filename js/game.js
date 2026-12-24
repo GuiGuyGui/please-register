@@ -13,6 +13,9 @@
     outlawRep: 15,
     blackMarketStash: [], // [{ uid, icon, name, category, buyCost, sellMin, sellMax, riskPct, heldDays }]
     bmHeat: 0, // Calor policial do Mercado Negro (0..100%)
+    houseLevel: 0, // 0: Kitnet, 1: Reforma, 2: Casa Própria (Aluguel 0), 3: Mansão
+    escortVisits: 0,
+    hasSecondFamily: false,
     power: 100, // Semana 20+: Racionamento de energia
     ink: 12,    // Semana 22+: Tinta do carimbo
     toolsUsedOnCitizen: 0,
@@ -316,6 +319,8 @@
     blackmarketStashSection: document.getElementById('blackmarket-stash-section'),
     blackmarketStashList: document.getElementById('blackmarket-stash-list'),
     bmHeatVal: document.getElementById('bm-heat-val'),
+    houseUpgradeBox: document.getElementById('house-upgrade-box'),
+    secondFamilyBox: document.getElementById('second-family-box'),
     btnRestartFromEnd: document.getElementById('btn-restart-from-end'),
     familyMembersList: document.getElementById('family-members-list'),
     familyCrisesList: document.getElementById('family-crises-list'),
@@ -561,6 +566,9 @@
         outlawRep: state.outlawRep,
         blackMarketStash: state.blackMarketStash,
         bmHeat: state.bmHeat,
+        houseLevel: state.houseLevel,
+        escortVisits: state.escortVisits,
+        hasSecondFamily: state.hasSecondFamily,
         ink: state.ink,
         boughtUpgrades: state.boughtUpgrades,
         trinkets: state.trinkets,
@@ -1943,6 +1951,11 @@
       flyerEl.style.top = `${Math.min(deskH - 175, 365)}px`;
       flyerEl.style.zIndex = ++state.zCounter;
 
+      const esc = f.escortInvite;
+      const escortBtnHtml = esc
+        ? `<button type="button" class="btn-escort-accept" ${state.money < esc.cost ? 'disabled' : ''}>💋 ACEITAR CONVITE DE ${esc.name.toUpperCase()} (-R$ ${esc.cost} · +${esc.health}%❤️ +${esc.sanity}%🧠)</button>`
+        : '';
+
       flyerEl.innerHTML = `
         <div class="service-front">
           <div class="service-header">
@@ -1964,10 +1977,35 @@
           <div class="service-back-body tone-${f.backTone}">
             <div class="service-handwriting">${f.backMessage}</div>
             <div class="service-sig">${f.backSignature}</div>
+            ${escortBtnHtml}
             <div class="uv-secret-mark">${f.uvSecret}</div>
           </div>
         </div>
       `;
+
+      const escBtn = flyerEl.querySelector('.btn-escort-accept');
+      if (escBtn && esc) {
+        escBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (esc.accepted || state.money < esc.cost) return;
+          esc.accepted = true;
+          state.money -= esc.cost;
+          state.escortVisits = (state.escortVisits || 0) + 1;
+          state.health = Math.min(100, state.health + esc.health);
+          state.sanity = Math.min(100, state.sanity + esc.sanity);
+          window.RetroAudio.playMatchOk();
+          escBtn.disabled = true;
+          escBtn.textContent = '✓ CONVITE ACEITO — ENCONTRO MARCADO!';
+          let extra = '';
+          if (Math.random() < 0.18 && Array.isArray(state.family)) {
+            state.family.forEach(m => { if (!m.lost && !m.isSecond) m.comfort = Math.max(5, m.comfort - 8); });
+            extra = ' (⚠ Sua família sentiu cheiro de perfume caro em casa: -8% conforto!)';
+          }
+          saveProgress();
+          updateHUD();
+          setStatus(`<strong>💋 NOITE VIP COM ${esc.name.toUpperCase()} (${esc.club}):</strong> -R$ ${esc.cost} → <strong>+${esc.health}% ❤️ Saúde · +${esc.sanity}% 🧠 Sanidade</strong>!${extra}`, 'no-match');
+        });
+      }
 
       const frontEl = flyerEl.querySelector('.service-front');
       const backEl = flyerEl.querySelector('.service-back');
@@ -3650,19 +3688,36 @@
     }
   }
 
+  function getCurrentHouseTier() {
+    const tiers = window.GameData.HOUSE_TIERS || [];
+    return tiers[Math.min(tiers.length - 1, Math.max(0, state.houseLevel || 0))] || {
+      level: 0, icon: '🏚️', name: 'Kitnet Alugada', cost: 0, rentMult: 1, foodMult: 1, comfortBonus: 0, dailySanity: 0, desc: ''
+    };
+  }
+
   function rollDailyFamilyCrises() {
     ensureFamilyExists();
+    const house = getCurrentHouseTier();
+    if (house.dailySanity > 0) {
+      state.sanity = Math.min(100, state.sanity + house.dailySanity);
+    }
+    if (house.level >= 3) {
+      state.health = Math.min(100, state.health + 8);
+    }
+
     const living = state.family.filter(m => !m.lost);
-    // Desgaste natural do dia no apartamento
+    // Desgaste natural do dia no apartamento (amenizado pela melhoria da casa!)
+    const comfortNet = -7 + (house.comfortBonus || 0);
     living.forEach(m => {
-      m.comfort = Math.max(5, m.comfort - 7);
+      m.comfort = Math.max(5, Math.min(100, m.comfort + comfortNet));
     });
 
     state.familyCrisesToday = [];
     if (living.length === 0) return;
 
     const week = (state.dayConfig && state.dayConfig.week) || 1;
-    const numCrises = Math.min(living.length, week >= 2 ? 2 : 1);
+    const baseCrises = week >= 2 ? 2 : 1;
+    const numCrises = Math.min(living.length, state.hasSecondFamily ? baseCrises * 2 : baseCrises);
     const chosen = [...living].sort(() => Math.random() - 0.5).slice(0, numCrises);
 
     chosen.forEach((member, idx) => {
@@ -3683,6 +3738,81 @@
   function renderFamilyPanel() {
     if (!els.familyMembersList || !els.familyCrisesList) return;
     ensureFamilyExists();
+
+    // 0A. Atualizações da Casa / Compra de Casa Própria
+    if (els.houseUpgradeBox) {
+      const tiers = window.GameData.HOUSE_TIERS || [];
+      const cur = getCurrentHouseTier();
+      const next = tiers[cur.level + 1] || null;
+      const canBuyHouse = next && state.money >= next.cost;
+      els.houseUpgradeBox.innerHTML = `
+        <div class="house-current-title">${cur.icon} IMÓVEL ATUAL: ${cur.name.toUpperCase()}</div>
+        <div style="color:#cfd9c7;font-size:14.5px;">${cur.desc}</div>
+        ${next ? `
+          <div style="margin-top:4px;border-top:1px dashed #3f543b;padding-top:5px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="font-size:14px;"><strong>Próximo: ${next.icon} ${next.name}</strong><br /><span style="color:#a9b8a0;">${next.desc}</span></div>
+            <button type="button" id="btn-buy-house" class="pixel-btn primary" style="font-size:7px;padding:6px 8px;white-space:nowrap;" ${!canBuyHouse ? 'disabled' : ''}>COMPRAR R$ ${next.cost}</button>
+          </div>
+        ` : '<div style="color:#ffe382;font-size:14px;">🏆 Imóvel no nível máximo (Mansão Quitada)!</div>'}
+      `;
+      const buyBtn = els.houseUpgradeBox.querySelector('#btn-buy-house');
+      if (buyBtn && next) {
+        buyBtn.addEventListener('click', () => {
+          if (state.money < next.cost) return;
+          state.money -= next.cost;
+          state.endDayBaseNet -= next.cost;
+          state.houseLevel = next.level;
+          state.family.forEach(m => { if (!m.lost) m.comfort = Math.min(100, m.comfort + 20); });
+          state.sanity = Math.min(100, state.sanity + 15);
+          window.RetroAudio.playBuy();
+          els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = `🏡 PARABÉNS! Você adquiriu: ${next.icon} ${next.name}!`;
+          saveProgress();
+          updateHUD();
+          renderFamilyPanel();
+          renderShop();
+        });
+      }
+    }
+
+    // 0B. Segunda Família Secreta (Apartamento B — duplica contas e crises!)
+    if (els.secondFamilyBox) {
+      const eligible = state.hasSecondFamily || state.houseLevel >= 2 || (state.escortVisits || 0) >= 1 || state.money >= 220;
+      els.secondFamilyBox.classList.toggle('hidden', !eligible);
+      if (eligible) {
+        if (state.hasSecondFamily) {
+          els.secondFamilyBox.innerHTML = `
+            <div style="font-family:var(--font-pixel);font-size:7px;color:#ff8cc2;">💍 SEGUNDA FAMÍLIA ATIVA (APARTAMENTO B)</div>
+            <div style="font-size:14.5px;">Contas de moradia/comida e crises diárias <strong>DUPLICADAS</strong>! Ignorar a Família 2 arrisca Escândalo Conjugal (-R$ 60 / -20% Sanidade).</div>
+          `;
+        } else {
+          const canStart2nd = state.money >= 150;
+          els.secondFamilyBox.innerHTML = `
+            <div style="font-family:var(--font-pixel);font-size:7px;color:#ff8cc2;">💍 PROPOSTA OUSADA: SEGUNDA FAMÍLIA SECRETA</div>
+            <div style="font-size:14.5px;">Monte um Apartamento B no outro lado da cidade! <strong>DUPLICA</strong> contas e crises — desafio extremo de sobrevivência!</div>
+            <button type="button" id="btn-start-second-family" class="pixel-btn warn-btn" style="font-size:7px;padding:6px 8px;margin-top:3px;" ${!canStart2nd ? 'disabled' : ''}>💍 MONTAR 2ª FAMÍLIA (-R$ 150)</button>
+          `;
+          const btn2nd = els.secondFamilyBox.querySelector('#btn-start-second-family');
+          if (btn2nd) {
+            btn2nd.addEventListener('click', () => {
+              if (state.money < 150 || state.hasSecondFamily) return;
+              state.money -= 150;
+              state.endDayBaseNet -= 150;
+              state.hasSecondFamily = true;
+              const fam2 = window.GameData.generateRandomFamily(true);
+              state.family = [...state.family, ...fam2];
+              window.RetroAudio.playSiren();
+              els.ledgerTotal.textContent = `R$ ${state.money}`;
+              els.enddayStatusMsg.textContent = '💍 LOUCURA TOTAL! Você agora sustenta DUAS FAMÍLIAS em segredo — boa sorte pagando tudo em dobro!';
+              saveProgress();
+              updateHUD();
+              renderFamilyPanel();
+              renderShop();
+            });
+          }
+        }
+      }
+    }
 
     // 1. Lista de moradores
     els.familyMembersList.innerHTML = '';
@@ -3753,6 +3883,13 @@
           window.RetroAudio.playDiscrepancy();
           if (member) {
             member.comfort = Math.max(0, member.comfort - 32);
+            if (member.isSecond && Math.random() < 0.38) {
+              state.money -= 60;
+              state.endDayBaseNet -= 60;
+              state.sanity = Math.max(5, state.sanity - 20);
+              els.ledgerTotal.textContent = `R$ ${state.money}`;
+              els.enddayStatusMsg.textContent = '💥 ESCÂNDALO CONJUGAL! A Família 2 ameaçou contar tudo pra Família 1! Taxa de silêncio: -R$ 60 e -20% Sanidade!';
+            }
             if (member.comfort <= 0) {
               member.lost = true;
               state.sanity = Math.max(5, state.sanity - 15);
@@ -4071,9 +4208,14 @@
       const baggageQuotaMissed = (state.dayConfig.baggageQuota > 0 && state.baggageDoneToday < state.dayConfig.baggageQuota) ? 25 : 0;
       const fines = state.finesToday + quotaMissed + baggageQuotaMissed;
       const damage = state.damageToday;
-      const rent = state.dayConfig.rentCost || 20;
-      const food = state.dayConfig.foodCost || 15;
-      const heat = state.dayConfig.heatCost || 0;
+      const house = getCurrentHouseTier();
+      const baseRent = state.dayConfig.rentCost || 20;
+      const baseFood = state.dayConfig.foodCost || 15;
+      const baseHeat = state.dayConfig.heatCost || 0;
+      const ownRent = Math.round(baseRent * (house.rentMult ?? 1));
+      const rent = ownRent + (state.hasSecondFamily ? baseRent : 0);
+      const food = Math.round(baseFood * (house.foodMult ?? 1)) * (state.hasSecondFamily ? 2 : 1);
+      const heat = Math.round(baseHeat * (house.foodMult ?? 1)) * (state.hasSecondFamily ? 2 : 1);
 
       // Semana 14+ (Dia 66+): Contas escolhíveis (Alimentação e Aquecimento/Remédios)!
       const selectableBills = state.day >= 66;
@@ -4165,6 +4307,9 @@
     state.outlawRep = 15;
     state.blackMarketStash = [];
     state.bmHeat = 0;
+    state.houseLevel = 0;
+    state.escortVisits = 0;
+    state.hasSecondFamily = false;
     state.power = 100;
     state.ink = 12;
     state.boughtUpgrades = [];
@@ -4324,6 +4469,9 @@
         state.outlawRep = saved.outlawRep ?? 15;
         state.blackMarketStash = Array.isArray(saved.blackMarketStash) ? saved.blackMarketStash : [];
         state.bmHeat = saved.bmHeat ?? 0;
+        state.houseLevel = saved.houseLevel ?? 0;
+        state.escortVisits = saved.escortVisits ?? 0;
+        state.hasSecondFamily = Boolean(saved.hasSecondFamily);
         state.ink = saved.ink ?? 12;
         state.boughtUpgrades = Array.isArray(saved.boughtUpgrades) ? saved.boughtUpgrades : [];
         state.trinkets = Array.isArray(saved.trinkets) ? saved.trinkets : [];

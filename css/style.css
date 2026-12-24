@@ -4108,3 +4108,56 @@ body.mobile-mode .corridor-queue-strip {
   gap: 6px;
   margin-top: 2px;
 }
+
+/* ==========================================================
+   IMÓVEL / COMPRA DE CASA, CONVITES VIP & 2ª FAMÍLIA SECRETA
+   ========================================================== */
+.house-upgrade-box {
+  background: #1c241b;
+  border: 2px solid #4e6e48;
+  padding: 8px 9px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 15.5px;
+}
+
+.house-current-title {
+  font-family: var(--font-pixel);
+  font-size: 7.5px;
+  color: #a6f296;
+}
+
+.second-family-box {
+  background: #2b1822;
+  border: 2px dashed #c4457c;
+  padding: 8px 9px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 15px;
+  color: #f7dbe8;
+}
+
+.btn-escort-accept {
+  margin-top: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  font-family: var(--font-pixel);
+  font-size: 6.5px;
+  background: #a8295c;
+  color: #fff0f6;
+  border: 2px solid #161412;
+  cursor: pointer;
+}
+
+.btn-escort-accept:hover:not(:disabled) {
+  background: #cc3572;
+}
+
+.btn-escort-accept:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
