@@ -1422,6 +1422,10 @@ window.GameData = (() => {
       'Lista de restritos?! Só porque eu "aliviei" o cofre do Ministro enquanto ele tava no motel?!',
       'Isso é inveja! Tira o dedo desse botão da Guarda senão eu conto o que você faz no expediente!'
     ],
+    wanted_by_photo: [
+      'Aquele rosto no cartaz de procurados?! É meu irmão gêmeo malvado! Eu juro que meu nome é outro!',
+      'Vocês estão comparando FOTO agora?! Droga, gastei R$ 200 nesse nome falso à toa!'
+    ],
     luggage_contraband: [
       'Isso na minha mala?! Nunca vi! Alguém enfiou aí atrás enquanto eu tava distraído na fila!',
       'Não é contrabando, é um brinquedo de adulto... tá bom, um brinquedo bem explosivo!'
@@ -1856,12 +1860,12 @@ window.GameData = (() => {
       allowedIssues.push('fake_job');
     }
     if (week >= 9) {
-      rules.push(`<strong>[SEMANA 9+]</strong> Confira a <strong>📐 ALTURA</strong> na régua da parede (±10cm), <strong>Assinatura</strong> e Protocolo <strong>"${protocolPrefix}-"</strong>.`);
+      rules.push(`<strong>[SEMANA 9+]</strong> Confira a <strong>📐 ALTURA</strong> na régua da parede (±10cm), <strong>Assinatura</strong>, Protocolo <strong>"${protocolPrefix}-"</strong> e cuidado com <strong>👮 POLICIAIS CORRUPTOS</strong> exigindo propina pra Guarda trabalhar!`);
       allowedIssues.push('height_mismatch', 'missing_signature', 'wrong_protocol');
     }
     if (week >= 10) {
-      rules.push(`<strong>[SEMANA 10+]</strong> Use o <strong>🌡️ TERMÔMETRO</strong> (&gt;38,5°C = Quarentena!) e confira a <strong>Carteira de Vacinação</strong> (${requiredVaccine}).`);
-      allowedIssues.push('fever_quarantine', 'vaccine_invalid');
+      rules.push(`<strong>[SEMANA 10+]</strong> Use o <strong>🌡️ TERMÔMETRO</strong> (&gt;38,5°C), <strong>Carteira de Vacinação</strong> (${requiredVaccine}) e confira <strong>📸 PROCURADOS POR FOTO</strong> no Manual (bandidos agora falsificam o nome!).`);
+      allowedIssues.push('fever_quarantine', 'vaccine_invalid', 'wanted_by_photo');
     }
     if (week >= 11) {
       rules.push('<strong>[SEMANA 11+]</strong> <strong>🎙️ POLÍGRAFO (Perguntas Prontas):</strong> Use as perguntas do polígrafo para pegar mentirosos com documentos aparentemente limpos + <strong>📑 Contradições Lógicas</strong> (Solteiro/Pensão e CEP)!');

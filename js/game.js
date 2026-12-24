@@ -63,6 +63,7 @@
     bribesToday: 0,
     rebelsHelpedToday: 0,
     glassCracked: false,
+    copBoycottToday: false,
 
     clockMinutes: 8 * 60,
     clockInterval: null,
@@ -524,7 +525,11 @@
     els.btnGadgetGuard.classList.toggle('hidden', !guardUnlocked);
     const isGuardStrike = hasEvent('guard_strike');
     if (guardUnlocked) {
-      if (isGuardStrike) {
+      if (state.copBoycottToday) {
+        els.btnGadgetGuard.disabled = true;
+        els.btnGadgetGuard.textContent = '👮 BOICOTE!';
+        els.btnGadgetGuard.title = 'Polícia boicotou seu guichê hoje por você recusar propina!';
+      } else if (isGuardStrike) {
         els.btnGadgetGuard.disabled = true;
         els.btnGadgetGuard.textContent = '🪧 GREVE!';
         els.btnGadgetGuard.title = 'A Guarda está em greve hoje — use o Revólver [G]!';
@@ -1245,13 +1250,36 @@
       const wantedHtml = list
         .map(name => `<div class="wanted-entry">⛔ ${name}</div>`)
         .join('');
+      const wantedPhotos = (cfg.wantedPhotos && cfg.wantedPhotos.length) ? cfg.wantedPhotos : [];
+      const photosHtml = wantedPhotos.length
+        ? `<div style="margin-top:10px;border-top:2px dashed #6e6754;padding-top:8px;">
+             <strong style="color:#8c221d;">📸 PROCURADOS POR FOTO (PODEM USAR NOME FALSO!):</strong>
+             <div class="wanted-photos-grid inspectable" data-inspect-type="manual_wanted_photo" data-inspect-label="Fotos de Procurados no Manual">
+               ${wantedPhotos.map((wp, i) => `
+                 <div class="wanted-photo-card">
+                   <canvas width="80" height="80" class="pixel-canvas wanted-mugshot-canvas" data-wp-idx="${i}"></canvas>
+                   <div class="wanted-photo-crime">${wp.crime}</div>
+                 </div>
+               `).join('')}
+             </div>
+           </div>`
+        : '';
       els.manualContent.innerHTML = `
         <h4>LISTA DE RESTRITOS</h4>
-        <p style="margin:0 0 8px;">Proibidos de registrar (Dia 5+) — pode acionar a Guarda!</p>
+        <p style="margin:0 0 8px;">Proibidos de registrar — pode acionar a Guarda!</p>
         <div class="inspectable" data-inspect-type="manual_wanted" data-inspect-label="Lista de Restritos" style="padding:6px;">
           ${wantedHtml}
         </div>
+        ${photosHtml}
       `;
+      if (wantedPhotos.length) {
+        els.manualContent.querySelectorAll('.wanted-mugshot-canvas').forEach(cv => {
+          const idx = parseInt(cv.dataset.wpIdx, 10);
+          if (wantedPhotos[idx]) {
+            window.PortraitRenderer.draw(cv, wantedPhotos[idx].appearance, { isPhoto: true });
+          }
+        });
+      }
     }
 
     bindInspectables(els.manualContent);
@@ -1614,6 +1642,10 @@
     }
     if (state.day >= 6) unlockAchievement('survive_w1');
     stopDeskChaos();
+    state.copBoycottToday = false;
+    state.dayConfig.wantedPhotos = window.CitizenGenerator.generateWantedPhotos
+      ? window.CitizenGenerator.generateWantedPhotos(state.dayConfig)
+      : [];
 
     state.queue = window.CitizenGenerator.generateDayQueue(state.dayConfig, unlocked);
     // Pré-carrega diálogos e bilhetes inéditos da fila em background via IA (zero travamento!)
@@ -2464,6 +2496,61 @@
       });
       els.deskDocuments.appendChild(elBallot);
       makeDraggable(elBallot);
+    }
+
+    // 4F. CARTÃO DE PROPINA DO POLICIAL CORRUPTO (SEMANA 9+ / DIA 41+)
+    if (citizen.corruptCop) {
+      const cop = citizen.corruptCop;
+      const copEl = document.createElement('div');
+      copEl.className = 'doc-card doc-corrupt-cop';
+      copEl.dataset.docType = 'corrupt_cop';
+      copEl.style.left = `${Math.max(120, Math.min(deskW - 285, wideDesk ? 280 : 125))}px`;
+      copEl.style.top = `${Math.min(deskH - 180, 310)}px`;
+      copEl.style.zIndex = ++state.zCounter + 5;
+
+      const canPayCop = state.money >= cop.demand;
+      copEl.innerHTML = `
+        <div class="doc-header">
+          <span>👮 INSPEÇÃO POLICIAL · ${cop.badge}</span>
+          <span>EXIGÊNCIA</span>
+        </div>
+        <div class="bm-body" style="color:#e8f0f8;">
+          <div style="font-size:16px;">"Passa <strong>R$ ${cop.demand}</strong> pro café da Delegacia ou mando a <strong>🚨 GUARDA</strong> boicotar seu guichê hoje!"</div>
+          <div class="bm-actions">
+            <button type="button" class="btn-cop-pay" style="background:#245c38;color:#fff;" ${!canPayCop ? 'disabled' : ''}>💵 PAGAR (-R$ ${cop.demand})</button>
+            <button type="button" class="btn-cop-refuse" style="background:#8c221d;color:#ffe382;">🚫 RECUSAR</button>
+          </div>
+        </div>
+      `;
+      copEl.querySelector('.btn-cop-pay').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (cop.status !== 'pending' || state.money < cop.demand) return;
+        cop.status = 'paid';
+        state.money -= cop.demand;
+        changeFactionRep(4, 0);
+        window.RetroAudio.playCash();
+        copEl.remove();
+        updateHUD();
+        showDialogue('POLICIAL CORRUPTO', 'Assim que eu gosto, oficial! A Guarda continua de olho no seu botão hoje. Pode carimbar meu papel aí!', 120);
+        setStatus(`<strong>👮 PROPINA PAGA (-R$ ${cop.demand}):</strong> A Guarda continua trabalhando hoje (+4% GOV).`, 'no-match');
+      });
+      copEl.querySelector('.btn-cop-refuse').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (cop.status !== 'pending') return;
+        cop.status = 'refused';
+        state.copBoycottToday = true;
+        state.finesToday += 20;
+        changeSanity(6);
+        window.RetroAudio.playSiren();
+        copEl.remove();
+        printCitation('BOICOTE POLICIAL! Você recusou propina ao Inspetor — botão 🚨 GUARDA desativado hoje + multa inventada (-R$ 20)!', 20);
+        updateGadgetButtons();
+        updateHUD();
+        showDialogue('POLICIAL CORRUPTO', 'Bancando o honesto?! Então se vira SEM A GUARDA o resto do dia — e toma R$ 20 de multa por poeira no vidro!', 105, { menacing: true });
+        setStatus('<strong>👮 BOICOTE DA POLÍCIA!</strong> Botão 🚨 GUARDA bloqueado hoje (+6% Sanidade por integridade)!', 'match-found');
+      });
+      els.deskDocuments.appendChild(copEl);
+      makeDraggable(copEl);
     }
 
     // 5. ENVELOPE DE SUBORNO
@@ -3805,6 +3892,11 @@
       return issue === 'wanted_person'
         ? { discrepancy: true, message: 'CIDADÃO CONSTA NA LISTA DE RESTRITOS!' }
         : { discrepancy: false, message: 'Nome não consta na lista de restritos.' };
+    }
+    if (pairIs(a, b, 'face', 'manual_wanted_photo') || pairIs(a, b, 'rg_photo', 'manual_wanted_photo')) {
+      return issue === 'wanted_by_photo'
+        ? { discrepancy: true, message: 'BANDIDO PROCURADO POR FOTO! Ele falsificou o nome, mas o rosto bate com o cartaz do Manual!' }
+        : { discrepancy: false, message: 'O rosto não corresponde aos procurados por foto de hoje.' };
     }
     if (pairIs(a, b, 'form_purpose', 'manual_rule_tax')) {
       return issue === 'missing_tax'

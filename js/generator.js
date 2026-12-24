@@ -111,6 +111,24 @@ window.CitizenGenerator = (() => {
     return shuffle(normals);
   }
 
+  function generateWantedPhotos(dayConfig) {
+    if (!dayConfig || (dayConfig.week || 1) < 10) return [];
+    const crimes = ['ROUBO DE CARIMBOS', 'FALSIFICAÇÃO GRAVE', 'EXTORSÃO ARMADA', 'ESPIONAGEM FISCAL', 'CONTRABANDO VIP'];
+    const list = [];
+    for (let i = 0; i < 3; i++) {
+      const gender = i % 2 === 0 ? 'M' : 'F';
+      const app = window.PortraitRenderer.generateAppearance(gender, { isMobster: i === 0 });
+      app.expression = 'neutral';
+      list.push({
+        id: `wp_${dayConfig.day}_${i}`,
+        alias: `PROCURADO #${i + 1}`,
+        crime: pick(crimes),
+        appearance: app
+      });
+    }
+    return list;
+  }
+
   function generateCitizen(dayConfig, options = {}) {
     const today = dayConfig.date;
     const week = dayConfig.week || 1;
@@ -170,7 +188,31 @@ window.CitizenGenerator = (() => {
     const firstWord = realName.split(' ')[0];
     const gender = FIRST_NAMES_F.includes(firstWord) ? 'F' : 'M';
 
-    const faceAppearance = window.PortraitRenderer.generateAppearance(gender, { isMobster: isExtortionist });
+    let faceAppearance = window.PortraitRenderer.generateAppearance(gender, { isMobster: isExtortionist });
+    let wantedPhotoMatch = null;
+    if (issueType === 'wanted_by_photo' && Array.isArray(dayConfig.wantedPhotos) && dayConfig.wantedPhotos.length > 0) {
+      wantedPhotoMatch = pick(dayConfig.wantedPhotos);
+      faceAppearance = { ...wantedPhotoMatch.appearance, expression: 'neutral' };
+    }
+
+    // 👮 Policial Corrupto da Delegacia (Semana 9+ / Dia 41+): exige propina para a Guarda continuar trabalhando!
+    let corruptCop = null;
+    if (!isFraud && !isAuditorTrap && week >= 9 && (options.forceCorruptCop || Math.random() < 0.16)) {
+      const demand = pick([35, 45, 55, 65]) + Math.min(40, (week - 9) * 3);
+      corruptCop = {
+        badge: `DEL-${randInt(100, 999)}`,
+        demand,
+        status: 'pending',
+        line: pick([
+          `Inspeção de rotina da Delegacia! Pra Guarda continuar atendendo seu botão hoje, passa R$ ${demand} pro nosso "cafézinho".`,
+          `Tudo bonito no guichê, hein? Passa R$ ${demand} de "taxa de proteção policial" ou eu mando a Guarda cruzar os braços hoje!`,
+          `Fiscalização da Polícia! Me dá R$ ${demand} agora pra eu não inventar uma multa por "poeira no carimbo" e cancelar sua Guarda!`
+        ])
+      };
+      faceAppearance.hat = { base: '#1e2c3a', band: '#d4a644' };
+      faceAppearance.hatStyle = 'cap';
+      faceAppearance.coat = { base: '#213040', dark: '#131d26', accent: '#3c556e' };
+    }
 
     // Respeita decretos de chapéu / óculos escuros para cidadãos válidos
     if (hasDecree('no_hat')) faceAppearance.hat = null;
@@ -501,6 +543,7 @@ window.CitizenGenerator = (() => {
       || issueType === 'luggage_contraband'
       || issueType === 'xray_contraband'
       || issueType === 'wanted_person'
+      || issueType === 'wanted_by_photo'
       || issueType === 'spy_infiltrator'
       || issueType === 'radiation_danger'
       || issueType === 'hidden_wiretap'
@@ -528,6 +571,7 @@ window.CitizenGenerator = (() => {
       forged_seal: 'Selo oficial do RG falsificado',
       underage: 'Solicitante menor de 18 anos',
       wanted_person: 'Cidadão na lista de RESTRITOS',
+      wanted_by_photo: `Bandido PROCURADO POR FOTO no Manual (${wantedPhotoMatch ? wantedPhotoMatch.crime : 'nome falsificado!'})`,
       luggage_contraband: 'Contrabando encontrado na mala',
       xray_contraband: 'Arma ou contrabando detectado no Raio-X',
       uv_forged: 'Marca d’água UV falsificada no RG',
@@ -559,11 +603,13 @@ window.CitizenGenerator = (() => {
       reasonMap[endgameToolHit.issueId] = endgameToolHit.reason;
     }
 
-    const greeting = recurringNpc
-      ? pick(recurringNpc.greetings)
-      : (isExtortionist
-        ? pick(EXTORTION_LINES)
-        : (isAuditorTrap ? pick(AUDITOR_TRAP_LINES) : (hasBribe ? pick(BRIBE_LINES) : generateGreeting())));
+    const greeting = corruptCop
+      ? corruptCop.line
+      : (recurringNpc
+        ? pick(recurringNpc.greetings)
+        : (isExtortionist
+          ? pick(EXTORTION_LINES)
+          : (isAuditorTrap ? pick(AUDITOR_TRAP_LINES) : (hasBribe ? pick(BRIBE_LINES) : generateGreeting()))));
 
     // 📺 Câmera de TV Ao Vivo (Semana 10+) & 👥 Cidadãos em Dupla (Semana 15+) & 🗳️ Urna Eleitoral (a cada 3 semanas)
     const isLiveTv = week >= 10 && Math.random() < 0.14;
@@ -597,6 +643,8 @@ window.CitizenGenerator = (() => {
       hiddenNote,
       serviceFlyer,
       blackMarketOffer,
+      corruptCop,
+      wantedPhotoMatch,
       recurringNpc,
       isLiveTv,
       pairCompanion,
@@ -698,6 +746,7 @@ window.CitizenGenerator = (() => {
   }
 
   return {
+    generateWantedPhotos,
     generateCitizen,
     generateDayQueue
   };

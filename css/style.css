@@ -4420,3 +4420,52 @@ body.hacker-glitch .desk-calendar {
   color: #a7d9b0;
   white-space: nowrap;
 }
+
+/* ==========================================================
+   PROCURADOS POR FOTO NO MANUAL & POLICIAL CORRUPTO
+   ========================================================== */
+.wanted-photos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.wanted-photo-card {
+  background: #cfc5a8;
+  border: 2px solid #7d221d;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.wanted-mugshot-canvas {
+  width: 56px;
+  height: 56px;
+  background: #3a4035;
+  border: 2px solid #161814;
+}
+
+.wanted-photo-crime {
+  font-family: var(--font-pixel);
+  font-size: 5.5px;
+  color: #7d1c17;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.doc-corrupt-cop {
+  width: 274px;
+  background: #17222e;
+  color: #e8f0f8;
+  border: 3px solid #d4a644;
+  box-shadow: 0 0 14px rgba(212, 166, 68, 0.38), 4px 5px 0 rgba(0, 0, 0, 0.65);
+}
+
+.doc-corrupt-cop .doc-header {
+  background: #23384f;
+  color: #ffd86b;
+  border-bottom: 2px solid #0b1117;
+}
