@@ -498,6 +498,11 @@ window.CitizenGenerator = (() => {
       || issueType === 'psychopath_rorschach'
       || issueType === 'gang_tattoo'
       || issueType === 'metal_detector_hit'
+      || issueType === 'gunpowder_swab'
+      || issueType === 'smell_contraband'
+      || issueType === 'hollow_heel_contraband'
+      || issueType === 'pager_intercept'
+      || issueType === 'master_keys_hit'
       || (xrayFinding && xrayFinding.illegal);
 
     const reasonMap = {

@@ -2575,7 +2575,8 @@
     closeAllGadgetPanels();
     els.endgamePanel.classList.remove('hidden');
     if (els.endgamePanelTitle) {
-      els.endgamePanelTitle.textContent = `🧪 CONSOLE ENDGAME (${tools.length}/20)`;
+      const totalEndgame = (window.GameData.ENDGAME_TOOLS || []).length;
+      els.endgamePanelTitle.textContent = `🧪 CONSOLE ENDGAME (${tools.length}/${totalEndgame})`;
     }
     if (els.endgameTerminal) els.endgameTerminal.classList.remove('danger');
     if (els.endgameTermHeader) els.endgameTermHeader.textContent = `CIDADÃO: ${citizen.rg.name.toUpperCase()} — SEMANA ${curWeek}`;
@@ -3582,6 +3583,10 @@
     if (approved && citizen.issueType === 'radiation_danger') {
       changeHealth(-15);
       printCitation('RADIAÇÃO! Você aprovou um cidadão radioativo e sofreu exposição severa (-15% Saúde)!', 0);
+    }
+    if (approved && citizen.issueType === 'saliva_plague') {
+      changeHealth(-15);
+      printCitation('PESTE ASSINTOMÁTICA! Você aprovou um portador da Peste da Fila 84 (-15% Saúde)!', 0);
     }
 
     if (state.health <= 0 || state.sanity <= 0) return;

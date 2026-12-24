@@ -264,6 +264,186 @@ window.GameData = (() => {
       failMsg: 'FAX URGENTE: DOCUMENTO REVOGADO E DADO COMO ROUBADO ONTEM À NOITE!',
       reason: 'Documento REVOGADO/ROUBADO conforme Fax do Cartório Central',
       excuse: 'Fui eu mesmo que roubei... digo, perdi e achei de volta!'
+    },
+    {
+      id: 'blood_drop', unlockWeek: 43, icon: '🩸', name: 'Coleta de Sangue (Fura-Dedo)', shortName: 'SANGUE',
+      issueId: 'blood_drop_lie', powerCost: 5,
+      rule: 'Testa uma gota de sangue ao vivo — pega quem falsificou o tipo sanguíneo nos DOIS papéis!',
+      okMsg: 'Teste rápido: tipo sanguíneo real bate exatamente com os documentos.',
+      failMsg: 'FRAUDE SANGUÍNEA! Sangue real é AB-, mas ambos os papéis foram fraudados como O+!',
+      reason: 'Tipo sanguíneo real diverge dos documentos (Coleta Ao Vivo)',
+      excuse: 'Meu sangue muda de tipo quando fico nervoso na fila!'
+    },
+    {
+      id: 'eeg_helmet', unlockWeek: 44, icon: '🧠', name: 'Eletroencefalograma (EEG)', shortName: 'EEG',
+      issueId: 'brainwash_eeg', powerCost: 12,
+      rule: 'Mede ondas cerebrais — ondas em loop entregam lavagem cerebral / agente programado!',
+      okMsg: 'Ondas cerebrais normais (apenas estresse crônico e vontade de dormir).',
+      failMsg: 'ALERTA NEURAL! Ondas em loop hipnótico — agente submetido a lavagem cerebral!',
+      reason: 'Padrão cerebral de lavagem cerebral / hipnose detectado no EEG',
+      excuse: 'É só a música de elevador da fila que ficou presa na minha cabeça!'
+    },
+    {
+      id: 'shoe_sole', unlockWeek: 45, icon: '👟', name: 'Scanner de Sola de Sapato', shortName: 'SOLA',
+      issueId: 'mud_shoe_origin', powerCost: 5,
+      rule: 'Analisa barro/solo na sola — lama tóxica denuncia passagem por cidade bloqueada/zona de guerra!',
+      okMsg: 'Resíduos comuns de asfalto esburacado da capital.',
+      failMsg: 'LAMA DE ZONA PROIBIDA! Solo radioativo exclusivo de cidade sob bloqueio militar!',
+      reason: 'Resíduos de solo de zona proibida na sola do sapato',
+      excuse: 'Comprei esse sapato usado no brechó da esquina ontem!'
+    },
+    {
+      id: 'pupil_flash', unlockWeek: 46, icon: '📸', name: 'Reflexo Pupilar', shortName: 'PUPILA',
+      issueId: 'dilated_pupil_drug', powerCost: 5,
+      rule: 'Dispara luz no olho — pupilas totalmente dilatadas e sem reação = entorpecente ilegal!',
+      okMsg: 'Contração pupilar normal (só olhos vermelhos de sono).',
+      failMsg: 'PUPILAS TRAVADAS! Uso pesado de "Pó de Carimbo Azul" detectado!',
+      reason: 'Pupilas sem reflexo — uso de entorpecente proibido',
+      excuse: 'Eu tomei colírio vencido de 1976 antes de sair de casa!'
+    },
+    {
+      id: 'hair_dna', unlockWeek: 47, icon: '🧬', name: 'Teste de DNA (Fio de Cabelo)', shortName: 'DNA',
+      issueId: 'dna_hair_mismatch', powerCost: 12,
+      rule: 'Arranca 1 fio de cabelo e compara com o banco genético do RG — pega sósias perfeitos!',
+      okMsg: 'Sequência de DNA 99,9% compatível com o registro civil.',
+      failMsg: 'DNA INCOMPATÍVEL! Este cidadão é geneticamente outra pessoa (ou usa peruca roubada)!',
+      reason: 'DNA do fio de cabelo incompatível com o banco genético do RG',
+      excuse: 'Ai! Você arrancou cabelo da minha peruca importada!'
+    },
+    {
+      id: 'ration_card', unlockWeek: 48, icon: '💳', name: 'Cartão de Racionamento', shortName: 'RAÇÃO',
+      issueId: 'ration_card_fraud', powerCost: 5,
+      rule: 'Passa o cartão estatal na leitora — pega quem está fraudando fila dupla de racionamento!',
+      okMsg: 'Cota mensal regular — nenhuma duplicidade encontrada.',
+      failMsg: 'FRAUDE DE COTA! Este cidadão já sacou 6 cestas básicas hoje em outros guichês!',
+      reason: 'Fraude de duplicidade no Cartão de Racionamento',
+      excuse: 'Eu tenho um metabolismo muito acelerado, oficial!'
+    },
+    {
+      id: 'stethoscope', unlockWeek: 49, icon: '🔊', name: 'Estetoscópio de Guichê', shortName: 'PULSO',
+      issueId: 'racing_heartbeat', powerCost: 0,
+      rule: 'Escuta batimentos cardíacos — acima de 155 bpm indica pânico extremo ou carga oculta!',
+      okMsg: '78 bpm — batimento normal de cidadão resignado.',
+      failMsg: 'TUM-TUM-TUM! 178 BPM + ruído metálico de relógio sob a camisa!',
+      reason: 'Batimento extremo (178 bpm) com anomalia sob a roupa',
+      excuse: 'É paixão à primeira vista por você, oficial!'
+    },
+    {
+      id: 'gunpowder', unlockWeek: 50, icon: '🧪', name: 'Swab de Pólvora nas Mãos', shortName: 'PÓLVORA',
+      issueId: 'gunpowder_swab', powerCost: 5,
+      rule: 'Passa algodão reagente nos dedos — se ficar AZUL, disparou arma de fogo nas últimas 24h!',
+      okMsg: 'Algodão limpo (apenas gordura de pastel e tinta de caneta).',
+      failMsg: 'REAGENTE AZUL VIVO! Resíduo fresco de pólvora nos dedos — atirou hoje mesmo!',
+      reason: 'Resíduo fresco de pólvora detectado nas mãos (Swab)',
+      excuse: 'Eu só soltei uns rojões pra comemorar o aumento do imposto!'
+    },
+    {
+      id: 'e_nose', unlockWeek: 51, icon: '👃', name: 'Nariz Eletrônico (Olfativo)', shortName: 'ODOR',
+      issueId: 'smell_contraband', powerCost: 8,
+      rule: 'Identifica moléculas de enxofre, explosivos ou contrabando químico escondido!',
+      okMsg: 'Aroma padrão: suor frio, naftalina e café queimado.',
+      failMsg: 'ALERTA QUÍMICO! Cheiro forte de nitroglicerina e enxofre vindo do casaco!',
+      reason: 'Traços olfativos de explosivo/contrabando no Nariz Eletrônico',
+      excuse: 'É meu perfume novo "Eau de Cartório", paguei caro!'
+    },
+    {
+      id: 'caliper', unlockWeek: 52, icon: '📏', name: 'Paquímetro Craniano', shortName: 'CRÂNIO',
+      issueId: 'skull_ratio_impostor', powerCost: 5,
+      rule: 'Mede proporção exata de orelhas e distância ocular contra a foto do RG (pega sósias!).',
+      okMsg: 'Proporção craniana e distância ocular conferem (erro < 1mm).',
+      failMsg: 'SÓSIA DETECTADO! Orelhas 14mm mais baixas que na foto do RG!',
+      reason: 'Proporção craniana incompatível com a foto do RG (sósia)',
+      excuse: 'Minhas orelhas cresceram de tanto ouvir discurso político!'
+    },
+    {
+      id: 'shoe_xray', unlockWeek: 53, icon: '🔦', name: 'Raio-X de Calçados', shortName: 'SAPATO',
+      issueId: 'hollow_heel_contraband', powerCost: 10,
+      rule: 'Escaneia saltos e solas ocas — pega microfilmes, notas falsas e cápsulas de veneno!',
+      okMsg: 'Calçado sólido — apenas uma palmilha rasgada.',
+      failMsg: 'SALTO OCO! Microfilme secreto e 4 cápsulas de veneno escondidos no sapato!',
+      reason: 'Contrabando oculto em salto oco no Raio-X de Calçados',
+      excuse: 'É meu compartimento secreto de balinhas de hortelã!'
+    },
+    {
+      id: 'pager_tap', unlockWeek: 54, icon: '📱', name: 'Grampeador de Pager (1984)', shortName: 'PAGER',
+      issueId: 'pager_intercept', powerCost: 10,
+      rule: 'Intercepta as últimas mensagens do bipe do cidadão — ordens de sabotagem = PRISÃO!',
+      okMsg: 'Último bipe: "NAO ESQUECE O PAO E O REMEDIO DA SOGRA."',
+      failMsg: 'BIPE INTERCEPTADO: "DESTRUA O GUICHE 04 ASSIM QUE PASSAR. ASS: CHEFE."',
+      reason: 'Mensagem terrorista/criminosa interceptada no Pager',
+      excuse: 'É número errado! Alguém clonou meu bipe!'
+    },
+    {
+      id: 'payslip_audit', unlockWeek: 55, icon: '🧾', name: 'Auditoria de Holerite', shortName: 'HOLERITE',
+      issueId: 'illicit_wealth', powerCost: 5,
+      rule: 'Compara salário declarado com bens/relógio de ouro — enriquecimento ilícito = INDEFERIR!',
+      okMsg: 'Salário de miséria compatível com o casaco remendado.',
+      failMsg: 'ENRIQUECIMENTO ILÍCITO! Declara salário mínimo mas usa relógio de ouro maciço!',
+      reason: 'Incompatibilidade patrimonial / enriquecimento ilícito no Holerite',
+      excuse: 'Ganhei esse relógio de ouro num bingo da igreja!'
+    },
+    {
+      id: 'micro_mirror', unlockWeek: 56, icon: '🪞', name: 'Espelho de Microexpressões', shortName: 'TIQUE',
+      issueId: 'microexpression_tell', powerCost: 5,
+      rule: 'Analisa tiques involuntários ao tocar nos papéis — pânico subconsciente entrega fraudadores!',
+      okMsg: 'Expressão estável (apenas tédio profundo de fila).',
+      failMsg: 'TIQUE DE PÂNICO! Olho esquerdo tremeu 9x quando você encostou no RG!',
+      reason: 'Microexpressões de fraude/pânico severo detectadas',
+      excuse: 'Entrou poeira burocrática no meu olho!'
+    },
+    {
+      id: 'key_check', unlockWeek: 57, icon: '🔒', name: 'Inspeção de Molho de Chaves', shortName: 'CHAVES',
+      issueId: 'master_keys_hit', powerCost: 0,
+      rule: 'Inspeciona chaves no bolso — chave mestra de cela ou do cofre do Ministério = PRISÃO!',
+      okMsg: 'Chave enferrujada de kitnet e um abridor de garrafa.',
+      failMsg: 'CHAVE MESTRA DO COFRE ESTATAL + GAZUA DE CELA encontradas no bolso!',
+      reason: 'Posse de chave mestra estatal e gazua no molho de chaves',
+      excuse: 'Achei essas chaves na rua e ia devolver pro Ministro!'
+    },
+    {
+      id: 'graphology', unlockWeek: 58, icon: '🖋️', name: 'Grafologia Ao Vivo', shortName: 'PRESSÃO',
+      issueId: 'live_pen_pressure', powerCost: 5,
+      rule: 'Pede assinatura ao vivo no sensor — pressão e velocidade devem bater com o RG!',
+      okMsg: 'Curva de pressão e velocidade da caneta 96% compatíveis.',
+      failMsg: 'FALSIFICAÇÃO MOTORA! Tremor artificial e velocidade 4x mais lenta que no RG!',
+      reason: 'Reprovado na Grafologia Ao Vivo (pressão/velocidade incompatíveis)',
+      excuse: 'Minha mão tá congelada desse ar-condicionado quebrado!'
+    },
+    {
+      id: 'saliva_lab', unlockWeek: 59, icon: '🧫', name: 'Cultura Rápida de Saliva', shortName: 'SALIVA',
+      issueId: 'saliva_plague', powerCost: 10,
+      rule: 'Detecta portador assintomático da Peste Burocrática (sem febre, mas contamina -15% Saúde)!',
+      okMsg: 'Amostra negativa para Peste Burocrática.',
+      failMsg: 'POSITIVO ASSINTOMÁTICO! Portador letal da Peste da Fila 84 (Quarentena imediata)!',
+      reason: 'Portador assintomático de peste contagiosa (Cultura de Saliva)',
+      excuse: 'Eu nem tô tossindo! Só cuspi verde hoje de manhã!'
+    },
+    {
+      id: 'microtext', unlockWeek: 60, icon: '📜', name: 'Lupa de Microtexto 20x', shortName: 'MICROTXT',
+      issueId: 'microtext_typo', powerCost: 5,
+      rule: 'Lê microletras na borda do selo — falsificações escondem erros bobos na impressão!',
+      okMsg: 'Microtexto legível: "REPÚBLICA DE BUROCRÁTIA · OFICIAL 1984".',
+      failMsg: 'ERRO NO MICROTEXTO! Está escrito "REPUBLIKA DO PRIMO ZÉ — IMPRESSO NO PORÃO"!',
+      reason: 'Microtexto falsificado descoberto na Lupa 20x',
+      excuse: 'A gráfica oficial contratou um estagiário míope!'
+    },
+    {
+      id: 'bus_ticket', unlockWeek: 61, icon: '🗺️', name: 'Bilhete de Ônibus / Pedágio', shortName: 'ÔNIBUS',
+      issueId: 'bus_ticket_impossible', powerCost: 0,
+      rule: 'Confere se o horário do bilhete de viagem bate com a distância da cidade do Passaporte!',
+      okMsg: 'Horário de embarque e pedágio compatíveis com a rota.',
+      failMsg: 'ROTA FISICAMENTE IMPOSSÍVEL! Embarcou a 900km de distância há 12 minutos!',
+      reason: 'Bilhete de viagem com tempo/distância fisicamente impossível',
+      excuse: 'O motorista estatal pegou um atalho bem rápido!'
+    },
+    {
+      id: 'balance_walk', unlockWeek: 62, icon: '⚖️', name: 'Teste de Equilíbrio (Linha)', shortName: 'LINHA',
+      issueId: 'balance_walk_fail', powerCost: 0,
+      rule: 'Manda dar 3 passos em linha reta — tropeços entregam sedação ou peso ilegal escondido!',
+      okMsg: 'Caminhou em linha reta sem derrubar nada suspeito.',
+      failMsg: 'DESEQUILÍBRIO SEVERO! Tombou pro lado direito — carregando 12kg de chumbo oculto!',
+      reason: 'Reprovado no Teste de Equilíbrio (carga oculta / dopagem)',
+      excuse: 'O piso desse corredor que está inclinado pra esquerda!'
     }
   ];
 
