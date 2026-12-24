@@ -14,6 +14,10 @@
     gasCharges: 2,
     govRep: 50,
     outlawRep: 15,
+    rebelFactionRep: 10,
+    cultRep: 10,
+    activeLaws: [], // Leis permanentes votadas no Plebiscito!
+    extraWarCountries: [], // Países aliados que viraram inimigos após Crise Diplomática!
     blackMarketStash: [], // [{ uid, icon, name, category, buyCost, sellMin, sellMax, riskPct, heldDays }]
     bmHeat: 0, // Calor policial do Mercado Negro (0..100%)
     houseLevel: 0, // 0: Kitnet, 1: Reforma, 2: Casa Própria (Aluguel 0), 3: Mansão
@@ -230,6 +234,13 @@
     govRepVal: document.getElementById('gov-rep-val'),
     outlawRepBar: document.getElementById('outlaw-rep-bar'),
     outlawRepVal: document.getElementById('outlaw-rep-val'),
+    factionRowRebel: document.getElementById('faction-row-rebel'),
+    rebelRepBar: document.getElementById('rebel-rep-bar'),
+    rebelRepVal: document.getElementById('rebel-rep-val'),
+    factionRowCult: document.getElementById('faction-row-cult'),
+    cultRepBar: document.getElementById('cult-rep-bar'),
+    cultRepVal: document.getElementById('cult-rep-val'),
+    boothProtestLayer: document.getElementById('booth-protest-layer'),
     boothArmorBadge: document.getElementById('booth-armor-badge'),
     boothLuggageBadge: document.getElementById('booth-luggage-badge'),
     heightRulerOverlay: document.getElementById('height-ruler-overlay'),
@@ -613,6 +624,10 @@
       gasCharges: state.gasCharges,
       govRep: state.govRep,
       outlawRep: state.outlawRep,
+      rebelFactionRep: state.rebelFactionRep,
+      cultRep: state.cultRep,
+      activeLaws: state.activeLaws,
+      extraWarCountries: state.extraWarCountries,
       blackMarketStash: state.blackMarketStash,
       bmHeat: state.bmHeat,
       houseLevel: state.houseLevel,
@@ -937,6 +952,17 @@
       els.outlawRepBar.style.width = `${state.outlawRep}%`;
       els.outlawRepVal.textContent = `${state.outlawRep}%`;
     }
+    const showExtraFactions = state.day >= 26;
+    if (els.factionRowRebel && els.rebelRepBar && els.rebelRepVal) {
+      els.factionRowRebel.classList.toggle('hidden', !showExtraFactions);
+      els.rebelRepBar.style.width = `${state.rebelFactionRep || 0}%`;
+      els.rebelRepVal.textContent = `${state.rebelFactionRep || 0}%`;
+    }
+    if (els.factionRowCult && els.cultRepBar && els.cultRepVal) {
+      els.factionRowCult.classList.toggle('hidden', !showExtraFactions);
+      els.cultRepBar.style.width = `${state.cultRep || 0}%`;
+      els.cultRepVal.textContent = `${state.cultRep || 0}%`;
+    }
     document.body.classList.toggle('low-sanity', state.sanity <= 25);
 
     const activeEvts = (cfg.activeEvents || (cfg.event && cfg.event.badge ? [cfg.event] : [])).filter(e => e && e.badge);
@@ -964,10 +990,39 @@
     }
   }
 
-  function changeFactionRep(govDelta, outlawDelta) {
+  function changeFactionRep(govDelta, outlawDelta, rebelDelta = 0, cultDelta = 0) {
     state.govRep = Math.max(0, Math.min(100, (state.govRep ?? 50) + (govDelta || 0)));
     state.outlawRep = Math.max(0, Math.min(100, (state.outlawRep ?? 15) + (outlawDelta || 0)));
+    state.rebelFactionRep = Math.max(0, Math.min(100, (state.rebelFactionRep ?? 10) + (rebelDelta || 0)));
+    state.cultRep = Math.max(0, Math.min(100, (state.cultRep ?? 10) + (cultDelta || 0)));
     updateHUD();
+  }
+
+  function hasLaw(lawId) {
+    return Array.isArray(state.activeLaws) && state.activeLaws.includes(lawId);
+  }
+
+  function throwProtestSplats() {
+    if (!els.boothProtestLayer || state.day < 46 || Math.random() > 0.16) return;
+    const count = 2 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement('div');
+      sp.className = 'protest-splat';
+      sp.textContent = Math.random() < 0.5 ? '🥚' : '🍅';
+      sp.title = 'Clique para limpar o vidro (+R$ 5)';
+      sp.style.left = `${18 + Math.floor(Math.random() * 62)}%`;
+      sp.style.top = `${16 + Math.floor(Math.random() * 54)}%`;
+      sp.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sp.remove();
+        state.bonusToday += 5;
+        window.RetroAudio.playClick();
+        setStatus('<strong>🧽 VIDRO LIMPO!</strong> Manifestantes vaiam lá fora (+R$ 5 adicional de limpeza)!', 'no-match');
+        updateHUD();
+      });
+      els.boothProtestLayer.appendChild(sp);
+    }
+    setStatus('<strong>🪧 MANIFESTAÇÃO NA JANELA!</strong> Jogaram ovos/tomates no vidro — clique neles para limpar!', 'match-found');
   }
 
   function setStatus(html, variant = '') {
@@ -1656,6 +1711,7 @@
     }
     if (state.day >= 6) unlockAchievement('survive_w1');
     stopDeskChaos();
+    if (els.boothProtestLayer) els.boothProtestLayer.innerHTML = '';
     state.copBoycottToday = false;
     state.dayConfig.wantedPhotos = window.CitizenGenerator.generateWantedPhotos
       ? window.CitizenGenerator.generateWantedPhotos(state.dayConfig)
@@ -1828,6 +1884,7 @@
     setGunArmed(false);
     updateGadgetButtons();
     setTimeout(() => maybeTriggerDeskChaos(), 2800);
+    throwProtestSplats();
 
     if (citizen.hiddenNote && !citizen.hiddenNote.isRebelNote) {
       changeSanity(-2);
@@ -1904,9 +1961,11 @@
     rgEl.style.top = `${rgTop}px`;
     rgEl.style.zIndex = ++state.zCounter;
 
-    const sealClass = citizen.rg.sealValid ? 'seal-official' : 'seal-forged';
-    const sealIcon = citizen.rg.sealValid ? '★' : '✦';
-    const sealText = citizen.rg.sealValid ? 'REPÚBLICA' : 'REPUBLIKA';
+    const sealClass = citizen.rg.isImperialSeal
+      ? 'seal-imperial'
+      : (citizen.rg.sealValid ? 'seal-official' : 'seal-forged');
+    const sealIcon = citizen.rg.isImperialSeal ? '♛' : (citizen.rg.sealValid ? '★' : '✦');
+    const sealText = citizen.rg.isImperialSeal ? 'IMPÉRIO' : (citizen.rg.sealValid ? 'REPÚBLICA' : 'REPUBLIKA');
     const uvMarkClass = citizen.rg.uvValid ? '' : 'forged';
     const uvMarkText = citizen.rg.uvValid ? '★ UV: OFICIAL 1984' : '⚠ UV: FEITO NO PORÃO';
 
@@ -2567,6 +2626,101 @@
       makeDraggable(copEl);
     }
 
+    // 4G. EMBAIXADOR VIP COM IMUNIDADE DIPLOMÁTICA (SEMANA 13+)
+    if (citizen.vipAmbassador) {
+      const amb = citizen.vipAmbassador;
+      const ambEl = document.createElement('div');
+      ambEl.className = 'doc-card doc-ambassador';
+      ambEl.dataset.docType = 'ambassador';
+      ambEl.style.left = `${Math.max(120, Math.min(deskW - 285, wideDesk ? 310 : 125))}px`;
+      ambEl.style.top = `${Math.min(deskH - 180, 315)}px`;
+      ambEl.style.zIndex = ++state.zCounter + 4;
+      ambEl.innerHTML = `
+        <div class="doc-header">
+          <span>🤝 EMBAIXADOR VIP · ${amb.country.toUpperCase()}</span>
+          <span>IMUNIDADE</span>
+        </div>
+        <div class="bm-body" style="color:#f0e8ff;">
+          <div style="font-size:15.5px;">${amb.contrabandNote}</div>
+          <div class="bm-actions">
+            <button type="button" class="btn-amb-allow" style="background:#245c38;color:#fff;">🤝 RESPEITAR (+R$40 / +8% GOV)</button>
+            <button type="button" class="btn-amb-bust" style="background:#8c221d;color:#ffe382;">🚨 CONFISCAR (CRISE!)</button>
+          </div>
+        </div>
+      `;
+      ambEl.querySelector('.btn-amb-allow').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (amb.status !== 'pending') return;
+        amb.status = 'allowed';
+        state.money += 40;
+        changeFactionRep(8, -8, -10, 0);
+        window.RetroAudio.playCash();
+        ambEl.remove();
+        updateHUD();
+        setStatus(`<strong>🤝 IMUNIDADE RESPEITADA:</strong> Embaixador de ${amb.country} pagou +R$ 40 (+8% GOV / -10% ✊ REB).`, 'no-match');
+      });
+      ambEl.querySelector('.btn-amb-bust').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (amb.status !== 'pending') return;
+        amb.status = 'busted';
+        if (!Array.isArray(state.extraWarCountries)) state.extraWarCountries = [];
+        if (!state.extraWarCountries.includes(amb.country)) state.extraWarCountries.push(amb.country);
+        changeFactionRep(-12, 6, 12, 0);
+        window.RetroAudio.playSiren();
+        ambEl.remove();
+        saveProgress();
+        updateHUD();
+        setStatus(`<strong>🌍 CRISE DIPLOMÁTICA!</strong> ${amb.country} declarou hostilidade (+12% ✊ REB / -12% GOV)!`, 'match-found');
+      });
+      els.deskDocuments.appendChild(ambEl);
+      makeDraggable(ambEl);
+    }
+
+    // 4H. FANÁTICO DA SEITA DO GRANDE PROTOCOLO (SEMANA 8+)
+    if (citizen.cultFollower) {
+      const cf = citizen.cultFollower;
+      const cfEl = document.createElement('div');
+      cfEl.className = 'doc-card doc-cult';
+      cfEl.dataset.docType = 'cult';
+      cfEl.style.left = `${Math.max(120, Math.min(deskW - 280, wideDesk ? 250 : 125))}px`;
+      cfEl.style.top = `${Math.min(deskH - 180, 325)}px`;
+      cfEl.style.zIndex = ++state.zCounter + 4;
+      cfEl.innerHTML = `
+        <div class="doc-header">
+          <span>⛪ SEITA DO GRANDE PROTOCOLO</span>
+          <span>OFERENDA</span>
+        </div>
+        <div class="bm-body" style="color:#f3e0ff;">
+          <div style="font-size:15.5px;">"Aceite nossa bênção de +R$ ${cf.reward} e +8% Sanidade em nome do Carimbo Eterno!"</div>
+          <div class="bm-actions">
+            <button type="button" class="btn-cult-yes" style="background:#662e91;color:#fff;">⛪ ACEITAR (+R$${cf.reward} / +8%🧠)</button>
+            <button type="button" class="btn-cult-no" style="background:#2f2a2a;color:#ddd;">RECUSAR</button>
+          </div>
+        </div>
+      `;
+      cfEl.querySelector('.btn-cult-yes').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (cf.status !== 'pending') return;
+        cf.status = 'accepted';
+        state.money += cf.reward;
+        state.sanity = Math.min(100, state.sanity + 8);
+        changeFactionRep(-3, 0, 0, 12);
+        window.RetroAudio.playMatchOk();
+        cfEl.remove();
+        updateHUD();
+        setStatus(`<strong>⛪ BÊNÇÃO DA SEITA ACEITA!</strong> +R$ ${cf.reward} · +8% Sanidade · +12% ⛪ SEITA!`, 'no-match');
+      });
+      cfEl.querySelector('.btn-cult-no').addEventListener('click', (e) => {
+        e.stopPropagation();
+        cf.status = 'rejected';
+        changeFactionRep(3, 0, 0, -8);
+        cfEl.remove();
+        setStatus('<strong>⛪ Oferenda da Seita recusada</strong> (+3% GOV / -8% SEITA).');
+      });
+      els.deskDocuments.appendChild(cfEl);
+      makeDraggable(cfEl);
+    }
+
     // 5. ENVELOPE DE SUBORNO
     if (citizen.bribe) {
       const bribeEl = document.createElement('div');
@@ -2821,7 +2975,9 @@
       setStatus(`<strong>🚚 MALA ${bag.tag} TRIADA CORRETAMENTE!</strong> (+R$ 8 · Cota: ${state.baggageDoneToday}/${state.dayConfig.baggageQuota})`, 'no-match');
     } else {
       state.citationsToday++;
-      const fine = 10;
+      let fine = 10;
+      if (hasEvent('hyperinflation')) fine = Math.max(20, fine * 2);
+      if (hasLaw('law_overtime')) fine = Math.round(fine * 1.3);
       state.finesToday += fine;
       printCitation(
         confiscated
@@ -3867,6 +4023,9 @@
       return { discrepancy: false, message: `Cidade "${citizen.rg.city}" está LIBERADA para travessia hoje.` };
     }
     if (pairIs(a, b, 'rg_seal', 'manual_seal') || pairIs(a, b, 'rg_uv', 'manual_seal')) {
+      if (issue === 'coup_old_seal') {
+        return { discrepancy: true, message: 'GOLPE DE ESTADO! RG usa o selo antigo da República em vez do Selo Imperial Dourado (♛)!' };
+      }
       return (issue === 'forged_seal' || issue === 'uv_forged')
         ? { discrepancy: true, message: 'Selo ou marca d’água UV falsificados no RG!' }
         : { discrepancy: false, message: 'Selo oficial e marca UV autênticos.' };
@@ -4071,6 +4230,19 @@
       }
     }
 
+    // 🔥 Refugiado de Guerra (dilema moral na Lei Marcial!)
+    if (citizen.isWarRefugee) {
+      if (approved) {
+        state.finesToday += 10;
+        changeSanity(12);
+        changeFactionRep(-4, 0, 8, 0);
+        printCitation('🔥 REFUGIADO SALVO! Você deixou um civil de guerra passar sem papel completo (-R$ 10 multa, mas +12% Sanidade e +8% ✊ REB)!', 10);
+      } else {
+        changeSanity(-6);
+        changeFactionRep(3, 0, -5, 0);
+      }
+    }
+
     if (isCorrect) {
       state.correctCount++;
       changeFactionRep(2, 0);
@@ -4106,6 +4278,8 @@
         fine = Math.max(20, fine * 2);
         changeFactionRep(-6, 0);
       }
+      if (hasEvent('hyperinflation')) fine = Math.max(20, fine * 2);
+      if (hasLaw('law_overtime')) fine = Math.round(fine * 1.3);
       state.finesToday += fine;
       changeSanity(-8);
       changeFactionRep(-3, 0);
@@ -4625,6 +4799,35 @@
     });
     els.enddayExtrasBody.appendChild(finCard);
 
+    // 3B. Delação Premiada & Vazamento de Segredos do Governo
+    const intelCard = document.createElement('div');
+    intelCard.className = 'extra-mini-card';
+    intelCard.innerHTML = `
+      <strong style="color:#ff8c5a;">🕵️‍♂️ DELAÇÃO PREMIADA &amp; VAZAMENTOS</strong>
+      <div class="extra-row">
+        <button type="button" class="pixel-btn primary btn-snitch-bandits" style="font-size:6.5px;padding:4px 6px;">🕵️ DELATAR BANDIDOS (0% Calor / +25% GOV / -30% BAND)</button>
+        <button type="button" class="pixel-btn warn-btn btn-leak-gov" style="font-size:6.5px;padding:4px 6px;">📰 VAZAR GOVERNO (+R$ 220 / +20% REB / -25% GOV)</button>
+      </div>
+    `;
+    intelCard.querySelector('.btn-snitch-bandits').addEventListener('click', () => {
+      state.bmHeat = 0;
+      changeFactionRep(25, -30, -5, 0);
+      window.RetroAudio.playSiren();
+      els.enddayStatusMsg.textContent = '🕵️ DELAÇÃO PREMIADA! Calor Policial zerado e +25% GOV — mas os Bandidos prometeram vingança (-30% BAND)!';
+      saveProgress(); updateHUD(); renderShop();
+    });
+    intelCard.querySelector('.btn-leak-gov').addEventListener('click', () => {
+      state.money += 220;
+      state.endDayBaseNet += 220;
+      state.bmHeat = Math.min(100, (state.bmHeat || 0) + 20);
+      changeFactionRep(-25, 5, 20, 0);
+      window.RetroAudio.playCash();
+      els.ledgerTotal.textContent = `R$ ${state.money}`;
+      els.enddayStatusMsg.textContent = '📰 SEGREDOS VAZADOS AO JORNAL! Você faturou +R$ 220 e +20% ✊ REB, mas o Governo está furioso (-25% GOV)!';
+      saveProgress(); updateHUD(); renderShop();
+    });
+    els.enddayExtrasBody.appendChild(intelCard);
+
     // 4. Modo Prestígio (Dia 50+ / Semana 10+)
     if (state.day >= 50) {
       const presCard = document.createElement('div');
@@ -4655,6 +4858,30 @@
     if (!els.enddayDramaBox) return;
     els.enddayDramaBox.classList.add('hidden');
     els.enddayDramaBox.innerHTML = '';
+
+    // 0. Plebiscito de Leis Permanentes (a cada 5 semanas: Dia 25, 50, 75...)
+    const lawsPool = window.GameData.PLEBISCITE_LAWS || [];
+    const plebIdx = Math.floor((state.day - 1) / 25);
+    const pendingLaw = (state.day >= 25 && state.day % 25 === 0 && lawsPool[plebIdx % lawsPool.length]) || null;
+    if (pendingLaw && !hasLaw(pendingLaw.id) && !hasLaw(pendingLaw.pairId)) {
+      els.enddayDramaBox.classList.remove('hidden');
+      els.enddayDramaBox.innerHTML = `
+        <strong>📜 PLEBISCITO OFICIAL (SEU VOTO DECIDE A LEI PERMANENTE!):</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="btn-law-a" class="pixel-btn primary" style="font-size:6.5px;padding:5px 7px;">${pendingLaw.title}: ${pendingLaw.desc}</button>
+          <button type="button" id="btn-law-b" class="pixel-btn accent" style="font-size:6.5px;padding:5px 7px;">${pendingLaw.pairTitle}: ${pendingLaw.pairDesc}</button>
+        </div>
+      `;
+      const pickLaw = (lawId, title) => {
+        if (!Array.isArray(state.activeLaws)) state.activeLaws = [];
+        state.activeLaws.push(lawId);
+        els.enddayDramaBox.innerHTML = `✅ LEI SANCIONADA PERMANENTEMENTE: <strong>${title}</strong>!`;
+        saveProgress();
+      };
+      els.enddayDramaBox.querySelector('#btn-law-a').addEventListener('click', () => pickLaw(pendingLaw.id, pendingLaw.title));
+      els.enddayDramaBox.querySelector('#btn-law-b').addEventListener('click', () => pickLaw(pendingLaw.pairId, pendingLaw.pairTitle));
+      return;
+    }
 
     // 1. Auditoria da Receita Federal (a cada 4 semanas com Calor Policial alto!)
     if (state.day % 20 === 0 && (state.bmHeat || 0) >= 35 && state.money > 60) {
@@ -4940,7 +5167,8 @@
 
       const prevMoney = state.money;
       const isBonusPayDay = hasEvent('audit_day') || hasEvent('overtime_rush');
-      const payRate = Math.round((isBonusPayDay ? 15 : 10) * (1 + (state.prestigeLevel || 0) * 0.25));
+      const basePay = (isBonusPayDay ? 15 : 10) * (hasEvent('hyperinflation') ? 2 : 1) * (hasLaw('law_overtime') ? 1.3 : 1);
+      const payRate = Math.round(basePay * (1 + (state.prestigeLevel || 0) * 0.25));
       const salary = state.correctCount * payRate;
       if (hasEvent('opposite_day')) unlockAchievement('opposite_win');
       const bonus = state.bonusToday;
@@ -4952,7 +5180,7 @@
       const baseRent = state.dayConfig.rentCost || 20;
       const baseFood = state.dayConfig.foodCost || 15;
       const baseHeat = state.dayConfig.heatCost || 0;
-      const ownRent = Math.round(baseRent * (house.rentMult ?? 1));
+      const ownRent = Math.round(baseRent * (house.rentMult ?? 1) * (hasLaw('law_cheap_rent') ? 0.6 : 1));
       const rent = ownRent + (state.hasSecondFamily ? baseRent : 0);
       const food = Math.round(baseFood * (house.foodMult ?? 1)) * (state.hasSecondFamily ? 2 : 1);
       const heat = Math.round(baseHeat * (house.foodMult ?? 1)) * (state.hasSecondFamily ? 2 : 1);
@@ -5046,6 +5274,10 @@
     state.gasCharges = 2;
     state.govRep = 50;
     state.outlawRep = 15;
+    state.rebelFactionRep = 10;
+    state.cultRep = 10;
+    state.activeLaws = [];
+    state.extraWarCountries = [];
     state.blackMarketStash = [];
     state.bmHeat = 0;
     state.houseLevel = 0;
@@ -5211,6 +5443,10 @@
         state.gasCharges = saved.gasCharges ?? 2;
         state.govRep = saved.govRep ?? 50;
         state.outlawRep = saved.outlawRep ?? 15;
+        state.rebelFactionRep = saved.rebelFactionRep ?? 10;
+        state.cultRep = saved.cultRep ?? 10;
+        state.activeLaws = Array.isArray(saved.activeLaws) ? saved.activeLaws : [];
+        state.extraWarCountries = Array.isArray(saved.extraWarCountries) ? saved.extraWarCountries : [];
         state.blackMarketStash = Array.isArray(saved.blackMarketStash) ? saved.blackMarketStash : [];
         state.bmHeat = saved.bmHeat ?? 0;
         state.houseLevel = saved.houseLevel ?? 0;

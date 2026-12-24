@@ -267,7 +267,8 @@ window.CitizenGenerator = (() => {
     const rgSigSeed = randInt(0, 4);
     const formSigSeed = issueType === 'forged_signature' ? (rgSigSeed + 2) % 5 : rgSigSeed;
 
-    const sealValid = issueType !== 'forged_seal';
+    const sealValid = issueType !== 'forged_seal' && issueType !== 'coup_old_seal';
+    const isImperialSeal = Boolean(dayConfig.coupActive && issueType !== 'coup_old_seal' && issueType !== 'forged_seal');
     const uvValid = issueType !== 'uv_forged' && issueType !== 'forged_seal';
 
     // Peso (respeitando decreto max_weight para válidos)
@@ -589,6 +590,7 @@ window.CitizenGenerator = (() => {
       wanted_person: 'Cidadão na lista de RESTRITOS',
       wanted_by_photo: `Bandido PROCURADO POR FOTO no Manual (${wantedPhotoMatch ? wantedPhotoMatch.crime : 'nome falsificado!'})`,
       banned_profession: `Profissão PROIBIDA hoje conforme Jornal/Manual ("${job.role}")`,
+      coup_old_seal: 'GOLPE DE ESTADO: RG usa Selo da República antiga em vez do Selo Imperial Dourado (♛)',
       luggage_contraband: 'Contrabando encontrado na mala',
       xray_contraband: 'Arma ou contrabando detectado no Raio-X',
       uv_forged: 'Marca d’água UV falsificada no RG',
@@ -620,13 +622,39 @@ window.CitizenGenerator = (() => {
       reasonMap[endgameToolHit.issueId] = endgameToolHit.reason;
     }
 
+    // 🔥 Refugiado de Guerra (Sem. 12+), ⛪ Seita do Grande Protocolo (Sem. 8+), 🤝 Embaixador VIP (Sem. 13+)
+    const isWarRefugee = week >= 12 && isFraud && !isExtortionist && !isRebel && Math.random() < 0.14;
+    const cultFollower = week >= 8 && !isFraud && !corruptCop && Math.random() < 0.12
+      ? {
+          dogma: pick([
+            'A Seita do Grande Protocolo abençoa quem carimba com fé! Aceite nossa oferenda de R$ 35!',
+            'Glória ao Protocolo Eterno! Nosso templo oferece +R$ 35 e paz espiritual (+8% Sanidade) ao Oficial fiel!'
+          ]),
+          reward: 35,
+          status: 'pending'
+        }
+      : null;
+    const vipAmbassador = week >= 13 && !isFraud && !corruptCop && !cultFollower && Math.random() < 0.12
+      ? {
+          country: pick(FOREIGN_COUNTRIES),
+          contrabandNote: 'Mala diplomática cheia de charutos ilegais e diamantes sem nota!',
+          status: 'pending'
+        }
+      : null;
+
     const greeting = corruptCop
       ? corruptCop.line
-      : (recurringNpc
-        ? pick(recurringNpc.greetings)
-        : (isExtortionist
-          ? pick(EXTORTION_LINES)
-          : (isAuditorTrap ? pick(AUDITOR_TRAP_LINES) : (hasBribe ? pick(BRIBE_LINES) : generateGreeting()))));
+      : (isWarRefugee
+        ? 'Por favor, oficial! Minha cidade foi bombardeada na fronteira — meus papéis rasgaram na fuga, não me mande de volta!'
+        : (vipAmbassador
+          ? `Saudações! Sou Embaixador de ${vipAmbassador.country}. Tenho IMUNIDADE DIPLOMÁTICA — nem ouse abrir minha mala!`
+          : (cultFollower
+            ? cultFollower.dogma
+            : (recurringNpc
+              ? pick(recurringNpc.greetings)
+              : (isExtortionist
+                ? pick(EXTORTION_LINES)
+                : (isAuditorTrap ? pick(AUDITOR_TRAP_LINES) : (hasBribe ? pick(BRIBE_LINES) : generateGreeting())))))));
 
     // 📺 Câmera de TV Ao Vivo (Semana 10+) & 👥 Cidadãos em Dupla (Semana 15+) & 🗳️ Urna Eleitoral (a cada 3 semanas)
     const isLiveTv = week >= 10 && Math.random() < 0.14;
@@ -661,6 +689,9 @@ window.CitizenGenerator = (() => {
       serviceFlyer,
       blackMarketOffer,
       corruptCop,
+      isWarRefugee,
+      cultFollower,
+      vipAmbassador,
       wantedPhotoMatch,
       recurringNpc,
       isLiveTv,
@@ -694,6 +725,7 @@ window.CitizenGenerator = (() => {
         fpSeed: rgFpSeed,
         sigSeed: rgSigSeed,
         sealValid,
+        isImperialSeal,
         uvValid,
         photoAppearance
       },

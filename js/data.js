@@ -456,6 +456,26 @@ window.GameData = (() => {
     'Baronato do Café Frio'
   ];
 
+  // --- PLEBISCITO DE LEIS PERMANENTES (A CADA 5 SEMANAS) ---
+  const PLEBISCITE_LAWS = [
+    {
+      id: 'law_overtime',
+      title: '📜 LEI DA HORA EXTRA BRUTAL',
+      desc: '+30% no salário por cadastro correto, MAS +30% nas multas por erro!',
+      pairTitle: '📜 LEI DO ALUGUEL POPULAR',
+      pairId: 'law_cheap_rent',
+      pairDesc: '-40% no aluguel permanente, MAS +2 cidadãos extras na fila todo dia!'
+    },
+    {
+      id: 'law_iron_fist',
+      title: '📜 LEI DA MÃO DE FERRO',
+      desc: '+R$ 20 de bônus extra por cada prisão/abate, MAS -10% ☠️ Bandidos todo início de semana!',
+      pairTitle: '📜 LEI DA VISTA GROSSA',
+      pairId: 'law_blind_eye',
+      pairDesc: '+40% nos valores de suborno, MAS -8% 🏛️ Governo todo início de semana!'
+    }
+  ];
+
   // --- BOLSA DE VALORES DE BUROCRÁTIA, NPCS RECORRENTES & CONQUISTAS ---
   const STOCK_MARKET_LIST = [
     { id: 'carimbo_sa', name: 'Carimbo S/A', icon: '🏷️', basePrice: 40 },
@@ -1023,6 +1043,12 @@ window.GameData = (() => {
       badge: '🔀 AO CONTRÁRIO!',
       title: '🔀 DECRETO BÊBADO: DIA DO TUDO AO CONTRÁRIO!',
       desc: 'HOJE AS REGRAS ESTÃO INVERTIDAS! Carimbe DEFERIDO em quem tem FRAUDE e INDEFERIDO em quem está VÁLIDO!'
+    },
+    hyperinflation: {
+      id: 'hyperinflation',
+      badge: '💸 CARIMBO-DÓLAR 2×',
+      title: '💸 HIPERINFLAÇÃO: TROCA PARA CARIMBO-DÓLAR!',
+      desc: 'O Banco Central aboliu a nota de R$ 37 hoje! Salários e multas estão DOBRADOS (2×) durante todo o turno!'
     }
   };
 
@@ -1030,6 +1056,7 @@ window.GameData = (() => {
     if (dayNumber <= 1) return DAILY_EVENTS.normal;
     if (dayNumber === 3) return DAILY_EVENTS.guard_strike;
     if (dayNumber >= 86 && dayNumber % 7 === 0) return DAILY_EVENTS.opposite_day;
+    if (dayNumber >= 66 && dayNumber % 9 === 0) return DAILY_EVENTS.hyperinflation;
     const roll = Math.random();
     if (roll < 0.34) return DAILY_EVENTS.normal;
     if (roll < 0.52) return DAILY_EVENTS.blackout;
@@ -1509,6 +1536,10 @@ window.GameData = (() => {
       'Minha profissão foi proibida hoje?! Eu acabei de bater o ponto e já virei ilegal?!',
       'Que motivo idiota do jornal! Eu só trabalho nisso pra pagar o aluguel do síndico!'
     ],
+    coup_old_seal: [
+      'Teve golpe de Estado hoje de manhã?! Eu dormi numa República e acordei num Império?!',
+      'Ninguém me avisou que o selo verde virou crime! Acabei de tirar esse RG ontem!'
+    ],
     luggage_contraband: [
       'Isso na minha mala?! Nunca vi! Alguém enfiou aí atrás enquanto eu tava distraído na fila!',
       'Não é contrabando, é um brinquedo de adulto... tá bom, um brinquedo bem explosivo!'
@@ -1891,6 +1922,9 @@ window.GameData = (() => {
       ? getDailyPassportCities(dayNumber)
       : { allowedCities: VALID_CITIES, blockedCities: [] };
     const professionDecree = week >= 2 ? getDailyProfessionDecree(dayNumber) : null;
+    // Golpe de Estado Semanal (a cada 4 semanas a partir da Semana 11: 11, 15, 19, 23...)
+    const coupActive = week >= 11 && ((week - 11) % 4 === 0);
+    const regimeName = coupActive ? 'IMPÉRIO DO CARIMBO SUPREMO (GOLPE!)' : 'REPÚBLICA DE BUROCRÁTIA';
 
     // Fila com curva de dificuldade inclinada! (Sem 1: 6-10; Sem 2: 11-13; Sem 3: 14-16; Sem 4: 17-19...)
     const event = rollDailyEvent(dayNumber);
@@ -1957,6 +1991,10 @@ window.GameData = (() => {
     if (week >= 11) {
       rules.push('<strong>[SEMANA 11+]</strong> <strong>🎙️ POLÍGRAFO (Perguntas Prontas):</strong> Use as perguntas do polígrafo para pegar mentirosos com documentos aparentemente limpos + <strong>📑 Contradições Lógicas</strong> (Solteiro/Pensão e CEP)!');
       allowedIssues.push('polygraph_liar', 'logic_contradiction');
+    }
+    if (coupActive) {
+      rules.unshift('<strong>[🎖️ GOLPE DE ESTADO!]</strong> O General tomou o poder! Apenas RGs com o <strong>SELO IMPERIAL DOURADO (♛)</strong> são aceitos esta semana — selos antigos = INDEFERIDO!');
+      allowedIssues.push('coup_old_seal');
     }
 
     // --- SEMANAS AVANÇADAS (SEMANA 12 A 16+ — ESCALADA INFINITA!) ---
@@ -2079,6 +2117,8 @@ window.GameData = (() => {
       allowedCities,
       blockedCities,
       professionDecree,
+      coupActive,
+      regimeName,
       warCountries,
       decrees,
       event,
@@ -2261,6 +2301,7 @@ window.GameData = (() => {
     FOREIGN_COUNTRIES,
     ENDGAME_TOOLS,
     HOUSE_TIERS,
+    PLEBISCITE_LAWS,
     STOCK_MARKET_LIST,
     RECURRING_NPCS,
     ACHIEVEMENTS_CATALOG,
