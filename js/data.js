@@ -2313,15 +2313,134 @@ window.GameData = (() => {
     'UV: "DEIXEI UM ENVELOPE ATRÁS DA LIXEIRA DO BANHEIRO"'
   ];
 
+  // --- PROPOSTAS INTERATIVAS NO VERSO DOS BILHETES (451.584+ VARIAÇÕES DE HUMOR ÁCIDO, LUCROS E RISCOS FUTUROS!) ---
+  const FLYER_PROP_SCHEMES = [
+    { id: 'organ_broker', badge: '🫀 PROPOSTA CLANDESTINA', tone: 'crime', acceptLabel: '✅ ACEITAR ESQUEMA', cashMin: 80, cashMax: 150, riskPct: 45, heat: 18, repGov: -10, repOutlaw: 10 },
+    { id: 'fake_diploma', badge: '📜 FALSIFICAÇÃO EXPRESSA', tone: 'crime', acceptLabel: '✅ FECHAR NEGÓCIO', cashMin: 55, cashMax: 110, riskPct: 35, heat: 12, repGov: -8, repOutlaw: 6 },
+    { id: 'tax_launder', badge: '🧺 LAVAGEM DE VERBA', tone: 'crime', acceptLabel: '✅ LAVAR POR FORA', cashMin: 70, cashMax: 135, riskPct: 40, heat: 15, repGov: -10, repOutlaw: 8 },
+    { id: 'rebel_smuggle', badge: '✊ MISSÃO REBELDE', tone: 'rebel', acceptLabel: '✊ ACEITAR MISSÃO', cashMin: 50, cashMax: 95, riskPct: 35, heat: 14, repGov: -12, repRebel: 14 },
+    { id: 'syndicate_hit', badge: '☠️ CONTRATO DO SUBMUNDO', tone: 'threat', acceptLabel: '☠️ ACEITAR CONTRATO', cashMin: 95, cashMax: 170, riskPct: 52, heat: 22, repGov: -14, repOutlaw: 14 },
+    { id: 'spicy_deal', badge: '💋 PROPOSTA INDECENTE', tone: 'flirt', acceptLabel: '🔥 TOPAR ENCONTRO', cashMin: 40, cashMax: 90, riskPct: 32, heat: 8, sanityGain: 14, healthGain: 8 },
+    { id: 'cult_ritual', badge: '⛪ CONVITE DA SEITA', tone: 'weird', acceptLabel: '🕯️ PARTICIPAR', cashMin: 45, cashMax: 85, riskPct: 30, heat: 6, sanityGain: 10, repCult: 14 },
+    { id: 'crypto_scam', badge: '📉 PIRÂMIDE BUROCOIN', tone: 'weird', acceptLabel: '💸 INVESTIR AGORA', cashMin: 60, cashMax: 180, riskPct: 58, heat: 5 },
+    { id: 'politician_coverup', badge: '🏛️ QUEIMA DE ARQUIVO', tone: 'crime', acceptLabel: '🔥 SUMIR COM PAPEL', cashMin: 85, cashMax: 160, riskPct: 42, heat: 16, repGov: 10, repRebel: -12 },
+    { id: 'illegal_bet', badge: '🐓 APOSTA CLANDESTINA', tone: 'crime', acceptLabel: '🎲 APOSTAR', cashMin: 65, cashMax: 145, riskPct: 50, heat: 8 },
+    { id: 'stolen_cargo', badge: '📦 CARGA "CAÍDA"', tone: 'crime', acceptLabel: '📦 RECEBER CARGA', cashMin: 45, cashMax: 95, riskPct: 34, heat: 12, ammoGain: 2 },
+    { id: 'desperate_help', badge: '🆘 PEDIDO DE AJUDA', tone: 'help', acceptLabel: '🤝 AJUDAR PESSOA', cashMin: 20, cashMax: 65, riskPct: 28, heat: 4, sanityGain: 10, repRebel: 6 }
+  ];
+
+  const FLYER_PROP_OPENERS = [
+    'Fala baixo, oficial — vi no seu olhar que esse salário de miséria não paga nem o miojo:',
+    'Ei, carimbador! Esquece o código penal por 5 minutos e escuta essa oportunidade única:',
+    'Entre nós dois (e as baratas do seu balcão), tenho um negócio que o Ministro faria sorrindo:',
+    'Shhh! Não mostra pra câmera do teto — se você tiver coragem, sai daqui hoje com o bolso estufado:',
+    'Olha, eu sei que você parece um santo atrás desse vidro, mas todo mundo tem um preço em Burocrátia:',
+    'Proposta relâmpago antes que a sirene toque e o fiscal apareça:',
+    'Já que o governo te rouba todo dia no imposto, que tal dar o troco hoje à noite?',
+    'Recebi seu nome de um contato confiável no esgoto da prefeitura — presta atenção:',
+    'Se você não tiver medo da Corregedoria nem da sua sogra, lê isso com carinho:',
+    'Ninguém vai ficar sabendo (a menos que você conte bêbado no boteco):',
+    'Tenho uma proposta tão indecente que até o diabo pediu segunda via autenticada:',
+    'Esquece a ética por um segundo — ética não paga aluguel nem remédio:',
+    'Ouvi dizer que no Guichê 04 tudo tem jeito se o envelope for gordo o suficiente:',
+    'Você não me conhece, mas eu conheço o tamanho da sua dívida — topa resolver hoje?'
+  ];
+
+  const FLYER_PROP_CORES = [
+    'preciso "desaparecer" com três processos de um deputado bêbado antes das 18h',
+    'temos um lote de diplomas de Medicina impressos em papel de pão prontos pra carimbo',
+    'um cliente VIP paga em dinheiro vivo por uma "inspeção corporal sem uniforme" hoje à noite',
+    'o caminhão de munição e café do Ministério "tombou" magicamente na frente da minha garagem',
+    'precisamos lavar a verba da ponte invisível usando o CNPJ da sua tia avó',
+    'um milionário excêntrico quer comprar um rim seminovo (não precisa ser o seu!)',
+    'a Resistência precisa passar uma caixa de panfletos explosivos sem passar no Raio-X',
+    'o Sindicato paga caro pelo endereço residencial daquele fiscal chato do Guichê 02',
+    'abrimos uma cota secreta na pirâmide de BuroCoin — 300% de lucro ou cadeia garantida',
+    'a Seita do Grande Protocolo paga cachê pra você abençoar uns passaportes à meia-noite',
+    'organizamos uma rinha clandestina de pombos-correio atrás do cartório — entra na banca',
+    'meu primo fugiu da cadeia com o cofre do prefeito e precisa de um álibi carimbado',
+    'preciso que você finja que não viu o contrabando no fundo falso do próximo caminhão',
+    'uma viúva milionária quer te contratar pra dar uma "advertência severa" particular no apê 808',
+    'estamos vendendo atestados de óbito em branco pra sonegadores fugirem do imposto',
+    'um político quer alugar seu carimbo por 20 minutos pra aprovar o próprio aumento salarial'
+  ];
+
+  const FLYER_PROP_TWISTS = [
+    '— lucro alto na hora, mas pode dar dor de cabeça feia em 2 a 4 dias!',
+    '— juro que é 100% seguro (disse o cara que já foi preso 4 vezes).',
+    '— se der errado, eu nego até a morte que te conheço!',
+    '— paga em notas limpas… ou quase limpas, ignora a mancha vermelha.',
+    '— se aceitar, sua consciência chora, mas seu bolso canta ópera!',
+    '— cuidado: a Corregedoria anda grampeando até o micro-ondas do prédio.',
+    '— se sua família descobrir, diga que ganhou no bingo da igreja.',
+    '— é pegar ou largar antes que eu ofereça pro idiota do Guichê 03!',
+    '— chance real de lucro absurdo ou de uma intimação surpresa na próxima semana!',
+    '— não diga que não avisei quando baterem na sua porta às 6 da manhã!',
+    '— assinado com tinta de contrabando e zero responsabilidade criminal.',
+    '— pode dar tudo certo… ou virar manchete no Diário do Carimbo!',
+    '— se der merda, a culpa é do estagiário!',
+    '— risco extremo, humor duvidoso e pagamento garantido (talvez).'
+  ];
+
+  const FLYER_FUTURE_TROUBLES = [
+    { kind: 'flyer_audit', title: '🕵️ CORREGEDORIA RASTREOU SEU BILHETE!', desc: 'Aquele esquema que você aceitou no verso do panfleto vazou! Confisco de -R$ 115 e +20% Calor Policial!', penaltyMoney: 115, heatDelta: 20 },
+    { kind: 'flyer_blackmail', title: '😈 CHANTAGEM DO VERSO DO BILHETE!', desc: 'O contato daquele panfleto guardou sua assinatura e exigiu -R$ 95 de silêncio!', penaltyMoney: 95, heatDelta: 12 },
+    { kind: 'flyer_scandal', title: '📰 ESCÂNDALO NO JORNAL POR CAUSA DO BILHETE!', desc: 'Descobriram sua parceria suspeita daquela proposta! Salário cortado em 40% por 2 dias!', salaryCutDays: 2 },
+    { kind: 'flyer_revenge', title: '💥 CONTA COBRADA DO ESQUEMA ANTIGO!', desc: 'O negócio do panfleto azedou e sobrou pra você: -R$ 130 de prejuízo e +18% Calor!', penaltyMoney: 130, heatDelta: 18 }
+  ];
+
   function generateServiceFlyer() {
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     const cat = pick(SERVICE_CATEGORIES);
     const slogan = pick(SERVICE_SLOGANS);
     const promo = pick(SERVICE_PROMOS);
+    const sig = pick(BACK_SIGNATURES);
+
+    // 72% das vezes: PROPOSTA INTERATIVA (aceitar/ignorar) com 451.584+ variações!
+    // 28% das vezes: comentário aleatório/sátira sem proposta (como pedido!)
+    const isInteractiveProposal = Math.random() < 0.72;
+    if (isInteractiveProposal) {
+      const scheme = pick(FLYER_PROP_SCHEMES);
+      const opener = pick(FLYER_PROP_OPENERS);
+      const core = pick(FLYER_PROP_CORES);
+      const twist = pick(FLYER_PROP_TWISTS);
+      const reward = scheme.cashMin + Math.floor(Math.random() * (scheme.cashMax - scheme.cashMin + 1));
+      const futureTrouble = pick(FLYER_FUTURE_TROUBLES);
+      return {
+        icon: cat.icon,
+        theme: cat.theme,
+        title: cat.title,
+        tag: cat.tag,
+        phone: cat.phone,
+        slogan,
+        promo,
+        backTone: scheme.tone,
+        backBadge: scheme.badge,
+        backMessage: `${opener} ${core} ${twist}`,
+        backSignature: sig,
+        uvSecret: pick(BACK_UV_SECRETS),
+        proposal: {
+          schemeId: scheme.id,
+          acceptLabel: scheme.acceptLabel,
+          reward,
+          riskPct: scheme.riskPct,
+          heat: scheme.heat || 0,
+          repGov: scheme.repGov || 0,
+          repOutlaw: scheme.repOutlaw || 0,
+          repRebel: scheme.repRebel || 0,
+          repCult: scheme.repCult || 0,
+          sanityGain: scheme.sanityGain || 0,
+          healthGain: scheme.healthGain || 0,
+          ammoGain: scheme.ammoGain || 0,
+          futureTrouble,
+          status: 'pending'
+        }
+      };
+    }
+
     const open = pick(BACK_OPENINGS);
     const core = pick(BACK_CORES);
     const punch = pick(BACK_PUNCHLINES);
-    const sig = pick(BACK_SIGNATURES);
     return {
       icon: cat.icon,
       theme: cat.theme,
@@ -2334,7 +2453,8 @@ window.GameData = (() => {
       backBadge: open.badge,
       backMessage: `${open.text} ${core} ${punch}`,
       backSignature: sig,
-      uvSecret: pick(BACK_UV_SECRETS)
+      uvSecret: pick(BACK_UV_SECRETS),
+      proposal: null
     };
   }
 

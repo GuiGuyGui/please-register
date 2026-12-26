@@ -2653,6 +2653,14 @@
         ? `<button type="button" class="btn-escort-accept" ${state.money < esc.cost ? 'disabled' : ''}>💋 ACEITAR CONVITE DE ${esc.name.toUpperCase()} (-R$ ${esc.cost} · +${esc.health}%❤️ +${esc.sanity}%🧠)</button>`
         : '';
 
+      const prop = f.proposal;
+      const propBtnHtml = prop
+        ? `<div class="flyer-proposal-actions" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+             <button type="button" class="pixel-btn primary btn-flyer-prop-accept" style="font-size:6.5px;padding:4px 6px;">${prop.acceptLabel} (~R$ ${prop.reward} · Risco ${prop.riskPct}%)</button>
+             <button type="button" class="pixel-btn warn-btn btn-flyer-prop-ignore" style="font-size:6.5px;padding:4px 6px;">🚫 IGNORAR</button>
+           </div>`
+        : '';
+
       flyerEl.innerHTML = `
         <div class="service-front">
           <div class="service-header">
@@ -2674,11 +2682,80 @@
           <div class="service-back-body tone-${f.backTone}">
             <div class="service-handwriting">${f.backMessage}</div>
             <div class="service-sig">${f.backSignature}</div>
+            ${propBtnHtml}
             ${escortBtnHtml}
             <div class="uv-secret-mark">${f.uvSecret}</div>
           </div>
         </div>
       `;
+
+      const propAcceptBtn = flyerEl.querySelector('.btn-flyer-prop-accept');
+      const propIgnoreBtn = flyerEl.querySelector('.btn-flyer-prop-ignore');
+      if (propAcceptBtn && prop) {
+        propAcceptBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (prop.status !== 'pending') return;
+          prop.status = 'accepted';
+          propAcceptBtn.disabled = true;
+          if (propIgnoreBtn) propIgnoreBtn.disabled = true;
+
+          const roll = Math.random() * 100;
+          const isImmediateScam = roll < (prop.riskPct * 0.35);
+          const hasFutureProblem = !isImmediateScam && roll < prop.riskPct;
+
+          if (isImmediateScam) {
+            const loss = Math.round(prop.reward * 0.55);
+            state.money -= loss;
+            state.bmHeat = Math.min(100, (state.bmHeat || 0) + prop.heat);
+            changeSanity(-8);
+            window.RetroAudio.playSiren();
+            propAcceptBtn.textContent = `💥 GOLPE! (-R$ ${loss})`;
+            printCitation(`VERSO DO BILHETE: A proposta (${f.backBadge}) era golpe imediato! Prejuízo de -R$ ${loss} e +${prop.heat}% Calor!`, loss);
+            setStatus(`<strong>💥 VOCÊ CAIU NA PROPOSTA DO BILHETE!</strong> Prejuízo de <strong>-R$ ${loss}</strong> e +${prop.heat}% Calor Policial!`, 'match-found');
+          } else {
+            state.money += prop.reward;
+            state.bonusToday += prop.reward;
+            state.bmHeat = Math.min(100, (state.bmHeat || 0) + prop.heat);
+            if (prop.sanityGain) changeSanity(prop.sanityGain);
+            if (prop.healthGain) changeHealth(prop.healthGain);
+            if (prop.ammoGain) state.ammo = Math.min(12, state.ammo + prop.ammoGain);
+            changeFactionRep(prop.repGov, prop.repOutlaw, prop.repRebel, prop.repCult);
+            window.RetroAudio.playCash();
+            propAcceptBtn.textContent = `✓ ACEITO (+R$ ${prop.reward})`;
+
+            let futureHint = '';
+            if (hasFutureProblem && prop.futureTrouble) {
+              if (!Array.isArray(state.delayedConsequences)) state.delayedConsequences = [];
+              const delay = 2 + Math.floor(Math.random() * 3); // 2 a 4 dias depois!
+              state.delayedConsequences.push({
+                dueDay: state.day + delay,
+                ...prop.futureTrouble
+              });
+              futureHint = ' (⚠ Mas você teve um mau pressentimento sobre os próximos dias...)';
+            }
+            const extras = [
+              prop.sanityGain ? `+${prop.sanityGain}%🧠` : '',
+              prop.healthGain ? `+${prop.healthGain}%❤️` : '',
+              prop.ammoGain ? `+${prop.ammoGain}🔫` : ''
+            ].filter(Boolean).join(' ');
+            setStatus(`<strong>💰 PROPOSTA DO BILHETE ACEITA!</strong> Lucro: <strong>+R$ ${prop.reward}</strong> ${extras}${futureHint}`, 'no-match');
+          }
+          saveProgress();
+          updateHUD();
+        });
+      }
+      if (propIgnoreBtn && prop) {
+        propIgnoreBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (prop.status !== 'pending') return;
+          prop.status = 'ignored';
+          if (propAcceptBtn) propAcceptBtn.disabled = true;
+          propIgnoreBtn.disabled = true;
+          propIgnoreBtn.textContent = '✓ IGNORADA';
+          window.RetroAudio.playPaperDrop();
+          setStatus('<strong>🚫 PROPOSTA IGNORADA:</strong> Você fingiu que nem leu o verso do bilhete. Melhor dormir tranquilo!', 'no-match');
+        });
+      }
 
       const escBtn = flyerEl.querySelector('.btn-escort-accept');
       if (escBtn && esc) {
