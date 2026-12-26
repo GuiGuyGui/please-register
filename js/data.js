@@ -3056,6 +3056,39 @@ window.GameData = (() => {
     }
   }
 
+  // --- EQUIPE DE APOIO INCOMPETENTE, LEILÃO CLANDESTINO & GRUPO DOS GUICHÊS ---
+  const STAFF_CATALOG = [
+    { id: 'janitor', icon: '🧹', name: 'Faxineiro Zé Rodo', dailyWage: 12, desc: 'Limpa ovos/sujeira do vidro sozinho e dá +4% Sanidade/dia.' },
+    { id: 'guard', icon: '🛡️', name: 'Segurança Dorminhoco', dailyWage: 18, desc: 'Reduz dano de tiros/extorsão em 50% (75% acordado, 25% dormindo!).' },
+    { id: 'runner', icon: '🏃', name: 'Boy do Cartório', dailyWage: 15, desc: 'Traz +25% Energia e +4 Tinta automaticamente às 12:00!' }
+  ];
+
+  function generateBoothRadioMessage(nextCitizen, curCitizen) {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const target = nextCitizen || curCitizen;
+    // 65% das vezes dá uma DICA REAL útil sobre a fila; 35% fofoca ácida dos colegas!
+    if (target && Math.random() < 0.65) {
+      if (target.willShoot || target.isExtortionist) {
+        return `💬 [GUICHÊ 02 — RÁDIO]: "Ei Guichê 04! O sujeito ${target.rg.name} passou aqui espumando de raiva — acho que tá ARMADO!"`;
+      }
+      if (target.isAuditorTrap || target.isConductInspector) {
+        return '💬 [GUICHÊ 01 — RÁDIO]: "ALERTA GERAL! Tem fiscal da Corregedoria disfarçado na fila agora — NÃO aceitem suborno!"';
+      }
+      if (!target.isValid) {
+        return `💬 [GUICHÊ 05 — RÁDIO]: "Fica esperto com ${target.rg.name} — os papéis dele tavam cheirando a fraude daqui!"`;
+      }
+      if (target.bribe) {
+        return `💬 [GUICHÊ 03 — Jorginho]: "Haha, mandei um malandro com envelope gordo aí pro Guichê 04 — boa sorte!"`;
+      }
+    }
+    return pick([
+      '💬 [GUICHÊ 01 — RÁDIO]: "Alguém viu minha marmita? Só sobrou o pote e um carimbo INDEFERIDO dentro."',
+      '💬 [GUICHÊ 02 — RÁDIO]: "O Ministro passou de cueca no corredor falando que cortou o orçamento da água."',
+      '💬 [GUICHÊ 03 — Jorginho]: "Já atendi 40 hoje… quer dizer, 4, mas eu conto cada dedo do cidadão!"',
+      '💬 [GUICHÊ 05 — RÁDIO]: "Se o ar-condicionado pingar verde, não bebe não — da última vez cresci um terceiro mamilo."'
+    ]);
+  }
+
   function formatDate(dObj) {
     const dd = String(dObj.d).padStart(2, '0');
     const mm = String(dObj.m).padStart(2, '0');
@@ -3130,6 +3163,8 @@ window.GameData = (() => {
     CITY_DISTRICTS,
     generateIncomingBoothCall,
     withSeededRandom,
+    STAFF_CATALOG,
+    generateBoothRadioMessage,
     generateNewspaper,
     getDayConfig,
     formatDate

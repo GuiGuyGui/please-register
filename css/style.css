@@ -2392,6 +2392,15 @@ body.inspect-mode .inspectable:hover {
   box-shadow: 0 0 12px rgba(242, 183, 73, 0.35);
 }
 
+.booth-radio-chatter {
+  background: #172019;
+  border: 2px dashed #5d8a68;
+  color: #cbe8d2;
+  padding: 5px 8px;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
 .daily-leaderboard-box {
   background: #1c2219;
   border: 2px solid #d49b38;
