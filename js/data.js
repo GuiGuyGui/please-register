@@ -2326,6 +2326,96 @@ window.GameData = (() => {
     };
   }
 
+  // --- PÓS-GAME EXTREMO (7 SISTEMAS CRUEIS: CONTRATOS-ARMADILHA, DECRETO 14:00, VIPS INTOCÁVEIS, BORBOLETA, AUDITORIA) ---
+  const ROUTINE_CONTRACT_POOL = [
+    {
+      title: 'VALE-COXINHA DO MINISTÉRIO',
+      surface: 'Assine este recibo simples para receber +R$ 25 de bônus alimentar hoje!',
+      reward: 25,
+      trapText: 'CLÁUSULA 49-B (MICROTEXTO): O signatário assume pessoalmente dívida estatal de R$ 480 junto ao Agiota Oficial.',
+      trapType: 'debt',
+      trapValue: 480
+    },
+    {
+      title: 'TERMO DE CIÊNCIA DE CARIMBO',
+      surface: 'Protocolo rotineiro de atualização de tinta. Assine para ganhar +R$ 20 de adicional.',
+      reward: 20,
+      trapText: 'CLÁUSULA OCULTA (UV): Autoriza o confisco imediato de R$ 240 da conta do servidor para o fundo de viagens do Ministro.',
+      trapType: 'cash',
+      trapValue: 240
+    },
+    {
+      title: 'RECIBO DE CADEIRA ERGONÔMICA',
+      surface: 'Confirme o recebimento da almofada nova do Guichê (+R$ 30 de bônus de produtividade).',
+      reward: 30,
+      trapText: 'CLÁUSULA SECRETA (UV): Em caso de assinatura, o servidor cede 1 nível do seu imóvel atual para o Estado.',
+      trapType: 'house',
+      trapValue: 1
+    },
+    {
+      title: 'DECLARAÇÃO DE FUNCIONÁRIO DO MÊS',
+      surface: 'Assine a homenagem simbólica da repartição e leve +R$ 35 no fechamento!',
+      reward: 35,
+      trapText: 'ANEXO PENAL (UV): O signatário declara-se o único responsável pelo sumiço de processos (+40% Calor Policial!).',
+      trapType: 'heat',
+      trapValue: 40
+    }
+  ];
+
+  function generateRoutineContract(week) {
+    const base = ROUTINE_CONTRACT_POOL[Math.floor(Math.random() * ROUTINE_CONTRACT_POOL.length)];
+    const isTrap = Math.random() < (week >= 18 ? 0.72 : 0.62);
+    return {
+      ...base,
+      isTrap,
+      inspected: false,
+      status: 'pending',
+      finePrint: isTrap ? base.trapText : 'CLÁUSULA ÚNICA: Benefício legítimo sem pegadinhas. Pode assinar com tranquilidade!'
+    };
+  }
+
+  const MID_SHIFT_DECREES = [
+    {
+      id: 'double_fines_14h',
+      title: '⚡ DECRETO RELÂMPAGO (14:00): TOLERÂNCIA ZERO!',
+      desc: 'Qualquer erro ou advertência até as 17:00 agora aplica MULTA EM DOBRO (2×)!'
+    },
+    {
+      id: 'sting_surge_14h',
+      title: '⚡ DECRETO RELÂMPAGO (14:00): OPERAÇÃO MÃOS LIMPAS!',
+      desc: 'Corregedoria na cola! Aceitar QUALQUER suborno até as 17:00 dispara confisco imediato!'
+    },
+    {
+      id: 'vip_ban_14h',
+      title: '⚡ DECRETO RELÂMPAGO (14:00): QUARENTENA DE URGÊNCIA!',
+      desc: 'Toda aprovação até as 17:00 sofre taxa extraordinária de -R$ 6 e qualquer erro tira -12% Sanidade!'
+    }
+  ];
+
+  const UNTOUCHABLE_VIPS = [
+    {
+      role: 'Sobrinho do Ministro',
+      faction: 'gov',
+      line: 'Sabe com quem está falando? Meu tio assina seu holerite! Carimba DEFERIDO logo nesse papel torto!',
+      denyPenaltyText: 'O Ministro cortou -R$ 65 do seu caixa e intimidou sua família (-12% conforto)!',
+      approvePenaltyText: 'Escândalo no jornal! Você cedeu ao nepotismo: -R$ 55 multa, -18% ✊ REB e +18% Calor!'
+    },
+    {
+      role: 'Advogado do Sindicato do Crime',
+      faction: 'outlaw',
+      line: 'Meus documentos estão vencidos mesmo, e daí? Se você me barrar, a gente visita seu apartamento hoje à noite.',
+      denyPenaltyText: 'Capangas riscaram sua porta e quebraram sua janela (-R$ 60, -15% Saúde e -12% conforto da família)!',
+      approvePenaltyText: 'A Corregedoria viu você soltar o chefão: -R$ 55 multa, -20% 🏛️ GOV e +22% Calor!'
+    },
+    {
+      role: 'Cunhado do General',
+      faction: 'gov',
+      line: 'Ordem direta do Quartel! Não interessa se a foto é do meu cachorro — DEFERE AGORA!',
+      denyPenaltyText: 'O Quartel confiscou -R$ 70 de "taxa patriótica" e cortou 15% da sua Sanidade!',
+      approvePenaltyText: 'Imprensa vazou o favorecimento militar: -R$ 50 multa, -18% ☠️ BAND e +16% Calor!'
+    }
+  ];
+
   function formatDate(dObj) {
     const dd = String(dObj.d).padStart(2, '0');
     const mm = String(dObj.m).padStart(2, '0');
@@ -2389,6 +2479,9 @@ window.GameData = (() => {
     DENY_LINES,
     generateHiddenNote,
     generateServiceFlyer,
+    generateRoutineContract,
+    MID_SHIFT_DECREES,
+    UNTOUCHABLE_VIPS,
     generateNewspaper,
     getDayConfig,
     formatDate

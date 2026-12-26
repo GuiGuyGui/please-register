@@ -624,6 +624,23 @@ window.CitizenGenerator = (() => {
 
     // 🔥 Refugiado de Guerra (Sem. 12+), ⛪ Seita do Grande Protocolo (Sem. 8+), 🤝 Embaixador VIP (Sem. 13+)
     const isWarRefugee = week >= 12 && isFraud && !isExtortionist && !isRebel && Math.random() < 0.14;
+    // ⚖️ VIP Intocável (Sem. 12+): documento falso, mas sem escolha segura!
+    const vipPool = window.GameData.UNTOUCHABLE_VIPS || [];
+    const untouchableVip = week >= 12 && isFraud && !isExtortionist && !isRebel && !isWarRefugee && vipPool.length && Math.random() < 0.13
+      ? { ...pick(vipPool) }
+      : null;
+    // 📜 Termo de "Rotina" com Letras Miúdas (Sem. 12+): armadilha contratual na mesa!
+    const routineContract = week >= 12 && window.GameData.generateRoutineContract && Math.random() < 0.14
+      ? window.GameData.generateRoutineContract(week)
+      : null;
+    // 🪤 Armadilha da Corregedoria (Sem. 10+): suborno aparentemente fácil que cobra caro 2 dias depois!
+    if (bribe && week >= 10 && !isAuditorTrap && Math.random() < 0.28) {
+      bribe.isStingBribe = true;
+    }
+    // 🦋 Efeito Borboleta (Sem. 11+): cidadão pode voltar 3–5 dias depois como Ministro/Juiz/Cartel!
+    const butterflyHook = week >= 11 && Math.random() < 0.18
+      ? { citizenName: realName, delayDays: randInt(3, 5) }
+      : null;
     const cultFollower = week >= 8 && !isFraud && !corruptCop && Math.random() < 0.12
       ? {
           dogma: pick([
@@ -644,7 +661,9 @@ window.CitizenGenerator = (() => {
 
     const greeting = corruptCop
       ? corruptCop.line
-      : (isWarRefugee
+      : (untouchableVip
+        ? `👑 [${untouchableVip.role.toUpperCase()}]: ${untouchableVip.line}`
+        : (isWarRefugee
         ? 'Por favor, oficial! Minha cidade foi bombardeada na fronteira — meus papéis rasgaram na fuga, não me mande de volta!'
         : (vipAmbassador
           ? `Saudações! Sou Embaixador de ${vipAmbassador.country}. Tenho IMUNIDADE DIPLOMÁTICA — nem ouse abrir minha mala!`
@@ -654,7 +673,7 @@ window.CitizenGenerator = (() => {
               ? pick(recurringNpc.greetings)
               : (isExtortionist
                 ? pick(EXTORTION_LINES)
-                : (isAuditorTrap ? pick(AUDITOR_TRAP_LINES) : (hasBribe ? pick(BRIBE_LINES) : generateGreeting())))))));
+                : (isAuditorTrap ? pick(AUDITOR_TRAP_LINES) : (hasBribe ? pick(BRIBE_LINES) : generateGreeting()))))))));
 
     // 📺 Câmera de TV Ao Vivo (Semana 10+) & 👥 Cidadãos em Dupla (Semana 15+) & 🗳️ Urna Eleitoral (a cada 3 semanas)
     const isLiveTv = week >= 10 && Math.random() < 0.14;
@@ -690,6 +709,9 @@ window.CitizenGenerator = (() => {
       blackMarketOffer,
       corruptCop,
       isWarRefugee,
+      untouchableVip,
+      routineContract,
+      butterflyHook,
       cultFollower,
       vipAmbassador,
       wantedPhotoMatch,

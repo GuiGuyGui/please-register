@@ -30,6 +30,11 @@
     generation: 1, // Dinastia Familiar (passa o guichê para herdeiro no Game Over!)
     weeklyContract: null, // { id, week, title, target, progress, reward, done }
     globalVoted: false,
+    delayedConsequences: [], // [{ dueDay, kind, title, desc, penaltyMoney, loseUpgrade, heatDelta, salaryCutDays }]
+    midShiftDecree: null, // ⚡ Decreto Relâmpago das 14:00 (Sem. 13+)
+    silentSabotageTool: null, // 🔧 Equipamento silenciosamente descalibrado (Sem. 15+)
+    calibrationPaid: false,
+    salaryCutDays: 0, // Efeito Borboleta: corte de salário por dias!
     achievements: [],
     loanSharkDebt: 0,
     stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
@@ -651,6 +656,9 @@
       generation: state.generation,
       weeklyContract: state.weeklyContract,
       globalVoted: state.globalVoted,
+      delayedConsequences: state.delayedConsequences,
+      calibrationPaid: state.calibrationPaid,
+      salaryCutDays: state.salaryCutDays,
       achievements: state.achievements,
       loanSharkDebt: state.loanSharkDebt,
       stocks: state.stocks,
@@ -1999,6 +2007,14 @@
     stopDuel();
     stopBombTimer();
     state.liveRadioWanted = null;
+    state.midShiftDecree = null;
+    // 🔧 Sabotagem Silenciosa nas Ferramentas (Sem. 15+ / Dia 71+) — evitável pagando Calibração Preventiva!
+    state.silentSabotageTool = null;
+    if (state.day >= 71 && !state.calibrationPaid && Math.random() < 0.45) {
+      const sabPool = ['xray', 'endgame'];
+      state.silentSabotageTool = sabPool[Math.floor(Math.random() * sabPool.length)];
+    }
+    state.calibrationPaid = false;
     if (els.radioAlertBanner) els.radioAlertBanner.classList.add('hidden');
     setGunArmed(false);
     els.gunDrawer.classList.remove('open');
@@ -2054,6 +2070,10 @@
       // Semana 8+ (Dia 36+): Boletim de Emergência AO VIVO às 12:00!
       if (state.day >= 36 && state.clockMinutes === 12 * 60 && !state.liveRadioWanted) {
         triggerLiveRadioAlert();
+      }
+      // Semana 13+ (Dia 61+): ⚡ Decreto Relâmpago no Meio do Turno às 14:00!
+      if (state.day >= 61 && state.clockMinutes === 14 * 60 && !state.midShiftDecree && Math.random() < 0.55) {
+        triggerMidShiftDecree();
       }
       if (state.clockMinutes >= 17 * 60) {
         state.clockMinutes = 17 * 60;
@@ -2878,6 +2898,81 @@
     }
 
     // 4G. EMBAIXADOR VIP COM IMUNIDADE DIPLOMÁTICA (SEMANA 13+)
+    // 📜 Termo de "Rotina" com Letras Miúdas (Sem. 12+ — Armadilha Contratual!)
+    if (citizen.routineContract) {
+      const rc = citizen.routineContract;
+      const rcEl = document.createElement('div');
+      rcEl.className = 'doc-card routine-contract-card';
+      rcEl.style.borderColor = '#d6b45c';
+      rcEl.style.background = '#f4ecd4';
+      rcEl.style.color = '#1b1d17';
+      rcEl.innerHTML = `
+        <div class="doc-header" style="background:#5c4b22;color:#fff3cc;">📜 ${rc.title}</div>
+        <div class="doc-body" style="padding:8px;font-size:15px;">
+          <p style="margin:0 0 6px;">${rc.surface}</p>
+          <div class="rc-fineprint hidden" style="font-size:12px;color:#8a1c1c;background:#fff8d6;border:1px dashed #8a1c1c;padding:4px;margin-bottom:6px;">${rc.finePrint}</div>
+          <div class="uv-hidden-mark" style="font-size:11px;">${rc.finePrint}</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="pixel-btn btn-rc-inspect" style="font-size:6px;padding:3px 5px;">🔍 LER LETRAS MIÚDAS</button>
+            <button type="button" class="pixel-btn primary btn-rc-sign" style="font-size:6px;padding:3px 5px;">✍️ ASSINAR</button>
+            <button type="button" class="pixel-btn warn-btn btn-rc-rip" style="font-size:6px;padding:3px 5px;">🗑️ RASGAR</button>
+          </div>
+        </div>
+      `;
+      rcEl.querySelector('.btn-rc-inspect').addEventListener('click', (e) => {
+        e.stopPropagation();
+        rc.inspected = true;
+        rcEl.querySelector('.rc-fineprint').classList.remove('hidden');
+        window.RetroAudio.playPaperPick();
+      });
+      rcEl.querySelector('.btn-rc-sign').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (rc.status !== 'pending') return;
+        rc.status = 'signed';
+        if (rc.isTrap) {
+          window.RetroAudio.playSiren();
+          let msg = '';
+          if (rc.trapType === 'debt') {
+            state.loanSharkDebt = (state.loanSharkDebt || 0) + rc.trapValue;
+            msg = `📜 ARMADILHA CONTRATUAL! Você assinou sem ler e assumiu dívida de R$ ${rc.trapValue} no Agiota!`;
+          } else if (rc.trapType === 'cash') {
+            state.money -= rc.trapValue;
+            msg = `📜 ARMADILHA CONTRATUAL! Confisco imediato de -R$ ${rc.trapValue} da sua conta!`;
+          } else if (rc.trapType === 'house') {
+            if ((state.houseLevel || 0) > 0) {
+              state.houseLevel--;
+              msg = '📜 ARMADILHA CONTRATUAL! Você cedeu 1 nível da sua casa ao Estado!';
+            } else {
+              state.money -= 160;
+              msg = '📜 ARMADILHA CONTRATUAL! Sem casa para hipotecar, o Estado confiscou -R$ 160!';
+            }
+          } else {
+            state.bmHeat = Math.min(100, (state.bmHeat || 0) + rc.trapValue);
+            msg = `📜 ARMADILHA CONTRATUAL! Você assumiu a culpa de desvios (+${rc.trapValue}% Calor Policial)!`;
+          }
+          printCitation(msg, 0);
+          setStatus(`<strong>${msg}</strong>`, 'match-found');
+        } else {
+          state.bonusToday += rc.reward;
+          window.RetroAudio.playCash();
+          setStatus(`<strong>📜 RECIBO LEGÍTIMO!</strong> Você leu/assinou o benefício real: <strong>+R$ ${rc.reward}</strong>!`, 'no-match');
+        }
+        rcEl.remove();
+        updateHUD();
+      });
+      rcEl.querySelector('.btn-rc-rip').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (rc.status !== 'pending') return;
+        rc.status = 'ripped';
+        window.RetroAudio.playPaperDrop();
+        setStatus(rc.isTrap
+          ? '<strong>🗑️ ARMADILHA RASGADA!</strong> Você escapou de uma cláusula ruinosa nas letras miúdas!'
+          : '<strong>🗑️ RECIBO RASGADO!</strong> Era um bônus legítimo, mas pelo menos você não caiu em golpe.', 'no-match');
+        rcEl.remove();
+      });
+      placeDocumentOnDesk(rcEl, 240, 120);
+    }
+
     if (citizen.vipAmbassador) {
       const amb = citizen.vipAmbassador;
       const ambEl = document.createElement('div');
@@ -3051,6 +3146,14 @@
         printCitation('FLAGRANTE DE CORRUPÇÃO! O cidadão era AUDITOR DISFARÇADO do Ministério! Propina confiscada + Multa -R$ 40.', 40);
         showDialogue('AUDITOR DO MINISTÉRIO', 'TE PEGUEI! *mostra distintivo* Teste de integridade reprovado! Multa de R$ 40! (E meus docs são válidos, carimba logo!)', 140, { menacing: true });
         setStatus('<strong>ARMADILHA! AUDITOR DISFARÇADO!</strong> Você levou multa de <strong>-R$ 40</strong> por aceitar propina!', 'match-found');
+      } else if (state.midShiftDecree && state.midShiftDecree.id === 'sting_surge_14h') {
+        citizen.bribe.status = 'trapped';
+        state.citationsToday++;
+        state.finesToday += 80;
+        state.bmHeat = Math.min(100, (state.bmHeat || 0) + 25);
+        window.RetroAudio.playSiren();
+        printCitation('⚡ OPERAÇÃO MÃOS LIMPAS (14:00)! Você aceitou suborno durante o Decreto Relâmpago! Confisco -R$ 80 + 25% Calor!', 80);
+        setStatus('<strong>⚡ FLAGRANTE NO DECRETO DAS 14:00!</strong> Suborno confiscado (-R$ 80 e +25% Calor)!', 'match-found');
       } else {
         citizen.bribe.status = 'accepted';
         const paidBribe = state.outlawRep >= 65 ? Math.round(citizen.bribe.amount * 1.5) : citizen.bribe.amount;
@@ -3058,6 +3161,18 @@
         state.bribesToday++;
         state.totalBribesAccepted++;
         changeFactionRep(-6, 9);
+        // 🪤 Armadilha da Corregedoria com Efeito Atrasado (2 dias depois!)
+        if (citizen.bribe.isStingBribe) {
+          if (!Array.isArray(state.delayedConsequences)) state.delayedConsequences = [];
+          state.delayedConsequences.push({
+            dueDay: state.day + 2,
+            kind: 'sting_bribe',
+            title: '🪤 INTIMAÇÃO ATRASADA DA CORREGEDORIA!',
+            desc: `Aquele "cafezinho" de R$ ${paidBribe} de 2 dias atrás era de um AGENTE INFILTRADO! Confisco de 40% do saldo + 1 equipamento apreendido!`,
+            loseUpgrade: true,
+            heatDelta: 30
+          });
+        }
         window.RetroAudio.playCash();
         citizen.faceAppearance.expression = 'smug';
         window.PortraitRenderer.draw(els.citizenCanvas, citizen.faceAppearance, { isPhoto: false });
@@ -3254,17 +3369,23 @@
     state.toolsUsedOnCitizen++;
     window.RetroAudio.playXRay();
     els.xrayOverlay.classList.remove('hidden');
-    window.PortraitRenderer.drawXRay(els.xrayCanvas, citizen.xrayFinding);
+    const xraySabotaged = state.silentSabotageTool === 'xray' && Math.random() < 0.45;
+    const shownFinding = xraySabotaged
+      ? (citizen.xrayFinding.illegal
+        ? { illegal: false, label: 'Nenhum objeto metálico detectado. (*zumbido estranho na tela...*)' }
+        : { illegal: true, label: 'ALERTA: OBJETO METÁLICO SUSPEITO! (*imagem tremida/descalibrada...*)' })
+      : citizen.xrayFinding;
+    window.PortraitRenderer.drawXRay(els.xrayCanvas, shownFinding);
 
-    els.xrayReadout.textContent = citizen.xrayFinding.label;
-    els.xrayReadout.classList.toggle('danger', Boolean(citizen.xrayFinding.illegal));
+    els.xrayReadout.textContent = shownFinding.label;
+    els.xrayReadout.classList.toggle('danger', Boolean(shownFinding.illegal));
 
-    if (citizen.xrayFinding.illegal) {
+    if (shownFinding.illegal) {
       window.RetroAudio.playDiscrepancy();
       state.detectedDiscrepancy = true;
       els.btnInterrogate.classList.remove('hidden');
-      setStatus(`<strong>RAIO-X:</strong> ${citizen.xrayFinding.label} Aperte <strong>🚨 GUARDA</strong> ou prepare o <strong>🔫 REVÓLVER [G]</strong>!`, 'match-found');
-      if (citizen.willShoot && hasUpgrade('gun_drawer') && !state.duelActive) {
+      setStatus(`<strong>RAIO-X:</strong> ${shownFinding.label} Aperte <strong>🚨 GUARDA</strong> ou prepare o <strong>🔫 REVÓLVER [G]</strong>!`, 'match-found');
+      if (!xraySabotaged && citizen.willShoot && hasUpgrade('gun_drawer') && !state.duelActive) {
         setTimeout(() => {
           if (state.currentCitizen === citizen && !state.duelActive) {
             els.xrayOverlay.classList.add('hidden');
@@ -3273,7 +3394,7 @@
         }, 1200);
       }
     } else {
-      setStatus(`<strong>RAIO-X:</strong> ${citizen.xrayFinding.label}`, 'no-match');
+      setStatus(`<strong>RAIO-X:</strong> ${shownFinding.label}`, 'no-match');
     }
   }
 
@@ -3532,7 +3653,9 @@
     if (tool.powerCost > 0 && !consumePower(tool.powerCost)) return;
 
     state.toolsUsedOnCitizen++;
-    const isHit = citizen.issueType === tool.issueId;
+    const realHit = citizen.issueType === tool.issueId;
+    const egSabotaged = state.silentSabotageTool === 'endgame' && Math.random() < 0.4;
+    const isHit = egSabotaged ? !realHit : realHit;
 
     const finishScan = () => {
       if (state.currentCitizen !== citizen || state.dayEnded) return;
@@ -3541,7 +3664,7 @@
         els.endgameTermHeader.textContent = `${tool.icon} ${tool.name.toUpperCase()} — ${isHit ? 'ANOMALIA DETECTADA!' : 'REGULAR'}`;
       }
       if (els.endgameTermOutput) {
-        els.endgameTermOutput.textContent = isHit ? tool.failMsg : tool.okMsg;
+        els.endgameTermOutput.textContent = (isHit ? tool.failMsg : tool.okMsg) + (egSabotaged ? ' (*ruído de calibração...*)' : '');
       }
       if (btnEl) {
         btnEl.classList.remove('checked-ok', 'checked-fail');
@@ -3573,6 +3696,20 @@
   }
 
   // --- RÁDIO DE EMERGÊNCIA AO VIVO (SEMANA 8+) & PACOTE BOMBA (SEMANA 9+) ---
+  function triggerMidShiftDecree() {
+    const pool = window.GameData.MID_SHIFT_DECREES || [];
+    if (!pool.length) return;
+    const dec = pool[Math.floor(Math.random() * pool.length)];
+    state.midShiftDecree = dec;
+    window.RetroAudio.playSiren();
+    if (els.radioAlertBanner) {
+      els.radioAlertBanner.textContent = `${dec.title} ${dec.desc}`;
+      els.radioAlertBanner.classList.remove('hidden');
+    }
+    printCitation(`${dec.title} — ${dec.desc}`, 0);
+    setStatus(`<strong>${dec.title}</strong> ${dec.desc}`, 'match-found');
+  }
+
   function triggerLiveRadioAlert() {
     window.RetroAudio.playSiren();
     const upcoming = state.queue.find(c => c.isValid);
@@ -4494,6 +4631,54 @@
       }
     }
 
+    // ⚖️ VIP Intocável (Sem. 12+): dilema cruel sem escolha segura!
+    if (citizen.untouchableVip) {
+      const vip = citizen.untouchableVip;
+      if (!approved) {
+        state.money -= 65;
+        state.damageToday += 65;
+        changeSanity(-12);
+        if (vip.faction === 'outlaw') changeHealth(-15);
+        state.family.forEach(m => { if (!m.lost) m.comfort = Math.max(0, m.comfort - 12); });
+        printCitation(`⚖️ RETALIAÇÃO DE ${vip.role.toUpperCase()}! ${vip.denyPenaltyText}`, 65);
+      } else {
+        state.finesToday += 55;
+        state.bmHeat = Math.min(100, (state.bmHeat || 0) + 18);
+        if (vip.faction === 'gov') changeFactionRep(12, 0, -18, 0);
+        else changeFactionRep(-20, 14, 0, 0);
+        printCitation(`⚖️ ESCÂNDALO COM ${vip.role.toUpperCase()}! ${vip.approvePenaltyText}`, 55);
+      }
+    }
+
+    // 🦋 Efeito Borboleta (Sem. 11+): decisão volta 3–5 dias depois!
+    if (citizen.butterflyHook) {
+      if (!Array.isArray(state.delayedConsequences)) state.delayedConsequences = [];
+      const bh = citizen.butterflyHook;
+      if (!approved) {
+        state.delayedConsequences.push({
+          dueDay: state.day + bh.delayDays,
+          kind: 'butterfly_minister',
+          title: `🦋 EFEITO BORBOLETA: ${bh.citizenName.toUpperCase()} VIROU MINISTRO!`,
+          desc: `Lembra de ${bh.citizenName} que você indeferiu há ${bh.delayDays} dias? Agora ele é seu novo chefe e cortou seu salário em 40% por 3 dias!`,
+          salaryCutDays: 3
+        });
+      } else {
+        state.delayedConsequences.push({
+          dueDay: state.day + bh.delayDays,
+          kind: 'butterfly_cartel',
+          title: `🦋 EFEITO BORBOLETA: ${bh.citizenName.toUpperCase()} DO CARTEL!`,
+          desc: `Você liberou ${bh.citizenName} há ${bh.delayDays} dias — o sindicato exige -R$ 95 de "proteção" ou +25% Calor Policial!`,
+          penaltyMoney: 95,
+          heatDelta: 15
+        });
+      }
+    }
+
+    // ⚡ Decreto Relâmpago das 14:00 (taxa extra por aprovação)
+    if (approved && state.midShiftDecree && state.midShiftDecree.id === 'vip_ban_14h') {
+      state.finesToday += 6;
+    }
+
     // 🔥 Refugiado de Guerra (dilema moral na Lei Marcial!)
     if (citizen.isWarRefugee) {
       if (approved) {
@@ -4545,10 +4730,11 @@
       }
       if (hasEvent('hyperinflation')) fine = Math.max(20, fine * 2);
       if (hasLaw('law_overtime')) fine = Math.round(fine * 1.3);
+      if (state.midShiftDecree && state.midShiftDecree.id === 'double_fines_14h') fine = Math.max(20, fine * 2);
       const eraFineMult = getCurrentEra().fineMult || 1;
       if (eraFineMult !== 1 && fine > 0) fine = Math.max(5, Math.round(fine * eraFineMult));
       state.finesToday += fine;
-      changeSanity(-8);
+      changeSanity(state.midShiftDecree && state.midShiftDecree.id === 'vip_ban_14h' ? -12 : -8);
       changeFactionRep(-3, 0);
       const reason = approved
         ? `Registro indevido aprovado: ${citizen.issueReason}.`
@@ -5170,6 +5356,30 @@
       els.enddayExtrasBody.appendChild(skCard);
     }
 
+    // 3F. Calibração Preventiva (Sem. 15+ / Dia 71+ — evita Sabotagem Silenciosa nas ferramentas!)
+    if (state.day >= 71) {
+      const calCard = document.createElement('div');
+      calCard.className = 'extra-mini-card';
+      calCard.style.borderColor = '#78c6e0';
+      calCard.innerHTML = `
+        <div class="extra-row">
+          <span>🔧 <strong>CALIBRAÇÃO PREVENTIVA</strong> (evita máquinas mentirosas amanhã!)</span>
+          <button type="button" class="pixel-btn primary btn-calib-pay" style="font-size:6px;padding:3px 6px;" ${(state.calibrationPaid || state.money < 35) ? 'disabled' : ''}>${state.calibrationPaid ? '✓ CALIBRADO' : 'CALIBRAR (-R$ 35)'}</button>
+        </div>
+      `;
+      calCard.querySelector('.btn-calib-pay').addEventListener('click', () => {
+        if (state.calibrationPaid || state.money < 35) return;
+        state.money -= 35;
+        state.endDayBaseNet -= 35;
+        state.calibrationPaid = true;
+        window.RetroAudio.playBuy();
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        els.enddayStatusMsg.textContent = '🔧 Técnico calibrou Raio-X e Console CRT — zero sabotagem silenciosa amanhã!';
+        saveProgress(); updateHUD(); renderShop();
+      });
+      els.enddayExtrasBody.appendChild(calCard);
+    }
+
     // 4. Modo Prestígio (Dia 50+ / Semana 10+)
     if (state.day >= 50) {
       const presCard = document.createElement('div');
@@ -5208,6 +5418,76 @@
     if (!els.enddayDramaBox) return;
     els.enddayDramaBox.classList.add('hidden');
     els.enddayDramaBox.innerHTML = '';
+
+    // 0A. ⏳ Efeitos Atrasados (🪤 Armadilha da Corregedoria + 🦋 Efeito Borboleta) vencidos hoje!
+    const dueIdx = Array.isArray(state.delayedConsequences)
+      ? state.delayedConsequences.findIndex(ev => ev && state.day >= ev.dueDay)
+      : -1;
+    if (dueIdx >= 0) {
+      const ev = state.delayedConsequences.splice(dueIdx, 1)[0];
+      let extraLog = '';
+      if (ev.kind === 'sting_bribe') {
+        const confiscate = Math.max(40, Math.round(Math.max(0, state.money) * 0.4));
+        state.money -= confiscate;
+        state.endDayBaseNet -= confiscate;
+        if (ev.loseUpgrade && Array.isArray(state.boughtUpgrades) && state.boughtUpgrades.length > 0) {
+          const lost = state.boughtUpgrades.pop();
+          extraLog = ` Equipamento apreendido: ${lost.toUpperCase()}!`;
+        }
+        state.bmHeat = Math.min(100, (state.bmHeat || 0) + (ev.heatDelta || 30));
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        extraLog = ` Confisco: -R$ ${confiscate}!${extraLog}`;
+      } else if (ev.salaryCutDays) {
+        state.salaryCutDays = (state.salaryCutDays || 0) + ev.salaryCutDays;
+      } else if (ev.penaltyMoney) {
+        state.money -= ev.penaltyMoney;
+        state.endDayBaseNet -= ev.penaltyMoney;
+        state.bmHeat = Math.min(100, (state.bmHeat || 0) + (ev.heatDelta || 0));
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+      }
+      window.RetroAudio.playSiren();
+      els.enddayDramaBox.classList.remove('hidden');
+      els.enddayDramaBox.innerHTML = `<strong>${ev.title}</strong> ${ev.desc}${extraLog}`;
+      saveProgress();
+      return;
+    }
+
+    // 0B. 📂 Auditoria Retroativa do Tribunal de Contas (Sem. 14+ / Dia 66+ se houver histórico de sujeira!)
+    const hasPastDirt = (state.totalBribesAccepted || 0) > 0 || (state.rebelRep || 0) > 0 || (state.bmHeat || 0) >= 20;
+    if (state.day >= 66 && hasPastDirt && Math.random() < 0.22) {
+      els.enddayDramaBox.classList.remove('hidden');
+      els.enddayDramaBox.innerHTML = `
+        <strong>📂 AUDITORIA RETROATIVA (FANTASMA DO PASSADO):</strong> O Tribunal descobriu sujeira sua de dias atrás (subornos/mercado negro)! Escolha como apagar o dossiê:
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;">
+          <button type="button" id="btn-retro-bribe" class="pixel-btn primary" style="font-size:6.5px;padding:4px 7px;" ${state.money < 260 ? 'disabled' : ''}>💰 SILÊNCIO (-R$ 260)</button>
+          <button type="button" id="btn-retro-gear" class="pixel-btn accent" style="font-size:6.5px;padding:4px 7px;" ${(!state.boughtUpgrades || state.boughtUpgrades.length === 0) ? 'disabled' : ''}>📦 ENTREGAR 1 EQUIPAMENTO</button>
+          <button type="button" id="btn-retro-house" class="pixel-btn warn-btn" style="font-size:6.5px;padding:4px 7px;">🏠 SOFRER SANÇÃO (-1 Casa / -30% ❤️🧠)</button>
+        </div>
+      `;
+      els.enddayDramaBox.querySelector('#btn-retro-bribe').addEventListener('click', () => {
+        if (state.money < 260) return;
+        state.money -= 260;
+        state.endDayBaseNet -= 260;
+        state.bmHeat = Math.max(0, (state.bmHeat || 0) - 20);
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        els.enddayDramaBox.innerHTML = '✓ Dossiê queimado por R$ 260. Ninguém viu nada.';
+        saveProgress(); updateHUD();
+      });
+      els.enddayDramaBox.querySelector('#btn-retro-gear').addEventListener('click', () => {
+        if (!state.boughtUpgrades || !state.boughtUpgrades.length) return;
+        const lost = state.boughtUpgrades.pop();
+        els.enddayDramaBox.innerHTML = `📦 Você entregou <strong>${lost.toUpperCase()}</strong> ao Tribunal para abafar o processo!`;
+        saveProgress(); renderShop();
+      });
+      els.enddayDramaBox.querySelector('#btn-retro-house').addEventListener('click', () => {
+        if ((state.houseLevel || 0) > 0) state.houseLevel--;
+        state.health = Math.max(10, state.health - 30);
+        state.sanity = Math.max(10, state.sanity - 30);
+        els.enddayDramaBox.innerHTML = '⚖️ Sanção aplicada: imóvel rebaixado e -30% Saúde/Sanidade!';
+        saveProgress(); updateHUD(); renderFamilyPanel();
+      });
+      return;
+    }
 
     // 0. Plebiscito de Leis Permanentes (a cada 5 semanas: Dia 25, 50, 75...)
     const lawsPool = window.GameData.PLEBISCITE_LAWS || [];
@@ -5546,7 +5826,9 @@
         * (hasLaw('law_overtime') ? 1.3 : 1)
         * (era.salaryMult || 1)
         * (frontier.salaryMult || 1);
-      const payRate = Math.round(basePay * (1 + (state.prestigeLevel || 0) * 0.25));
+      const cutMult = (state.salaryCutDays || 0) > 0 ? 0.6 : 1;
+      if ((state.salaryCutDays || 0) > 0) state.salaryCutDays--;
+      const payRate = Math.round(basePay * cutMult * (1 + (state.prestigeLevel || 0) * 0.25));
       const salary = state.correctCount * payRate;
       if (hasEvent('opposite_day')) unlockAchievement('opposite_win');
       if (state.citationsToday === 0 && state.processedCount >= 3) {
@@ -5674,6 +5956,11 @@
     state.hasSecondFamily = false;
     state.frontierPost = 'central';
     state.weeklyContract = null;
+    state.delayedConsequences = [];
+    state.midShiftDecree = null;
+    state.silentSabotageTool = null;
+    state.calibrationPaid = false;
+    state.salaryCutDays = 0;
     state.loanSharkDebt = 0;
     state.stocks = { carimbo_sa: 0, burocoin: 0, mortadela: 0 };
     state.stockPrices = { carimbo_sa: 40, burocoin: 75, mortadela: 28 };
@@ -5851,6 +6138,9 @@
         state.generation = saved.generation ?? 1;
         state.weeklyContract = saved.weeklyContract || null;
         state.globalVoted = Boolean(saved.globalVoted);
+        state.delayedConsequences = Array.isArray(saved.delayedConsequences) ? saved.delayedConsequences : [];
+        state.calibrationPaid = Boolean(saved.calibrationPaid);
+        state.salaryCutDays = saved.salaryCutDays ?? 0;
         state.achievements = Array.isArray(saved.achievements) ? saved.achievements : [];
         state.loanSharkDebt = saved.loanSharkDebt ?? 0;
         if (saved.stocks) state.stocks = saved.stocks;
