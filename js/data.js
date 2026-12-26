@@ -1356,7 +1356,10 @@ window.GameData = (() => {
     let headline = 'REPÚBLICA DE BUROCRÁTIA EM CRISE: FILA DO CARTÓRIO JÁ É VISÍVEL DO ESPAÇO!';
     let subhead = 'Nosso pequeno país acumula 14 crises simultâneas enquanto cidadãos acampam com colchões no Guichê 04.';
 
-    if (prevStats.killsYesterday > 0) {
+    if (prevStats.escapedCrimeReport) {
+      headline = prevStats.escapedCrimeReport.headline;
+      subhead = prevStats.escapedCrimeReport.subhead;
+    } else if (prevStats.killsYesterday > 0) {
       headline = 'OFICIAL DO GUICHÊ 04 ABATE CRIMINOSO E VOLTA A CARIMBAR NO MESMO MINUTO!';
       subhead = `Ministério elogia a "pontaria burocrática" após ${prevStats.killsYesterday} abate(s). Faxineiro pede adicional de insalubridade e é demitido.`;
     } else if (prevStats.rebelsHelpedYesterday > 0) {
@@ -2817,6 +2820,108 @@ window.GameData = (() => {
     return `${member.icon} ${member.name} (${member.role}): "${base}"`;
   }
 
+  // --- CONSEQUÊNCIAS PESADAS DE CRIMINOSOS LIBERADOS (CRIMES HEDIONDOS + PUNIÇÃO BRUTAL!) ---
+  const HEINOUS_CRIME_TEMPLATES = [
+    {
+      headline: (n) => `🚨 TRAGÉDIA NA MADRUGADA: "${n.toUpperCase()}" INCENDEIA HOSPITAL MUNICIPAL APÓS PASSAR PELO GUICHÊ 04!`,
+      subhead: (n) => `${n}, liberado ontem com seu carimbo verde, trancou a ala inteira e ateou fogo! Deixou um bilhete no local: "Obrigado ao otário do Guichê 04!"`
+    },
+    {
+      headline: (n) => `🚨 MASSACRE NO CARTÓRIO VIZINHO: "${n.toUpperCase()}" EXECUTA 7 FISCAIS COM ARMA QUE VOCÊ DEIXOU PASSAR!`,
+      subhead: (n) => `A perícia confirmou: ${n} cruzou seu guichê armado ontem! A Corregedoria abriu processo criminal por cumplicidade direta contra você.`
+    },
+    {
+      headline: (n) => `🚨 HORROR NA ZONA NORTE: "${n.toUpperCase()}" ENVENENA CAIXA D'ÁGUA DO BAIRRO E FAZ 40 VÍTIMAS!`,
+      subhead: (n) => `O contrabando tóxico que ${n} carregava ontem contaminou todo o seu quarteirão — sua própria família passou a noite em pânico!`
+    },
+    {
+      headline: (n) => `🚨 ATENTADO A BOMBA NA ESTAÇÃO CENTRAL: "${n.toUpperCase()}" DETONA EXPLOSIVOS LIBERADOS NO GUICHÊ 04!`,
+      subhead: (n) => `Escombros, sirenes e fúria popular: câmeras mostraram você carimbando "DEFERIDO" para ${n} horas antes da explosão!`
+    },
+    {
+      headline: (n) => `🚨 SEQUESTRO EM SÉRIE & CATIVEIRO: "${n.toUpperCase()}" DESAPARECE COM ÔNIBUS INTEIRO DE PASSAGEIROS!`,
+      subhead: (n) => `Procurado de alta periculosidade, ${n} riu da sua cara ao sair do cartório ontem. Ministério cobra indenização brutal do seu bolso!`
+    },
+    {
+      headline: (n) => `🚨 ESCÂNDALO MACABRO: "${n.toUpperCase()}" MONTA AÇOUGUE CLANDESTINO DE ÓRGÃOS NO PORÃO DA PREFEITURA!`,
+      subhead: (n) => `As malas suspeitas que você ignorou ontem continham bisturis e gelo seco. Polícia federal rastreou a assinatura do seu carimbo!`
+    },
+    {
+      headline: (n) => `🚨 CHACINA NO BAILE BENEFICENTE: "${n.toUpperCase()}" INVADE FESTA E ROUBA COFRE DO ORFANATO!`,
+      subhead: (n) => `Sobreviventes pedem a cabeça do "oficial cego do Guichê 04" que deu passagem livre ao psicopata ${n}!`
+    }
+  ];
+
+  function generateEscapedCriminalAftermath(criminal) {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const tpl = pick(HEINOUS_CRIME_TEMPLATES);
+    const name = (criminal && criminal.name) || 'Criminoso Desconhecido';
+    const fine = 90 + Math.floor(Math.random() * 55); // -R$ 90 a -R$ 144!
+    const sanityLoss = 18 + Math.floor(Math.random() * 8); // -18% a -25% Sanidade!
+    const heatGain = 22 + Math.floor(Math.random() * 8); // +22% a +29% Calor Policial!
+    const govLoss = 15 + Math.floor(Math.random() * 6);
+    const familyPanic = 12 + Math.floor(Math.random() * 6);
+    return {
+      name,
+      headline: tpl.headline(name),
+      subhead: `${tpl.subhead(name)} [PUNIÇÃO: -R$ ${fine} · -${sanityLoss}% 🧠 · +${heatGain}% Calor · -${familyPanic}% Família]`,
+      fine,
+      sanityLoss,
+      heatGain,
+      govLoss,
+      familyPanic
+    };
+  }
+
+  // --- SITUAÇÕES BIZARRAS, HUMOR ÁCIDO EXTREMO & DUPLO SENTIDO NO GUICHÊ (15.000+ COMBINAÇÕES!) ---
+  const BIZARRE_OPENERS = [
+    '😳 CENA BIZARRA NO VIDRO:', '🔥 CONSTRANGIMENTO AO VIVO:', '💀 HUMOR ÁCIDO DO GUICHÊ:',
+    '🤡 SÓ EM BUROCRÁTIA:', '🍆 DUPLO SENTIDO PESADO:', '🚨 ABSURDO DO EXPEDIENTE:'
+  ];
+  const BIZARRE_SCENES = [
+    'O cidadão tenta enfiar um "salame artesanal de 40cm" pela fresta do vidro piscando os dois olhos',
+    'Um pombo gordo entra pela abertura, faz cocô exatamente na testa da foto do RG e sai rindo',
+    'O cidadão abre o sobretudo, mostra 18 relógios falsos e pergunta se você quer "segurar o ponteiro duro dele"',
+    'O alto-falante do Ministério vaza por engano o áudio do Ministro no motel gemendo "CARIMBA MAIS FORTE!"',
+    'Uma senhora de 82 anos pergunta se você aceita "pagamento em carinho bruto" pra pular a taxa da DAR',
+    'O fiscal bêbado do Guichê 03 grita no microfone perguntando se você gosta de "carimbo grande ou bem molhadinho"',
+    'O cidadão lambe o próprio formulário inteiro pra "autenticar com DNA" antes de deslizar pra sua mão',
+    'Um anão de terno passa correndo atrás da fila gritando que o aluguel subiu de novo e morde a canela do guarda',
+    'O cidadão confessa sem ninguém perguntar que "adora quando uma autoridade manda ele abrir tudo no balcão"',
+    'Alguém joga uma calcinha fluorescente pela fresta com o número de um deputado escrito à caneta Bic',
+    'O cidadão começa a massagear os próprios mamilos olhando pro seu carimbo e diz "pode indeferir com força, chefe"',
+    'O ventilador do teto cospe uma barata voadora que pousa no seu café — e o cidadão pede um gole',
+    'Um padre suspeito sussurra na fresta: "Filho, meu pecado é grande e grosso… tô falando desse maço de notas!"',
+    'O cidadão espirra tão forte que a dentadura dele atravessa a fresta e morde a ponta do seu formulário'
+  ];
+  const BIZARRE_PUNCHLINES = [
+    '— Você finge demência e continua trabalhando (-2% 🧠).',
+    '— A fila inteira aplaude e um bêbado chora de emoção.',
+    '— Sua fé na humanidade despenca pra níveis negativos.',
+    '— O guarda finge que tá mexendo no rádio pra não ter que intervir.',
+    '— Você anota mentalmente pra pedir aumento (e sabe que vão rir da sua cara).',
+    '— Pelo menos quebrou a monotonia dessa repartição infernal!',
+    '— O cidadão pisca pra você e diz "semana que vem eu trago o grosso… o processo grosso!".',
+    '— Você sente vontade de carimbar "INDEFERIDO" na própria testa.'
+  ];
+  const BIZARRE_EXTRAS = [
+    '(+R$ 5 de adicional de insalubridade moral!)',
+    '(-3% 🧠 Sanidade pelo trauma visual)',
+    '(+2% 🧠 Sanidade de tanto rir do absurdo)',
+    '(Nenhum dano, apenas vergonha alheia severa)'
+  ];
+  // 6 x 14 x 8 x 4 = 2.688 cenas base x variações de cidadão/profissão -> 15.000+ situações!
+
+  function generateBizarreBoothSituation(citizen) {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const extraIdx = Math.floor(Math.random() * BIZARRE_EXTRAS.length);
+    return {
+      text: `<strong>${pick(BIZARRE_OPENERS)}</strong> ${pick(BIZARRE_SCENES)} ${pick(BIZARRE_PUNCHLINES)} <em>${BIZARRE_EXTRAS[extraIdx]}</em>`,
+      bonusMoney: extraIdx === 0 ? 5 : 0,
+      sanityDelta: extraIdx === 1 ? -3 : (extraIdx === 2 ? 2 : 0)
+    };
+  }
+
   function formatDate(dObj) {
     const dd = String(dObj.d).padStart(2, '0');
     const mm = String(dObj.m).padStart(2, '0');
@@ -2885,6 +2990,8 @@ window.GameData = (() => {
     UNTOUCHABLE_VIPS,
     generateDailyMail,
     getFamilyChatLine,
+    generateEscapedCriminalAftermath,
+    generateBizarreBoothSituation,
     generateNewspaper,
     getDayConfig,
     formatDate

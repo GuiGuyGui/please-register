@@ -41,6 +41,7 @@
     shiftRgHistory: [], // 📋 Histórico de RGs do turno (Sem. 27+: pega clones!)
     contagionBreachedToday: false, // 🦠 Deixou passar infectado (Sem. 29+)
     activeBreakerTools: [], // ⚡ Disjuntor (Sem. 30+: máx 2 eletrônicos ativos)
+    escapedCriminals: [], // 🚨 Criminosos perigosos liberados -> crimes hediondos e punições pesadas amanhã!
     achievements: [],
     loanSharkDebt: 0,
     stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
@@ -708,6 +709,7 @@
       delayedConsequences: state.delayedConsequences,
       calibrationPaid: state.calibrationPaid,
       salaryCutDays: state.salaryCutDays,
+      escapedCriminals: state.escapedCriminals,
       achievements: state.achievements,
       loanSharkDebt: state.loanSharkDebt,
       stocks: state.stocks,
@@ -1916,6 +1918,21 @@
   // --- INÍCIO DE DIA: JORNAL DA MANHÃ (SEMPRE!) -> BRIEFING ---
   function openMorningFlow() {
     state.dayConfig = window.GameData.getDayConfig(state.day);
+    // 🚨 Consequência Pesada de Criminosos Liberados Ontem (Manchete de Tragédia + Punições Reais!)
+    if (!state.prevStats) state.prevStats = {};
+    state.prevStats.escapedCrimeReport = null;
+    if (Array.isArray(state.escapedCriminals) && state.escapedCriminals.length > 0 && window.GameData.generateEscapedCriminalAftermath) {
+      const escaped = state.escapedCriminals.shift();
+      const report = window.GameData.generateEscapedCriminalAftermath(escaped);
+      state.prevStats.escapedCrimeReport = report;
+      state.money -= report.fine;
+      state.sanity = Math.max(5, state.sanity - report.sanityLoss);
+      state.bmHeat = Math.min(100, (state.bmHeat || 0) + report.heatGain);
+      changeFactionRep(-report.govLoss, 6);
+      state.family.forEach(m => { if (!m.lost) m.comfort = Math.max(5, m.comfort - report.familyPanic); });
+      addBoothScar('blood');
+      saveProgress();
+    }
     const paper = window.GameData.generateNewspaper(state.prevStats, state.dayConfig);
     state.todayNewspaper = paper;
     renderNewspaperModal(paper, false);
@@ -2246,6 +2263,18 @@
       }
     } else {
       setStatus('Analise documentos e ferramentas. Use <strong>CONFERIR [Espaço]</strong> ou abra os <strong>CARIMBOS</strong>.');
+      // 😳 Situações Bizarras, Humor Ácido Extremo & Duplo Sentido no Guichê!
+      if (window.GameData.generateBizarreBoothSituation && Math.random() < 0.24) {
+        setTimeout(() => {
+          if (state.currentCitizen === citizen && !state.dayEnded && !state.duelActive) {
+            const biz = window.GameData.generateBizarreBoothSituation(citizen);
+            if (biz.bonusMoney) state.bonusToday += biz.bonusMoney;
+            if (biz.sanityDelta) changeSanity(biz.sanityDelta);
+            setStatus(biz.text);
+            updateHUD();
+          }
+        }, 2100);
+      }
     }
 
     // ATENTADO TERRORISTA DOS BANDIDOS (quando a barra de Bandidos está baixa e você irritou a facção!)
@@ -5025,6 +5054,18 @@
     if (!Array.isArray(state.shiftRgHistory)) state.shiftRgHistory = [];
     state.shiftRgHistory.push({ reg: citizen.rg.regNumber, name: citizen.rg.name });
 
+    // 🚨 Criminoso Perigoso Liberado! (Gera crime hediondo no jornal de amanhã + punição pesada!)
+    const dangerousIssues = ['wanted_person', 'wanted_by_photo', 'xray_contraband', 'luggage_contraband', 'internal_contraband', 'hidden_camo_contraband'];
+    if (approved && (citizen.guardJustified || citizen.isExtortionist || citizen.willShoot || dangerousIssues.includes(citizen.issueType))) {
+      if (!Array.isArray(state.escapedCriminals)) state.escapedCriminals = [];
+      state.escapedCriminals.push({
+        name: citizen.rg.name,
+        issue: citizen.issueType || 'criminal',
+        dayEscaped: state.day
+      });
+      printCitation(`🚨 ALERTA SINISTRO: Você liberou um criminoso perigoso (${citizen.rg.name})! A cidade vai pagar caro esta noite — e você também!`, 0);
+    }
+
     // 🦠 Contágio Biológico (Sem. 29+): deixar passar infectado adoece a família no fim do dia!
     if (approved && citizen.isContagious) {
       state.contagionBreachedToday = true;
@@ -6549,6 +6590,7 @@
     state.silentSabotageTool = null;
     state.calibrationPaid = false;
     state.salaryCutDays = 0;
+    state.escapedCriminals = [];
     state.loanSharkDebt = 0;
     state.stocks = { carimbo_sa: 0, burocoin: 0, mortadela: 0 };
     state.stockPrices = { carimbo_sa: 40, burocoin: 75, mortadela: 28 };
@@ -6743,6 +6785,7 @@
         state.delayedConsequences = Array.isArray(saved.delayedConsequences) ? saved.delayedConsequences : [];
         state.calibrationPaid = Boolean(saved.calibrationPaid);
         state.salaryCutDays = saved.salaryCutDays ?? 0;
+        state.escapedCriminals = Array.isArray(saved.escapedCriminals) ? saved.escapedCriminals : [];
         state.achievements = Array.isArray(saved.achievements) ? saved.achievements : [];
         state.loanSharkDebt = saved.loanSharkDebt ?? 0;
         if (saved.stocks) state.stocks = saved.stocks;
