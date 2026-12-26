@@ -504,6 +504,19 @@ window.CitizenGenerator = (() => {
       realFaceAppearance.expression = 'sick';
       faceAppearance.expression = 'sick';
     }
+    const adv = dayConfig.advCfg || {};
+    const requiresFiscalStamp = week >= 32 && Math.random() < 0.35;
+    const guarantorName = week >= 33
+      ? (issueType === 'wanted_guarantor' ? pick(WANTED_LIST) : randomName([realName]))
+      : null;
+    const timeWindow = week >= 35
+      ? (issueType === 'wrong_time_window' ? 'MATUTINO (ATÉ 09:00 — EXPIRADO!)' : 'INTEGRAL (08:00–17:00)')
+      : null;
+    const hasGluedEdge = issueType === 'glued_rg_edge';
+    const hasSignalJammer = issueType === 'signal_jammer';
+    const hasSecretKeyword = Boolean(adv.secretKeyword && !isFraud && Math.random() < 0.16);
+    const dirtyDocs = week >= 29 && Math.random() < 0.25;
+    const isPressReporter = week >= 14 && !isFraud && !isExtortionist && Math.random() < 0.11;
     let recordDoc = null;
     if (week >= 14) {
       const recWrong = issueType === 'record_mismatch';
@@ -701,6 +714,13 @@ window.CitizenGenerator = (() => {
       microprint_mismatch: `Microimpressão (${microprintCode}) diverge do Nº de Registro (${regNumber})`,
       cloned_rg_shift: `Nº de RG (${regNumber}) CLONADO de um cidadão atendido hoje`,
       contagion_visual: 'Cidadão com sintomas visuais de contágio biológico (surto)',
+      wanted_guarantor: 'Fiador declarado no Formulário está na lista de RESTRITOS',
+      currency_shortfall: 'Valor da taxa em moeda estrangeira abaixo da cotação oficial de hoje',
+      wrong_time_window: 'Passe fora da janela de horário permitida (Matutino/Vespertino)',
+      glued_rg_edge: 'Emenda de cola/papel adulterado detectada na borda do RG via UV',
+      signal_jammer: 'Bloqueador de sinal (Jammer) de espião detectado no cidadão',
+      second_passport_luggage: '2º Passaporte com outra identidade escondido na mala',
+      slang_spy: 'Espião estrangeiro errou o ditado/gíria local de Burocrátia',
       banned_profession: `Profissão PROIBIDA hoje conforme Jornal/Manual ("${job.role}")`,
       coup_old_seal: 'GOLPE DE ESTADO: RG usa Selo da República antiga em vez do Selo Imperial Dourado (♛)',
       luggage_contraband: 'Contrabando encontrado na mala',
@@ -748,6 +768,9 @@ window.CitizenGenerator = (() => {
     // 🪤 Armadilha da Corregedoria (Sem. 10+): suborno aparentemente fácil que cobra caro 2 dias depois!
     if (bribe && week >= 10 && !isAuditorTrap && Math.random() < 0.28) {
       bribe.isStingBribe = true;
+    }
+    if (bribe && adv.legalizedBribeWeek && !isAuditorTrap && !bribe.isStingBribe && Math.random() < 0.5) {
+      bribe.isLegalizedBribe = true;
     }
     // 🦋 Efeito Borboleta (Sem. 11+): cidadão pode voltar 3–5 dias depois como Ministro/Juiz/Cartel!
     const butterflyHook = week >= 11 && Math.random() < 0.18
@@ -843,6 +866,16 @@ window.CitizenGenerator = (() => {
       paperChemFake,
       microprintCode,
       isContagious,
+      requiresFiscalStamp,
+      fiscalStamped: false,
+      guarantorName,
+      timeWindow,
+      hasGluedEdge,
+      hasSignalJammer,
+      hasSecretKeyword,
+      dirtyDocs,
+      docsDisinfected: false,
+      isPressReporter,
       questionsAskedCount: 0,
       actualGender: gender,
       actualWeight,
@@ -944,17 +977,37 @@ window.CitizenGenerator = (() => {
           c.rg.regNumber = prev.rg.regNumber;
           c.issueReason = `Nº de RG (${prev.rg.regNumber}) CLONADO de ${prev.rg.name} atendido hoje!`;
         }
-        // 🔪 Item Camuflado na Mala (Sem. 19+): adiciona objeto desmontável (ursinho/garrafa/rádio)!
-        if (dayConfig.week >= 19 && c.hasLuggage && Array.isArray(c.luggage)) {
-          const camoPool = ['🧸 Ursinho de Pelúcia', '🍷 Garrafa de Vinho Lacrada', '📻 Rádio Velho Pesado'];
-          c.luggage.push({
-            icon: '🎁',
-            name: pick(camoPool),
-            illegal: false,
-            camoItem: true,
-            hasHiddenContraband: c.issueType === 'hidden_camo_contraband',
-            opened: false
-          });
+        // 🔪 Item Camuflado na Mala (Sem. 19+) + 🌍 Embargo Semanal (Sem. 15+) + 🎭 2º Passaporte (Sem. 40+)
+        if (c.hasLuggage && Array.isArray(c.luggage)) {
+          if (dayConfig.week >= 19) {
+            const camoPool = ['🧸 Ursinho de Pelúcia', '🍷 Garrafa de Vinho Lacrada', '📻 Rádio Velho Pesado'];
+            c.luggage.push({
+              icon: '🎁',
+              name: pick(camoPool),
+              desc: 'Objeto fechado — clique para desmontar!',
+              isContraband: false,
+              camoItem: true,
+              hasHiddenContraband: c.issueType === 'hidden_camo_contraband',
+              opened: false
+            });
+          }
+          if (dayConfig.advCfg && dayConfig.advCfg.embargoedItem && Math.random() < 0.25 && !c.isValid) {
+            const emb = dayConfig.advCfg.embargoedItem;
+            c.luggage.push({ icon: emb.icon, name: `${emb.name} (EMBARGADO!)`, desc: emb.desc, isContraband: true });
+          }
+          if (c.issueType === 'second_passport_luggage') {
+            c.luggage.push({ icon: '📕', name: '2º PASSAPORTE COM OUTRO NOME!', desc: 'Prova irrefutável de espionagem!', isContraband: true });
+          }
+        }
+        // 🚨 Invasão em Massa (Sem. 25+): primeiros 3 cidadãos da fila são extorsionários/armados!
+        if (dayConfig.advCfg && dayConfig.advCfg.massRaidDay && i < 3) {
+          c.isExtortionist = true;
+          c.willShoot = true;
+          c.guardJustified = true;
+          c.greeting = '🚨 [INVASÃO EM MASSA!] ABRE ESSE GUICHÊ AGORA OU A GENTE DERRUBA TUDO!';
+        }
+        if (c.hasSecretKeyword && dayConfig.advCfg && dayConfig.advCfg.secretKeyword) {
+          c.greeting = `🕵️ "${dayConfig.advCfg.secretKeyword}" — ${c.greeting}`;
         }
         queue.push(c);
       }

@@ -1642,6 +1642,34 @@ window.GameData = (() => {
       '*COF COF* Não é contágio não, oficial! É só alergia a boleto vencido!',
       'Meus olhos vermelhos são de chorar na fila — juro que não tô infectado! *ATCHIM!*'
     ],
+    wanted_guarantor: [
+      'Meu fiador tá na lista de procurados?! Puxa, ele parecia tão honesto vendendo terreno na lua!',
+      'Não conheço o passado do meu fiador — só paguei R$ 20 pra ele assinar!'
+    ],
+    currency_shortfall: [
+      'A cotação mudou de novo?! Esse câmbio de Burocrátia oscila mais que humor de sogra!',
+      'Paguei em moeda estrangeira mesmo, oficial — dá desconto de turista!'
+    ],
+    wrong_time_window: [
+      'Meu passe era matutino e já passou do meio-dia? A culpa é da sua fila lerda!',
+      'Relógio é uma construção social do Ministério, carimba logo!'
+    ],
+    glued_rg_edge: [
+      'Cola na borda do RG?! É… é que meu cachorro mordeu e eu remendei com fita!',
+      'Não é emenda falsa não, é restauração artesanal de patrimônio!'
+    ],
+    signal_jammer: [
+      'Meu bolso tá interferindo no seu telefone? Deve ser meu marca-passo… de plutônio!',
+      'Jammer?! Isso é só um radinho de pilha muito potente!'
+    ],
+    second_passport_luggage: [
+      'Outro passaporte na mala?! É… é lembrancinha de viagem, eu coleciono identidades!',
+      'Esse segundo RG é do meu "eu" de férias — não complica!'
+    ],
+    slang_spy: [
+      'Eu sou 100% nativo de Burocrátia! Só errei o ditado porque estudei fora!',
+      'Gíria local?! Ninguém fala assim no meu bairro… quer dizer, no nosso bairro!'
+    ],
     banned_profession: [
       'Minha profissão foi proibida hoje?! Eu acabei de bater o ponto e já virei ilegal?!',
       'Que motivo idiota do jornal! Eu só trabalho nisso pra pagar o aluguel do síndico!'
@@ -2238,6 +2266,53 @@ window.GameData = (() => {
     if (conditionalExceptionActive) {
       rules.unshift('<strong>[SEMANA 31+ 🔄 EXCEÇÃO CONDICIONAL]</strong> Cidades bloqueadas são proibidas — <strong>EXCETO</strong> se o cidadão tiver <strong>⭐ Profissão VIP</strong> (NÃO indefira essa exceção!).');
     }
+    const advCfg = window.AdvancedSystems ? window.AdvancedSystems.getWeeklyAdvancedConfig(week, dayNumber) : {};
+    if (week >= 15 && advCfg.embargoedItem) {
+      rules.push(`<strong>[SEMANA 15+ 🌍 EMBARGO]</strong> Item comum proibido esta semana na mala: <strong>${advCfg.embargoedItem.icon} ${advCfg.embargoedItem.name}</strong>!`);
+    }
+    if (week >= 16 && advCfg.safeBombWire) {
+      rules.push(`<strong>[SEMANA 16+ 💣 FIO DA BOMBA]</strong> Em pacotes-bomba esta semana, corte SEMPRE o <strong>${advCfg.safeBombWire.label}</strong>!`);
+    }
+    if (week >= 32) {
+      rules.push('<strong>[SEMANA 32+ 🔏 CARIMBO DUPLO]</strong> Formulários marcados com <em>EXIGE VISTO FISCAL</em> precisam do carimbo <strong>🔏 VISTO</strong> ANTES do Deferido/Indeferido!');
+    }
+    if (week >= 33) {
+      rules.push('<strong>[SEMANA 33+ 📑 FIADOR]</strong> Confira se o <strong>Fiador</strong> no Formulário não está na lista de RESTRITOS!');
+      allowedIssues.push('wanted_guarantor');
+    }
+    if (week >= 34 && advCfg.currencyToday) {
+      rules.push(`<strong>[SEMANA 34+ 💱 CÂMBIO]</strong> Taxas em <strong>${advCfg.currencyToday.code}</strong> (${advCfg.currencyToday.name}: ${advCfg.currencyToday.mult}×) precisam cobrir o valor real!`);
+      allowedIssues.push('currency_shortfall');
+    }
+    if (week >= 35) {
+      rules.push('<strong>[SEMANA 35+ 🕒 JANELA DE HORÁRIO]</strong> Passes MATUTINOS só valem até 12:00; VESPERTINOS só após 13:00!');
+      allowedIssues.push('wrong_time_window');
+    }
+    if (advCfg.legalizedBribeWeek) {
+      rules.push('<strong>[SEMANA 36+ 🧾 PROPINA OFICIAL]</strong> Subornos com <em>NOTA FISCAL OFICIAL</em> são obrigatórios e dão +GOV!');
+    }
+    if (week >= 37) {
+      rules.push('<strong>[SEMANA 37+ 🔍 EMENDA NA UV]</strong> Passe a <strong>Luz UV [U]</strong> no RG para pegar bordas coladas/adulteradas!');
+      allowedIssues.push('glued_rg_edge');
+    }
+    if (week >= 38 && advCfg.secretKeyword) {
+      rules.push(`<strong>[SEMANA 38+ 🕵️ SENHA SECRETA]</strong> Agentes aliados falam: <em>"${advCfg.secretKeyword}"</em> (+R$ 45 se aprovar!).`);
+    }
+    if (week >= 39) {
+      rules.push('<strong>[SEMANA 39+ 📡 JAMMER]</strong> Espiões embaralham o Telefone/Console — clique em <strong>📡 NEUTRALIZAR</strong> ou chame a Guarda!');
+      allowedIssues.push('signal_jammer');
+    }
+    if (week >= 40) {
+      rules.push('<strong>[SEMANA 40+ 🎭 2º PASSAPORTE]</strong> 2º passaporte escondido na mala = espionagem imediata!');
+      allowedIssues.push('second_passport_luggage');
+    }
+    if (week >= 41) {
+      rules.push('<strong>[SEMANA 41+ 🗣️ GÍRIA LOCAL]</strong> Use a pergunta #10 (ditado local) para desmascarar espiões estrangeiros!');
+      allowedIssues.push('slang_spy');
+    }
+    if (advCfg.privatizedCosts) {
+      rules.push('<strong>[SEMANA 42+ 🏛️ PRIVATIZADO]</strong> Guichê privatizado: cada carimbada custa -R$ 2 e cada tiro -R$ 8!');
+    }
 
     // --- 20 FERRAMENTAS ENDGAME SUPREMO (SEMANAS 23 A 42+ ∞) ---
     ENDGAME_TOOLS.forEach(tool => {
@@ -2296,6 +2371,7 @@ window.GameData = (() => {
       validVisaCodeToday,
       circuitBreakerActive,
       conditionalExceptionActive,
+      advCfg,
       decrees,
       event,
       secondEvent,

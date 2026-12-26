@@ -350,6 +350,13 @@ Retorne um ARRAY JSON onde cada item tem:
 
     return buildUnique(() => {
       const open = pick(openers);
+      if (q.includes('ditado') || q.includes('gíria')) {
+        const adv = window.AdvancedSystems;
+        if (citizen.issueType === 'slang_spy') {
+          return `${open} ${pick((adv && adv.LOCAL_SLANG_SPY) || ['Quem não estampa, não bebe leite!'])} ${close}`;
+        }
+        return `${open} ${pick((adv && adv.LOCAL_SLANG_VALID) || ['Quem não carimba, não mama!'])} ${close}`;
+      }
       if (q.includes('sexo') || q.includes('m/f')) {
         if (citizen.issueType === 'gender_mismatch') {
           return `${open} ${citizen.excuse} ${close}`;

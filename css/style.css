@@ -2401,6 +2401,10 @@ body.inspect-mode .inspectable:hover {
   margin-bottom: 5px;
 }
 
+body.injured-blur .desk-documents {
+  filter: blur(0.8px);
+}
+
 .daily-leaderboard-box {
   background: #1c2219;
   border: 2px solid #d49b38;

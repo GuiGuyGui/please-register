@@ -1,0 +1,96 @@
+// Módulo dos 30 Sistemas de Complexidade Avançada de PLEASE, REGISTER!
+(() => {
+  const SAFE_BOMB_WIRES = [
+    { id: 'red', label: '🔴 FIO VERMELHO' },
+    { id: 'blue', label: '🔵 FIO AZUL' },
+    { id: 'yellow', label: '🟡 FIO AMARELO' }
+  ];
+
+  const EMBARGO_POOL = [
+    { icon: '🧀', name: 'Queijo Artesanal', desc: 'Embargado esta semana por ordem do Ministro!' },
+    { icon: '⌚', name: 'Relógio de Pulso', desc: 'Proibido na fronteira esta semana!' },
+    { icon: '📖', name: 'Livro de Poesia', desc: 'Considerado subversivo esta semana!' },
+    { icon: '💊', name: 'Caixa de Aspirina', desc: 'Item sob embargo sanitário esta semana!' }
+  ];
+
+  const SECRET_KEYWORDS = [
+    'A CORUJA CARIMBA À MEIA-NOITE',
+    'O CAFÉ DO MINISTRO ESFRIOU',
+    'CARIMBO SECO NÃO FAZ BARULHO',
+    'O PATO VOOU SOBRE O CARTÓRIO',
+    'TRÊS VIAS SEM ASSINATURA'
+  ];
+
+  const CURRENCY_RATES = [
+    { code: 'RUB', name: 'Rubro Burocrático', mult: 2.0 },
+    { code: 'CRD', name: 'Carimbo-Dólar', mult: 0.5 },
+    { code: 'PSO', name: 'Peso Carimbado', mult: 1.0 }
+  ];
+
+  const FACTION_MISSIONS = [
+    { id: 'gov_arrests', faction: '🏛️ GOV', title: 'Prender/Abater 3 criminosos', type: 'arrests', target: 3, reward: 120, repGov: 18 },
+    { id: 'outlaw_bribes', faction: '☠️ BAND', title: 'Aceitar 2 subornos no guichê', type: 'bribes', target: 2, reward: 110, repOutlaw: 18 },
+    { id: 'rebel_pass', faction: '✊ REB', title: 'Ajudar 2 agentes rebeldes', type: 'rebels', target: 2, reward: 115, repRebel: 18 },
+    { id: 'cult_sanity', faction: '⛪ SEITA', title: 'Terminar 2 dias com Sanidade ≥ 75%', type: 'sane_days', target: 2, reward: 105, repCult: 18 }
+  ];
+
+  const NATIONAL_DECREES = [
+    { id: 'martial_bonus', icon: '🪖', name: 'Estado de Sítio', desc: '+30% prêmio em prisões/abates a semana toda!' },
+    { id: 'open_border', icon: '🕊️', name: 'Fronteira Aberta', desc: '+25% salário por cidadão aprovado corretamente!' },
+    { id: 'triple_tax', icon: '💰', name: 'Imposto Triplo', desc: '+R$ 80 de adicional fixo todo dia (-6% GOV/dia)!' }
+  ];
+
+  const LOCAL_SLANG_VALID = [
+    'Quem não carimba, não mama — ditado clássico de Burocrátia!',
+    'Em terra de carimbo, quem tem tinta é rei, oficial!',
+    'Boleto vencido não espera nem o Ministro!'
+  ];
+
+  const LOCAL_SLANG_SPY = [
+    'Quem não… estampa, não bebe leite? É assim que vocês falam aqui, né?!',
+    'Em terra de borracha, quem tem líquido é monarca… acertei?!',
+    'Papel de dívida expirado não aguarda o Secretário! Haha, sou muito local!'
+  ];
+
+  function getWeeklyAdvancedConfig(week, dayNumber) {
+    const safeBombWire = SAFE_BOMB_WIRES[(week - 1) % SAFE_BOMB_WIRES.length];
+    const embargoedItem = week >= 15 ? EMBARGO_POOL[(week - 15) % EMBARGO_POOL.length] : null;
+    const secretKeyword = week >= 38 ? SECRET_KEYWORDS[(week + dayNumber) % SECRET_KEYWORDS.length] : null;
+    const currencyToday = week >= 34 ? CURRENCY_RATES[(week + dayNumber) % CURRENCY_RATES.length] : null;
+    const legalizedBribeWeek = week >= 36 && (week % 2 === 1);
+    const extremeTemp = week >= 18 && (dayNumber % 4 === 0) ? (dayNumber % 8 === 0 ? 'cold' : 'heat') : null;
+    const massRaidDay = week >= 25 && (dayNumber % 7 === 0);
+    const privatizedCosts = week >= 42;
+    return {
+      safeBombWire,
+      embargoedItem,
+      secretKeyword,
+      currencyToday,
+      legalizedBribeWeek,
+      extremeTemp,
+      massRaidDay,
+      privatizedCosts
+    };
+  }
+
+  function computeWeeklyGrade(correct, citations) {
+    if (citations === 0 && correct >= 8) return { grade: 'S', bonus: 100, gov: 10, label: 'EXEMPLAR (PROMOÇÃO RELÂMPAGO!)' };
+    if (citations <= 1 && correct >= 5) return { grade: 'A', bonus: 50, gov: 5, label: 'ÓTIMO DESEMPENHO' };
+    if (citations <= 2) return { grade: 'B', bonus: 0, gov: 0, label: 'DENTRO DA MÉDIA' };
+    if (citations <= 4) return { grade: 'C', bonus: -25, gov: -5, label: 'ABAIXO DO ESPERADO (-R$ 25)' };
+    return { grade: 'F', bonus: -60, gov: -12, label: 'PÉSSIMO! CORREGEDORIA DE OLHO (-R$ 60)' };
+  }
+
+  window.AdvancedSystems = {
+    SAFE_BOMB_WIRES,
+    EMBARGO_POOL,
+    SECRET_KEYWORDS,
+    CURRENCY_RATES,
+    FACTION_MISSIONS,
+    NATIONAL_DECREES,
+    LOCAL_SLANG_VALID,
+    LOCAL_SLANG_SPY,
+    getWeeklyAdvancedConfig,
+    computeWeeklyGrade
+  };
+})();
