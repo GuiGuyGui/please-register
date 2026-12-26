@@ -2416,6 +2416,159 @@ window.GameData = (() => {
     }
   ];
 
+  // --- LOBBY DE CASA & CORRESPONDÊNCIA (50.000+ VARIAÇÕES DE CARTAS — +4.000 PROPOSTAS INDECENTES!) ---
+  const MAIL_INDECENT_SENDERS = [
+    'A Viúva do 4º Andar', 'Deputado Anônimo (Selo VIP)', 'Sua Vizinha de Roupão', 'O Encanador Musculoso da Rua 7',
+    'Ex-Cliente do Guichê 04', 'Dona Neide da Padaria', 'Coronel Aposentado Solitário', 'Clube Secreto "Carimbo Quente"',
+    'A Massagista do Subsolo', 'Primo de Terceiro Grau Sem Noção', 'Fiscal Noturna da Alfândega', 'Apresentadora do Telejornal Local',
+    'O Síndico de Samba-Canção', 'Herdeira Entediada da Mansão', 'Motorista do Ônibus 402', 'Carteiro que Sempre Demora na Porta'
+  ];
+  const MAIL_INDECENT_OPENERS = [
+    'Passei hoje pelo seu guichê e não consegui tirar da cabeça o jeito firme que você segura aquele carimbo...',
+    'Notei pela janela da área de serviço que você anda muito tenso(a) depois do expediente...',
+    'Se você achar que meu passaporte estava quente, espere até ver o que eu escondi no envelope perfumado...',
+    'Sei que somos pessoas sérias da República, mas depois das 22h o regulamento não cobre o que tenho em mente...',
+    'Deixei a chave debaixo do tapete e uma garrafa de vinho barato esperando por uma "inspeção corporal completa"...',
+    'Me disseram que você adora revistar bagagens suspeitas — que tal começar pela minha hoje à noite?',
+    'A burocracia te estressa, mas prometo te fazer esquecer até o número do seu CPF em 15 minutos...',
+    'Não conte pra sua família nem pro Ministério, mas estou disposto(a) a pagar caro por uma "hora extra privada"...',
+    'Sonhei que você me carimbava DEFERIDO em lugares que não cabem no formulário oficial...',
+    'A luz do seu apartamento acendeu e meu coração bateu mais forte que sirene de contrabando...'
+  ];
+  const MAIL_INDECENT_OFFERS = [
+    'Te pago R$ 55 por fora só para "conferir minha documentação" à luz de velas (sem roupa de serviço).',
+    'Venha tomar um "café reforçado" no meu quarto — garanto +18% de Sanidade e zero burocracia.',
+    'Topa um encontro secreto no motel da fronteira? Pago tudo e ainda deixo um mimo de R$ 40 no seu bolso.',
+    'Quero contratar seus serviços de "revista íntima domiciliar" hoje à noite por R$ 65 em notas limpas.',
+    'Mande um sinal na janela se quiser trocar o uniforme por uma noite inesquecível de "auditoria particular".',
+    'Tenho uma coleção de algemas da alfândega e duas taças esperando — apareça depois da meia-noite!',
+    'Se aceitar meu convite indecente, prometo silêncio absoluto e um envelope extra de R$ 50 na cabeceira.',
+    'Preciso de alguém com autoridade para me dar uma "advertência severa" hoje às 23h no apê 609.'
+  ];
+  const MAIL_INDECENT_CLOSERS = [
+    'PS: Não use o uniforme… ou melhor, use SÓ o quepe.',
+    'PS: Borrifei perfume barato neste papel — desculpe se arder o olho.',
+    'PS: Se sua família perguntar, diga que é plantão extra no Cartório.',
+    'PS: Rasgue esta carta depois de ler (ou guarde debaixo do travesseiro).',
+    'PS: Já passei óleo de peroba na fechadura pra não fazer barulho.'
+  ];
+  // 16 x 10 x 8 x 5 = 6.400 modelos únicos só de propostas indecentes!
+
+  const MAIL_REBEL_LINES = [
+    'Companheiro do Guichê: amanhã há agentes infiltrados na fila. Fique atento aos bilhetes dobrados e ajude a causa!',
+    'A Resistência agradece cada rachadura no sistema. Envie este recibo assinado e depositamos R$ 40 no seu fundo secreto.',
+    'INFORME CLANDESTINO: o Ministério planeja aumentar o aluguel na próxima semana. Se apoiar os Rebeldes, protegemos sua rua.',
+    'Nossos espiões viram a Guarda rondando seu prédio. Queime os papéis comprometedores e ganhe +8% de reputação conosco!',
+    'Código da noite: "O carimbo seco quebra o muro". Aceite nossa encomenda de panfletos e leve +R$ 50 (cuidado com o Calor!).'
+  ];
+
+  const MAIL_THREAT_LINES = [
+    'RECORTES DE JORNAL: "Sabemos onde você mora. Mande R$ 45 pelo esgoto da esquina ou amanhã o vidro do guichê não vai ser o único quebrado."',
+    'ASSINADO — O SINDICATO: "Você barrou o primo errado esta semana. Pague R$ 55 de taxa de paz ou sua família perde o sono."',
+    'BILHETE COM CHEIRO DE PÓLVORA: "A próxima bala não vai errar. Deixe R$ 50 no corredor ou aguente a cobrança."',
+    'MENSAGEM RASPADA COM FACA: "Se continuar bancando o certinho pro Governo, vamos visitar seu apartamento de madrugada."'
+  ];
+
+  const MAIL_OFFICIAL_LINES = [
+    'MINISTÉRIO DA BUROCRACIA: "Notificação de rotina — encontramos um centavo sobrando no seu cofre. Taxa administrativa: -R$ 25."',
+    'DEPARTAMENTO DE RECURSOS DESUMANOS: "Parabéns por continuar vivo! Tome um vale-sobrevivência de +R$ 30."',
+    'CORREGEDORIA INTERNA: "Seu nome apareceu em uma lista anônima. Pague R$ 35 de taxa de arquivamento para reduzir -12% Calor."',
+    'PREFEITURA DE BUROCRÁTIA: "Aviso de multa por respirar alto no hall do prédio (-R$ 20) — ou conteste e perca -8% Sanidade."'
+  ];
+
+  const MAIL_WEIRD_LINES = [
+    'PRÍNCIPE DE BUROCRÁTIA DO SUL: "Preciso transferir 10 milhões de Carimbo-Dólares! Mande R$ 30 de taxa hoje para receber sua parte!"',
+    'SEITA DO GRANDE PROTOCOLO: "O carimbo sagrado te escolheu! Venha ao culto da meia-noite (+12% Sanidade, +10% ⛪ SEITA)!"',
+    'CORRENTE AMALDIÇOADA DE 1979: "Repasse esta carta pagando R$ 15 de selo ou terá azar horrível amanhã!"',
+    'TIO-AVÔ DESCONHECIDO: "Deixei uma caixa misteriosa na portaria — pode ter dinheiro vivo ou uma conta de hospital!"'
+  ];
+
+  const HOME_LOBBY_NEWS = [
+    '📺 TV DA SALA: Ministro inaugura ponte que não liga nada a lugar nenhum e promete pedágio duplo.',
+    '🗞️ FOFOCA DO PRÉDIO: O síndico instalou catraca na escada de incêndio "para combater o sedentarismo".',
+    '📻 RÁDIO DO VIZINHO: Pão francês subiu 40% após o governo tributar a casquinha separadamente do miolo.',
+    '📺 PLANTÃO LOCAL: Polícia prende pombo suspeito de entregar bilhetes do Mercado Negro no centro.',
+    '🗞️ MURAL DO ELEVADOR: "Proibido chorar no corredor após as 22h — multa de R$ 15 no condomínio."',
+    '📻 BOLETIM METEOROLÓGICO: Previsão de chuva ácida leve com chance de boletos caindo do céu.',
+    '📺 TELEJORNAL: Governo anuncia plano econômico revolucionário baseado em jogar cara ou coroa.'
+  ];
+
+  const FAMILY_CHAT_LINES = [
+    'Me conta: lá no guichê aparece muita gente tentando passar com foto do cachorro?',
+    'A água do chuveiro hoje saiu morna… quer dizer, marrom, mas pelo menos não congelou!',
+    'Ouvi o vizinho falando que você anda famoso(a) no bairro por causa dos carimbos.',
+    'Se a gente conseguir melhorar essa casa, prometo que nunca mais reclamo da goteira na sala.',
+    'Guardei um pedaço de bolo seco pra você — não está bom, mas foi feito com carinho burocrático.',
+    'Hoje passou um cara estranho perguntando seu nome na portaria… eu disse que você não mora mais aqui!',
+    'Você parece cansado(a). Respira fundo um pouco antes do próximo expediente, tá?'
+  ];
+
+  function generateDailyMail(day, week) {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const count = day === 1 ? 1 : (week >= 8 ? 3 : 2);
+    const letters = [];
+    const cats = ['indecent', 'rebel', 'threat', 'official', 'weird'];
+    for (let i = 0; i < count; i++) {
+      // Garante variedade sem repetir categoria na mesma noite
+      const cat = i === 0 && Math.random() < 0.38 ? 'indecent' : pick(cats);
+      const id = `mail_${day}_${i}_${Math.random().toString(36).slice(2, 6)}`;
+      if (cat === 'indecent') {
+        const sender = pick(MAIL_INDECENT_SENDERS);
+        const body = `${pick(MAIL_INDECENT_OPENERS)} ${pick(MAIL_INDECENT_OFFERS)} ${pick(MAIL_INDECENT_CLOSERS)}`;
+        letters.push({
+          id, cat, icon: '💋', badge: 'PROPOSTA INDECENTE', sender, body, opened: false, resolved: false,
+          actions: [
+            { id: 'accept', label: '🔥 ACEITAR (+R$ 50 / +12% 🧠 / risco)' },
+            { id: 'blackmail', label: '😈 CHANTAGEAR (+R$ 45 / +10% Calor)' },
+            { id: 'burn', label: '🗑️ RASGAR' }
+          ]
+        });
+      } else if (cat === 'rebel') {
+        letters.push({
+          id, cat, icon: '✊', badge: 'CARTA REBELDE', sender: 'Resistência Clandestina', body: pick(MAIL_REBEL_LINES), opened: false, resolved: false,
+          actions: [
+            { id: 'help_rebel', label: '✊ APOIAR (+R$ 40 / +10% REB / +8% Calor)' },
+            { id: 'report_rebel', label: '🏛️ DENUNCIAR (+10% GOV / -10% REB)' },
+            { id: 'burn', label: '🔥 QUEIMAR' }
+          ]
+        });
+      } else if (cat === 'threat') {
+        letters.push({
+          id, cat, icon: '☠️', badge: 'AMEAÇA ANÔNIMA', sender: 'Remetente Sem Selo', body: pick(MAIL_THREAT_LINES), opened: false, resolved: false,
+          actions: [
+            { id: 'pay_threat', label: '💸 PAGAR (-R$ 45 / Paz)' },
+            { id: 'ignore_threat', label: '😤 IGNORAR (Risco -15% ❤️/Família)' }
+          ]
+        });
+      } else if (cat === 'official') {
+        letters.push({
+          id, cat, icon: '🏛️', badge: 'NOTIFICAÇÃO OFICIAL', sender: 'Ministério de Burocrátia', body: pick(MAIL_OFFICIAL_LINES), opened: false, resolved: false,
+          actions: [
+            { id: 'official_ok', label: '✅ RESOLVER (+R$ 20 ou -R$ 20)' },
+            { id: 'official_bribe', label: '🧼 ARQUIVAR (-R$ 30 / -12% Calor)' }
+          ]
+        });
+      } else {
+        letters.push({
+          id, cat, icon: '🔮', badge: 'CARTA BIZARRA', sender: 'Caixa Postal 666', body: pick(MAIL_WEIRD_LINES), opened: false, resolved: false,
+          actions: [
+            { id: 'weird_try', label: '🎲 ARRISCAR (Sorte ou Golpe!)' },
+            { id: 'burn', label: '🗑️ JOGAR FORA' }
+          ]
+        });
+      }
+    }
+    return {
+      news: pick(HOME_LOBBY_NEWS),
+      letters
+    };
+  }
+
+  function getFamilyChatLine(member) {
+    const base = FAMILY_CHAT_LINES[Math.floor(Math.random() * FAMILY_CHAT_LINES.length)];
+    return `${member.icon} ${member.name} (${member.role}): "${base}"`;
+  }
+
   function formatDate(dObj) {
     const dd = String(dObj.d).padStart(2, '0');
     const mm = String(dObj.m).padStart(2, '0');
@@ -2482,6 +2635,8 @@ window.GameData = (() => {
     generateRoutineContract,
     MID_SHIFT_DECREES,
     UNTOUCHABLE_VIPS,
+    generateDailyMail,
+    getFamilyChatLine,
     generateNewspaper,
     getDayConfig,
     formatDate

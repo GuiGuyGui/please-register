@@ -35,6 +35,8 @@
     silentSabotageTool: null, // 🔧 Equipamento silenciosamente descalibrado (Sem. 15+)
     calibrationPaid: false,
     salaryCutDays: 0, // Efeito Borboleta: corte de salário por dias!
+    dailyMail: null, // { news, letters: [...] } Lobby de Casa & Correspondência
+    familyChattedToday: false,
     achievements: [],
     loanSharkDebt: 0,
     stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
@@ -389,6 +391,9 @@
     enddayMobileTabs: document.getElementById('endday-mobile-tabs'),
     enddayMobileBalance: document.getElementById('endday-mobile-balance'),
     btnNextDayMobile: document.getElementById('btn-next-day-mobile'),
+    homeLobbyNews: document.getElementById('home-lobby-news'),
+    homeFamilyChatBox: document.getElementById('home-family-chat-box'),
+    homeMailboxList: document.getElementById('home-mailbox-list'),
     blackmarketStashSection: document.getElementById('blackmarket-stash-section'),
     blackmarketStashList: document.getElementById('blackmarket-stash-list'),
     bmHeatVal: document.getElementById('bm-heat-val'),
@@ -4960,12 +4965,34 @@
         <div>
           <div class="family-member-name">${m.icon} ${m.role} ${m.name}</div>
           <div class="family-member-quirk">${m.quirk}</div>
+          ${!m.lost ? `<button type="button" class="pixel-btn btn-fam-chat" style="font-size:5.5px;padding:2px 5px;margin-top:3px;">💬 CONVERSAR</button>` : ''}
         </div>
         <div class="family-bar-wrap">
           <div class="family-bar-track"><div class="family-bar-fill ${fillClass}" style="width:${m.lost ? 0 : m.comfort}%"></div></div>
           <div class="family-status-lbl">${statusText} (${m.lost ? 0 : m.comfort}%)</div>
         </div>
       `;
+      const chatBtn = row.querySelector('.btn-fam-chat');
+      if (chatBtn) {
+        chatBtn.addEventListener('click', () => {
+          window.RetroAudio.playClick();
+          const line = window.GameData.getFamilyChatLine ? window.GameData.getFamilyChatLine(m) : `${m.name}: "Tudo bem por aqui!"`;
+          let bonusNote = '';
+          if (!state.familyChattedToday) {
+            state.familyChattedToday = true;
+            state.sanity = Math.min(100, state.sanity + 3);
+            m.comfort = Math.min(100, m.comfort + 3);
+            bonusNote = ' <strong style="color:#82f0a9;">(+3% 🧠 Sanidade / +3% Conforto!)</strong>';
+            updateHUD();
+            renderFamilyPanel();
+          }
+          if (els.homeFamilyChatBox) {
+            els.homeFamilyChatBox.classList.remove('hidden');
+            els.homeFamilyChatBox.innerHTML = `${line}${bonusNote}`;
+          }
+          els.enddayStatusMsg.innerHTML = `💬 ${line}${bonusNote}`;
+        });
+      }
       els.familyMembersList.appendChild(row);
     });
 
@@ -5792,6 +5819,162 @@
     if (layout) layout.scrollTop = 0;
   }
 
+  function renderHomeLobbyMail() {
+    if (!els.homeMailboxList) return;
+    const mail = state.dailyMail;
+    if (!mail) {
+      els.homeMailboxList.innerHTML = '<div style="font-size:15px;color:#9ba08d;">Caixa de correio vazia hoje.</div>';
+      return;
+    }
+    if (els.homeLobbyNews) {
+      els.homeLobbyNews.textContent = mail.news || '📺 TV da sala fora do ar.';
+    }
+    els.homeMailboxList.innerHTML = '';
+
+    const updateMailTabBadge = () => {
+      if (!els.enddayMobileTabs) return;
+      const mailBtn = els.enddayMobileTabs.querySelector('[data-endtab="mail"]');
+      const unread = (mail.letters || []).filter(l => !l.resolved).length;
+      if (mailBtn) mailBtn.textContent = unread > 0 ? `📬 CARTAS (${unread})` : '📬 CARTAS';
+    };
+    updateMailTabBadge();
+
+    (mail.letters || []).forEach(letter => {
+      const card = document.createElement('div');
+      card.className = `mail-envelope-card cat-${letter.cat}`;
+
+      if (!letter.opened) {
+        card.innerHTML = `
+          <div class="mail-header-row">
+            <span>${letter.icon} <strong>${letter.sender}</strong></span>
+            <span class="mail-badge">${letter.badge}</span>
+          </div>
+          <button type="button" class="pixel-btn primary btn-open-mail" style="font-size:6.5px;padding:5px 7px;">✉️ ABRIR ENVELOPE</button>
+        `;
+        card.querySelector('.btn-open-mail').addEventListener('click', () => {
+          letter.opened = true;
+          window.RetroAudio.playPaperPick();
+          renderHomeLobbyMail();
+        });
+      } else if (letter.resolved) {
+        card.innerHTML = `
+          <div class="mail-header-row">
+            <span>${letter.icon} <strong>${letter.sender}</strong></span>
+            <span class="mail-badge">✓ RESOLVIDA</span>
+          </div>
+          <div style="font-size:13.5px;color:#a8b89a;">${letter.outcomeText || 'Carta arquivada.'}</div>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="mail-header-row">
+            <span>${letter.icon} <strong>${letter.sender}</strong></span>
+            <span class="mail-badge">${letter.badge}</span>
+          </div>
+          <div class="mail-body-text">${letter.body}</div>
+          <div class="mail-actions-row">
+            ${(letter.actions || []).map(a => `<button type="button" class="pixel-btn btn-mail-act" data-act="${a.id}" style="font-size:6px;padding:4px 6px;">${a.label}</button>`).join('')}
+          </div>
+        `;
+        card.querySelectorAll('.btn-mail-act').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const act = btn.dataset.act;
+            letter.resolved = true;
+            let outcome = 'Carta rasgada e jogada no lixo.';
+            if (act === 'accept') {
+              const caught = Math.random() < 0.35;
+              state.money += 50;
+              state.endDayBaseNet += 50;
+              state.sanity = Math.min(100, state.sanity + 12);
+              if (caught) {
+                state.family.forEach(m => { if (!m.lost) m.comfort = Math.max(0, m.comfort - 12); });
+                state.bmHeat = Math.min(100, (state.bmHeat || 0) + 12);
+                outcome = '🔥 Encontro quente (+R$ 50, +12% 🧠), mas sua família desconfiou do perfume (-12% conforto, +12% Calor)!';
+              } else {
+                outcome = '🔥 Noite inesquecível em sigilo absoluto! +R$ 50 e +12% 🧠 Sanidade!';
+              }
+              window.RetroAudio.playCash();
+            } else if (act === 'blackmail') {
+              state.money += 45;
+              state.endDayBaseNet += 45;
+              state.bmHeat = Math.min(100, (state.bmHeat || 0) + 10);
+              changeFactionRep(-4, 6);
+              outcome = '😈 Você chantageou o remetente com a própria carta! +R$ 45 (+10% Calor)!';
+              window.RetroAudio.playCash();
+            } else if (act === 'help_rebel') {
+              state.money += 40;
+              state.endDayBaseNet += 40;
+              state.bmHeat = Math.min(100, (state.bmHeat || 0) + 8);
+              changeFactionRep(-6, 0, 10, 0);
+              outcome = '✊ Você apoiou a célula rebelde! +R$ 40, +10% ✊ REB (+8% Calor).';
+              window.RetroAudio.playCash();
+            } else if (act === 'report_rebel') {
+              changeFactionRep(10, 0, -10, 0);
+              outcome = '🏛️ Carta entregue à Polícia Política! +10% 🏛️ GOV, -10% ✊ REB.';
+              window.RetroAudio.playMatchOk();
+            } else if (act === 'pay_threat') {
+              state.money -= 45;
+              state.endDayBaseNet -= 45;
+              outcome = '💸 Você pagou R$ 45 pela paz da sua família esta noite.';
+              window.RetroAudio.playBuy();
+            } else if (act === 'ignore_threat') {
+              if (Math.random() < 0.55) {
+                state.health = Math.max(10, state.health - 15);
+                state.family.forEach(m => { if (!m.lost) m.comfort = Math.max(0, m.comfort - 10); });
+                outcome = '☠️ Eles não estavam blefando! Jogaram pedra na janela (-15% Saúde, -10% conforto da família)!';
+                window.RetroAudio.playGlassSmash();
+              } else {
+                outcome = '😤 Era blefe! Ninguém apareceu e você economizou R$ 45.';
+                window.RetroAudio.playMatchOk();
+              }
+            } else if (act === 'official_ok') {
+              if (Math.random() < 0.45) {
+                state.money += 25;
+                state.endDayBaseNet += 25;
+                outcome = '🏛️ Milagre burocrático: era um estorno de +R$ 25!';
+                window.RetroAudio.playCash();
+              } else {
+                state.money -= 20;
+                state.endDayBaseNet -= 20;
+                outcome = '🏛️ Taxa burocrática inevitável paga (-R$ 20).';
+                window.RetroAudio.playPaperDrop();
+              }
+            } else if (act === 'official_bribe') {
+              state.money -= 30;
+              state.endDayBaseNet -= 30;
+              state.bmHeat = Math.max(0, (state.bmHeat || 0) - 12);
+              outcome = '🧼 Processo arquivado por baixo dos panos (-R$ 30, -12% Calor Policial)!';
+              window.RetroAudio.playMatchOk();
+            } else if (act === 'weird_try') {
+              if (Math.random() < 0.4) {
+                state.money += 75;
+                state.endDayBaseNet += 75;
+                state.sanity = Math.min(100, state.sanity + 8);
+                outcome = '🔮 INACREDITÁVEL! A carta bizarra deu certo: +R$ 75 e +8% Sanidade!';
+                window.RetroAudio.playCash();
+              } else {
+                state.money -= 35;
+                state.endDayBaseNet -= 35;
+                state.sanity = Math.max(10, state.sanity - 8);
+                outcome = '🔮 Era golpe puro! Você perdeu -R$ 35 e -8% Sanidade.';
+                window.RetroAudio.playDiscrepancy();
+              }
+            } else {
+              window.RetroAudio.playPaperDrop();
+            }
+            letter.outcomeText = outcome;
+            els.ledgerTotal.textContent = `R$ ${state.money}`;
+            els.enddayStatusMsg.textContent = outcome;
+            saveProgress();
+            updateHUD();
+            renderFamilyPanel();
+            renderHomeLobbyMail();
+          });
+        });
+      }
+      els.homeMailboxList.appendChild(card);
+    });
+  }
+
   // --- FIM DO DIA (BALANÇO + LOJA) ---
   function finishDay() {
     if (state.dayEnded) return;
@@ -5919,9 +6102,15 @@
       els.btnNextDay.classList.remove('hidden');
       els.btnRestartFromEnd.classList.add('hidden');
       state.day++;
+      state.familyChattedToday = false;
+      state.dailyMail = window.GameData.generateDailyMail
+        ? window.GameData.generateDailyMail(state.day - 1, state.dayConfig.week || 1)
+        : null;
+      if (els.homeFamilyChatBox) els.homeFamilyChatBox.classList.add('hidden');
       rollDailyFamilyCrises();
       saveProgress();
 
+      renderHomeLobbyMail();
       renderFamilyPanel();
       renderEnddayDrama();
       renderShop();

@@ -2324,16 +2324,89 @@ body.inspect-mode .inspectable:hover {
   flex-wrap: wrap;
 }
 
-.ledger-card, .family-card, .shop-card {
+.ledger-card, .mail-card, .family-card, .shop-card {
   flex: 1;
-  min-width: 310px;
-  max-width: 430px;
+  min-width: 290px;
+  max-width: 420px;
   background: #20241e;
   color: #e9e3d0;
   text-align: left;
   padding: 18px 20px;
   border: 4px solid #0c0d0b;
   box-shadow: inset 0 0 0 3px #4a4f43, 0 14px 40px rgba(0, 0, 0, 0.75);
+}
+
+.home-lobby-news {
+  background: #161a14;
+  border: 2px solid #485240;
+  padding: 7px 9px;
+  font-size: 14px;
+  color: #d6e0cc;
+  margin-bottom: 8px;
+}
+
+.home-family-chat-box {
+  background: #282419;
+  border: 2px dashed #c8a24a;
+  padding: 7px 9px;
+  font-size: 14px;
+  color: #fff0c7;
+  margin-bottom: 8px;
+}
+
+.home-mailbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.mail-envelope-card {
+  background: #171a15;
+  border: 2px solid #4d5545;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mail-envelope-card.cat-indecent { border-color: #d45d8b; background: #21161c; }
+.mail-envelope-card.cat-threat { border-color: #c93b3b; background: #211515; }
+.mail-envelope-card.cat-rebel { border-color: #d49b38; background: #201c14; }
+.mail-envelope-card.cat-official { border-color: #5c8db8; background: #151b21; }
+.mail-envelope-card.cat-weird { border-color: #9b6bc9; background: #1b1621; }
+
+.mail-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.mail-badge {
+  font-family: var(--font-pixel);
+  font-size: 6.5px;
+  padding: 2px 5px;
+  background: #0f110e;
+  border: 1px solid #66705d;
+  color: #f4e6b8;
+}
+
+.mail-body-text {
+  font-size: 14px;
+  line-height: 1.3;
+  color: #ebe4d1;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 6px 8px;
+  border-left: 3px solid #8a947e;
+}
+
+.mail-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .family-members-list {
@@ -2854,6 +2927,7 @@ body.mobile-mode .endday-layout {
 }
 
 body.mobile-mode .ledger-card,
+body.mobile-mode .mail-card,
 body.mobile-mode .family-card,
 body.mobile-mode .shop-card {
   flex: 0 0 auto;
@@ -2865,16 +2939,23 @@ body.mobile-mode .shop-card {
 
 body.mobile-mode .family-members-list,
 body.mobile-mode .family-crises-list,
+body.mobile-mode .home-mailbox-list,
 body.mobile-mode .shop-items-list {
   max-height: none;
   overflow-y: visible;
 }
 
+body.mobile-mode #screen-endday[data-endtab="ledger"] .mail-card,
 body.mobile-mode #screen-endday[data-endtab="ledger"] .family-card,
 body.mobile-mode #screen-endday[data-endtab="ledger"] .shop-card,
+body.mobile-mode #screen-endday[data-endtab="mail"] .ledger-card,
+body.mobile-mode #screen-endday[data-endtab="mail"] .family-card,
+body.mobile-mode #screen-endday[data-endtab="mail"] .shop-card,
 body.mobile-mode #screen-endday[data-endtab="family"] .ledger-card,
+body.mobile-mode #screen-endday[data-endtab="family"] .mail-card,
 body.mobile-mode #screen-endday[data-endtab="family"] .shop-card,
 body.mobile-mode #screen-endday[data-endtab="shop"] .ledger-card,
+body.mobile-mode #screen-endday[data-endtab="shop"] .mail-card,
 body.mobile-mode #screen-endday[data-endtab="shop"] .family-card {
   display: none;
 }
@@ -2943,6 +3024,7 @@ body.mobile-mode .endday-mobile-footer {
     gap: 10px;
   }
   .ledger-card,
+  .mail-card,
   .family-card,
   .shop-card {
     flex: 0 0 auto;
@@ -2953,15 +3035,22 @@ body.mobile-mode .endday-mobile-footer {
   }
   .family-members-list,
   .family-crises-list,
+  .home-mailbox-list,
   .shop-items-list {
     max-height: none;
     overflow-y: visible;
   }
+  #screen-endday[data-endtab="ledger"] .mail-card,
   #screen-endday[data-endtab="ledger"] .family-card,
   #screen-endday[data-endtab="ledger"] .shop-card,
+  #screen-endday[data-endtab="mail"] .ledger-card,
+  #screen-endday[data-endtab="mail"] .family-card,
+  #screen-endday[data-endtab="mail"] .shop-card,
   #screen-endday[data-endtab="family"] .ledger-card,
+  #screen-endday[data-endtab="family"] .mail-card,
   #screen-endday[data-endtab="family"] .shop-card,
   #screen-endday[data-endtab="shop"] .ledger-card,
+  #screen-endday[data-endtab="shop"] .mail-card,
   #screen-endday[data-endtab="shop"] .family-card {
     display: none;
   }
