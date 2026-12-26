@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=39" />
+  <link rel="stylesheet" href="css/style.css?v=40" />
 </head>
 <body>
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -276,6 +276,7 @@
             <canvas id="xray-canvas" width="64" height="64" class="pixel-canvas"></canvas>
             <div class="xray-scanline"></div>
             <div id="xray-readout" class="xray-readout">ESCANEANDO...</div>
+            <button id="btn-xray-layer2" class="pixel-btn accent small hidden" style="margin-bottom:4px;">🩻 CAMADA 2 (INTERNO -20⚡)</button>
             <button id="btn-close-xray" class="pixel-btn small xray-close">FECHAR RAIO-X</button>
           </div>
 
@@ -324,6 +325,11 @@
           <button id="btn-gadget-thermo" class="gadget-btn" disabled title="Medir Temperatura Corporal">🌡️ FEBRE</button>
           <button id="btn-gadget-polygraph" class="gadget-btn" disabled title="Polígrafo de Interrogatório (Perguntas Prontas)">🎙️ POLÍGRAFO</button>
           <button id="btn-gadget-civic" class="gadget-btn" disabled title="Teste Cívico Anti-Espião">🕵️ CÍVICO</button>
+          <button id="btn-gadget-disguise" class="gadget-btn hidden" disabled title="Mandar Tirar Chapéu/Óculos/Disfarce">🎩 DISFARCE</button>
+          <button id="btn-gadget-accent" class="gadget-btn hidden" disabled title="Analisador de Sotaque / Voz">🔊 SOTAQUE</button>
+          <button id="btn-gadget-chem" class="gadget-btn hidden" disabled title="Reagente Químico no Papel do RG (3/dia)">🧪 REAGENTE</button>
+          <button id="btn-gadget-loupe" class="gadget-btn hidden" disabled title="Lupa de Microimpressão no RG">🔍 LUPA</button>
+          <button id="btn-gadget-history" class="gadget-btn hidden" title="Histórico de RGs Atendidos Hoje (Pega Clones!)">📋 HISTÓRICO</button>
           <button id="btn-gadget-crank" class="gadget-btn hidden" title="Girar Manivela do Gerador (+22% Energia)">⚡ MANIVELA</button>
           <button id="btn-gadget-endgame" class="gadget-btn endgame hidden" disabled title="Console de Investigação Endgame (Semanas 23–42+)">🧪 ENDGAME</button>
           <button id="btn-gadget-gun-quick" class="gadget-btn guard hidden" disabled title="Sacar/Guardar Revólver .38 [G]">🔫 ARMA</button>
@@ -758,11 +764,11 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=39"></script>
-  <script src="js/portrait.js?v=39"></script>
-  <script src="js/data.js?v=39"></script>
-  <script src="js/ai.js?v=39"></script>
-  <script src="js/generator.js?v=39"></script>
-  <script src="js/game.js?v=39"></script>
+  <script src="js/audio.js?v=40"></script>
+  <script src="js/portrait.js?v=40"></script>
+  <script src="js/data.js?v=40"></script>
+  <script src="js/ai.js?v=40"></script>
+  <script src="js/generator.js?v=40"></script>
+  <script src="js/game.js?v=40"></script>
 </body>
 </html>

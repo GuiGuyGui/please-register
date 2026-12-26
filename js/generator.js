@@ -427,7 +427,83 @@ window.CitizenGenerator = (() => {
     }
 
     // Certidão de Antecedentes Criminais (Semana 14+ — 4º documento na mesa!)
-    const regNumber = randomRegNumber();
+    let regNumber = randomRegNumber();
+    if (week >= 16) {
+      // Regra do Dígito Verificador (Sem. 16+): ano PAR -> último dígito PAR; ano ÍMPAR -> ÍMPAR
+      const wantEven = (dobYear % 2 === 0);
+      const makeBad = issueType === 'rg_checkdigit_bad';
+      const targetEven = makeBad ? !wantEven : wantEven;
+      const lastD = parseInt(regNumber.slice(-1), 10);
+      if ((lastD % 2 === 0) !== targetEven) {
+        regNumber = regNumber.slice(0, -1) + String((lastD + 1) % 10);
+      }
+    }
+    // 🎩 Disfarce removível (Sem. 14+): chapéu + óculos escuros escondendo o rosto real!
+    const hasDisguise = week >= 14 && (issueType === 'wanted_by_photo' || issueType === 'photo_mismatch' || issueType === 'gender_mismatch' || Math.random() < 0.22);
+    const realFaceAppearance = { ...faceAppearance };
+    if (hasDisguise) {
+      faceAppearance = {
+        ...faceAppearance,
+        glassesType: 'shades',
+        hat: faceAppearance.hat || { base: '#2c2c2c', band: '#666' },
+        hatStyle: faceAppearance.hatStyle || 'fedora'
+      };
+    }
+    // 👴 Idade vs Aparência (Sem. 17+): cabelo branco em jovem!
+    if (issueType === 'age_appearance_mismatch') {
+      realFaceAppearance.hairColor = '#dcdcdc';
+      faceAppearance.hairColor = '#dcdcdc';
+    }
+    // 🩹 Sinal Particular no RG (Sem. 15+)
+    const realTrait = realFaceAppearance.facialHair ? 'Barba/Bigode'
+      : (realFaceAppearance.glassesType && realFaceAppearance.glassesType !== 'none' ? 'Óculos'
+        : (realFaceAppearance.hat ? 'Chapéu' : 'Sem marcas'));
+    const rgTrait = issueType === 'trait_mismatch'
+      ? pick(['Barba/Bigode', 'Óculos', 'Chapéu', 'Sem marcas'].filter(t => t !== realTrait))
+      : realTrait;
+
+    // 🎫 Passagem de Transporte (Sem. 18+ — Cruzamento Triplo + Voo/Ônibus + Cód. Visto + Carimbos + Peso da Mala!)
+    let ticketDoc = null;
+    if (week >= 18) {
+      const ticketCity = issueType === 'ticket_mismatch'
+        ? pick(VALID_CITIES.filter(c => `${c.name} - ${c.uf}` !== cityText).map(c => `${c.name} - ${c.uf}`))
+        : cityText;
+      const flightCode = `${pick(['BR', 'EX', 'ON', 'TR'])}-${randInt(104, 899)}`;
+      const fakeVisaPool = ['X99', 'FKE', 'SPY', 'ERR', 'Z00'];
+      const visaCode = issueType === 'forged_visa_code'
+        ? pick(fakeVisaPool)
+        : (dayConfig.validVisaCodeToday || 'BRC');
+      const stampsImpossible = issueType === 'impossible_travel_stamps';
+      const entryDate = stampsImpossible ? '18/11/1984' : '04/11/1984';
+      const exitDate = stampsImpossible ? '02/11/1984' : '15/11/1984';
+      ticketDoc = {
+        city: ticketCity,
+        flightCode,
+        flightValid: issueType !== 'fake_flight',
+        visaCode,
+        entryDate,
+        exitDate,
+        stampsImpossible,
+        bagWeightKg: randInt(6, 18)
+      };
+    }
+
+    // 🩻 Raio-X Camada 2 (Sem. 22+), 🔊 Sotaque (Sem. 24+), 🧪 Reagente (Sem. 25+), 🔍 Microimpressão (Sem. 26+), 🦠 Contágio (Sem. 29+)
+    const internalXray = issueType === 'internal_contraband'
+      ? { illegal: true, label: pick(['ALERTA INTERNO: CÁPSULA METÁLICA NO ESTÔMAGO!', 'ALERTA INTERNO: CHIP ESPIÃO IMPLANTADO NO OMBRO!']) }
+      : { illegal: false, label: 'Camada 2 (Interno): Órgãos e ossos normais — nenhum implante ilegal.' };
+    const accentOrigin = issueType === 'accent_spy'
+      ? `Sotaque de ${pick(FOREIGN_COUNTRIES)} (ESPIÃO INFILTRADO!)`
+      : 'Sotaque local de Burocrátia (Nativo)';
+    const paperChemFake = issueType === 'fake_paper_chem';
+    const microprintCode = issueType === 'microprint_mismatch'
+      ? regNumber.slice(0, -2) + String(randInt(10, 99))
+      : regNumber;
+    const isContagious = issueType === 'contagion_visual';
+    if (isContagious) {
+      realFaceAppearance.expression = 'sick';
+      faceAppearance.expression = 'sick';
+    }
     let recordDoc = null;
     if (week >= 14) {
       const recWrong = issueType === 'record_mismatch';
@@ -610,6 +686,21 @@ window.CitizenGenerator = (() => {
       underage: 'Solicitante menor de 18 anos',
       wanted_person: 'Cidadão na lista de RESTRITOS',
       wanted_by_photo: `Bandido PROCURADO POR FOTO no Manual (${wantedPhotoMatch ? wantedPhotoMatch.crime : 'nome falsificado!'})`,
+      trait_mismatch: `Sinal Particular no RG (${rgTrait}) não existe no rosto real (${realTrait})`,
+      rg_checkdigit_bad: `Dígito verificador do RG (${regNumber}) não bate com a paridade do ano (${dobYear})`,
+      age_appearance_mismatch: 'Aparência física incompatível com a idade declarada no RG',
+      ticket_mismatch: `Cidade da Passagem (${ticketDoc ? ticketDoc.city : ''}) diverge do RG (${cityText})`,
+      fake_flight: `Linha/Voo ${ticketDoc ? ticketDoc.flightCode : ''} inexistente na central da rodoviária hoje`,
+      hidden_camo_contraband: 'Contrabando oculto dentro de objeto camuflado na mala',
+      forged_visa_code: `Código de visto "${ticketDoc ? ticketDoc.visaCode : ''}" falsificado (esperado: ${dayConfig.validVisaCodeToday || 'BRC'})`,
+      impossible_travel_stamps: 'Carimbos de viagem com cronologia impossível (saída anterior à entrada)',
+      internal_contraband: 'Implante/cápsula ilegal detectada na Camada 2 do Raio-X',
+      interrogation_contradiction: 'Cidadão se contradisse no interrogatório (mentiu cidade/profissão)',
+      accent_spy: `Sotaque estrangeiro detectado (${accentOrigin})`,
+      fake_paper_chem: 'Papel do RG falsificado — ficou ROXO no Reagente Químico',
+      microprint_mismatch: `Microimpressão (${microprintCode}) diverge do Nº de Registro (${regNumber})`,
+      cloned_rg_shift: `Nº de RG (${regNumber}) CLONADO de um cidadão atendido hoje`,
+      contagion_visual: 'Cidadão com sintomas visuais de contágio biológico (surto)',
       banned_profession: `Profissão PROIBIDA hoje conforme Jornal/Manual ("${job.role}")`,
       coup_old_seal: 'GOLPE DE ESTADO: RG usa Selo da República antiga em vez do Selo Imperial Dourado (♛)',
       luggage_contraband: 'Contrabando encontrado na mala',
@@ -742,6 +833,17 @@ window.CitizenGenerator = (() => {
       hasElectionBallot,
       guardJustified,
       faceAppearance,
+      realFaceAppearance,
+      hasDisguise,
+      disguiseRemoved: false,
+      realTrait,
+      ticket: ticketDoc,
+      internalXray,
+      accentOrigin,
+      paperChemFake,
+      microprintCode,
+      isContagious,
+      questionsAskedCount: 0,
       actualGender: gender,
       actualWeight,
       actualHeight,
@@ -758,6 +860,7 @@ window.CitizenGenerator = (() => {
       rg: {
         name: realName,
         gender: rgGender,
+        trait: rgTrait,
         regNumber,
         dob: dobText,
         city: cityText,
@@ -834,7 +937,26 @@ window.CitizenGenerator = (() => {
       } else {
         const forceRecurringNpc = dayConfig.day >= 3 && i === 2 && (dayConfig.day % 4 === 3);
         const forceElection = dayConfig.day >= 6 && i === 1 && (dayConfig.day % 15 === 6);
-        queue.push(generateCitizen(dayConfig, { unlockedSet, forceServiceFlyer, forceBlackMarket, forceRecurringNpc, forceElection }));
+        const c = generateCitizen(dayConfig, { unlockedSet, forceServiceFlyer, forceBlackMarket, forceRecurringNpc, forceElection });
+        // 🕵️‍♂️ RG Clonado no Turno (Sem. 27+): copia o Nº de RG de um cidadão anterior!
+        if (c.issueType === 'cloned_rg_shift' && queue.length > 0) {
+          const prev = queue[Math.max(0, queue.length - randInt(1, Math.min(3, queue.length)))];
+          c.rg.regNumber = prev.rg.regNumber;
+          c.issueReason = `Nº de RG (${prev.rg.regNumber}) CLONADO de ${prev.rg.name} atendido hoje!`;
+        }
+        // 🔪 Item Camuflado na Mala (Sem. 19+): adiciona objeto desmontável (ursinho/garrafa/rádio)!
+        if (dayConfig.week >= 19 && c.hasLuggage && Array.isArray(c.luggage)) {
+          const camoPool = ['🧸 Ursinho de Pelúcia', '🍷 Garrafa de Vinho Lacrada', '📻 Rádio Velho Pesado'];
+          c.luggage.push({
+            icon: '🎁',
+            name: pick(camoPool),
+            illegal: false,
+            camoItem: true,
+            hasHiddenContraband: c.issueType === 'hidden_camo_contraband',
+            opened: false
+          });
+        }
+        queue.push(c);
       }
     }
     return queue;

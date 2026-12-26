@@ -1579,6 +1579,66 @@ window.GameData = (() => {
       'Aquele rosto no cartaz de procurados?! É meu irmão gêmeo malvado! Eu juro que meu nome é outro!',
       'Vocês estão comparando FOTO agora?! Droga, gastei R$ 200 nesse nome falso à toa!'
     ],
+    trait_mismatch: [
+      'Meu sinal particular sumiu porque passei pomada de sebo de carneiro ontem!',
+      'Tirei os óculos / fiz a barba hoje cedo, oficial — não me acusa de fraude por isso!'
+    ],
+    rg_checkdigit_bad: [
+      'Dígito verificador?! Quem inventou essa matemática demoníaca no cartório?!',
+      'O estagiário errou o último número do meu RG, mas juro que nasci mesmo!'
+    ],
+    age_appearance_mismatch: [
+      'Tenho 22 anos sim! É que morar em Burocrátia envelhece 40 anos por trimestre!',
+      'Tô bem conservado pros meus 68 anos porque só bebo água da pia do Ministério!'
+    ],
+    ticket_mismatch: [
+      'O motorista do ônibus errou a cidade na passagem — ele tava dirigindo com os pés!',
+      'Eu peguei baldeação clandestina no meio da estrada, por isso a passagem tá diferente!'
+    ],
+    fake_flight: [
+      'Essa linha 999 existiu ontem à noite, juro! A rodoviária que apagou do quadro!',
+      'Vim de carona num caminhão de galinha e imprimi essa passagem no bar!'
+    ],
+    hidden_camo_contraband: [
+      'Não rasga meu ursinho de pelúcia!! Tá bom, tá bom, tem pó estranho lá dentro!',
+      'Essa garrafa de vinho era presente pra minha sogra… juro que não sabia da dinamite dentro!'
+    ],
+    forged_visa_code: [
+      'Esse código de visto veio direto da gráfica do beco — quer dizer, da embaixada!',
+      'Trocaram uma letra no meu visto? Isso é preconceito ortográfico!'
+    ],
+    impossible_travel_stamps: [
+      'Saí antes de entrar porque o fuso horário da fronteira é uma bagunça!',
+      'O carimbador da outra fronteira tava bêbado e carimbou a data ao contrário!'
+    ],
+    internal_contraband: [
+      'Essa cápsula no meu estômago é… é um remédio de azia muito grande e metálico!',
+      'AI! Desliga esse Raio-X profundo que tá esquentando o chip que eu engoli!'
+    ],
+    interrogation_contradiction: [
+      'Opa… eu disse outra cidade? É que eu tenho memória de peixe dourado, oficial!',
+      'Me confundi na resposta porque você faz umas perguntas muito difíceis!'
+    ],
+    accent_spy: [
+      'Meu sotaque estrangeiro?! É que eu assisti muita novela dublada quando era criança!',
+      'Não sou espião! Só engoli um dicionário de outro país hoje cedo!'
+    ],
+    fake_paper_chem: [
+      'Ficou roxo com o reagente?! É… é que eu lavei meu RG com amaciante de lavanda!',
+      'Esse papel não é falso! É papel higiênico reciclado certificado pelo cartório!'
+    ],
+    microprint_mismatch: [
+      'Você tem uma LUPA agora?! Ninguém nunca leu aquelas letrinhas microscópicas!',
+      'A impressora do cartório deu soluço na microimpressão, juro!'
+    ],
+    cloned_rg_shift: [
+      'Mesmo número de RG de alguém que passou agora há pouco?! Coincidência cósmica, oficial!',
+      'Droga, o falsificador vendeu o mesmo RG clonado pra fila inteira de novo!'
+    ],
+    contagion_visual: [
+      '*COF COF* Não é contágio não, oficial! É só alergia a boleto vencido!',
+      'Meus olhos vermelhos são de chorar na fila — juro que não tô infectado! *ATCHIM!*'
+    ],
     banned_profession: [
       'Minha profissão foi proibida hoje?! Eu acabei de bater o ponto e já virei ilegal?!',
       'Que motivo idiota do jornal! Eu só trabalho nisso pra pagar o aluguel do síndico!'
@@ -2099,28 +2159,81 @@ window.GameData = (() => {
     const heatCost = week >= 14 ? 18 + (week - 14) * 5 : 0;
 
     // --- SEMANAS EXTREME (SEMANA 17 A 22+ ∞) ---
-    if (week >= 17) {
-      rules.push('<strong>[SEMANA 17+]</strong> <strong>🔒 FUNDO FALSO NAS MALAS:</strong> Na Esteira, cheque o <em>Fundo Falso</em> — contrabando pode estar escondido embaixo!');
+    if (week >= 14) {
+      rules.push('<strong>[SEMANA 14+]</strong> <strong>🎩 DISFARCES:</strong> Cidadãos de chapéu/óculos escuros podem estar disfarçados — clique em <strong>🎩 TIRAR DISFARCE</strong>!');
     }
+    if (week >= 15) {
+      rules.push('<strong>[SEMANA 15+]</strong> <strong>🩹 SINAIS PARTICULARES:</strong> Confira se o <em>Sinal Particular</em> no RG (barba/óculos/chapéu) existe de verdade no rosto!');
+      allowedIssues.push('trait_mismatch');
+    }
+    if (week >= 16) {
+      rules.push('<strong>[SEMANA 16+]</strong> <strong>🧮 DÍGITO DO RG:</strong> Nascidos em ano PAR devem ter Nº do RG terminado em dígito PAR (e ÍMPAR → ÍMPAR)!');
+      allowedIssues.push('rg_checkdigit_bad');
+    }
+    if (week >= 17) {
+      rules.push('<strong>[SEMANA 17+]</strong> <strong>🔒 FUNDO FALSO + 👴 IDADE vs APARÊNCIA:</strong> Cheque Fundo Falso na Esteira e rejeite jovens com RG de idoso (ou vice-versa)!');
+      allowedIssues.push('age_appearance_mismatch');
+    }
+    const validVisaCodes = ['BRC', 'CAR', 'IMP', 'REP', 'DOC'];
+    const validVisaCodeToday = validVisaCodes[(week + dayNumber) % validVisaCodes.length];
     if (week >= 18) {
-      rules.push('<strong>[SEMANA 18+]</strong> <strong>📞 COMPARSA NO TELEFONE:</strong> Golpistas usam amigos fingindo ser chefes — leia se o nome da empresa/cargo realmente bate!');
+      rules.push('<strong>[SEMANA 18+]</strong> <strong>🎫 PASSAGEM (CRUZAMENTO TRIPLO) + 📻 VOO/ÔNIBUS + 📞 COMPARSA:</strong> A cidade da Passagem deve bater com o RG e clique em <strong>📻 CHECAR LINHA</strong>!');
+      allowedIssues.push('ticket_mismatch', 'fake_flight');
     }
     if (week >= 19) {
-      rules.push('<strong>[SEMANA 19+]</strong> <strong>🕵️‍♂️ CORREGEDORIA:</strong> Fiscais disfarçados multam em -R$ 25 se você aprovar sem fazer vistoria (abrir mala / usar ferramentas)!');
+      rules.push('<strong>[SEMANA 19+]</strong> <strong>🔪 ITENS CAMUFLADOS NA MALA + 🕵️‍♂️ CORREGEDORIA:</strong> Desmonte objetos suspeitos na mala (ursinho/garrafa/rádio) — mas quebrar item inocente gera multa!');
+      allowedIssues.push('hidden_camo_contraband');
     }
     if (week >= 20) {
-      rules.push('<strong>[SEMANA 20+]</strong> <strong>⚡ RACIONAMENTO DE ENERGIA:</strong> Equipamentos eletrônicos gastam bateria — gire a <strong>⚡ MANIVELA</strong> para recarregar!');
+      rules.push(`<strong>[SEMANA 20+]</strong> <strong>📄 CÓD. VISTO (${validVisaCodeToday}) + ⚡ RACIONAMENTO:</strong> Passagens devem conter o código de visto oficial <strong>"${validVisaCodeToday}"</strong> + gire a ⚡ Manivela!`);
+      allowedIssues.push('forged_visa_code');
     }
 
     const warCountries = week >= 21
       ? [FOREIGN_COUNTRIES[week % FOREIGN_COUNTRIES.length], FOREIGN_COUNTRIES[(week + 2) % FOREIGN_COUNTRIES.length]]
       : [];
     if (week >= 21) {
-      rules.push(`<strong>[SEMANA 21+]</strong> <strong>🌍 PAÍSES EM GUERRA:</strong> Estrangeiros de <strong>${warCountries.join('</strong> e <strong>')}</strong> estão PROIBIDOS (INDEFERIR ou GUARDA)!`);
-      allowedIssues.push('war_country');
+      rules.push(`<strong>[SEMANA 21+]</strong> <strong>🌍 PAÍSES EM GUERRA + 📅 CARIMBOS DE VIAGEM:</strong> Rejeite <strong>${warCountries.join('</strong>/<strong>')}</strong> e carimbos com data de saída anterior à entrada!`);
+      allowedIssues.push('war_country', 'impossible_travel_stamps');
     }
     if (week >= 22) {
-      rules.push('<strong>[SEMANA 22+ ∞]</strong> <strong>🖋️ TINTA LIMITADA &amp; MULTA EXPONENCIAL:</strong> Carimbos gastam tinta e cada erro no mesmo dia dobra a multa (-R$10 → -R$20 → -R$40 → -R$80)!');
+      rules.push('<strong>[SEMANA 22+]</strong> <strong>🩻 RAIO-X CAMADA 2 (INTERNO) + 🖋️ TINTA + MULTA 2×:</strong> Use Camada 2 no Raio-X para pegar cápsulas/chips internos!');
+      allowedIssues.push('internal_contraband');
+    }
+    if (week >= 23) {
+      rules.push('<strong>[SEMANA 23+]</strong> <strong>🧠 MENTIRA CRUZADA + ⏱️ PRESSÃO:</strong> Golpistas se contradizem nas perguntas prontas; 2+ perguntas pressionam o suspeito!');
+      allowedIssues.push('interrogation_contradiction');
+    }
+    if (week >= 24) {
+      rules.push('<strong>[SEMANA 24+]</strong> <strong>🔊 SOTAQUE:</strong> Use o <strong>🔊 SOTAQUE</strong> no painel para detectar espiões com fala estrangeira!');
+      allowedIssues.push('accent_spy');
+    }
+    if (week >= 25) {
+      rules.push('<strong>[SEMANA 25+]</strong> <strong>🧪 REAGENTE QUÍMICO (3/dia):</strong> Papel oficial fica AMARELO; papel falsificado fica ROXO!');
+      allowedIssues.push('fake_paper_chem');
+    }
+    if (week >= 26) {
+      rules.push('<strong>[SEMANA 26+]</strong> <strong>🔍 LUPA DE MICROIMPRESSÃO:</strong> Confira se o micro-código escondido no RG bate com o Nº de Registro!');
+      allowedIssues.push('microprint_mismatch');
+    }
+    if (week >= 27) {
+      rules.push('<strong>[SEMANA 27+]</strong> <strong>🕵️‍♂️ RG CLONADO NO TURNO:</strong> Confira o <strong>📋 HISTÓRICO</strong> — impostores copiam o Nº de RG de quem passou antes!');
+      allowedIssues.push('cloned_rg_shift');
+    }
+    if (week >= 28) {
+      rules.push('<strong>[SEMANA 28+]</strong> <strong>🧮 BALANÇA COMBINADA:</strong> Com mala, a balança soma <em>Cidadão + Mala</em> — desconte o peso da mala na etiqueta!');
+    }
+    if (week >= 29) {
+      rules.push('<strong>[SEMANA 29+]</strong> <strong>🦠 SURTO CONTAGIOSO:</strong> Rejeite cidadãos com sintomas visuais (olhos vermelhos/tosse) ou sua família adoece amanhã!');
+      allowedIssues.push('contagion_visual');
+    }
+    const circuitBreakerActive = week >= 30 && dayNumber % 2 === 0;
+    if (circuitBreakerActive) {
+      rules.unshift('<strong>[SEMANA 30+ ⚡ DISJUNTOR!]</strong> Apagão parcial: apenas <strong>2 equipamentos eletrônicos</strong> podem ficar ativos ao mesmo tempo hoje!');
+    }
+    const conditionalExceptionActive = week >= 31;
+    if (conditionalExceptionActive) {
+      rules.unshift('<strong>[SEMANA 31+ 🔄 EXCEÇÃO CONDICIONAL]</strong> Cidades bloqueadas são proibidas — <strong>EXCETO</strong> se o cidadão tiver <strong>⭐ Profissão VIP</strong> (NÃO indefira essa exceção!).');
     }
 
     // --- 20 FERRAMENTAS ENDGAME SUPREMO (SEMANAS 23 A 42+ ∞) ---
@@ -2177,6 +2290,9 @@ window.GameData = (() => {
       era,
       regimeName,
       warCountries,
+      validVisaCodeToday,
+      circuitBreakerActive,
+      conditionalExceptionActive,
       decrees,
       event,
       secondEvent,

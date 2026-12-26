@@ -370,6 +370,9 @@ Retorne um ARRAY JSON onde cada item tem:
         ])} ${close}`;
       }
       if (q.includes('cidade') || q.includes('chegar')) {
+        if (citizen.issueType === 'interrogation_contradiction') {
+          return `${open} Vim de Porto Nebuloso… ops, espera, eu disse outra cidade no papel?! ${close}`;
+        }
         if (citizen.issueType === 'invalid_city') {
           return `${open} ${pick([
             `Vim de ${city}… peraí, já bloquearam lá de novo?! Hoje de manhã tava liberado!`,
@@ -385,6 +388,9 @@ Retorne um ARRAY JSON onde cada item tem:
         ])} ${close}`;
       }
       if (q.includes('profissão') || q.includes('trabalha')) {
+        if (citizen.issueType === 'interrogation_contradiction') {
+          return `${open} Eu trabalho como Domador de Tamanduás na Firma Fantasma… ih, no papel tá outra coisa né?! ${close}`;
+        }
         if (citizen.issueType === 'fake_job' || citizen.issueType === 'banned_profession') {
           return `${open} ${pick([
             `Eu sou ${jobRole} na ${jobCompany}… tá, talvez o RH ainda não tenha atualizado o sistema!`,
