@@ -381,6 +381,9 @@
     ledgerTotal: document.getElementById('ledger-total'),
     enddayStatusMsg: document.getElementById('endday-status-msg'),
     btnNextDay: document.getElementById('btn-next-day'),
+    enddayMobileTabs: document.getElementById('endday-mobile-tabs'),
+    enddayMobileBalance: document.getElementById('endday-mobile-balance'),
+    btnNextDayMobile: document.getElementById('btn-next-day-mobile'),
     blackmarketStashSection: document.getElementById('blackmarket-stash-section'),
     blackmarketStashList: document.getElementById('blackmarket-stash-list'),
     bmHeatVal: document.getElementById('bm-heat-val'),
@@ -1084,6 +1087,10 @@
   function updateHUD() {
     const cfg = state.dayConfig || window.GameData.getDayConfig(state.day);
     if (els.hudWeek) els.hudWeek.textContent = cfg.week || 1;
+    if (els.enddayMobileBalance) {
+      els.enddayMobileBalance.textContent = `R$ ${state.money}`;
+      els.enddayMobileBalance.style.color = state.money < 0 ? '#ff7c74' : '#7ee081';
+    }
     els.hudDay.textContent = state.day;
     els.hudDate.textContent = window.GameData.formatDate(cfg.date);
     els.calDayNum.textContent = `${String(cfg.date.d).padStart(2, '0')}/${String(cfg.date.m).padStart(2, '0')}`;
@@ -5493,6 +5500,18 @@
     showScreen(els.screenEnding);
   }
 
+  function setEnddayTab(tab) {
+    if (!els.screenEndday) return;
+    els.screenEndday.dataset.endtab = tab;
+    if (els.enddayMobileTabs) {
+      els.enddayMobileTabs.querySelectorAll('.endday-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.endtab === tab);
+      });
+    }
+    const layout = els.screenEndday.querySelector('.endday-layout');
+    if (layout) layout.scrollTop = 0;
+  }
+
   // --- FIM DO DIA (BALANÇO + LOJA) ---
   function finishDay() {
     if (state.dayEnded) return;
@@ -5612,7 +5631,9 @@
       }
 
       els.enddayStatusMsg.innerHTML = statusHtml;
-      els.btnNextDay.textContent = `INICIAR DIA ${state.day + 1}`;
+      const nextDayLabel = `INICIAR DIA ${state.day + 1}`;
+      els.btnNextDay.textContent = nextDayLabel;
+      if (els.btnNextDayMobile) els.btnNextDayMobile.textContent = `${nextDayLabel} ▶`;
       els.btnNextDay.classList.remove('hidden');
       els.btnRestartFromEnd.classList.add('hidden');
       state.day++;
@@ -5623,6 +5644,12 @@
       renderEnddayDrama();
       renderShop();
       updateHUD();
+      setEnddayTab('ledger');
+      if (els.enddayMobileTabs) {
+        const famBtn = els.enddayMobileTabs.querySelector('[data-endtab="family"]');
+        const pendingCrises = (state.familyCrisesToday || []).filter(c => !c.resolved).length;
+        if (famBtn) famBtn.textContent = pendingCrises > 0 ? `🏠 FAMÍLIA (${pendingCrises})` : '🏠 FAMÍLIA';
+      }
       showScreen(els.screenEndday);
     }, 550);
   }
@@ -6190,6 +6217,21 @@
     };
     if (els.chkPayFood) els.chkPayFood.addEventListener('change', recalcBills);
     if (els.chkPayHeat) els.chkPayHeat.addEventListener('change', recalcBills);
+
+    if (els.enddayMobileTabs) {
+      els.enddayMobileTabs.querySelectorAll('.endday-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          window.RetroAudio.playClick();
+          setEnddayTab(btn.dataset.endtab || 'ledger');
+        });
+      });
+    }
+
+    if (els.btnNextDayMobile) {
+      els.btnNextDayMobile.addEventListener('click', () => {
+        els.btnNextDay.click();
+      });
+    }
 
     els.btnNextDay.addEventListener('click', () => {
       window.RetroAudio.playClick();

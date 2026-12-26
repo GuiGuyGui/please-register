@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=34" />
+  <link rel="stylesheet" href="css/style.css?v=35" />
 </head>
 <body>
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -569,8 +569,14 @@
   </div>
 
   <!-- TELA DE BALANÇO DO DIA + LOJA DE EQUIPAMENTOS -->
-  <div id="screen-endday" class="modal-screen">
-    <div class="endday-layout">
+  <div id="screen-endday" class="modal-screen" data-endtab="ledger">
+    <div class="endday-shell">
+      <div id="endday-mobile-tabs" class="endday-mobile-tabs">
+        <button type="button" class="endday-tab-btn active" data-endtab="ledger">🧾 CAIXA</button>
+        <button type="button" class="endday-tab-btn" data-endtab="family">🏠 FAMÍLIA</button>
+        <button type="button" class="endday-tab-btn" data-endtab="shop">🛒 LOJA</button>
+      </div>
+      <div class="endday-layout">
       <div class="ledger-card">
         <div class="ledger-header">
           <h2 id="endday-title">FIM DO DIA 1</h2>
@@ -659,6 +665,11 @@
         </div>
         <div id="shop-items-list" class="shop-items-list"></div>
       </div>
+      </div>
+      <div id="endday-mobile-footer" class="endday-mobile-footer">
+        <div class="endday-mobile-bal">SALDO: <strong id="endday-mobile-balance">R$ 0</strong></div>
+        <button id="btn-next-day-mobile" type="button" class="pixel-btn primary">PRÓXIMO DIA ▶</button>
+      </div>
     </div>
   </div>
 
@@ -733,11 +744,11 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=34"></script>
-  <script src="js/portrait.js?v=34"></script>
-  <script src="js/data.js?v=34"></script>
-  <script src="js/ai.js?v=34"></script>
-  <script src="js/generator.js?v=34"></script>
-  <script src="js/game.js?v=34"></script>
+  <script src="js/audio.js?v=35"></script>
+  <script src="js/portrait.js?v=35"></script>
+  <script src="js/data.js?v=35"></script>
+  <script src="js/ai.js?v=35"></script>
+  <script src="js/generator.js?v=35"></script>
+  <script src="js/game.js?v=35"></script>
 </body>
 </html>
