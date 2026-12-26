@@ -1540,6 +1540,13 @@ window.GameData = (() => {
       'Fiz uma harmonização facial no açougue da esquina! Ficou natural, né?',
       'Esse RG é do meu primo! Ele não precisa mais... foi pescar de sapato de concreto.'
     ],
+    gender_mismatch: [
+      'O digitador do cartório trocou M por F porque estava olhando o futebol na TV!',
+      'É que eu peguei o RG emprestado da minha irmã gêmea… quer dizer, do meu irmão!',
+      'Na fila tava frio, oficial, minha aparência muda com a umidade relativa do ar!',
+      'O Ministério errou meu sexo no cadastro e cobrou R$ 400 pra corrigir — deixei assim mesmo!',
+      'Você está duvidando do meu bigode ou da competência do cartório, oficial?!'
+    ],
     invalid_city: [
       'É um município pequeno, apertado e quente... mas juro que existe no meu coração!',
       'A prefeitura apagou minha cidade do mapa pra não ter que construir esgoto!'
@@ -1989,6 +1996,11 @@ window.GameData = (() => {
       '<strong>[SEMANA 1]</strong> <strong>RG + Formulário:</strong> Confira apenas se o <strong>RG está na validade</strong> e se o <strong>Nome é 100% idêntico</strong> (cuidado com erro de 1 letra!).'
     ];
     const allowedIssues = ['expired_rg', 'name_mismatch', 'name_typo'];
+
+    if (dayNumber >= 2) {
+      rules.push('<strong>[DIA 2+]</strong> <strong>⚧ SEXO (M/F):</strong> Conferência obrigatória! Verifique se o <strong>Sexo no RG</strong> bate com o cidadão no guichê e com o <strong>Formulário</strong>!');
+      allowedIssues.push('gender_mismatch');
+    }
 
     if (week >= 2) {
       rules.push('<strong>[SEMANA 2+]</strong> Confira <strong>Foto vs Rosto</strong> e <strong>🛂 Cidades do Passaporte</strong> (Manual → Cidades: rotacionam todo dia entre Liberadas e Bloqueadas!).');

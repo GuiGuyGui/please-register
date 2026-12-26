@@ -187,8 +187,26 @@ window.CitizenGenerator = (() => {
 
     const firstWord = realName.split(' ')[0];
     const gender = FIRST_NAMES_F.includes(firstWord) ? 'F' : 'M';
+    let rgGender = gender;
+    let formGender = gender;
+    if (issueType === 'gender_mismatch') {
+      const opp = gender === 'M' ? 'F' : 'M';
+      if (Math.random() < 0.65) {
+        rgGender = opp;
+      } else {
+        formGender = opp;
+      }
+    }
 
     let faceAppearance = window.PortraitRenderer.generateAppearance(gender, { isMobster: isExtortionist });
+    if (issueType === 'gender_mismatch' && rgGender !== gender) {
+      // Garante traço visual claro para a conferência de sexo ser 100% justa
+      if (gender === 'M' && !faceAppearance.facialHair) {
+        faceAppearance.facialHair = pick(['mustache', 'beard', 'stubble']);
+      } else if (gender === 'F') {
+        faceAppearance.facialHair = null;
+      }
+    }
     let wantedPhotoMatch = null;
     if (issueType === 'wanted_by_photo' && Array.isArray(dayConfig.wantedPhotos) && dayConfig.wantedPhotos.length > 0) {
       wantedPhotoMatch = pick(dayConfig.wantedPhotos);
@@ -579,6 +597,9 @@ window.CitizenGenerator = (() => {
       name_mismatch: 'Nome divergente entre RG e Formulário',
       name_typo: `Armadilha de grafia: "${realName}" vs "${formName}"`,
       photo_mismatch: 'Foto do RG não corresponde ao cidadão',
+      gender_mismatch: rgGender !== gender
+        ? `Sexo no RG (${rgGender}) não corresponde ao cidadão (${gender})`
+        : `Sexo divergente entre RG (${rgGender}) e Formulário (${formGender})`,
       invalid_city: cityStatus === 'blocked'
         ? `Cidade "${cityText}" está BLOQUEADA para travessia hoje (Manual -> Cidades)`
         : `Cidade clandestina/inexistente no Passaporte ("${cityText}")`,
@@ -721,6 +742,7 @@ window.CitizenGenerator = (() => {
       hasElectionBallot,
       guardJustified,
       faceAppearance,
+      actualGender: gender,
       actualWeight,
       actualHeight,
       temperature,
@@ -735,6 +757,7 @@ window.CitizenGenerator = (() => {
       job,
       rg: {
         name: realName,
+        gender: rgGender,
         regNumber,
         dob: dobText,
         city: cityText,
@@ -753,6 +776,7 @@ window.CitizenGenerator = (() => {
       },
       form: {
         name: formName,
+        gender: formGender,
         protocol: formProtocol,
         purpose: purpose.label,
         purposeNeedsTax: needsTaxNow,

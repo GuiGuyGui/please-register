@@ -302,30 +302,195 @@ Retorne um ARRAY JSON onde cada item tem:
     } catch (_) {}
   }
 
-  // --- 3. INTERROGATÓRIO LIVRE COM O CIDADÃO NO GUICHÊ ---
-  async function chatWithCitizen(citizen, playerQuestion) {
-    if (!isReady()) {
-      // Fallback inteligente offline se a IA estiver desligada
-      const q = playerQuestion.toLowerCase();
-      if (q.includes('mala') || q.includes('bagagem')) {
-        return citizen.hasLuggage
-          ? 'Minha mala só tem coisas pessoais, oficial... juro que não morde!'
-          : 'Que mala?! Eu vim de mãos abanando, tá vendo não?';
+  // --- 3. INTERROGATÓRIO COM O CIDADÃO NO GUICHÊ (MILHARES DE RESPOSTAS ÚNICAS E CONTEXTUALIZADAS!) ---
+  function generateDynamicOfflineReply(citizen, playerQuestion) {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const q = String(playerQuestion || '').toLowerCase();
+    const city = (citizen.rg && citizen.rg.city) || 'por aí';
+    const jobRole = (citizen.job && citizen.job.role) || 'trabalhador honesto';
+    const jobCompany = (citizen.job && citizen.job.company) || 'uma firma aí';
+    const purpose = (citizen.form && citizen.form.purpose) || 'resolver umas pendências';
+    const openers = [
+      'Olha só, oficial…', 'Sinceramente?', 'Com todo respeito ao seu carimbo,', 'Ei, calma lá!',
+      'Nossa, que interrogatório pesado…', 'Vou te falar a real:', 'Se eu te contar você não acredita:',
+      'Pelo amor de Burocrátia,', 'Fala baixo que a fila tá ouvindo:', 'Hã? Bem,'
+    ];
+    const closersValid = [
+      'Pode conferir até no microscópio!', 'Tá tudo limpinho, juro pela minha mãe!',
+      'Carimba logo que o ônibus passa às 17h!', 'Eu sou cidadão exemplar desse país falido!',
+      'Não tenho nada a esconder, além da minha vergonha de estar nessa fila.'
+    ];
+    const closersFraud = [
+      '…mas vamos combinar que ninguém vai notar isso, né?', '…não precisa fazer escândalo por um detalhezinho!',
+      '…dá um jeitinho brasileiro aí, vai!', '…é tudo culpa da burocracia incompetente!',
+      '…se você carimbar rápido eu nem olho pra sua cara de novo!'
+    ];
+    const closersThreat = [
+      '…ou prefere descobrir o preço de um vidro novo?', '…não testa minha paciência hoje, burocrata.',
+      '…eu sei onde fica o ponto de ônibus que você pega.'
+    ];
+
+    const close = citizen.isExtortionist
+      ? pick(closersThreat)
+      : (citizen.isValid ? pick(closersValid) : pick(closersFraud));
+
+    // Evita repetir exatamente a mesma resposta duas vezes seguidas para o mesmo cidadão
+    const buildUnique = (factory) => {
+      if (!citizen._lastReplies) citizen._lastReplies = [];
+      for (let i = 0; i < 6; i++) {
+        const candidate = factory();
+        if (!citizen._lastReplies.includes(candidate)) {
+          citizen._lastReplies.push(candidate);
+          if (citizen._lastReplies.length > 10) citizen._lastReplies.shift();
+          return candidate;
+        }
       }
-      if (q.includes('arma') || q.includes('revólver') || q.includes('raio')) {
-        return citizen.willShoot
-          ? 'Cuida da sua vida, burocrata... ou vai descobrir de perto o calibre.'
-          : 'Arma?! A única coisa perigosa aqui é minha pressão alta nessa fila!';
+      return factory();
+    };
+
+    return buildUnique(() => {
+      const open = pick(openers);
+      if (q.includes('sexo') || q.includes('m/f')) {
+        if (citizen.issueType === 'gender_mismatch') {
+          return `${open} ${citizen.excuse} ${close}`;
+        }
+        return `${open} ${pick([
+          `Meu sexo é ${citizen.actualGender || 'M'} desde que nasci, tá escrito certinho aí!`,
+          `Tá precisando de óculos, oficial? Sou ${citizen.actualGender === 'F' ? 'mulher' : 'homem'} e o papel bate 100%!`,
+          `Não inventa defeito no meu RG não, meu cadastro de sexo tá impecável!`,
+          `Eu sei que o cansaço da fila envelhece a gente, mas meu sexo continua ${citizen.actualGender || 'M'}!`
+        ])} ${close}`;
       }
-      if (q.includes('nome') || q.includes('rg') || q.includes('data') || q.includes('validade')) {
-        return citizen.excuse;
+      if (q.includes('motivo') || q.includes('visita')) {
+        return `${open} ${pick([
+          `Vim só para "${purpose}", nada além disso.`,
+          `Tô tentando resolver "${purpose}" desde a semana passada — essa fila nunca anda!`,
+          `Minha única intenção aqui é "${purpose}" e ir embora tomar um café decente.`,
+          `Se o governo não complicasse tudo, eu já tinha resolvido "${purpose}" em casa!`
+        ])} ${close}`;
+      }
+      if (q.includes('cidade') || q.includes('chegar')) {
+        if (citizen.issueType === 'invalid_city') {
+          return `${open} ${pick([
+            `Vim de ${city}… peraí, já bloquearam lá de novo?! Hoje de manhã tava liberado!`,
+            `Saí de ${city} de madrugada — ninguém me avisou que a ponte tava interditada!`,
+            `A placa na estrada de ${city} tava caída no mato, oficial, nem vi que era proibido!`
+          ])} ${close}`;
+        }
+        return `${open} ${pick([
+          `Acabei de descer do ônibus vindo de ${city} — 4 horas em pé!`,
+          `Sou de ${city}, cidade pacata… tirando os políticos de lá.`,
+          `Vim direto de ${city}, onde o prefeito trocou o asfalto por buraco artesanal.`,
+          `Cheguei de ${city} hoje cedo, tudo dentro da lista liberada!`
+        ])} ${close}`;
+      }
+      if (q.includes('profissão') || q.includes('trabalha')) {
+        if (citizen.issueType === 'fake_job' || citizen.issueType === 'banned_profession') {
+          return `${open} ${pick([
+            `Eu sou ${jobRole} na ${jobCompany}… tá, talvez o RH ainda não tenha atualizado o sistema!`,
+            `Trabalho como ${jobRole} — não liga lá não que meu chefe tá de mau humor hoje!`,
+            `Sou ${jobRole} há anos! Esse decreto idiota do jornal não pode me barrar!`
+          ])} ${close}`;
+        }
+        return `${open} ${pick([
+          `Sou ${jobRole} na ${jobCompany}, ganhando menos que o preço do aluguel.`,
+          `Trabalho de ${jobRole} na ${jobCompany} — pode ligar lá se quiser ouvir meu chefe reclamar.`,
+          `Ralo todo dia como ${jobRole} na ${jobCompany} pra pagar imposto pro Ministro viajar!`,
+          `Minha carteira tá assinada como ${jobRole} na ${jobCompany}, zero enrolação.`
+        ])} ${close}`;
+      }
+      if (q.includes('originais') || q.includes('documentos') || q.includes('rg') || q.includes('nome')) {
+        if (!citizen.isValid) {
+          return `${open} ${citizen.excuse} ${close}`;
+        }
+        return `${open} ${pick([
+          'Tirei no cartório central com firma reconhecida em 3 vias — mais original que isso só nota de 3 reais!',
+          'Cada carimbo aí custou 2 horas de fila e minha alma, claro que é original!',
+          'Pode passar na luz UV, morder o papel, cheirar a tinta — 100% autêntico!',
+          'Originalíssimo! Paguei taxa de emissão, taxa de tinta e taxa de respiração no cartório.'
+        ])} ${close}`;
+      }
+      if (q.includes('mala') || q.includes('bagagem') || q.includes('escondendo') || q.includes('roupa')) {
+        if (citizen.willShoot || (citizen.xrayFinding && citizen.xrayFinding.illegal)) {
+          return `${open} ${pick([
+            'Isso no meu casaco? É só… uma marmita metálica muito pesada. Não encosta!',
+            'Não tô escondendo nada não! E para de olhar pra minha cintura desse jeito!',
+            'Se você ligar esse Raio-X em mim eu vou ficar muito irritado, burocrata!'
+          ])} ${close}`;
+        }
+        if (citizen.hasLuggage) {
+          return `${open} ${pick([
+            'Na minha mala só tem cueca velha, meia furada e um queijo que já ganhou CPF próprio!',
+            'Pode abrir a mala se quiser, mas não me responsabilizo pelo cheiro do meu tênis!',
+            'Só tralha de viagem na bagagem — juro que não tem nenhum rim nem dinamite lá dentro!'
+          ])} ${close}`;
+        }
+        return `${open} ${pick([
+          'Nem mala eu trouxe! Só a roupa do corpo e a dívida no banco.',
+          'Tá me achando com cara de muambeiro? Meus bolsos só têm fiapo e boleto vencido!',
+          'A única coisa escondida na minha roupa é a barriga que eu tô prendendo!'
+        ])} ${close}`;
+      }
+      if (q.includes('bandidos') || q.includes('espiões') || q.includes('rebeldes')) {
+        if (citizen.isRebel) {
+          return `${open} ${pick([
+            'Fala mais baixo… o muro do Ministério não dura muito mais tempo, oficial.',
+            'Eu não conheço nenhum rebelde… mas se conhecesse, diria que eles lembram de quem ajuda.',
+            'Rebeldes? Só gente cansada de carimbo idiota — olha bem meus papéis com carinho.'
+          ])} ${close}`;
+        }
+        if (citizen.isExtortionist) {
+          return `${open} ${pick([
+            'Bandido é quem cobra imposto nesse país! Eu só faço "consultoria de segurança" pesada.',
+            'Faz menos pergunta e mais carimbo verde, senão o Sindicato vem conversar contigo.'
+          ])} ${close}`;
+        }
+        return `${open} ${pick([
+          'Bandido?! Eu mal consigo furar a fila do açougue sem pedir desculpa!',
+          'Espião? Com essa cara de cansado? Eu não espiono nem o grupo do condomínio!',
+          'Rebelde eu só fui em 1978 quando não lavei a louça da minha mãe!'
+        ])} ${close}`;
+      }
+      if (q.includes('suando') || q.includes('nervoso')) {
+        if (!citizen.isValid) {
+          return `${open} ${pick([
+            'É… é o calor desse guichê! O ventilador daí tá quebrado, né? Hehe…',
+            'Não tô suando frio! É um… um creme hidratante novo à base de desespero!',
+            'Qualquer um sua quando tem um fiscal olhando pra gente como se fosse contrabando!'
+          ])} ${close}`;
+        }
+        return `${open} ${pick([
+          'Tô suando porque fiquei 3 horas no sol esperando sua boa vontade, oficial!',
+          'Eu corri 4 quarteirões pra não perder o horário de fechamento do cartório!',
+          'É febre de boleto vencido, oficial — mas minha temperatura tá normal!'
+        ])} ${close}`;
       }
       if (q.includes('suborno') || q.includes('dinheiro') || q.includes('propina')) {
-        return citizen.isAuditorTrap
-          ? 'Que isso, oficial... só estou testando sua "generosidade" cívica.'
-          : (citizen.bribe ? 'Fala baixo! Pega o envelope e carimba verde logo.' : 'Eu lá tenho dinheiro pra subornar alguém nesse país falido?!');
+        if (citizen.isAuditorTrap) {
+          return `${open} ${pick([
+            'Que absurdo! Eu jamais… quer dizer, só ofereci um "incentivo cívico" pra testar sua moral!',
+            'Suborno? O Ministério chama isso de "avaliação surpresa de caráter", oficial…'
+          ])}`;
+        }
+        if (citizen.bribe) {
+          return `${open} ${pick([
+            'Shhh! Não chama de suborno — chama de "doação espontânea para o café do guichê"!',
+            'Pega logo o envelope antes que o guarda olhe pra cá, combinado?!'
+          ])}`;
+        }
+        return `${open} ${pick([
+          'Com o salário de Burocrátia? Eu não tenho dinheiro nem pra subornar um pombo!',
+          'Se eu tivesse dinheiro pra propina, tava morando longe desse país!',
+          'Suborno?! Meu saldo bancário tá negativo desde o governo passado!'
+        ])} ${close}`;
       }
-      return citizen.excuse;
+      return `${open} ${citizen.excuse} ${close}`;
+    });
+  }
+
+  async function chatWithCitizen(citizen, playerQuestion) {
+    if (!isReady()) {
+      return generateDynamicOfflineReply(citizen, playerQuestion);
     }
 
     const system = `Você interpreta um cidadão no guichê do jogo "PLEASE, REGISTER!" na falida República de Burocrátia. ${toneInstruction()}
@@ -353,7 +518,7 @@ Responda no personagem (se tiver fraude, tente desconversar, mentir com humor ne
       const reply = await callLLM(system, prompt, { timeoutMs: 10000, maxTokens: 130 });
       if (reply && reply.trim()) return reply.trim().replace(/^["']|["']$/g, '');
     } catch (_) {}
-    return citizen.excuse;
+    return generateDynamicOfflineReply(citizen, playerQuestion);
   }
 
   // --- 4. LIGAÇÃO TELEFÔNICA PARA O EMPREGADOR (HISTÓRIAS ÁCIDAS INÉDITAS VIA IA) ---

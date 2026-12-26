@@ -2321,6 +2321,10 @@
               <span class="doc-field-label">Nascimento</span>
               <span class="doc-field-value">${citizen.rg.dob}</span>
             </div>
+            ${state.day >= 2 ? `<div class="doc-field inspectable" data-inspect-type="rg_gender" data-inspect-label="Sexo no RG">
+              <span class="doc-field-label">Sexo</span>
+              <span class="doc-field-value">${citizen.rg.gender || citizen.actualGender || 'M'}</span>
+            </div>` : ''}
             ${weightRgHtml}
             ${bloodRgHtml}
           </div>
@@ -2415,6 +2419,10 @@
             <span class="doc-field-label">Data do Pedido</span>
             <span class="doc-field-value">${citizen.form.date}</span>
           </div>
+          ${state.day >= 2 ? `<div class="doc-field inspectable" data-inspect-type="form_gender" data-inspect-label="Sexo no Formulário">
+            <span class="doc-field-label">Sexo</span>
+            <span class="doc-field-value">${citizen.form.gender || citizen.actualGender || 'M'}</span>
+          </div>` : ''}
           ${bloodFormHtml}
           ${cepFormHtml}
           ${incomeFormHtml}
@@ -4366,6 +4374,17 @@
       return (issue === 'name_mismatch' || issue === 'name_typo')
         ? { discrepancy: true, message: `Nomes divergentes: "${citizen.rg.name}" vs "${citizen.form.name}"!` }
         : { discrepancy: false, message: 'Os nomes no RG e no Formulário são idênticos.' };
+    }
+    if (pairIs(a, b, 'rg_gender', 'citizen_face') || pairIs(a, b, 'form_gender', 'citizen_face')) {
+      const docG = a === 'form_gender' || b === 'form_gender' ? citizen.form.gender : citizen.rg.gender;
+      return (issue === 'gender_mismatch' && docG !== citizen.actualGender)
+        ? { discrepancy: true, message: `SEXO DIVERGENTE! Documento indica "${docG}", mas o cidadão no guichê é "${citizen.actualGender}"!` }
+        : { discrepancy: false, message: `Sexo (${docG}) compatível com o cidadão no guichê.` };
+    }
+    if (pairIs(a, b, 'rg_gender', 'form_gender')) {
+      return (issue === 'gender_mismatch' && citizen.rg.gender !== citizen.form.gender)
+        ? { discrepancy: true, message: `SEXO DIVERGENTE! RG diz "${citizen.rg.gender}" mas Formulário diz "${citizen.form.gender}"!` }
+        : { discrepancy: false, message: `Sexo confere entre RG (${citizen.rg.gender}) e Formulário (${citizen.form.gender}).` };
     }
     if (pairIs(a, b, 'rg_blood', 'form_blood')) {
       return issue === 'blood_mismatch'
