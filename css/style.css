@@ -2345,6 +2345,62 @@ body.inspect-mode .inspectable:hover {
   margin-bottom: 8px;
 }
 
+.home-city-map {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.city-district-tile {
+  background: #171b14;
+  border: 2px solid #4b5743;
+  padding: 5px 6px;
+  font-size: 12.5px;
+  color: #dce6d2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.city-district-tile.crisis {
+  border-color: #d94a38;
+  background: #281614;
+}
+
+.home-story-arcs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.story-arc-row {
+  background: #171a15;
+  border: 1px solid #495241;
+  padding: 6px 8px;
+  font-size: 13px;
+  color: #ddd6c2;
+}
+
+.incoming-call-banner {
+  background: #2f230e;
+  border: 3px solid #f2b749;
+  color: #fff2c6;
+  padding: 7px 9px;
+  margin-bottom: 6px;
+  box-shadow: 0 0 12px rgba(242, 183, 73, 0.35);
+}
+
+.daily-leaderboard-box {
+  background: #1c2219;
+  border: 2px solid #d49b38;
+  padding: 7px 9px;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  color: #f4e6c2;
+}
+
 .home-family-chat-box {
   background: #282419;
   border: 2px dashed #c8a24a;

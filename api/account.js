@@ -25,6 +25,29 @@ const memUsers = new Map();
 const memBooths = new Set();
 const memGifts = new Map();
 const memGlobal = { votes: { minister: 0, syndicate: 0, rebels: 0 }, arrests: 0 };
+const memDaily = new Map();
+
+function todayDateKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+async function getDailyLeaderboard(dateKey = todayDateKey()) {
+  const key = `pr:daily:${dateKey}`;
+  let rawMap = {};
+  if (!hasCloudDb()) {
+    rawMap = memDaily.get(key) || {};
+  } else {
+    const res = await redisCmd(['HGETALL', key]);
+    if (Array.isArray(res)) {
+      for (let i = 0; i < res.length; i += 2) {
+        try { rawMap[res[i]] = JSON.parse(res[i + 1]); } catch (_) {}
+      }
+    }
+  }
+  return Object.values(rawMap)
+    .sort((a, b) => (b.score - a.score) || (b.correct - a.correct))
+    .slice(0, 15);
+}
 
 async function getGlobalPolitics() {
   if (!hasCloudDb()) {
@@ -195,11 +218,12 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const [leaderboard, globalPolitics] = await Promise.all([
+      const [leaderboard, globalPolitics, dailyLeaderboard] = await Promise.all([
         getLeaderboard(),
-        getGlobalPolitics()
+        getGlobalPolitics(),
+        getDailyLeaderboard()
       ]);
-      return res.status(200).json({ ok: true, cloud: hasCloudDb(), leaderboard, globalPolitics });
+      return res.status(200).json({ ok: true, cloud: hasCloudDb(), leaderboard, globalPolitics, dailyDate: todayDateKey(), dailyLeaderboard });
     }
 
     if (req.method !== 'POST') {
@@ -300,20 +324,21 @@ module.exports = async function handler(req, res) {
       const token = String(body.token || '');
       const targetUser = normalizeUser(body.targetUsername);
       const giftType = String(body.giftType || 'money');
-      const allowedGifts = ['money', 'supplies', 'clean_heat', 'meds'];
+      const allowedGifts = ['money', 'supplies', 'clean_heat', 'meds', 'prank_drunk', 'prank_inspector'];
+      const isPrank = giftType === 'prank_drunk' || giftType === 'prank_inspector';
       if (!username || !token || !targetUser || !allowedGifts.includes(giftType)) {
-        return res.status(400).json({ error: 'Dados inválidos para envio de ajuda.' });
+        return res.status(400).json({ error: 'Dados inválidos para envio.' });
       }
       if (targetUser === username) {
-        return res.status(400).json({ error: 'Você não pode enviar ajuda para si mesmo!' });
+        return res.status(400).json({ error: 'Você não pode enviar para si mesmo!' });
       }
       const sender = await getUserRecord(username);
       if (!sender || sender.token !== token) {
         return res.status(401).json({ error: 'Sessão inválida.' });
       }
       const senderPrestige = Math.max(Number(sender.bestPrestige || 0), Number((sender.save && sender.save.prestigeLevel) || 0));
-      if (senderPrestige < 1) {
-        return res.status(403).json({ error: 'Exige cargo de Prestígio (★P1+) para enviar ajuda a outros jogadores!' });
+      if (!isPrank && senderPrestige < 1) {
+        return res.status(403).json({ error: 'Exige cargo de Prestígio (★P1+) para enviar ajuda VIP!' });
       }
       const target = await getUserRecord(targetUser);
       if (!target) {
@@ -354,6 +379,31 @@ module.exports = async function handler(req, res) {
       }
       const globalPolitics = await getGlobalPolitics();
       return res.status(200).json({ ok: true, globalPolitics });
+    }
+
+    if (action === 'daily_score') {
+      const dateKey = String(body.dateKey || todayDateKey()).slice(0, 10);
+      const score = Math.max(0, Math.min(99999, Number(body.score || 0)));
+      const correct = Math.max(0, Number(body.correct || 0));
+      const playerName = String(body.displayName || username || 'Anônimo').slice(0, 20);
+      const playerKey = username || (`anon_${playerName.toLowerCase().replace(/[^a-z0-9]/g, '')}`);
+      const booth = String(body.boothNumber || '04').slice(0, 6);
+      const entry = { username: playerName, boothNumber: booth, score, correct, updatedAt: new Date().toISOString() };
+      const key = `pr:daily:${dateKey}`;
+      if (!hasCloudDb()) {
+        const cur = memDaily.get(key) || {};
+        if (!cur[playerKey] || score >= cur[playerKey].score) cur[playerKey] = entry;
+        memDaily.set(key, cur);
+      } else {
+        const prev = await redisCmd(['HGET', key, playerKey]);
+        let prevScore = -1;
+        try { prevScore = JSON.parse(prev).score; } catch (_) {}
+        if (score >= prevScore) {
+          await redisCmd(['HSET', key, playerKey, JSON.stringify(entry)]);
+        }
+      }
+      const dailyLeaderboard = await getDailyLeaderboard(dateKey);
+      return res.status(200).json({ ok: true, dailyDate: dateKey, dailyLeaderboard });
     }
 
     if (action === 'global_contrib') {

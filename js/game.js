@@ -42,6 +42,20 @@
     contagionBreachedToday: false, // 🦠 Deixou passar infectado (Sem. 29+)
     activeBreakerTools: [], // ⚡ Disjuntor (Sem. 30+: máx 2 eletrônicos ativos)
     escapedCriminals: [], // 🚨 Criminosos perigosos liberados -> crimes hediondos e punições pesadas amanhã!
+    cityChaos: 15, // 🗺️ Caos da Cidade de Burocrátia (0..100)
+    rivalScore: 0, // ⚔️ Placar do Jorginho (Guichê 03)
+    storyArcs: { fiscal_rival: 0, rebel_leader: 0, cartel_boss: 0, gossip_neighbor: 0, ia_agent: 0 }, // 🎭 5 Arcos
+    hasSecretBasement: false, // 🕳️ Porão Secreto embaixo do Guichê
+    basementCash: 0, // Dinheiro imune à Receita/Corregedoria!
+    insiderTipStock: null, // 📞/📻 Dica real de Insider Trading para amanhã!
+    pirateRadioBmBoost: false, // 📻 +25% no Mercado Negro amanhã!
+    museumCriminals: [], // 🖼️ Mural da Vergonha
+    museumContraband: [], // 🖼️ Museu de Contrabandos
+    unlockedEndings: [], // 🖼️ Finais desbloqueados
+    bestArcadeStreak: 0, // ⚡ Recorde no Modo Plantão do Caos
+    gameMode: 'career', // 'career' | 'daily' | 'arcade'
+    arcadeStreak: 0,
+    pendingBoothCall: null,
     achievements: [],
     loanSharkDebt: 0,
     stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
@@ -125,6 +139,21 @@
     screenAiConfig: document.getElementById('screen-ai-config'),
     screenHelp: document.getElementById('screen-help'),
     screenAchievements: document.getElementById('screen-achievements'),
+    screenMuseum: document.getElementById('screen-museum'),
+    museumBonusBanner: document.getElementById('museum-bonus-banner'),
+    museumContent: document.getElementById('museum-content'),
+    btnOpenMuseum: document.getElementById('btn-open-museum'),
+    btnOpenMuseumTitle: document.getElementById('btn-open-museum-title'),
+    btnCloseMuseum: document.getElementById('btn-close-museum'),
+    btnModeDaily: document.getElementById('btn-mode-daily'),
+    btnModeArcade: document.getElementById('btn-mode-arcade'),
+    incomingCallBanner: document.getElementById('incoming-call-banner'),
+    incomingCallText: document.getElementById('incoming-call-text'),
+    btnCallAnswer: document.getElementById('btn-call-answer'),
+    btnCallIgnore: document.getElementById('btn-call-ignore'),
+    homeCityMap: document.getElementById('home-city-map'),
+    homeStoryArcs: document.getElementById('home-story-arcs'),
+    dailyLeaderboardBox: document.getElementById('daily-leaderboard-box'),
     screenLeaderboard: document.getElementById('screen-leaderboard'),
     globalPoliticsBox: document.getElementById('global-politics-box'),
     leaderboardStatus: document.getElementById('leaderboard-status'),
@@ -710,6 +739,17 @@
       calibrationPaid: state.calibrationPaid,
       salaryCutDays: state.salaryCutDays,
       escapedCriminals: state.escapedCriminals,
+      cityChaos: state.cityChaos,
+      rivalScore: state.rivalScore,
+      storyArcs: state.storyArcs,
+      hasSecretBasement: state.hasSecretBasement,
+      basementCash: state.basementCash,
+      insiderTipStock: state.insiderTipStock,
+      pirateRadioBmBoost: state.pirateRadioBmBoost,
+      museumCriminals: state.museumCriminals,
+      museumContraband: state.museumContraband,
+      unlockedEndings: state.unlockedEndings,
+      bestArcadeStreak: state.bestArcadeStreak,
       achievements: state.achievements,
       loanSharkDebt: state.loanSharkDebt,
       stocks: state.stocks,
@@ -884,6 +924,18 @@
           state.health = Math.min(100, state.health + 25);
           state.sanity = Math.min(100, state.sanity + 25);
           msgs.push(`☕ ${senderTag} enviou +25% ❤️ Saúde e +25% 🧠 Sanidade!`);
+        } else if (g.giftType === 'prank_drunk') {
+          const drunk = window.CitizenGenerator.generateCitizen(state.dayConfig, { unlockedSet: getUnlockedUpgrades(), forceExtortion: true });
+          drunk.greeting = `🍺 [PRESENTE DE GREGO DE ${g.fromName.toUpperCase()}]: Ei! Seu colega do Guichê ${g.fromBooth} me mandou aqui bêbado pra te dar trabalho!`;
+          state.queue.unshift(drunk);
+          renderQueue();
+          msgs.push(`😈 [SABOTAGEM] ${g.fromName} (Guichê ${g.fromBooth}) mandou um BÊBADO VIOLENTO pra sua fila!`);
+        } else if (g.giftType === 'prank_inspector') {
+          const insp = window.CitizenGenerator.generateCitizen(state.dayConfig, { unlockedSet: getUnlockedUpgrades(), forceAuditorTrap: true });
+          insp.greeting = `🕵️ [PRESENTE DE GREGO DE ${g.fromName.toUpperCase()}]: Denúncia anônima do Guichê ${g.fromBooth}! Auditoria surpresa agora!`;
+          state.queue.unshift(insp);
+          renderQueue();
+          msgs.push(`😈 [SABOTAGEM] ${g.fromName} (Guichê ${g.fromBooth}) mandou um FISCAL DA CORREGEDORIA pra sua fila!`);
         }
       });
       saveProgress();
@@ -997,6 +1049,16 @@
       const resp = await fetch('/api/account?action=leaderboard');
       const data = await resp.json().catch(() => ({}));
       if (data.globalPolitics) renderGlobalPoliticsBox(data.globalPolitics);
+      if (els.dailyLeaderboardBox) {
+        const dList = Array.isArray(data.dailyLeaderboard) ? data.dailyLeaderboard : [];
+        els.dailyLeaderboardBox.classList.remove('hidden');
+        if (dList.length === 0) {
+          els.dailyLeaderboardBox.innerHTML = `<strong>🔥 DESAFIO DIÁRIO GLOBAL (${data.dailyDate || 'HOJE'}):</strong> Nenhuma pontuação enviada hoje — seja o 1º!`;
+        } else {
+          els.dailyLeaderboardBox.innerHTML = `<strong>🔥 TOP DESAFIO DIÁRIO (${data.dailyDate || 'HOJE'}):</strong> ` +
+            dList.slice(0, 5).map((r, i) => `#${i + 1} [${r.boothNumber || '04'}] <strong>${r.username}</strong> (${r.score} pts)`).join(' · ');
+        }
+      }
       const list = Array.isArray(data.leaderboard) ? data.leaderboard : [];
       const myPrestige = state.prestigeLevel || 0;
       if (els.leaderboardStatus) {
@@ -1028,16 +1090,22 @@
           <span class="lb-stat">SEM ${row.week} · DIA ${row.day}</span>
           <span class="lb-stat" style="color:#ffe382;">R$ ${row.money}</span>
         `;
-        if (authSession && myPrestige >= 1 && !isMe && row.usernameKey) {
+        if (authSession && !isMe && row.usernameKey) {
           const helpBar = document.createElement('div');
           helpBar.style.cssText = 'grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;padding-top:4px;border-top:1px dashed #3e4538;';
-          helpBar.innerHTML = `
-            <span style="font-size:13px;color:#c9d4be;align-self:center;">🎁 Enviar como Diretor:</span>
-            <button type="button" class="pixel-btn primary" data-g="money" style="font-size:6px;padding:3px 5px;">💵 +R$60</button>
-            <button type="button" class="pixel-btn" data-g="supplies" style="font-size:6px;padding:3px 5px;">📦 +3 Balas/1 Gás</button>
-            <button type="button" class="pixel-btn" data-g="clean_heat" style="font-size:6px;padding:3px 5px;">🧼 Abafar Ficha</button>
-            <button type="button" class="pixel-btn" data-g="meds" style="font-size:6px;padding:3px 5px;">☕ +25% ❤️/🧠</button>
+          const vipHtml = myPrestige >= 1
+            ? `<span style="font-size:13px;color:#c9d4be;align-self:center;">🎁 Diretor:</span>
+               <button type="button" class="pixel-btn primary" data-g="money" style="font-size:6px;padding:3px 5px;">💵 +R$60</button>
+               <button type="button" class="pixel-btn" data-g="supplies" style="font-size:6px;padding:3px 5px;">📦 +3 Balas/1 Gás</button>
+               <button type="button" class="pixel-btn" data-g="clean_heat" style="font-size:6px;padding:3px 5px;">🧼 Abafar Ficha</button>
+               <button type="button" class="pixel-btn" data-g="meds" style="font-size:6px;padding:3px 5px;">☕ +25% ❤️/🧠</button>`
+            : '';
+          const prankHtml = `
+            <span style="font-size:13px;color:#ff9e85;align-self:center;">😈 Sabotar:</span>
+            <button type="button" class="pixel-btn warn-btn" data-g="prank_drunk" style="font-size:6px;padding:3px 5px;">🍺 Mandar Bêbado</button>
+            <button type="button" class="pixel-btn warn-btn" data-g="prank_inspector" style="font-size:6px;padding:3px 5px;">🕵️ Mandar Fiscal</button>
           `;
+          helpBar.innerHTML = vipHtml + prankHtml;
           helpBar.querySelectorAll('button').forEach(btn => {
             btn.addEventListener('click', () => {
               btn.disabled = true;
@@ -1059,7 +1127,7 @@
 
   // --- UTILITÁRIOS DE UI ---
   function showScreen(screenEl) {
-    [els.screenTitle, els.screenNewspaper, els.screenBriefing, els.screenEndday, els.screenEnding, els.screenAiConfig, els.screenHelp, els.screenAchievements, els.screenLeaderboard].forEach(el => {
+    [els.screenTitle, els.screenNewspaper, els.screenBriefing, els.screenEndday, els.screenEnding, els.screenAiConfig, els.screenHelp, els.screenAchievements, els.screenLeaderboard, els.screenMuseum].forEach(el => {
       if (el) el.classList.remove('active');
     });
     if (screenEl) screenEl.classList.add('active');
@@ -2022,13 +2090,15 @@
       });
     }
 
-    // Flutuação diária da Bolsa de Valores de Burocrátia + Juros do Agiota!
+    // Flutuação diária da Bolsa de Valores de Burocrátia (+ Dica REAL de Insider Trading!) + Juros do Agiota!
     (window.GameData.STOCK_MARKET_LIST || []).forEach(st => {
       const prev = (state.stockPrices && state.stockPrices[st.id]) || st.basePrice;
-      const mult = 0.6 + Math.random() * 1.15; // -40% até +75% por dia!
+      const isInsider = state.insiderTipStock && state.insiderTipStock === st.id;
+      const mult = isInsider ? (1.58 + Math.random() * 0.25) : (0.6 + Math.random() * 1.15);
       if (!state.stockPrices) state.stockPrices = {};
       state.stockPrices[st.id] = Math.max(8, Math.round(prev * mult));
     });
+    state.insiderTipStock = null;
     if (state.loanSharkDebt > 0) {
       state.loanSharkDebt = Math.round(state.loanSharkDebt * 1.15);
     }
@@ -2040,7 +2110,23 @@
       ? window.CitizenGenerator.generateWantedPhotos(state.dayConfig)
       : [];
 
-    state.queue = window.CitizenGenerator.generateDayQueue(state.dayConfig, unlocked);
+    if (state.gameMode === 'daily') {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const dailyCfg = window.GameData.getDayConfig(12); // Dificuldade equilibrada e justa p/ todos!
+      dailyCfg.citizenCount = 12;
+      state.dayConfig = dailyCfg;
+      state.queue = window.GameData.withSeededRandom(`daily_${todayKey}`, () =>
+        window.CitizenGenerator.generateDayQueue(dailyCfg, unlocked)
+      );
+    } else if (state.gameMode === 'arcade') {
+      const arcCfg = window.GameData.getDayConfig(15);
+      arcCfg.citizenCount = 8;
+      state.dayConfig = arcCfg;
+      state.arcadeStreak = 0;
+      state.queue = window.CitizenGenerator.generateDayQueue(arcCfg, unlocked);
+    } else {
+      state.queue = window.CitizenGenerator.generateDayQueue(state.dayConfig, unlocked);
+    }
     // Pré-carrega diálogos e bilhetes inéditos da fila em background via IA (zero travamento!)
     if (window.AIEngine && window.AIEngine.isReady()) {
       window.AIEngine.enrichDayQueue(state.queue, state.dayConfig, (count) => {
@@ -2144,6 +2230,10 @@
       // Semana 13+ (Dia 61+): ⚡ Decreto Relâmpago no Meio do Turno às 14:00!
       if (state.day >= 61 && state.clockMinutes === 14 * 60 && !state.midShiftDecree && Math.random() < 0.55) {
         triggerMidShiftDecree();
+      }
+      // 📞 Telefone Tocando Sozinho no Meio do Turno (10:30 ou 15:00)!
+      if ((state.clockMinutes === 10 * 60 + 30 || state.clockMinutes === 15 * 60) && !state.pendingBoothCall && Math.random() < 0.45) {
+        triggerIncomingBoothCall();
       }
       if (state.clockMinutes >= 17 * 60) {
         state.clockMinutes = 17 * 60;
@@ -3471,6 +3561,7 @@
           btn.classList.add('flagged');
           window.RetroAudio.playDiscrepancy();
           state.detectedDiscrepancy = true;
+          recordMuseumEntry('contraband', { icon: item.icon, name: item.name });
           els.btnInterrogate.classList.remove('hidden');
           if (item.icon === '💀') awardTrinket('skull');
           setStatus(`<strong>CONTRABANDO NA MALA:</strong> ${item.name}! Você pode INTERROGAR, INDEFERIR ou chamar a <strong>🚨 GUARDA</strong>!`, 'match-found');
@@ -3982,6 +4073,70 @@
   }
 
   // --- RÁDIO DE EMERGÊNCIA AO VIVO (SEMANA 8+) & PACOTE BOMBA (SEMANA 9+) ---
+  function getMuseumBonusMult() {
+    const total = (state.museumCriminals ? state.museumCriminals.length : 0)
+      + (state.museumContraband ? state.museumContraband.length : 0)
+      + (state.unlockedEndings ? state.unlockedEndings.length : 0);
+    return 1 + Math.floor(total / 5) * 0.05;
+  }
+
+  function recordMuseumEntry(kind, entry) {
+    if (kind === 'criminal') {
+      if (!Array.isArray(state.museumCriminals)) state.museumCriminals = [];
+      state.museumCriminals.unshift({ ...entry, day: state.day });
+      if (state.museumCriminals.length > 30) state.museumCriminals.pop();
+    } else if (kind === 'contraband') {
+      if (!Array.isArray(state.museumContraband)) state.museumContraband = [];
+      if (!state.museumContraband.some(x => x.name === entry.name)) {
+        state.museumContraband.unshift({ ...entry, day: state.day });
+      }
+    } else if (kind === 'ending') {
+      if (!Array.isArray(state.unlockedEndings)) state.unlockedEndings = [];
+      if (!state.unlockedEndings.includes(entry)) state.unlockedEndings.push(entry);
+    }
+  }
+
+  let museumReturnScreen = null;
+  function openMuseumModal() {
+    museumReturnScreen = document.querySelector('.modal-screen.active');
+    showScreen(els.screenMuseum);
+    const crims = state.museumCriminals || [];
+    const items = state.museumContraband || [];
+    const ends = state.unlockedEndings || [];
+    const total = crims.length + items.length + ends.length;
+    const bonusPct = Math.floor(total / 5) * 5;
+    if (els.museumBonusBanner) {
+      els.museumBonusBanner.innerHTML = `🏆 <strong>${total} relíquias no Arquivo</strong> · Bônus permanente ativo em prêmios da Guarda/abates: <strong>+${bonusPct}%</strong> · Recorde Plantão do Caos: <strong>${state.bestArcadeStreak || 0}</strong>`;
+    }
+    if (els.museumContent) {
+      els.museumContent.innerHTML = `
+        <div class="story-arc-row">
+          <strong style="color:#ff8c7a;">🔫 MURAL DA VERGONHA (${crims.length} Criminosos Neutralizados):</strong><br/>
+          ${crims.length ? crims.slice(0, 10).map(c => `• Dia ${c.day}: <strong>${c.name}</strong> — ${c.method} (${c.crime || 'Perigoso'})`).join('<br/>') : 'Nenhum criminoso abatido/preso ainda.'}
+        </div>
+        <div class="story-arc-row">
+          <strong style="color:#ffd86b;">📦 MUSEU DE CONTRABANDOS (${items.length} Itens Confiscados):</strong><br/>
+          ${items.length ? items.slice(0, 15).map(i => `${i.icon || '📦'} ${i.name}`).join(' · ') : 'Nenhum contrabando catalogado ainda.'}
+        </div>
+        <div class="story-arc-row">
+          <strong style="color:#82f0a9;">🎬 FINAIS DESBLOQUEADOS (${ends.length}):</strong><br/>
+          ${ends.length ? ends.join(' · ') : 'Nenhum final atingido ainda.'}
+        </div>
+      `;
+    }
+  }
+
+  function triggerIncomingBoothCall() {
+    if (state.dayEnded || state.duelActive || !els.incomingCallBanner || !window.GameData.generateIncomingBoothCall) return;
+    const call = window.GameData.generateIncomingBoothCall(state.dayConfig);
+    state.pendingBoothCall = call;
+    window.RetroAudio.playPhoneRing ? window.RetroAudio.playPhoneRing() : window.RetroAudio.playSiren();
+    els.incomingCallBanner.classList.remove('hidden');
+    if (els.incomingCallText) els.incomingCallText.innerHTML = `<strong>${call.caller}:</strong> <em>(Trimmm! Trimmm!)</em>`;
+    if (els.btnCallAnswer) els.btnCallAnswer.textContent = '📞 ATENDER';
+    if (els.btnCallIgnore) els.btnCallIgnore.textContent = '📵 IGNORAR';
+  }
+
   function triggerMidShiftDecree() {
     const pool = window.GameData.MID_SHIFT_DECREES || [];
     if (!pool.length) return;
@@ -4303,12 +4458,14 @@
     }
 
     // Criminoso neutralizado em legítima defesa!
-    const killBonus = (hasUpgrade('tactical_shotgun') ? 50 : 35) + (getCurrentFrontier().killBonus || 0);
+    const killBonus = Math.round(((hasUpgrade('tactical_shotgun') ? 50 : 35) + (getCurrentFrontier().killBonus || 0)) * getMuseumBonusMult());
     state.processedCount++;
     state.correctCount++;
     state.bonusToday += killBonus;
     state.killsToday++;
     state.totalKills++;
+    recordMuseumEntry('criminal', { name: citizen.rg.name, method: '🔫 Abatido', crime: citizen.issueReason || 'Armado' });
+    state.cityChaos = Math.max(0, (state.cityChaos || 15) - 4);
     contributeGlobalGoal(1);
     progressWeeklyContract('arrests', 1);
     progressWeeklyContract('correct', 1);
@@ -4422,7 +4579,9 @@
 
     if (citizen.guardJustified) {
       state.correctCount++;
-      state.bonusToday += 20;
+      state.bonusToday += Math.round(20 * getMuseumBonusMult());
+      recordMuseumEntry('criminal', { name: citizen.rg.name, method: '🚨 Preso', crime: citizen.issueReason || 'Contrabando' });
+      state.cityChaos = Math.max(0, (state.cityChaos || 15) - 3);
       changeFactionRep(5, -8);
       contributeGlobalGoal(1);
       progressWeeklyContract('arrests', 1);
@@ -5063,7 +5222,25 @@
         issue: citizen.issueType || 'criminal',
         dayEscaped: state.day
       });
+      state.cityChaos = Math.min(100, (state.cityChaos || 15) + 14);
       printCitation(`🚨 ALERTA SINISTRO: Você liberou um criminoso perigoso (${citizen.rg.name})! A cidade vai pagar caro esta noite — e você também!`, 0);
+    }
+
+    // ⚡ Modo Arcade "Plantão do Caos": fila infinita e 2 erros = fim do plantão!
+    if (state.gameMode === 'arcade') {
+      if (isCorrect) {
+        state.arcadeStreak++;
+        if (state.arcadeStreak > (state.bestArcadeStreak || 0)) state.bestArcadeStreak = state.arcadeStreak;
+        const extraC = window.CitizenGenerator.generateCitizen(state.dayConfig, { unlockedSet: getUnlockedUpgrades() });
+        state.queue.push(extraC);
+        renderQueue();
+      } else if (state.citationsToday >= 2) {
+        saveProgress();
+        state.gameMode = 'career';
+        alert(`⚡ FIM DO PLANTÃO DO CAOS! Você atingiu ${state.arcadeStreak} atendimentos corretos seguidos (Recorde: ${state.bestArcadeStreak})!`);
+        showScreen(els.screenTitle);
+        return;
+      }
     }
 
     // 🦠 Contágio Biológico (Sem. 29+): deixar passar infectado adoece a família no fim do dia!
@@ -5843,6 +6020,82 @@
       els.enddayExtrasBody.appendChild(calCard);
     }
 
+    // 3G. 🕳️ Porão / Alçapão Secreto embaixo do Guichê (dinheiro 100% imune à Receita & -40% Calor!)
+    const baseCard = document.createElement('div');
+    baseCard.className = 'extra-mini-card';
+    baseCard.style.borderColor = '#8d7b68';
+    if (!state.hasSecretBasement) {
+      baseCard.innerHTML = `
+        <div class="extra-row">
+          <span>🕳️ <strong>PORÃO SECRETO</strong> (esconde dinheiro da Receita + -40% Calor!)</span>
+          <button type="button" class="pixel-btn primary btn-buy-basement" style="font-size:6px;padding:3px 6px;" ${state.money < 320 ? 'disabled' : ''}>CONSTRUIR (-R$ 320)</button>
+        </div>
+      `;
+      baseCard.querySelector('.btn-buy-basement').addEventListener('click', () => {
+        if (state.money < 320) return;
+        state.money -= 320;
+        state.endDayBaseNet -= 320;
+        state.hasSecretBasement = true;
+        window.RetroAudio.playBuy();
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        els.enddayStatusMsg.textContent = '🕳️ ALÇAPÃO SECRETO CONSTRUÍDO! Agora você pode esconder dinheiro imune à Receita Federal!';
+        saveProgress(); updateHUD(); renderShop();
+      });
+    } else {
+      baseCard.innerHTML = `
+        <div class="extra-row">
+          <span>🕳️ <strong>PORÃO SECRETO</strong> · Cofre Oculto: <strong style="color:#82f0a9;">R$ ${state.basementCash || 0}</strong></span>
+          <span style="display:flex;gap:4px;">
+            <button type="button" class="pixel-btn primary btn-base-dep" style="font-size:6px;padding:3px 5px;" ${state.money < 50 ? 'disabled' : ''}>+GUARDAR R$50</button>
+            <button type="button" class="pixel-btn accent btn-base-wdr" style="font-size:6px;padding:3px 5px;" ${(state.basementCash || 0) < 50 ? 'disabled' : ''}>-SACAR R$50</button>
+          </span>
+        </div>
+      `;
+      baseCard.querySelector('.btn-base-dep').addEventListener('click', () => {
+        if (state.money < 50) return;
+        state.money -= 50;
+        state.endDayBaseNet -= 50;
+        state.basementCash = (state.basementCash || 0) + 50;
+        window.RetroAudio.playClick();
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        saveProgress(); updateHUD(); renderShop();
+      });
+      baseCard.querySelector('.btn-base-wdr').addEventListener('click', () => {
+        if ((state.basementCash || 0) < 50) return;
+        state.basementCash -= 50;
+        state.money += 50;
+        state.endDayBaseNet += 50;
+        window.RetroAudio.playCash();
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        saveProgress(); updateHUD(); renderShop();
+      });
+    }
+    els.enddayExtrasBody.appendChild(baseCard);
+
+    // 3H. 📻 Rádio Pirata Clandestina (garante dica REAL de Insider Trading na Bolsa amanhã!)
+    const radioCard = document.createElement('div');
+    radioCard.className = 'extra-mini-card';
+    radioCard.style.borderColor = '#e09f3e';
+    const hasTip = Boolean(state.insiderTipStock);
+    radioCard.innerHTML = `
+      <div class="extra-row">
+        <span>📻 <strong>RÁDIO PIRATA</strong> (dica real da Bolsa amanhã + +25% Mercado Negro!)</span>
+        <button type="button" class="pixel-btn accent btn-pirate-tune" style="font-size:6px;padding:3px 6px;" ${hasTip ? 'disabled' : ''}>${hasTip ? '✓ SINTONIZADA' : 'SINTONIZAR (+6% Calor)'}</button>
+      </div>
+    `;
+    radioCard.querySelector('.btn-pirate-tune').addEventListener('click', () => {
+      if (state.insiderTipStock) return;
+      const list = window.GameData.STOCK_MARKET_LIST || [{ id: 'burocoin', name: 'BuroCoin' }];
+      const chosen = list[Math.floor(Math.random() * list.length)];
+      state.insiderTipStock = chosen.id;
+      state.pirateRadioBmBoost = true;
+      state.bmHeat = Math.min(100, (state.bmHeat || 0) + (state.hasSecretBasement ? 4 : 6));
+      window.RetroAudio.playMatchOk();
+      els.enddayStatusMsg.textContent = `📻 RÁDIO PIRATA: Informação quente! Amanhã "${chosen.name}" vai DISPARAR +65% na Bolsa!`;
+      saveProgress(); updateHUD(); renderShop();
+    });
+    els.enddayExtrasBody.appendChild(radioCard);
+
     // 4. Modo Prestígio (Dia 50+ / Semana 10+)
     if (state.day >= 50) {
       const presCard = document.createElement('div');
@@ -6222,6 +6475,7 @@
     };
 
     const end = endings[type] || endings.bankrupt;
+    recordMuseumEntry('ending', end.title);
     els.endingBadge.textContent = end.badge;
     els.endingTitle.textContent = end.title;
     els.endingDesc.innerHTML = `<p>${end.desc}</p>`;
@@ -6256,6 +6510,118 @@
   }
 
   function renderHomeLobbyMail() {
+    // 🗺️ MAPA VIVO DE BUROCRÁTIA (reage ao Caos, Facções e Criminosos — intervenção real!)
+    if (els.homeCityMap) {
+      const chaos = state.cityChaos || 15;
+      const districts = window.GameData.CITY_DISTRICTS || [];
+      els.homeCityMap.innerHTML = '';
+      districts.forEach((dist, idx) => {
+        const localHeat = Math.min(100, Math.max(0, chaos + (idx === 2 ? (100 - (state.govRep || 50)) / 3 : 0) + (idx === 1 && state.contagionBreachedToday ? 35 : 0)));
+        const inCrisis = localHeat >= 45;
+        const statusTxt = inCrisis ? `🔥 CAOS (${Math.round(localHeat)}%)` : `✅ ESTÁVEL (${Math.round(localHeat)}%)`;
+        const tile = document.createElement('div');
+        tile.className = `city-district-tile ${inCrisis ? 'crisis' : ''}`;
+        tile.innerHTML = `
+          <div><strong>${dist.icon} ${dist.name}</strong></div>
+          <div style="color:${inCrisis ? '#ff8b7a' : '#82f0a9'};">${statusTxt}</div>
+          ${inCrisis ? `<button type="button" class="pixel-btn primary btn-dist-calm" style="font-size:5.5px;padding:3px 5px;" ${state.money < 45 ? 'disabled' : ''}>🚔 ACALMAR (-R$ 45)</button>` : ''}
+        `;
+        const calmBtn = tile.querySelector('.btn-dist-calm');
+        if (calmBtn) {
+          calmBtn.addEventListener('click', () => {
+            if (state.money < 45) return;
+            state.money -= 45;
+            state.endDayBaseNet -= 45;
+            state.cityChaos = Math.max(0, (state.cityChaos || 15) - 18);
+            changeFactionRep(6, -3);
+            state.family.forEach(m => { if (!m.lost) m.comfort = Math.min(100, m.comfort + 5); });
+            window.RetroAudio.playMatchOk();
+            els.ledgerTotal.textContent = `R$ ${state.money}`;
+            els.enddayStatusMsg.textContent = `🚔 Você financiou reforço em ${dist.name}! (-18% Caos Urbano, +6% GOV, +5% Família)`;
+            saveProgress(); updateHUD(); renderFamilyPanel(); renderHomeLobbyMail();
+          });
+        }
+        els.homeCityMap.appendChild(tile);
+      });
+    }
+
+    // ⚔️ RIVALIDADE (GUICHÊ 03) & 🎭 ARCOS DE 5 PERSONAGENS COM MEMÓRIA
+    if (els.homeStoryArcs) {
+      els.homeStoryArcs.innerHTML = '';
+      const rivalCard = document.createElement('div');
+      rivalCard.className = 'story-arc-row';
+      const myPts = state.correctCount || 0;
+      const rPts = state.rivalScore || 0;
+      rivalCard.innerHTML = `
+        <div><strong>⚔️ GUICHÊ 03 (Jorginho)</strong> · Você: <strong>${myPts}</strong> vs Ele: <strong>${rPts}</strong></div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+          <button type="button" class="pixel-btn warn-btn btn-riv-sab" style="font-size:5.5px;padding:3px 5px;" ${state.money < 25 ? 'disabled' : ''}>🧴 SABOTAR (-R$ 25)</button>
+          <button type="button" class="pixel-btn primary btn-riv-rep" style="font-size:5.5px;padding:3px 5px;">🕵️ DENUNCIAR</button>
+          <button type="button" class="pixel-btn accent btn-riv-deal" style="font-size:5.5px;padding:3px 5px;">🤝 ESQUEMA (+R$ 55)</button>
+        </div>
+      `;
+      rivalCard.querySelector('.btn-riv-sab').addEventListener('click', () => {
+        if (state.money < 25) return;
+        state.money -= 25; state.endDayBaseNet -= 25;
+        state.rivalScore = Math.max(0, (state.rivalScore || 0) - 5);
+        state.bmHeat = Math.min(100, (state.bmHeat || 0) + 5);
+        if (state.storyArcs) state.storyArcs.fiscal_rival = Math.min(3, (state.storyArcs.fiscal_rival || 0) + 1);
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        els.enddayStatusMsg.textContent = '🧴 Você colou o carimbo do Jorginho com supercola! (-5 pts pra ele!)';
+        saveProgress(); updateHUD(); renderHomeLobbyMail();
+      });
+      rivalCard.querySelector('.btn-riv-rep').addEventListener('click', () => {
+        state.rivalScore = Math.max(0, (state.rivalScore || 0) - 3);
+        changeFactionRep(5, 0);
+        if (state.storyArcs) state.storyArcs.ia_agent = Math.min(3, (state.storyArcs.ia_agent || 0) + 1);
+        els.enddayStatusMsg.textContent = '🕵️ Você denunciou o Jorginho pro chefe (+5% GOV, -3 pts dele)!';
+        saveProgress(); updateHUD(); renderHomeLobbyMail();
+      });
+      rivalCard.querySelector('.btn-riv-deal').addEventListener('click', () => {
+        state.money += 55; state.endDayBaseNet += 55;
+        state.bmHeat = Math.min(100, (state.bmHeat || 0) + 10);
+        if (state.storyArcs) state.storyArcs.cartel_boss = Math.min(3, (state.storyArcs.cartel_boss || 0) + 1);
+        window.RetroAudio.playCash();
+        els.ledgerTotal.textContent = `R$ ${state.money}`;
+        els.enddayStatusMsg.textContent = '🤝 Esquema em dupla com o Guichê 03! (+R$ 55, +10% Calor)!';
+        saveProgress(); updateHUD(); renderHomeLobbyMail();
+      });
+      els.homeStoryArcs.appendChild(rivalCard);
+
+      (window.GameData.STORY_ARCS_CATALOG || []).forEach(arc => {
+        const lvl = (state.storyArcs && state.storyArcs[arc.id]) || 0;
+        const claimedKey = `${arc.id}_claimed`;
+        const claimed = Boolean(state.storyArcs && state.storyArcs[claimedKey]);
+        const row = document.createElement('div');
+        row.className = 'story-arc-row';
+        const stageTxt = lvl === 0 ? 'Ainda sem histórico relevante.' : (arc.stages[Math.min(2, lvl - 1)] || '');
+        row.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:6px;">
+            <span>${arc.icon} <strong>${arc.name}</strong> (Nv.${lvl}/3)</span>
+            ${(lvl >= 3 && !claimed) ? `<button type="button" class="pixel-btn primary btn-arc-claim" style="font-size:5.5px;padding:2px 5px;">🎁 RESGATAR DESFECHO</button>` : (claimed ? '<span style="color:#82f0a9;">✓ CONCLUÍDO</span>' : '')}
+          </div>
+          <div style="font-size:12.5px;color:#b8c2ad;margin-top:2px;">${stageTxt}</div>
+        `;
+        const cBtn = row.querySelector('.btn-arc-claim');
+        if (cBtn) {
+          cBtn.addEventListener('click', () => {
+            if (!state.storyArcs) state.storyArcs = {};
+            state.storyArcs[claimedKey] = true;
+            if (arc.id === 'fiscal_rival') { state.money += 90; state.endDayBaseNet += 90; state.bmHeat = Math.max(0, (state.bmHeat || 0) - 10); }
+            else if (arc.id === 'rebel_leader') { state.money += 80; state.endDayBaseNet += 80; state.sanity = Math.min(100, state.sanity + 20); }
+            else if (arc.id === 'cartel_boss') { state.money += 110; state.endDayBaseNet += 110; changeFactionRep(0, 20); }
+            else if (arc.id === 'gossip_neighbor') { state.family.forEach(m => { if (!m.lost) m.comfort = Math.min(100, m.comfort + 20); }); }
+            else if (arc.id === 'ia_agent') { state.bmHeat = 0; changeFactionRep(15, 0); }
+            window.RetroAudio.playCash();
+            els.ledgerTotal.textContent = `R$ ${state.money}`;
+            els.enddayStatusMsg.textContent = `🎭 DESFECHO DE ${arc.name.toUpperCase()} RESGATADO! (${arc.rewardDesc})`;
+            saveProgress(); updateHUD(); renderFamilyPanel(); renderHomeLobbyMail();
+          });
+        }
+        els.homeStoryArcs.appendChild(row);
+      });
+    }
+
     if (!els.homeMailboxList) return;
     const mail = state.dailyMail;
     if (!mail) {
@@ -6434,6 +6800,39 @@
     setTimeout(() => {
       window.RetroAudio.playDayEnd();
 
+      // 🔥 Fim do Desafio Diário Global -> envia score para o Ranking Online!
+      if (state.gameMode === 'daily') {
+        const dailyScore = Math.max(0, state.correctCount * 100 - state.citationsToday * 75 + state.bonusToday);
+        const todayKey = new Date().toISOString().slice(0, 10);
+        fetch('/api/account', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'daily_score',
+            dateKey: todayKey,
+            username: authSession ? authSession.username : '',
+            displayName: authSession ? authSession.displayName : 'Oficial Convidado',
+            boothNumber: authSession ? authSession.boothNumber : '04',
+            score: dailyScore,
+            correct: state.correctCount
+          })
+        }).catch(() => {}).finally(() => {
+          state.gameMode = 'career';
+          alert(`🔥 DESAFIO DIÁRIO CONCLUÍDO! Acertos: ${state.correctCount} · Erros: ${state.citationsToday} · Pontuação: ${dailyScore} pts!`);
+          openLeaderboardModal();
+        });
+        return;
+      }
+
+      // Atualiza placar do Rival (Guichê 03) + progresso automático dos 5 Arcos!
+      state.rivalScore = Math.max(2, Math.round((state.dayConfig.minQuota || 5) * (0.85 + Math.random() * 0.35)));
+      if (!state.storyArcs) state.storyArcs = { fiscal_rival: 0, rebel_leader: 0, cartel_boss: 0, gossip_neighbor: 0, ia_agent: 0 };
+      if (state.correctCount > state.rivalScore) state.storyArcs.fiscal_rival = Math.min(3, (state.storyArcs.fiscal_rival || 0) + 1);
+      if (state.rebelsHelpedToday > 0) state.storyArcs.rebel_leader = Math.min(3, (state.storyArcs.rebel_leader || 0) + 1);
+      if (state.bribesToday > 0) state.storyArcs.cartel_boss = Math.min(3, (state.storyArcs.cartel_boss || 0) + 1);
+      if (state.familyChattedToday) state.storyArcs.gossip_neighbor = Math.min(3, (state.storyArcs.gossip_neighbor || 0) + 1);
+      if (state.killsToday > 0 || state.citationsToday === 0) state.storyArcs.ia_agent = Math.min(3, (state.storyArcs.ia_agent || 0) + 1);
+
       const prevMoney = state.money;
       const isBonusPayDay = hasEvent('audit_day') || hasEvent('overtime_rush');
       const era = getCurrentEra();
@@ -6462,9 +6861,10 @@
       const baseRent = state.dayConfig.rentCost || 20;
       const baseFood = state.dayConfig.foodCost || 15;
       const baseHeat = state.dayConfig.heatCost || 0;
-      const ownRent = Math.round(baseRent * (house.rentMult ?? 1) * (hasLaw('law_cheap_rent') ? 0.6 : 1));
+      const chaosCostMult = (state.cityChaos || 0) >= 50 ? 1.15 : 1;
+      const ownRent = Math.round(baseRent * (house.rentMult ?? 1) * (hasLaw('law_cheap_rent') ? 0.6 : 1) * chaosCostMult);
       const rent = ownRent + (state.hasSecondFamily ? baseRent : 0);
-      const food = Math.round(baseFood * (house.foodMult ?? 1)) * (state.hasSecondFamily ? 2 : 1);
+      const food = Math.round(baseFood * (house.foodMult ?? 1) * chaosCostMult) * (state.hasSecondFamily ? 2 : 1);
       const heat = Math.round(baseHeat * (house.foodMult ?? 1)) * (state.hasSecondFamily ? 2 : 1);
 
       // Semana 14+ (Dia 66+): Contas escolhíveis (Alimentação e Aquecimento/Remédios)!
@@ -6786,6 +7186,17 @@
         state.calibrationPaid = Boolean(saved.calibrationPaid);
         state.salaryCutDays = saved.salaryCutDays ?? 0;
         state.escapedCriminals = Array.isArray(saved.escapedCriminals) ? saved.escapedCriminals : [];
+        state.cityChaos = saved.cityChaos ?? 15;
+        state.rivalScore = saved.rivalScore ?? 0;
+        if (saved.storyArcs) state.storyArcs = saved.storyArcs;
+        state.hasSecretBasement = Boolean(saved.hasSecretBasement);
+        state.basementCash = saved.basementCash ?? 0;
+        state.insiderTipStock = saved.insiderTipStock || null;
+        state.pirateRadioBmBoost = Boolean(saved.pirateRadioBmBoost);
+        state.museumCriminals = Array.isArray(saved.museumCriminals) ? saved.museumCriminals : [];
+        state.museumContraband = Array.isArray(saved.museumContraband) ? saved.museumContraband : [];
+        state.unlockedEndings = Array.isArray(saved.unlockedEndings) ? saved.unlockedEndings : [];
+        state.bestArcadeStreak = saved.bestArcadeStreak ?? 0;
         state.achievements = Array.isArray(saved.achievements) ? saved.achievements : [];
         state.loanSharkDebt = saved.loanSharkDebt ?? 0;
         if (saved.stocks) state.stocks = saved.stocks;
@@ -7092,6 +7503,72 @@
     if (els.btnGadgetChem) els.btnGadgetChem.addEventListener('click', useChemReagent);
     if (els.btnGadgetLoupe) els.btnGadgetLoupe.addEventListener('click', useMicroprintLoupe);
     if (els.btnGadgetHistory) els.btnGadgetHistory.addEventListener('click', showShiftHistory);
+    if (els.btnOpenMuseum) els.btnOpenMuseum.addEventListener('click', () => { window.RetroAudio.playClick(); openMuseumModal(); });
+    if (els.btnOpenMuseumTitle) els.btnOpenMuseumTitle.addEventListener('click', () => { window.RetroAudio.playClick(); openMuseumModal(); });
+    if (els.btnCloseMuseum) els.btnCloseMuseum.addEventListener('click', () => { window.RetroAudio.playClick(); showScreen(museumReturnScreen); });
+    if (els.btnModeDaily) {
+      els.btnModeDaily.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        state.gameMode = 'daily';
+        startDay();
+      });
+    }
+    if (els.btnModeArcade) {
+      els.btnModeArcade.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        state.gameMode = 'arcade';
+        startDay();
+      });
+    }
+    if (els.btnCallAnswer) {
+      els.btnCallAnswer.addEventListener('click', () => {
+        const call = state.pendingBoothCall;
+        if (!call) return;
+        if (!call.answered) {
+          call.answered = true;
+          if (els.incomingCallText) els.incomingCallText.innerHTML = `<strong>${call.caller}:</strong> ${call.text}`;
+          els.btnCallAnswer.textContent = call.acceptLabel;
+          if (els.btnCallIgnore) els.btnCallIgnore.textContent = call.ignoreLabel;
+          window.RetroAudio.playClick();
+          return;
+        }
+        // Executa efeito REAL da ligação!
+        if (call.kind === 'insider') {
+          state.insiderTipStock = call.tipStockId;
+          state.bmHeat = Math.min(100, (state.bmHeat || 0) + 5);
+          setStatus(`<strong>📈 DICA DE INSIDER ANOTADA!</strong> Amanhã "${call.tipStockName}" vai disparar na Bolsa!`, 'no-match');
+        } else if (call.kind === 'minister_favor') {
+          state.money += call.reward;
+          state.bonusToday += call.reward;
+          state.bmHeat = Math.min(100, (state.bmHeat || 0) + 15);
+          changeFactionRep(12, 0);
+          window.RetroAudio.playCash();
+          setStatus(`<strong>💰 FAVOR AO MINISTRO FEITO!</strong> +R$ ${call.reward} e +12% GOV (+15% Calor)!`, 'no-match');
+        } else if (call.kind === 'family_sos') {
+          state.money -= call.cost;
+          state.family.forEach(m => { if (!m.lost) m.comfort = Math.min(100, m.comfort + 8); });
+          setStatus(`<strong>💸 EMERGÊNCIA FAMILIAR RESOLVIDA!</strong> -R$ ${call.cost}, família segura (+8% Conforto)!`, 'no-match');
+        } else if (call.kind === 'prank_call') {
+          changeSanity(4);
+          setStatus('<strong>😂 TROTE OBSCENO!</strong> Pelo menos deu pra rir um pouco (+4% 🧠 Sanidade)!', 'no-match');
+        }
+        state.pendingBoothCall = null;
+        if (els.incomingCallBanner) els.incomingCallBanner.classList.add('hidden');
+        updateHUD();
+      });
+    }
+    if (els.btnCallIgnore) {
+      els.btnCallIgnore.addEventListener('click', () => {
+        const call = state.pendingBoothCall;
+        if (call && call.answered) {
+          if (call.kind === 'minister_favor') changeFactionRep(8, 0);
+          if (call.kind === 'family_sos') state.family.forEach(m => { if (!m.lost) m.comfort = Math.max(0, m.comfort - 15); });
+        }
+        state.pendingBoothCall = null;
+        if (els.incomingCallBanner) els.incomingCallBanner.classList.add('hidden');
+        window.RetroAudio.playClick();
+      });
+    }
     if (els.btnXrayLayer2) {
       els.btnXrayLayer2.addEventListener('click', () => {
         const citizen = state.currentCitizen;

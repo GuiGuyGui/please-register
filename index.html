@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <link rel="stylesheet" href="css/style.css?v=42" />
 </head>
 <body>
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -56,6 +56,11 @@
       <div class="title-actions">
         <button id="btn-new-game" class="pixel-btn primary">INICIAR EXPEDIENTE</button>
         <button id="btn-continue-game" class="pixel-btn hidden">CONTINUAR (DIA <span id="saved-day-num">1</span>)</button>
+      </div>
+      <div class="title-modes-row" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
+        <button id="btn-mode-daily" type="button" class="pixel-btn accent" style="font-size:7px;padding:6px 8px;">🔥 DESAFIO DIÁRIO</button>
+        <button id="btn-mode-arcade" type="button" class="pixel-btn warn-btn" style="font-size:7px;padding:6px 8px;">⚡ PLANTÃO DO CAOS</button>
+        <button id="btn-open-museum-title" type="button" class="pixel-btn" style="font-size:7px;padding:6px 8px;">🖼️ MUSEU</button>
       </div>
       <div class="edition-switcher">
         <div class="edition-switcher-label">ESCOLHA OUTRA EDIÇÃO NO MESMO SITE:</div>
@@ -179,6 +184,7 @@
         <span id="hud-prestige-badge" class="badge-value hidden" style="color:#ffd86b;" title="Nível de Prestígio (Diretor da Fronteira)">★P<span id="hud-prestige-num">1</span></span>
         <span id="hud-user-badge" class="badge-value hidden" style="color:#82f0a9;font-size:8px;" title="Oficial logado">👤 <span id="hud-user-name"></span></span>
         <button id="btn-open-ranking" class="pixel-btn small" title="Ranking Global — Quem vai mais longe">🏅</button>
+        <button id="btn-open-museum" class="pixel-btn small" title="Mural da Vergonha &amp; Museu de Contrabandos">🖼️</button>
         <button id="btn-achievements" class="pixel-btn small" title="Mural de Conquistas">🏆</button>
         <button id="btn-open-news" class="pixel-btn small" title="Abrir Jornal de Hoje a qualquer momento [N]">📰 JORNAL</button>
         <button id="btn-mobile-mode" class="pixel-btn small" title="Alternar Modo Celular / PC">📱 MODO</button>
@@ -429,6 +435,14 @@
         </button>
 
         <!-- BANNER DE BOLETIM DE EMERGÊNCIA AO VIVO (SEMANA 8+) -->
+        <!-- BANNER DE RÁDIO AO VIVO (12:00 / 14:00) + TELEFONE TOCANDO SOZINHO -->
+        <div id="incoming-call-banner" class="incoming-call-banner hidden">
+          <div id="incoming-call-text" style="font-size:13.5px;">📞 TELEFONE DO GUICHÊ TOCANDO!</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
+            <button id="btn-call-answer" type="button" class="pixel-btn primary" style="font-size:6px;padding:4px 7px;">📞 ATENDER</button>
+            <button id="btn-call-ignore" type="button" class="pixel-btn warn-btn" style="font-size:6px;padding:4px 7px;">📵 IGNORAR</button>
+          </div>
+        </div>
         <div id="radio-alert-banner" class="radio-alert-banner hidden"></div>
 
         <!-- ALERTA INTERATIVO DE CAOS NA MESA (RATOS, INCÊNDIO, HACKER, ESTAGIÁRIO) -->
@@ -651,6 +665,10 @@
           <div class="ledger-subtitle">CORRESPONDÊNCIA, TV DA SALA &amp; CONVERSAS</div>
         </div>
         <div id="home-lobby-news" class="home-lobby-news"></div>
+        <div class="shop-section-title" style="margin-top:6px;">🗺️ MAPA VIVO DE BUROCRÁTIA (CLIQUE PARA INTERVIR)</div>
+        <div id="home-city-map" class="home-city-map"></div>
+        <div class="shop-section-title" style="margin-top:8px;">⚔️ RIVAL (GUICHÊ 03) &amp; 🎭 ARCOS DA HISTÓRIA</div>
+        <div id="home-story-arcs" class="home-story-arcs"></div>
         <div id="home-family-chat-box" class="home-family-chat-box hidden"></div>
         <div class="shop-section-title" style="margin-top:8px;">✉️ CAIXA DE CORREIO DE HOJE</div>
         <div id="home-mailbox-list" class="home-mailbox-list"></div>
@@ -702,6 +720,7 @@
       </div>
       <div class="briefing-body">
         <div id="global-politics-box" class="global-politics-box"></div>
+        <div id="daily-leaderboard-box" class="daily-leaderboard-box hidden"></div>
         <div id="leaderboard-status" style="font-size:16px;color:#5a5343;margin-bottom:8px;">Carregando classificação...</div>
         <div id="leaderboard-list" class="leaderboard-list"></div>
       </div>
@@ -713,6 +732,23 @@
   </div>
 
   <!-- TELA DE CONQUISTAS & MURAL DE TROFÉUS -->
+  <!-- MODAL DO MURAL DA VERGONHA & MUSEU DE CONTRABANDOS -->
+  <div id="screen-museum" class="modal-screen">
+    <div class="briefing-card" style="max-width:660px;">
+      <div class="briefing-header">
+        <span class="briefing-stamp">ARQUIVO SECRETO</span>
+        <h2>🖼️ MURAL DA VERGONHA &amp; MUSEU</h2>
+      </div>
+      <div class="briefing-body">
+        <div id="museum-bonus-banner" style="font-size:14px;color:#ffd86b;background:#1a1e17;border:2px solid #59634c;padding:6px 8px;margin-bottom:8px;"></div>
+        <div id="museum-content" style="display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto;"></div>
+      </div>
+      <div class="briefing-actions">
+        <button id="btn-close-museum" class="pixel-btn primary">FECHAR</button>
+      </div>
+    </div>
+  </div>
+
   <div id="screen-achievements" class="modal-screen">
     <div class="briefing-card" style="max-width:600px;">
       <div class="briefing-header">
@@ -764,11 +800,11 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=41"></script>
-  <script src="js/portrait.js?v=41"></script>
-  <script src="js/data.js?v=41"></script>
-  <script src="js/ai.js?v=41"></script>
-  <script src="js/generator.js?v=41"></script>
-  <script src="js/game.js?v=41"></script>
+  <script src="js/audio.js?v=42"></script>
+  <script src="js/portrait.js?v=42"></script>
+  <script src="js/data.js?v=42"></script>
+  <script src="js/ai.js?v=42"></script>
+  <script src="js/generator.js?v=42"></script>
+  <script src="js/game.js?v=42"></script>
 </body>
 </html>

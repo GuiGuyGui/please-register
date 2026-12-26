@@ -2922,6 +2922,140 @@ window.GameData = (() => {
     };
   }
 
+  // --- ARCOS DE 5 PERSONAGENS FIXOS COM MEMÓRIA, MAPA VIVO, LIGAÇÕES SURPRESA & PRNG DIÁRIO ---
+  const STORY_ARCS_CATALOG = [
+    {
+      id: 'fiscal_rival',
+      icon: '🧑‍💼',
+      name: 'Jorginho (Guichê 03)',
+      role: 'Rival Puxa-Saco',
+      rewardDesc: '+R$ 90 & -10% Calor ao completar Arco (Nv.3)',
+      stages: [
+        'Jorginho passou rindo da sua fila e disse que já ganhou estrela dourada do chefe.',
+        'Jorginho está nervoso: descobriu que você anda superando a meta dele!',
+        'DESFECHO: Jorginho foi transferido pro arquivo morto e você herdou o bônus dele (+R$ 90)!'
+      ]
+    },
+    {
+      id: 'rebel_leader',
+      icon: '✊',
+      name: 'Comandante Vanda',
+      role: 'Líder da Resistência',
+      rewardDesc: '+R$ 80 & +20% Sanidade ao completar Arco (Nv.3)',
+      stages: [
+        'Vanda deixou um recado: "Estamos observando como você trata os perseguidos."',
+        'Vanda confia em você e avisou que a célula secreta protege sua rua à noite.',
+        'DESFECHO: A Resistência nomeou você Aliado Vitalício (+R$ 80 & +20% 🧠 Sanidade)!'
+      ]
+    },
+    {
+      id: 'cartel_boss',
+      icon: '🕶️',
+      name: 'Dom Bigode',
+      role: 'Chefão do Cartel',
+      rewardDesc: 'Pacto do Cartel (+R$ 110 & respeito dos bandidos) no Nv.3',
+      stages: [
+        'Dom Bigode elogiou sua "flexibilidade burocrática" com os negócios do porto.',
+        'Dom Bigode mandou um charuto caro — seus capangas agora respeitam o Guichê 04.',
+        'DESFECHO: Dom Bigode te deu imunidade no submundo (+R$ 110 e +20% ☠️ BAND)!'
+      ]
+    },
+    {
+      id: 'gossip_neighbor',
+      icon: '👵',
+      name: 'Dona Cleide (Apê 402)',
+      role: 'Vizinha Fofoqueira',
+      rewardDesc: '+20% Conforto em toda família no Nv.3',
+      stages: [
+        'Dona Cleide fica no olho mágico anotando a hora que você chega do cartório.',
+        'Dona Cleide virou sua aliada e começou a avisar quando o síndico ou a polícia chegam!',
+        'DESFECHO: Dona Cleide cozinha sopa pra sua família toda noite (+20% Conforto geral)!'
+      ]
+    },
+    {
+      id: 'ia_agent',
+      icon: '🕵️',
+      name: 'Inspetor Sombra',
+      role: 'Corregedoria Secreta',
+      rewardDesc: 'Zera Calor Policial (0%) & +15% GOV no Nv.3',
+      stages: [
+        'Inspetor Sombra abriu uma pasta com o seu nome na mesa da Corregedoria.',
+        'Inspetor Sombra ficou impressionado com seu índice de prisões e suspendeu a investigação.',
+        'DESFECHO: Inspetor Sombra arquivou sua ficha permanentemente (0% Calor & +15% 🏛️ GOV)!'
+      ]
+    }
+  ];
+
+  const CITY_DISTRICTS = [
+    { id: 'center', icon: '🏛️', name: 'Centro Burocrático' },
+    { id: 'north', icon: '🏘️', name: 'Zona Norte (Seu Bairro)' },
+    { id: 'port', icon: '⚓', name: 'Porto Clandestino' },
+    { id: 'slum', icon: '🔥', name: 'Vila do Cartório' }
+  ];
+
+  function generateIncomingBoothCall(dayConfig) {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const stocks = STOCK_MARKET_LIST || [{ id: 'burocoin', name: 'BuroCoin' }];
+    const tipStock = pick(stocks);
+    const pool = [
+      {
+        kind: 'insider',
+        caller: '📞 CONTATO ANÔNIMO DA BOLSA',
+        text: `Fala baixo! Amanhã a ação "${tipStock.name}" vai DISPARAR +65% na Bolsa! Compra tudo no fim do dia!`,
+        tipStockId: tipStock.id,
+        tipStockName: tipStock.name,
+        acceptLabel: '📈 ANOTAR DICA (+5% Calor)',
+        ignoreLabel: '📵 DESLIGAR'
+      },
+      {
+        kind: 'minister_favor',
+        caller: '📞 GABINETE DO MINISTRO',
+        text: 'Oficial! Preciso que você "perca" um processo meu que tá na sua gaveta. Pago R$ 70 por fora agora mesmo!',
+        reward: 70,
+        acceptLabel: '💰 ACEITAR FAVOR (+R$ 70 / +15% Calor)',
+        ignoreLabel: '⚖️ RECUSAR (+8% GOV)'
+      },
+      {
+        kind: 'family_sos',
+        caller: '📞 TELEFONE DA SUA CASA',
+        text: 'Socorro! O encanamento estourou e o síndico quer cortar a luz agora! Manda R$ 30 pelo motoboy!',
+        cost: 30,
+        acceptLabel: '💸 MANDAR R$ 30 (Salva Família)',
+        ignoreLabel: '😤 DEIXAR RESOLVEREM (-15% Família)'
+      },
+      {
+        kind: 'prank_call',
+        caller: '📞 TROTE OBSCENO DO BAIRRO',
+        text: '"Alô, é do Guichê 04? Eu tô sem roupa segurando um carimbo gigante… quer que eu defira seu protocolo?"',
+        acceptLabel: '😂 RIR DO TROTE (+4% 🧠 Sanidade)',
+        ignoreLabel: '📵 BATER O FONE'
+      }
+    ];
+    return pick(pool);
+  }
+
+  // PRNG determinístico (Mulberry32) para o Desafio Diário Global gerar a EXATA mesma fila para todos!
+  function withSeededRandom(seedStr, fn) {
+    let h = 1779033703 ^ seedStr.length;
+    for (let i = 0; i < seedStr.length; i++) {
+      h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    let a = h >>> 0;
+    const origRand = Math.random;
+    Math.random = function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    try {
+      return fn();
+    } finally {
+      Math.random = origRand;
+    }
+  }
+
   function formatDate(dObj) {
     const dd = String(dObj.d).padStart(2, '0');
     const mm = String(dObj.m).padStart(2, '0');
@@ -2992,6 +3126,10 @@ window.GameData = (() => {
     getFamilyChatLine,
     generateEscapedCriminalAftermath,
     generateBizarreBoothSituation,
+    STORY_ARCS_CATALOG,
+    CITY_DISTRICTS,
+    generateIncomingBoothCall,
+    withSeededRandom,
     generateNewspaper,
     getDayConfig,
     formatDate
