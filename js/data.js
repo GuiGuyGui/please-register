@@ -625,6 +625,187 @@ window.GameData = (() => {
       failMsg: 'INCOMPATIBILIDADE BIOLÓGICA! Pais tipo O declarando filho tipo AB — sequestro/fraude!',
       reason: 'Incompatibilidade sanguínea familiar (falsa filiação / fraude)',
       excuse: 'É que o sangue dele mudou de tipo depois que tomou suco de beterraba!'
+    },
+    // --- QUARTO PACOTE DE 20 FERRAMENTAS FORENSES (SEMANAS 83 A 102+ ∞ — 80 FERRAMENTAS CRT!) ---
+    {
+      id: 'gait_mat', unlockWeek: 83, icon: '🦶', name: 'Tapete de Pressão (Marcha)', shortName: 'MARCHA',
+      issueId: 'gait_prosthesis_stash', powerCost: 5,
+      rule: 'Mede o padrão de pisada ao chegar — pega prótese oca ou peso escondido em uma bota!',
+      okMsg: 'Distribuição de peso 50%/50% normal nas duas pisadas.',
+      failMsg: 'DESVIO DE CARGA! Pé esquerdo 9 kg mais pesado — prótese oca cheia de contrabando!',
+      reason: 'Anomalia de carga no Tapete de Pressão (prótese/bota com contrabando)',
+      excuse: 'É só meu calo no dedão esquerdo que tá muito pesado hoje, oficial!'
+    },
+    {
+      id: 'nail_swab', unlockWeek: 84, icon: '💅', name: 'Lupa de Resíduos Sob Unhas', shortName: 'UNHAS',
+      issueId: 'nail_residue_crime', powerCost: 5,
+      rule: 'Examina resíduos sob as unhas — revela pólvora, tinta de falsificação ou ácido!',
+      okMsg: 'Apenas sujeira normal de quem esperou 4 horas no corredor.',
+      failMsg: 'RESÍDUO POSITIVO! Traços de pólvora fresca e tinta de falsificação sob as unhas!',
+      reason: 'Resíduos de pólvora / tinta clandestina detectados sob as unhas',
+      excuse: 'Eu tava só acendendo fogos de artifício pro aniversário da minha avó!'
+    },
+    {
+      id: 'cortisol_air', unlockWeek: 85, icon: '👃', name: 'Sensor de Adrenalina / Cortisol', shortName: 'ADREN.',
+      issueId: 'adrenaline_attack_spike', powerCost: 10,
+      rule: 'Mede cortisol/adrenalina no ar — dispara quando o suspeito está prestes a atacar!',
+      okMsg: 'Nível químico no ar normal (apenas cheiro de café requentado).',
+      failMsg: 'PICO EXTREMO DE ADRENALINA! Suspeito em modo de ataque/fuga iminente!',
+      reason: 'Pico extremo de adrenalina química (ameaça de ataque/fuga)',
+      excuse: 'Tô agitado assim porque tomei 6 cafés esperando você chamar a senha!'
+    },
+    {
+      id: 'voice_modulator', unlockWeek: 86, icon: '🗣️', name: 'Detector de Modulador Vocal', shortName: 'MODUL.',
+      issueId: 'throat_voice_modulator', powerCost: 10,
+      rule: 'Pega espiões usando modulador vocal colado na garganta para fingir outra voz!',
+      okMsg: 'Harmônicos vocais 100% naturais sem interferência eletrônica.',
+      failMsg: 'MODULADOR DETECTADO! Vibração eletrônica artificial no colarinho alterando a voz!',
+      reason: 'Modulador vocal clandestino detectado na garganta (espião)',
+      excuse: 'É um aparelho ortopédico pro meu gogó não passar frio!'
+    },
+    {
+      id: 'hand_thermo', unlockWeek: 87, icon: '🌡️', name: 'Termografia das Mãos', shortName: 'MÃO.T',
+      issueId: 'silicone_gloves_fake_fp', powerCost: 5,
+      rule: 'Mãos geladas em dia quente entregam luvas de silicone com digitais falsas!',
+      okMsg: 'Temperatura palmar 35,8°C — pele humana real sem luvas.',
+      failMsg: 'TEMPERATURA 21°C! Luva de silicone ultrafina sobre os dedos simulando digitais!',
+      reason: 'Luvas de silicone detectadas por Termografia (digitais falsas)',
+      excuse: 'Eu tenho má circulação crônica desde o governo passado, oficial!'
+    },
+    {
+      id: 'paper_fiber', unlockWeek: 88, icon: '🧬', name: 'Teste de Fibra do Papel (Algodão)', shortName: 'FIBRA',
+      issueId: 'cheap_cellulose_rg', powerCost: 5,
+      rule: 'Papel oficial da República tem 75% algodão; falsificações são 100% celulose barata!',
+      okMsg: 'Composição confirmada: 75% algodão / 25% linho estatal.',
+      failMsg: 'PAPEL PIRATA! 100% celulose de caderno escolar recortado à tesoura!',
+      reason: 'RG impresso em papel celulose barato (falsificação grosseira)',
+      excuse: 'O cartório da minha cidade tá sem verba e imprimiu em folha de caderno!'
+    },
+    {
+      id: 'print_batch', unlockWeek: 89, icon: '🔢', name: 'Consulta de Lote da Gráfica', shortName: 'LOTE',
+      issueId: 'stolen_print_batch', powerCost: 5,
+      rule: 'Confere o código de lote do RG contra lotes furtados da Casa da Moeda!',
+      okMsg: 'Lote gráfico regular e autorizado pelo Ministério.',
+      failMsg: 'LOTE ROUBADO! Série #84-X99 foi furtada no assalto à Gráfica Estatal!',
+      reason: 'RG pertence a lote em branco furtado da Casa da Moeda',
+      excuse: 'Comprei esse RG em promoção na feira de domingo, não sabia que era roubado!'
+    },
+    {
+      id: 'font_align', unlockWeek: 90, icon: '📐', name: 'Micro-Alinhamento Tipográfico', shortName: 'FONTE',
+      issueId: 'font_misalignment_fake', powerCost: 0,
+      rule: 'Detecta desvio de 0,3 mm na fonte usada por falsificadores caseiros!',
+      okMsg: 'Tipografia oficial alinhada com precisão de 0,01 mm.',
+      failMsg: 'DESVIO TIPOGRÁFICO! Letra "A" deslocada 0,4 mm — impresso em máquina clandestina!',
+      reason: 'Desvio tipográfico de impressão clandestina no RG',
+      excuse: 'A impressora do Ministério deve ter dado um soluço na hora do meu nome!'
+    },
+    {
+      id: 'staple_scan', unlockWeek: 91, icon: '📎', name: 'Scanner de Grampos & Clipes', shortName: 'GRAMPO',
+      issueId: 'microchip_staple_hit', powerCost: 10,
+      rule: 'Grampos segurando formulários podem esconder micro-antenas ou chips contrabandeados!',
+      okMsg: 'Grampo metálico comum enferrujado — sem circuitos.',
+      failMsg: 'MICRO-CHIP NO GRAMPO! Cartão de memória criptografado soldado no clipe do papel!',
+      reason: 'Micro-chip de espionagem oculto no grampo do formulário',
+      excuse: 'Achei esse grampo bonito no chão e usei pra prender minhas folhas!'
+    },
+    {
+      id: 'ink_age', unlockWeek: 92, icon: '📅', name: 'Datação Química da Tinta', shortName: 'TINTA.D',
+      issueId: 'wet_fresh_ink_fraud', powerCost: 10,
+      rule: 'O RG diz ter sido emitido em 1980, mas a tinta secou há menos de 15 minutos!',
+      okMsg: 'Oxidação da tinta compatível com a data de emissão impressa.',
+      failMsg: 'TINTA FRESCA! Documento "de 1980" foi impresso há exatos 12 minutos!',
+      reason: 'Datação química revelou tinta fresca em documento supostamente antigo',
+      excuse: 'Eu passei verniz de caneta por cima pra deixar meu RG brilhando!'
+    },
+    {
+      id: 'glasses_cam', unlockWeek: 93, icon: '👓', name: 'Scanner de Óculos (Micro-Câmera)', shortName: 'ÓCUL.C',
+      issueId: 'spy_glasses_camera', powerCost: 10,
+      rule: 'Detecta micro-câmeras espiãs na armação filmando os códigos internos do guichê!',
+      okMsg: 'Sem lentes eletrônicas ou câmeras na armação.',
+      failMsg: 'CÂMERA ESPIÃ ATIVA! Micro-lente gravando sua mesa escondida na haste dos óculos!',
+      reason: 'Micro-câmera espiã embutida na armação dos óculos',
+      excuse: 'É só um espelhinho pra eu ver se meu cabelo tá bonito no reflexo!'
+    },
+    {
+      id: 'watch_scan', unlockWeek: 94, icon: '⌚', name: 'Inspeção de Relógio de Pulso', shortName: 'RELÓG.',
+      issueId: 'watch_detonator_hit', powerCost: 10,
+      rule: 'Escaneia relógios pesados demais contendo detonadores ou cápsulas escondidas!',
+      okMsg: 'Relógio comum atrasado 14 minutos — mecanismo normal.',
+      failMsg: 'DETONADOR NO RELÓGIO! Circuito temporizador + cápsula oculta sob o mostrador!',
+      reason: 'Detonador / cápsula clandestina escondida no relógio de pulso',
+      excuse: 'É um relógio suíço multifunção — o botão vermelho é só alarme do almoço!'
+    },
+    {
+      id: 'coat_lining', unlockWeek: 95, icon: '🧥', name: 'Detector de Forro Costurado', shortName: 'FORRO',
+      issueId: 'coat_lining_smuggle', powerCost: 5,
+      rule: 'Escaneia costuras desalinhadas no casaco onde escondem mapas, notas ou passaportes!',
+      okMsg: 'Forro rasgado e velho — nada costurado por dentro.',
+      failMsg: 'COSTURA RECENTE! Mapas militares e 3 passaportes costurados no forro do casaco!',
+      reason: 'Documentos e mapas clandestinos costurados no forro do casaco',
+      excuse: 'Usei esses mapas como enchimento térmico contra o vento frio!'
+    },
+    {
+      id: 'cane_xray', unlockWeek: 96, icon: '☂️', name: 'Raio-X de Bengala / Guarda-Chuva', shortName: 'BENG.',
+      issueId: 'hollow_cane_weapon', powerCost: 10,
+      rule: 'Revela lâminas, dardos ou micro-armas escondidas dentro do cabo oco!',
+      okMsg: 'Nenhum objeto tubular oco ou arma branca disfarçada.',
+      failMsg: 'ARMA OCULTA NO CABO! Lâmina de 35 cm e dardos escondidos dentro do guarda-chuva!',
+      reason: 'Lâmina / arma oculta dentro de bengala ou guarda-chuva oco',
+      excuse: 'É um guarda-chuva tático pra me defender da chuva ácida de Burocrátia!'
+    },
+    {
+      id: 'bag_density', unlockWeek: 97, icon: '🎒', name: 'Medidor de Densidade da Bagagem', shortName: 'DENS.',
+      issueId: 'dense_c4_gold_bag', powerCost: 5,
+      rule: 'Mochila minúscula pesando 24 kg entrega barras de ouro, chumbo ou explosivo C4!',
+      okMsg: 'Densidade da bagagem normal para roupas e papelada.',
+      failMsg: 'DENSIDADE ABSURDA! Mochila pequena pesando 24 kg — barras contrabandeadas / C4!',
+      reason: 'Densidade anormal na bagagem (ouro contrabandeado / explosivo plástico)',
+      excuse: 'Eu só trouxe meu travesseiro ortopédico de concreto armado!'
+    },
+    {
+      id: 'faction_rf', unlockWeek: 98, icon: '📡', name: 'Rastreio de Frequência de Facção', shortName: 'FREQ.F',
+      issueId: 'faction_rf_beacon', powerCost: 10,
+      rule: 'Detecta receptores sintonizados no canal secreto dos Rebeldes ou do Sindicato!',
+      okMsg: 'Nenhum sinal de rádio de facção detectado próximo ao cidadão.',
+      failMsg: 'SINAL CODIFICADO! Receptor no bolso sintonizado na frequência do Sindicato/Rebeldes!',
+      reason: 'Receptor ativo na frequência clandestina de facção criminosa',
+      excuse: 'Tava só tentando sintonizar o jogo do Campeonato Burocrático!'
+    },
+    {
+      id: 'exterior_plate', unlockWeek: 99, icon: '🚕', name: 'Câmera Externa (Placa do Veículo)', shortName: 'PLACA',
+      issueId: 'stolen_car_arrival', powerCost: 5,
+      rule: 'Confere pela câmera externa se o carro que deixou o cidadão tem placa clonada/roubada!',
+      okMsg: 'Cidadão chegou de ônibus municipal regular (placa conferida).',
+      failMsg: 'VEÍCULO ROUBADO! Chegou num sedã com placa clonada procurado por assalto!',
+      reason: 'Chegou à fronteira em veículo com placa clonada/roubada',
+      excuse: 'Eu só peguei carona por aplicativo clandestino, não olhei a placa!'
+    },
+    {
+      id: 'hometown_quiz', unlockWeek: 100, icon: '🧠', name: 'Teste de Memória da Cidade Natal', shortName: 'CIDADE',
+      issueId: 'fake_hometown_impostor', powerCost: 0,
+      rule: 'Pergunta um detalhe óbvio da cidade natal declarada — impostores travam na hora!',
+      okMsg: 'Respondeu rindo o nome da praça e do prefeito corrupto local.',
+      failMsg: 'TRAVOU COMPLETAMENTE! Não soube nem o nome da avenida principal da "própria" cidade!',
+      reason: 'Impostor não conhece detalhes básicos da cidade natal declarada',
+      excuse: 'Eu nunca saí de casa lá, oficial — só ficava olhando pra parede!'
+    },
+    {
+      id: 'aged_fugitive', unlockWeek: 101, icon: '📸', name: 'Comparação Fugitivo Envelhecido', shortName: 'FUG.74',
+      issueId: 'aged_fugitive_match', powerCost: 10,
+      rule: 'Cruza o rosto atual com retratos antigos de fugitivos de 1974 que fizeram plástica!',
+      okMsg: 'Estrutura óssea sem correspondência no arquivo de fugitivos de 1974.',
+      failMsg: 'CORRESPONDÊNCIA 98%! É o fugitivo "Fantasma de 74" após plástica no nariz!',
+      reason: 'Fugitivo antigo de 1974 identificado após cirurgia plástica',
+      excuse: 'Em 1974 eu ainda nem tinha esse nariz, oficial — pura coincidência!'
+    },
+    {
+      id: 'infrared_wash', unlockWeek: 102, icon: '🔴', name: 'Varredura Infravermelha (RG Lavado)', shortName: 'INFRA',
+      issueId: 'bleached_washed_rg', powerCost: 10,
+      rule: 'Luz Infravermelha revela nomes e carimbos apagados com alvejante por baixo do texto!',
+      okMsg: 'Nenhuma camada apagada ou rasura química sob a tinta atual.',
+      failMsg: 'RG LAVADO COM ALVEJANTE! Carimbo "PROCURADO" antigo apareceu sob a luz infravermelha!',
+      reason: 'RG lavado quimicamente com alvejante para apagar registro anterior',
+      excuse: 'Deixei meu RG cair na máquina de lavar com água sanitária sem querer!'
     }
   ];
 

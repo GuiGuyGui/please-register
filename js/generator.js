@@ -696,6 +696,17 @@ window.CitizenGenerator = (() => {
       || issueType === 'hidden_wire_mic'
       || issueType === 'debt_travel_ban'
       || issueType === 'impossible_family_blood'
+      || issueType === 'gait_prosthesis_stash'
+      || issueType === 'adrenaline_attack_spike'
+      || issueType === 'throat_voice_modulator'
+      || issueType === 'microchip_staple_hit'
+      || issueType === 'spy_glasses_camera'
+      || issueType === 'watch_detonator_hit'
+      || issueType === 'hollow_cane_weapon'
+      || issueType === 'dense_c4_gold_bag'
+      || issueType === 'faction_rf_beacon'
+      || issueType === 'stolen_car_arrival'
+      || issueType === 'aged_fugitive_match'
       || (xrayFinding && xrayFinding.illegal);
 
     const reasonMap = {
