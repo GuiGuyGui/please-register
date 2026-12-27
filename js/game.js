@@ -993,13 +993,26 @@
   }
 
   function applyBoothNumberToUI() {
-    const bNum = getMyBoothNumber();
+    const loggedBooth = (authSession && authSession.boothNumber) ? String(authSession.boothNumber) : null;
+    const bNum = loggedBooth || '04';
+    document.title = `PLEASE, REGISTER! — Posto de Registro nº ${bNum}`;
     const wallSign = document.querySelector('.booth-wall-sign');
     if (wallSign) wallSign.innerHTML = `GUICHÊ ${bNum}<br /><span>CHORAR DÁ MULTA</span>`;
     const corrSign = document.querySelector('.corridor-sign');
     if (corrSign) corrSign.textContent = `← ENTRADA · GUICHÊ ${bNum}`;
     const subTitle = document.querySelector('.game-subtitle');
     if (subTitle) subTitle.textContent = `DEPARTAMENTO CENTRAL DE REGISTRO CIVIL — GUICHÊ ${bNum}`;
+    const titleBrief = document.getElementById('title-booth-briefing');
+    if (titleBrief) {
+      titleBrief.innerHTML = loggedBooth
+        ? `Você foi convocado como <strong>Oficial de Registro</strong> no <strong>Guichê ${loggedBooth}</strong>.`
+        : `Você foi convocado como <strong>Oficial de Registro</strong>. Entre ou cadastre-se abaixo para receber seu <strong>Guichê exclusivo</strong> (ou jogue como convidado no Guichê 04).`;
+    }
+    const endSub = document.getElementById('endday-subtitle');
+    if (endSub) endSub.textContent = `FECHAMENTO DE CAIXA — GUICHÊ ${bNum}`;
+    document.querySelectorAll('.dynamic-booth-num').forEach(el => {
+      el.textContent = bNum;
+    });
   }
 
   function updateAuthUI(cloudReady = true) {
@@ -2278,7 +2291,7 @@
     const cfg = state.dayConfig;
 
     els.briefingDayTitle.textContent = `SEMANA ${cfg.week} · DIA ${cfg.day} — ${window.GameData.formatDate(cfg.date)}`;
-    els.briefingIntro.textContent = cfg.intro;
+    els.briefingIntro.textContent = (cfg.intro || '').replace(/Guichê 04/gi, `Guichê ${getMyBoothNumber()}`);
     const allRules = [...cfg.rules];
     const wkMod = window.AdvancedSystems ? window.AdvancedSystems.getWeekendGlobalModifier() : { active: false };
     if (wkMod.active) {
@@ -6283,7 +6296,7 @@
       ? `DESCONTO / MULTA: -R$ ${fine}`
       : `REGISTRO DE OCORRÊNCIA — SEM MULTA`;
     slip.innerHTML = `
-      <div class="cit-title">AVISO DE PROTOCOLO — GUICHÊ 04</div>
+      <div class="cit-title">AVISO DE PROTOCOLO — GUICHÊ ${getMyBoothNumber()}</div>
       <div>${reason}</div>
       <div class="cit-penalty">${penaltyText}</div>
     `;
