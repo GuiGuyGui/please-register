@@ -107,6 +107,23 @@ window.RetroAudio = (() => {
   }
 
   return {
+    playWeatherCue(weather) {
+      if (!enabled) return;
+      try {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = weather === 'storm' ? 'sawtooth' : 'sine';
+        osc.frequency.setValueAtTime(weather === 'storm' ? 95 : 220, now);
+        osc.frequency.exponentialRampToValueAtTime(weather === 'storm' ? 42 : 140, now + 0.45);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(gain); gain.connect(c.destination);
+        osc.start(now); osc.stop(now + 0.46);
+      } catch (_) {}
+    },
     isEnabled: () => enabled,
     isMusicEnabled: () => musicEnabled,
     toggle() {

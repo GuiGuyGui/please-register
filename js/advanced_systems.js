@@ -141,6 +141,43 @@
     };
   }
 
+  // --- NOVO PACOTE DE 30 SISTEMAS (VEÍCULOS, CURSOS, DIETA, EVENTO GLOBAL DE FIM DE SEMANA, PATENTES) ---
+  const VEHICLE_TIERS = [
+    { level: 0, icon: '🚶', name: 'A Pé (Ônibus Lotado)', cost: 0, sanityBonus: 0, antiAmbush: false },
+    { level: 1, icon: '🚲', name: 'Bicicleta Enferrujada', cost: 90, sanityBonus: 4, antiAmbush: false },
+    { level: 2, icon: '🚗', name: 'Fusca 1974 da Repartição', cost: 240, sanityBonus: 8, antiAmbush: false },
+    { level: 3, icon: '🚙', name: 'Blindado Ministerial', cost: 520, sanityBonus: 12, antiAmbush: true }
+  ];
+
+  const NIGHT_COURSES = [
+    { id: 'speed_read', icon: '📖', name: 'Leitura Dinâmica', cost: 140, desc: 'Relógio do turno 10% mais lento permanentemente!' },
+    { id: 'bureau_law', icon: '⚖️', name: 'Direito Burocrático', cost: 160, desc: '+15% chance de vencer Recursos Judiciais de multas!' }
+  ];
+
+  const DIET_TIERS = {
+    miojo: { id: 'miojo', label: '🍜 Miojo (0,6× custo / -5% ❤️)', mult: 0.6, hpDelta: -5, sanDelta: 0, famDelta: -4 },
+    pf: { id: 'pf', label: '🍛 PF Padrão (1× custo)', mult: 1.0, hpDelta: 0, sanDelta: 0, famDelta: 0 },
+    banquete: { id: 'banquete', label: '🥩 Banquete (1,6× custo / +10% 🧠 & Família)', mult: 1.6, hpDelta: 6, sanDelta: 10, famDelta: 10 }
+  };
+
+  function getWeekendGlobalModifier() {
+    const dow = new Date().getDay(); // 0=Dom, 5=Sex, 6=Sab
+    if (dow === 5 || dow === 6 || dow === 0) {
+      return dow === 6
+        ? { active: true, id: 'weekend_spy_hunt', title: '🌍 EVENTO GLOBAL DE FIM DE SEMANA: CAÇA AOS ESPIÕES (+40% prêmios da Guarda/abates!)', arrestMult: 1.4, salaryMult: 1 }
+        : { active: true, id: 'weekend_bonus_pay', title: '🌍 EVENTO GLOBAL DE FIM DE SEMANA: MUTIRÃO NACIONAL (+30% salário em todos os guichês!)', arrestMult: 1, salaryMult: 1.3 };
+    }
+    return { active: false, id: 'weekday', title: '', arrestMult: 1, salaryMult: 1 };
+  }
+
+  function computePlayerTitle(st) {
+    if ((st.totalKills || 0) >= 8) return '🩸 O CARNICEIRO';
+    if ((st.totalBribesAccepted || 0) >= 8) return '💰 O CORRUPTO';
+    if ((st.bmHeat || 0) >= 50) return '🕶️ BARÃO DO SUBMUNDO';
+    if ((st.govRep || 50) >= 80) return '😇 SANTO BUROCRÁTICO';
+    return '📋 OFICIAL DE CARREIRA';
+  }
+
   window.AdvancedSystems = {
     SAFE_BOMB_WIRES,
     EMBARGO_POOL,
@@ -150,8 +187,13 @@
     NATIONAL_DECREES,
     LOCAL_SLANG_VALID,
     LOCAL_SLANG_SPY,
+    VEHICLE_TIERS,
+    NIGHT_COURSES,
+    DIET_TIERS,
     getWeeklyAdvancedConfig,
     computeWeeklyGrade,
-    generatePeddlerCatalog
+    generatePeddlerCatalog,
+    getWeekendGlobalModifier,
+    computePlayerTitle
   };
 })();

@@ -83,6 +83,17 @@
     peddlerSalaryBonus: 0,
     peddlerDuelBonusMs: 0,
     peddlerDecors: [], // Decorações compradas do ambulante exibidas na mesa!
+    shortStocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 }, // 📈 Short na Bolsa
+    hasTenant: false, // 🏠 Inquilino no quarto extra
+    courses: [], // 🎓 Cursos noturnos ('speed_read', 'bureau_law')
+    vehicleLevel: 0, // 🚗 0=A pé, 1=Bike, 2=Fusca, 3=Blindado
+    dietTier: 'pf', // 🍽️ 'miojo' | 'pf' | 'banquete'
+    govLoan: 0, // 🧾 Consignado do Ministério
+    bribeNewspaperNext: false, // 💼 Subornou o Jornal
+    hasIntern: false, // 🤖 Estagiário contratado (1x/dia)
+    internUsedToday: false,
+    redeemedPromoDay: 0, // 🎁 Código secreto do jornal
+    careerHistory: [], // 📊 Histórico de Saldo/Acertos p/ gráfico retro no Museu
     achievements: [],
     loanSharkDebt: 0,
     stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
@@ -361,6 +372,16 @@
     btnGadgetDisinfect: document.getElementById('btn-gadget-disinfect'),
     btnGadgetClimate: document.getElementById('btn-gadget-climate'),
     btnGadgetFiscalStamp: document.getElementById('btn-gadget-fiscal-stamp'),
+    btnGadgetZoom: document.getElementById('btn-gadget-zoom'),
+    btnDelegateIntern: document.getElementById('btn-delegate-intern'),
+    btnLeftHanded: document.getElementById('btn-left-handed'),
+    bpmMonitorBadge: document.getElementById('bpm-monitor-badge'),
+    barricadeOverlay: document.getElementById('barricade-overlay'),
+    barricadeStatus: document.getElementById('barricade-status'),
+    btnHoldBarricade: document.getElementById('btn-hold-barricade'),
+    deskPostit: document.getElementById('desk-postit'),
+    homePromoInput: document.getElementById('home-promo-input'),
+    btnRedeemPromo: document.getElementById('btn-redeem-promo'),
     btnUsePills: document.getElementById('btn-use-pills'),
     btnUseBooze: document.getElementById('btn-use-booze'),
     btnBriefingVeto: document.getElementById('btn-briefing-veto'),
@@ -660,6 +681,17 @@
       els.btnGadgetFiscalStamp.disabled = !needFis;
       els.btnGadgetFiscalStamp.classList.toggle('spy-alert', needFis);
     }
+    if (els.btnGadgetZoom) {
+      const showZ = state.day >= 71;
+      els.btnGadgetZoom.classList.toggle('hidden', !showZ);
+      els.btnGadgetZoom.disabled = !showZ || !hasCit;
+    }
+    if (els.btnDelegateIntern) {
+      const showI = Boolean(state.hasIntern);
+      els.btnDelegateIntern.classList.toggle('hidden', !showI);
+      els.btnDelegateIntern.disabled = !showI || !hasCit || state.internUsedToday;
+      els.btnDelegateIntern.textContent = state.internUsedToday ? '🤖 USADO' : '🤖 ESTAGIÁRIO';
+    }
     if (els.btnUsePills) {
       const hasP = (state.pills || 0) > 0;
       els.btnUsePills.classList.toggle('hidden', !hasP);
@@ -843,6 +875,15 @@
       peddlerSalaryBonus: state.peddlerSalaryBonus,
       peddlerDuelBonusMs: state.peddlerDuelBonusMs,
       peddlerDecors: state.peddlerDecors,
+      shortStocks: state.shortStocks,
+      hasTenant: state.hasTenant,
+      courses: state.courses,
+      vehicleLevel: state.vehicleLevel,
+      dietTier: state.dietTier,
+      govLoan: state.govLoan,
+      bribeNewspaperNext: state.bribeNewspaperNext,
+      hasIntern: state.hasIntern,
+      careerHistory: state.careerHistory,
       achievements: state.achievements,
       loanSharkDebt: state.loanSharkDebt,
       stocks: state.stocks,
@@ -2104,6 +2145,13 @@
     if (Array.isArray(state.escapedCriminals) && state.escapedCriminals.length > 0 && window.GameData.generateEscapedCriminalAftermath) {
       const escaped = state.escapedCriminals.shift();
       const report = window.GameData.generateEscapedCriminalAftermath(escaped);
+      if (state.bribeNewspaperNext) {
+        state.bribeNewspaperNext = false;
+        report.fine = Math.round(report.fine * 0.5);
+        report.sanityLoss = Math.round(report.sanityLoss * 0.5);
+        report.heatGain = Math.round(report.heatGain * 0.5);
+        report.headline = `📰 [ABAFADO PELO JORNAL] ${report.headline}`;
+      }
       state.prevStats.escapedCrimeReport = report;
       state.money -= report.fine;
       state.sanity = Math.max(5, state.sanity - report.sanityLoss);
@@ -2145,6 +2193,10 @@
     els.briefingDayTitle.textContent = `SEMANA ${cfg.week} · DIA ${cfg.day} — ${window.GameData.formatDate(cfg.date)}`;
     els.briefingIntro.textContent = cfg.intro;
     const allRules = [...cfg.rules];
+    const wkMod = window.AdvancedSystems ? window.AdvancedSystems.getWeekendGlobalModifier() : { active: false };
+    if (wkMod.active) {
+      allRules.unshift(`<strong>${wkMod.title}</strong>`);
+    }
     const era = getCurrentEra();
     const frontier = getCurrentFrontier();
     if (cfg.week >= 11 || (era && era.id !== 'classic')) {
@@ -2170,6 +2222,27 @@
     }
 
     showScreen(els.screenBriefing);
+  }
+
+  let barricadeClicks = 0;
+  let barricadeTimer = null;
+  function startBarricadeRevolt() {
+    if (!els.barricadeOverlay) return;
+    barricadeClicks = 0;
+    els.barricadeOverlay.classList.remove('hidden');
+    if (els.btnHoldBarricade) els.btnHoldBarricade.textContent = '🛡️ SEGURAR BARRICADA (0/5)';
+    window.RetroAudio.playSiren();
+    if (barricadeTimer) clearTimeout(barricadeTimer);
+    barricadeTimer = setTimeout(() => {
+      if (barricadeClicks < 5 && els.barricadeOverlay && !els.barricadeOverlay.classList.contains('hidden')) {
+        els.barricadeOverlay.classList.add('hidden');
+        state.cityChaos = 65;
+        state.money -= 100;
+        changeHealth(-30);
+        setStatus('<strong>🔥 A MULTIDÃO INVADIU O GUICHÊ!</strong> -30% ❤️ Saúde e -R$ 100 saqueados!', 'match-found');
+        updateHUD();
+      }
+    }, 10000);
   }
 
   function startDay() {
@@ -2314,6 +2387,26 @@
     if (Array.isArray(state.hiredStaff) && state.hiredStaff.includes('janitor')) {
       state.sanity = Math.min(100, state.sanity + 4);
     }
+    state.internUsedToday = false;
+    // 🚗 Veículo (+Sanidade/manhã), 🏠 Inquilino (+R$25/dia), 🧾 Consignado (-R$25/dia) & 🌧️ Áudio de Clima
+    const veh = (window.AdvancedSystems && window.AdvancedSystems.VEHICLE_TIERS[state.vehicleLevel || 0]) || null;
+    if (veh && veh.sanityBonus) state.sanity = Math.min(100, state.sanity + veh.sanityBonus);
+    if (state.hasTenant && (state.houseLevel || 0) >= 2) {
+      state.money += 25;
+      if (Math.random() < 0.12) state.bmHeat = Math.min(100, (state.bmHeat || 0) + 15);
+    }
+    if ((state.govLoan || 0) > 0) {
+      const pay = Math.min(25, state.govLoan);
+      state.govLoan -= pay;
+      state.money -= pay;
+    }
+    if (window.RetroAudio.playWeatherCue && state.dayConfig && state.dayConfig.weather) {
+      window.RetroAudio.playWeatherCue(state.dayConfig.weather);
+    }
+    // 🔥 Revolta no Guichê (Barricada quando Caos Urbano atinge 100%!)
+    if ((state.cityChaos || 0) >= 100 && els.barricadeOverlay) {
+      startBarricadeRevolt();
+    }
     // 🔧 Sabotagem Silenciosa nas Ferramentas (Sem. 15+ / Dia 71+) — evitável pagando Calibração Preventiva!
     state.silentSabotageTool = null;
     if (state.day >= 71 && !state.calibrationPaid && Math.random() < 0.45) {
@@ -2369,6 +2462,7 @@
     const baseTickMs = Math.max(1650, 4100 - (curWeek - 1) * 140);
     let tickMs = unlocked.has('radioactive_coffee') ? Math.round(baseTickMs * 1.35) : baseTickMs;
     if (hasSkill('slow_clock')) tickMs = Math.round(tickMs * 1.15);
+    if (Array.isArray(state.courses) && state.courses.includes('speed_read')) tickMs = Math.round(tickMs * 1.1);
     state.clockInterval = setInterval(() => {
       if (state.dayEnded) return;
       state.clockMinutes += 10;
@@ -2512,6 +2606,16 @@
     const speaker = citizen.isExtortionist ? 'EXTORSIONÁRIO (AMEAÇA!)' : 'CIDADÃO';
     showDialogue(speaker, citizen.greeting, citizen.voicePitch, { menacing: citizen.isExtortionist });
     spawnCitizenDocuments(citizen);
+    // 🔊 Monitor de BPM ao vivo no vidro (Sem. 14+ / Dia 66+)
+    if (els.bpmMonitorBadge) {
+      const showBpm = state.day >= 66;
+      els.bpmMonitorBadge.classList.toggle('hidden', !showBpm);
+      if (showBpm) {
+        const bpm = citizen.bpmBase || 74;
+        els.bpmMonitorBadge.textContent = `💓 ${bpm} BPM`;
+        els.bpmMonitorBadge.classList.toggle('high', bpm >= 105);
+      }
+    }
     scheduleNextDistraction();
     startPatienceTimer();
 
@@ -2761,6 +2865,7 @@
         </div>
         ${citizen.guarantorName ? `<div class="doc-field inspectable" data-inspect-type="form_guarantor" data-inspect-label="Fiador no Formulário"><span class="doc-field-label">Fiador / Testemunha</span><span class="doc-field-value">${citizen.guarantorName}</span></div>` : ''}
         ${citizen.timeWindow ? `<div class="doc-field inspectable" data-inspect-type="form_timewindow" data-inspect-label="Janela de Horário"><span class="doc-field-label">Janela do Passe</span><span class="doc-field-value">${citizen.timeWindow}</span></div>` : ''}
+        ${citizen.inkColor ? `<div class="doc-field inspectable" data-inspect-type="form_ink" data-inspect-label="Cor da Tinta"><span class="doc-field-label">Cor da Tinta</span><span class="doc-field-value" style="color:${citizen.inkColor === 'VERMELHA' ? '#b02020' : '#1b3a7a'};">${citizen.inkColor}</span></div>` : ''}
         ${citizen.requiresFiscalStamp ? '<div style="font-size:12px;color:#8a1c1c;font-weight:bold;background:#fff0b3;padding:2px 4px;margin:2px 0;">🔏 EXIGE VISTO FISCAL ANTES DO CARIMBO!</div>' : ''}
         ${citizen.dirtyDocs ? '<div style="font-size:12px;color:#fff;font-weight:bold;background:#782020;padding:2px 4px;margin:2px 0;">☣️ DOCUMENTO CONTAMINADO — USE 🧴 ÁLCOOL!</div>' : ''}
         ${jobFormHtml}
@@ -3352,6 +3457,66 @@
     }
 
     // 4G. EMBAIXADOR VIP COM IMUNIDADE DIPLOMÁTICA (SEMANA 13+)
+    // 📦 Envelope Pesado (Sem. 18+), 📜 Alvará de Emancipação (Sem. 12+) & 🎭 Falso Oficial (Sem. 17+)
+    if (citizen.hasHeavyEnvelope) {
+      const envEl = document.createElement('div');
+      envEl.className = 'doc-card';
+      envEl.style.cssText = 'background:#e8dec3;color:#2b2314;border-color:#8a6d3b;max-width:230px;';
+      envEl.innerHTML = `
+        <div class="doc-header" style="background:#6e5223;color:#fff;">📦 ENVELOPE PESADO</div>
+        <div class="doc-body" style="padding:7px;font-size:13.5px;">
+          <p style="margin:0 0 5px;">Envelope estranhamente pesado deixado no balcão!</p>
+          <button type="button" class="pixel-btn warn-btn btn-rip-env" style="font-size:6px;padding:4px 6px;">✂️ RASGAR ENVELOPE</button>
+        </div>
+      `;
+      envEl.querySelector('.btn-rip-env').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (citizen.issueType === 'heavy_envelope_fraud') {
+          state.detectedDiscrepancy = true;
+          state.bonusToday += 25;
+          window.RetroAudio.playDiscrepancy();
+          setStatus('<strong>📦 CONTRABANDO NO ENVELOPE!</strong> Você achou um chip espião colado dentro (+R$ 25)!', 'match-found');
+        } else {
+          state.finesToday += 10;
+          window.RetroAudio.playPaperDrop();
+          setStatus('<strong>📦 CARTA INOCENTE RASGADA!</strong> Só tinha receita de bolo da avó (-R$ 10)!', 'match-found');
+        }
+        envEl.remove(); updateHUD();
+      });
+      placeDocumentOnDesk(envEl, 240, 210);
+    }
+    if (citizen.emancipationPermit) {
+      const emEl = document.createElement('div');
+      emEl.className = 'doc-card';
+      emEl.style.cssText = 'background:#e8f4e5;color:#183016;border-color:#4c8a47;max-width:225px;';
+      emEl.innerHTML = `<div class="doc-header" style="background:#2d6129;color:#fff;">📜 ALVARÁ JUDICIAL</div><div class="doc-body" style="padding:6px;font-size:13px;">Menor emancipado legalmente por ordem do Juiz — <strong>ENTRADA AUTORIZADA!</strong></div>`;
+      placeDocumentOnDesk(emEl, 200, 260);
+    }
+    if (citizen.isFakeReplacement) {
+      const fkEl = document.createElement('div');
+      fkEl.className = 'doc-card';
+      fkEl.style.cssText = 'background:#2b1e16;color:#ffe6c7;border-color:#d48a38;max-width:245px;';
+      fkEl.innerHTML = `
+        <div class="doc-header" style="background:#7a4b16;color:#fff;">🎭 "SUBSTITUTO DO GUICHÊ 04"</div>
+        <div class="doc-body" style="padding:7px;font-size:13px;">
+          <p style="margin:0 0 5px;">"Ei colega! O chefe mandou eu te render agora! Passa a chave da gaveta e vai descansar!"</p>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="pixel-btn warn-btn btn-fk-give" style="font-size:5.5px;padding:3px 5px;">🔑 ENTREGAR CHAVE</button>
+            <button type="button" class="pixel-btn primary btn-fk-bust" style="font-size:5.5px;padding:3px 5px;">🚨 DESMASCARAR</button>
+          </div>
+        </div>
+      `;
+      fkEl.querySelector('.btn-fk-give').addEventListener('click', (e) => {
+        e.stopPropagation(); state.money -= 120; window.RetroAudio.playSiren(); fkEl.remove();
+        setStatus('<strong>🎭 GOLPE DO FALSO OFICIAL!</strong> Ele limpou R$ 120 da sua gaveta e fugiu rindo!', 'match-found'); updateHUD();
+      });
+      fkEl.querySelector('.btn-fk-bust').addEventListener('click', (e) => {
+        e.stopPropagation(); state.bonusToday += 40; window.RetroAudio.playCash(); fkEl.remove();
+        setStatus('<strong>🚨 IMPOSTOR DESMASCARADO!</strong> A Guarda prendeu o falso substituto (+R$ 40 prêmio)!', 'no-match'); updateHUD();
+      });
+      placeDocumentOnDesk(fkEl, 260, 140);
+    }
+
     // 📢 Repórter Ao Vivo no Vidro (Sem. 14+) + 📡 Jammer de Espião (Sem. 39+)
     if (citizen.isPressReporter) {
       const repEl = document.createElement('div');
@@ -4358,10 +4523,27 @@
     const total = crims.length + items.length + ends.length;
     const bonusPct = Math.floor(total / 5) * 5;
     if (els.museumBonusBanner) {
-      els.museumBonusBanner.innerHTML = `🏆 <strong>${total} relíquias no Arquivo</strong> · Bônus permanente ativo em prêmios da Guarda/abates: <strong>+${bonusPct}%</strong> · Recorde Plantão do Caos: <strong>${state.bestArcadeStreak || 0}</strong>`;
+      const pTitle = window.AdvancedSystems ? window.AdvancedSystems.computePlayerTitle(state) : '📋 OFICIAL';
+      els.museumBonusBanner.innerHTML = `🏅 <strong>${pTitle}</strong> · 🏆 <strong>${total} relíquias</strong> (+${bonusPct}% prêmios) · ⚡ Recorde Plantão: <strong>${state.bestArcadeStreak || 0}</strong>`;
     }
     if (els.museumContent) {
+      const hist = (state.careerHistory || []).slice(-10);
+      const maxM = Math.max(100, ...hist.map(h => Math.max(10, h.money)));
+      const chartHtml = hist.length
+        ? `<div style="display:flex;align-items:flex-end;gap:4px;height:68px;padding:6px;background:#0e140e;border:1px solid #3c5c3c;">` +
+          hist.map(h => {
+            const pct = Math.max(8, Math.round((Math.max(0, h.money) / maxM) * 100));
+            return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;" title="Dia ${h.day}: R$${h.money} (${h.correct} acertos)">
+              <div style="width:100%;height:${pct * 0.45}px;background:#78e08f;"></div>
+              <span style="font-size:10px;color:#9cc9a8;">D${h.day}</span>
+            </div>`;
+          }).join('') + `</div>`
+        : 'Conclua alguns dias para gerar o gráfico da carreira.';
       els.museumContent.innerHTML = `
+        <div class="story-arc-row">
+          <strong style="color:#82f0a9;">📊 EVOLUÇÃO DA CARREIRA (ÚLTIMOS ${hist.length} DIAS):</strong>
+          ${chartHtml}
+        </div>
         <div class="story-arc-row">
           <strong style="color:#ff8c7a;">🔫 MURAL DA VERGONHA (${crims.length} Criminosos Neutralizados):</strong><br/>
           ${crims.length ? crims.slice(0, 10).map(c => `• Dia ${c.day}: <strong>${c.name}</strong> — ${c.method} (${c.crime || 'Perigoso'})`).join('<br/>') : 'Nenhum criminoso abatido/preso ainda.'}
@@ -5220,6 +5402,21 @@
     }
     if (pairIs(a, b, 'tax_amount', 'manual_week_rules') && issue === 'currency_shortfall') {
       return { discrepancy: true, message: '💱 CÂMBIO INSUFICIENTE! Valor convertido em moeda estrangeira está abaixo da taxa oficial!' };
+    }
+    if (pairIs(a, b, 'form_ink', 'manual_week_rules')) {
+      return issue === 'wrong_ink_color'
+        ? { discrepancy: true, message: `🖋️ TINTA ERRADA! Formulário usa tinta "${citizen.inkColor}", mas hoje exige "${state.dayConfig.requiredInkColor}"!` }
+        : { discrepancy: false, message: 'Cor da tinta confere com a norma de hoje.' };
+    }
+    if (pairIs(a, b, 'form_income', 'form_profession')) {
+      return issue === 'absurd_income_launder'
+        ? { discrepancy: true, message: '💳 LAVAGEM DE DINHEIRO! Renda mensal absurda incompatível com a profissão declarada!' }
+        : { discrepancy: false, message: 'Renda mensal compatível com a profissão.' };
+    }
+    if (pairIs(a, b, 'ticket_city', 'today_date')) {
+      return issue === 'impossible_route'
+        ? { discrepancy: true, message: `🗺️ ROTA IMPOSSÍVEL! "${citizen.routeNote}" — viagem fisicamente impossível!` }
+        : { discrepancy: false, message: 'Tempo e distância da rota são plausíveis.' };
     }
     if (pairIs(a, b, 'rg_blood', 'form_blood')) {
       return issue === 'blood_mismatch'
@@ -6731,6 +6928,107 @@
       els.enddayExtrasBody.appendChild(supCard);
     }
 
+    // 3P. 🚗 Veículo, 🎓 Cursos, 🍽️ Dieta, 🏠 Inquilino, 🏥 Farmácia, 🎰 Loteria, 🧾 Consignado, 💼 Subornar Jornal & 🤖 Estagiário
+    const lifeCard = document.createElement('div');
+    lifeCard.className = 'extra-mini-card';
+    lifeCard.style.borderColor = '#a8d5a2';
+    const vehs = (window.AdvancedSystems && window.AdvancedSystems.VEHICLE_TIERS) || [];
+    const curVeh = vehs[state.vehicleLevel || 0] || { icon: '🚶', name: 'A Pé' };
+    const nextVeh = vehs[(state.vehicleLevel || 0) + 1] || null;
+    lifeCard.innerHTML = `
+      <strong style="color:#a8d5a2;">🚗 VIDA, FINANÇAS &amp; ESTAGIÁRIO</strong>
+      <div class="extra-row" style="margin-top:3px;">
+        <span>${curVeh.icon} <strong>${curVeh.name}</strong></span>
+        ${nextVeh ? `<button type="button" class="pixel-btn primary btn-veh-up" style="font-size:5.5px;padding:3px 5px;" ${state.money < nextVeh.cost ? 'disabled' : ''}>${nextVeh.icon} ${nextVeh.name} (-R$${nextVeh.cost})</button>` : '<span style="color:#ffd86b;font-size:12px;">MAX</span>'}
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+        <button type="button" class="pixel-btn btn-diet-cycle" style="font-size:5.5px;padding:3px 5px;">🍽️ DIETA: ${(state.dietTier || 'pf').toUpperCase()}</button>
+        <button type="button" class="pixel-btn accent btn-lottery-play" style="font-size:5.5px;padding:3px 5px;" ${state.money < 15 ? 'disabled' : ''}>🎰 LOTERIA (-R$15)</button>
+        <button type="button" class="pixel-btn primary btn-fam-med" style="font-size:5.5px;padding:3px 5px;" ${state.money < 22 ? 'disabled' : ''}>💊 REMÉDIO FAMÍLIA (-R$22)</button>
+        <button type="button" class="pixel-btn btn-gov-loan" style="font-size:5.5px;padding:3px 5px;" ${(state.govLoan || 0) > 0 ? 'disabled' : ''}>🧾 CONSIGNADO (+R$150)</button>
+        <button type="button" class="pixel-btn warn-btn btn-bribe-news" style="font-size:5.5px;padding:3px 5px;" ${(state.bribeNewspaperNext || state.money < 75) ? 'disabled' : ''}>${state.bribeNewspaperNext ? '✓ JORNAL PAGO' : '💼 SUBORNAR JORNAL (-R$75)'}</button>
+        <button type="button" class="pixel-btn ${state.hasIntern ? 'warn-btn' : 'primary'} btn-intern-toggle" style="font-size:5.5px;padding:3px 5px;">${state.hasIntern ? '🤖 DEMITIR ESTAGIÁRIO' : '🤖 CONTRATAR ESTAGIÁRIO'}</button>
+        ${(state.houseLevel || 0) >= 2 ? `<button type="button" class="pixel-btn ${state.hasTenant ? 'warn-btn' : 'primary'} btn-tenant-toggle" style="font-size:5.5px;padding:3px 5px;">${state.hasTenant ? '🏠 DISPENSAR INQUILINO' : '🏠 ALUGAR QUARTO (+R$25/d)'}</button>` : ''}
+        <button type="button" class="pixel-btn btn-course-read" style="font-size:5.5px;padding:3px 5px;" ${(Array.isArray(state.courses) && state.courses.includes('speed_read')) || state.money < 140 ? 'disabled' : ''}>🎓 CURSO LEITURA (-R$140)</button>
+        <button type="button" class="pixel-btn btn-short-buro" style="font-size:5.5px;padding:3px 5px;" ${state.money < 30 ? 'disabled' : ''}>📉 SHORT BUROCOIN (-R$30)</button>
+      </div>
+    `;
+    const vBtn = lifeCard.querySelector('.btn-veh-up');
+    if (vBtn && nextVeh) vBtn.addEventListener('click', () => {
+      if (state.money < nextVeh.cost) return;
+      state.money -= nextVeh.cost; state.endDayBaseNet -= nextVeh.cost; state.vehicleLevel = nextVeh.level;
+      window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`; saveProgress(); updateHUD(); renderShop();
+    });
+    lifeCard.querySelector('.btn-diet-cycle').addEventListener('click', () => {
+      const order = ['miojo', 'pf', 'banquete'];
+      state.dietTier = order[(order.indexOf(state.dietTier || 'pf') + 1) % 3];
+      window.RetroAudio.playClick(); saveProgress(); renderShop();
+    });
+    lifeCard.querySelector('.btn-lottery-play').addEventListener('click', () => {
+      if (state.money < 15) return;
+      state.money -= 15; state.endDayBaseNet -= 15;
+      if (Math.random() < 0.14) {
+        state.money += 220; state.endDayBaseNet += 220; window.RetroAudio.playCash();
+        els.enddayStatusMsg.textContent = '🎰 JACKPOT NA MEGA-CARIMBO!! Você ganhou +R$ 220!';
+      } else {
+        window.RetroAudio.playPaperDrop();
+        els.enddayStatusMsg.textContent = '🎰 Bilhete raspado: "Tente outra vez, contribuinte!" (-R$ 15)';
+      }
+      els.ledgerTotal.textContent = `R$ ${state.money}`; saveProgress(); updateHUD(); renderShop();
+    });
+    lifeCard.querySelector('.btn-fam-med').addEventListener('click', () => {
+      if (state.money < 22) return;
+      const sickest = state.family.filter(m => !m.lost).sort((a, b) => a.comfort - b.comfort)[0];
+      if (!sickest) return;
+      state.money -= 22; state.endDayBaseNet -= 22; sickest.comfort = Math.min(100, sickest.comfort + 25);
+      window.RetroAudio.playMatchOk(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+      els.enddayStatusMsg.textContent = `💊 Remédio específico dado para ${sickest.name} (+25% Conforto)!`;
+      saveProgress(); updateHUD(); renderFamilyPanel(); renderShop();
+    });
+    lifeCard.querySelector('.btn-gov-loan').addEventListener('click', () => {
+      if ((state.govLoan || 0) > 0) return;
+      state.money += 150; state.endDayBaseNet += 150; state.govLoan = 160;
+      window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+      els.enddayStatusMsg.textContent = '🧾 Consignado aprovado (+R$ 150! Desconto automático de R$ 25/dia).';
+      saveProgress(); updateHUD(); renderShop();
+    });
+    lifeCard.querySelector('.btn-bribe-news').addEventListener('click', () => {
+      if (state.bribeNewspaperNext || state.money < 75) return;
+      state.money -= 75; state.endDayBaseNet -= 75; state.bribeNewspaperNext = true;
+      window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+      els.enddayStatusMsg.textContent = '💼 Editor do Diário do Carimbo subornado! Próxima manchete grave terá punição cortada pela metade!';
+      saveProgress(); updateHUD(); renderShop();
+    });
+    lifeCard.querySelector('.btn-intern-toggle').addEventListener('click', () => {
+      state.hasIntern = !state.hasIntern; window.RetroAudio.playClick(); saveProgress(); renderShop();
+    });
+    const tenBtn = lifeCard.querySelector('.btn-tenant-toggle');
+    if (tenBtn) tenBtn.addEventListener('click', () => {
+      state.hasTenant = !state.hasTenant; window.RetroAudio.playClick(); saveProgress(); renderShop();
+    });
+    lifeCard.querySelector('.btn-course-read').addEventListener('click', () => {
+      if (state.money < 140) return;
+      state.money -= 140; state.endDayBaseNet -= 140;
+      if (!Array.isArray(state.courses)) state.courses = [];
+      state.courses.push('speed_read');
+      window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+      els.enddayStatusMsg.textContent = '🎓 Curso de Leitura Dinâmica concluído! Relógio do turno 10% mais lento para sempre!';
+      saveProgress(); updateHUD(); renderShop();
+    });
+    lifeCard.querySelector('.btn-short-buro').addEventListener('click', () => {
+      if (state.money < 30) return;
+      state.money -= 30; state.endDayBaseNet -= 30;
+      if (Math.random() < 0.5) {
+        state.money += 68; state.endDayBaseNet += 68; window.RetroAudio.playCash();
+        els.enddayStatusMsg.textContent = '📉 SHORT VENCEDOR! BuroCoin despencou e você faturou +R$ 68!';
+      } else {
+        window.RetroAudio.playDiscrepancy();
+        els.enddayStatusMsg.textContent = '📉 SHORT PERDIDO! BuroCoin subiu e você perdeu R$ 30!';
+      }
+      els.ledgerTotal.textContent = `R$ ${state.money}`; saveProgress(); updateHUD(); renderShop();
+    });
+    els.enddayExtrasBody.appendChild(lifeCard);
+
     // 4. Modo Prestígio (Dia 50+ / Semana 10+)
     if (state.day >= 50) {
       const presCard = document.createElement('div');
@@ -7560,7 +7858,21 @@
       const chaosCostMult = (state.cityChaos || 0) >= 50 ? 1.15 : 1;
       const ownRent = Math.round(baseRent * (house.rentMult ?? 1) * (hasLaw('law_cheap_rent') ? 0.6 : 1) * chaosCostMult);
       const rent = ownRent + (state.hasSecondFamily ? baseRent : 0);
-      const food = Math.round(baseFood * (house.foodMult ?? 1) * chaosCostMult) * (state.hasSecondFamily ? 2 : 1);
+      const diet = (window.AdvancedSystems && window.AdvancedSystems.DIET_TIERS[state.dietTier || 'pf']) || { mult: 1, hpDelta: 0, sanDelta: 0, famDelta: 0 };
+      const food = Math.round(baseFood * (house.foodMult ?? 1) * chaosCostMult * diet.mult) * (state.hasSecondFamily ? 2 : 1);
+      if (diet.hpDelta) state.health = Math.max(10, Math.min(100, state.health + diet.hpDelta));
+      if (diet.sanDelta) state.sanity = Math.max(10, Math.min(100, state.sanity + diet.sanDelta));
+      if (diet.famDelta) state.family.forEach(m => { if (!m.lost) m.comfort = Math.max(5, Math.min(100, m.comfort + diet.famDelta)); });
+      // 📊 Histórico da Carreira p/ Gráfico no Museu + 💍 Risco de Divórcio se cônjuge < 15% conforto
+      if (!Array.isArray(state.careerHistory)) state.careerHistory = [];
+      state.careerHistory.push({ day: state.day, money: state.money, correct: state.correctCount });
+      if (state.careerHistory.length > 20) state.careerHistory.shift();
+      const unhappySpouse = state.family.find(m => !m.lost && /cônjuge|espos/i.test(m.role) && m.comfort < 15);
+      if (unhappySpouse && state.money > 100 && Math.random() < 0.25) {
+        const divCost = Math.round(state.money * 0.4);
+        state.money -= divCost;
+        unhappySpouse.lost = true;
+      }
       const heat = Math.round(baseHeat * (house.foodMult ?? 1)) * (state.hasSecondFamily ? 2 : 1);
 
       // Semana 14+ (Dia 66+): Contas escolhíveis (Alimentação e Aquecimento/Remédios)!
@@ -7922,6 +8234,15 @@
         state.peddlerSalaryBonus = saved.peddlerSalaryBonus ?? 0;
         state.peddlerDuelBonusMs = saved.peddlerDuelBonusMs ?? 0;
         state.peddlerDecors = Array.isArray(saved.peddlerDecors) ? saved.peddlerDecors : [];
+        if (saved.shortStocks) state.shortStocks = saved.shortStocks;
+        state.hasTenant = Boolean(saved.hasTenant);
+        state.courses = Array.isArray(saved.courses) ? saved.courses : [];
+        state.vehicleLevel = saved.vehicleLevel ?? 0;
+        state.dietTier = saved.dietTier || 'pf';
+        state.govLoan = saved.govLoan ?? 0;
+        state.bribeNewspaperNext = Boolean(saved.bribeNewspaperNext);
+        state.hasIntern = Boolean(saved.hasIntern);
+        state.careerHistory = Array.isArray(saved.careerHistory) ? saved.careerHistory : [];
         state.achievements = Array.isArray(saved.achievements) ? saved.achievements : [];
         state.loanSharkDebt = saved.loanSharkDebt ?? 0;
         if (saved.stocks) state.stocks = saved.stocks;
@@ -8227,6 +8548,86 @@
     if (els.btnGadgetAccent) els.btnGadgetAccent.addEventListener('click', runAccentAnalyzer);
     if (els.btnGadgetChem) els.btnGadgetChem.addEventListener('click', useChemReagent);
     if (els.btnGadgetLoupe) els.btnGadgetLoupe.addEventListener('click', useMicroprintLoupe);
+    if (els.btnHoldBarricade) {
+      els.btnHoldBarricade.addEventListener('click', () => {
+        barricadeClicks++;
+        window.RetroAudio.playStamp();
+        els.btnHoldBarricade.textContent = `🛡️ SEGURAR BARRICADA (${barricadeClicks}/5)`;
+        if (barricadeClicks >= 5) {
+          if (barricadeTimer) clearTimeout(barricadeTimer);
+          els.barricadeOverlay.classList.add('hidden');
+          state.cityChaos = 55;
+          state.bonusToday += 45;
+          setStatus('<strong>🛡️ REVOLTA CONTIDA!</strong> Você segurou a barricada (+R$ 45 bônus e Caos reduzido para 55%)!', 'no-match');
+          updateHUD();
+        }
+      });
+    }
+    if (els.btnLeftHanded) {
+      els.btnLeftHanded.addEventListener('click', () => {
+        document.body.classList.toggle('left-handed');
+        window.RetroAudio.playClick();
+      });
+    }
+    if (els.deskPostit) {
+      try { els.deskPostit.value = localStorage.getItem('pr_postit_note') || ''; } catch (_) {}
+      els.deskPostit.addEventListener('input', () => {
+        try { localStorage.setItem('pr_postit_note', els.deskPostit.value); } catch (_) {}
+      });
+    }
+    if (els.btnRedeemPromo && els.homePromoInput) {
+      els.btnRedeemPromo.addEventListener('click', () => {
+        const code = (els.homePromoInput.value || '').trim().toUpperCase();
+        const expected = (state.dayConfig && state.dayConfig.promoCode) || 'CARIMBO-84';
+        if (state.redeemedPromoDay === state.day) {
+          els.enddayStatusMsg.textContent = '🎁 Você já resgatou o código secreto de hoje!';
+          return;
+        }
+        if (code === expected || code === 'CARIMBO-84') {
+          state.redeemedPromoDay = state.day;
+          state.money += 35; state.endDayBaseNet += 35;
+          state.sanity = Math.min(100, state.sanity + 8);
+          els.homePromoInput.value = '';
+          window.RetroAudio.playCash();
+          els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = `🎁 CÓDIGO "${code}" RESGATADO! +R$ 35 e +8% 🧠 Sanidade!`;
+          saveProgress(); updateHUD();
+        } else {
+          window.RetroAudio.playDiscrepancy();
+          els.enddayStatusMsg.textContent = `🎁 Código inválido! Confira o código secreto na seção do Jornal de hoje.`;
+        }
+      });
+    }
+    if (els.btnGadgetZoom) {
+      els.btnGadgetZoom.addEventListener('click', () => {
+        const c = state.currentCitizen;
+        if (!c) return;
+        state.toolsUsedOnCitizen++;
+        window.RetroAudio.playClick();
+        if (c.hasProsthetic) {
+          state.detectedDiscrepancy = true;
+          els.btnInterrogate.classList.remove('hidden');
+          window.RetroAudio.playDiscrepancy();
+          setStatus('<strong>📸 CLOSE-UP (ZOOM):</strong> PRÓTESE DE BORRACHA E MAQUIAGEM PESADA DETECTADA NO ROSTO!', 'match-found');
+        } else {
+          setStatus('<strong>📸 CLOSE-UP (ZOOM):</strong> Pele e orelhas naturais — sem próteses ou disfarce facial.', 'no-match');
+        }
+      });
+    }
+    if (els.btnDelegateIntern) {
+      els.btnDelegateIntern.addEventListener('click', () => {
+        const c = state.currentCitizen;
+        if (!c || state.internUsedToday || state.dayEnded) return;
+        state.internUsedToday = true;
+        const internRight = Math.random() < 0.65;
+        const chosenStamp = internRight ? (c.isValid ? 'approved' : 'denied') : (c.isValid ? 'denied' : 'approved');
+        c.form.stamp = chosenStamp;
+        window.RetroAudio.playStamp();
+        setStatus(`<strong>🤖 ESTAGIÁRIO ATENDEU:</strong> Ele carimbou ${chosenStamp === 'approved' ? 'DEFERIDO' : 'INDEFERIDO'} por você — torça pra ele ter acertado!`, 'no-match');
+        updateGadgetButtons();
+        returnDocuments();
+      });
+    }
     if (els.btnGadgetHistory) els.btnGadgetHistory.addEventListener('click', showShiftHistory);
     if (els.btnGadgetMirror) {
       els.btnGadgetMirror.addEventListener('click', () => {

@@ -1670,6 +1670,34 @@ window.GameData = (() => {
       'Eu sou 100% nativo de Burocrátia! Só errei o ditado porque estudei fora!',
       'Gíria local?! Ninguém fala assim no meu bairro… quer dizer, no nosso bairro!'
     ],
+    prosthetic_disguise: [
+      'Isso no meu rosto não é prótese de borracha! É… é alergia severa à fila!',
+      'Dá zoom não, oficial! Minha orelha caiu porque o vento tá muito forte!'
+    ],
+    fake_kinship: [
+      'Somos casados sim! Só não temos o mesmo sobrenome nem o mesmo endereço nem nos conhecemos!',
+      'É meu irmão gêmeo de mães diferentes e idades diferentes, qual o problema?!'
+    ],
+    absurd_income_launder: [
+      'Ganho R$ 45.000 como estagiário porque eu faço um café MUITO bom, oficial!',
+      'Não é lavagem de dinheiro! É… hora extra de final de semana!'
+    ],
+    heavy_envelope_fraud: [
+      'Meu envelope tá pesando 2 quilos porque usei papel reciclado reforçado!',
+      'Não rasga o envelope não!! Tá, tem um chip contrabandeado colado ali dentro!'
+    ],
+    wrong_ink_color: [
+      'Caneta da cor errada?! Só tinha essa caneta mordida na padaria!',
+      'Desde quando a República fiscaliza a cor da tinta da minha caneta?!'
+    ],
+    impossible_route: [
+      'Fiz 1.200 km em 40 minutos porque o motorista do ônibus tava atrasado pro churrasco!',
+      'A rodoviária errou a quilometragem na passagem, juro!'
+    ],
+    nuclear_bag_rad: [
+      'Minha mala tá apitando no Contador Geiger?! É só… banana radioativa da fronteira!',
+      'Esse brilho verde saindo do zíper é LED decorativo, oficial!'
+    ],
     banned_profession: [
       'Minha profissão foi proibida hoje?! Eu acabei de bater o ponto e já virei ilegal?!',
       'Que motivo idiota do jornal! Eu só trabalho nisso pra pagar o aluguel do síndico!'
@@ -2313,6 +2341,32 @@ window.GameData = (() => {
     if (advCfg.privatizedCosts) {
       rules.push('<strong>[SEMANA 42+ 🏛️ PRIVATIZADO]</strong> Guichê privatizado: cada carimbada custa -R$ 2 e cada tiro -R$ 8!');
     }
+    const requiredInkColor = week >= 19 ? (dayNumber % 2 === 0 ? 'AZUL' : 'PRETA') : null;
+    if (week >= 15) {
+      rules.push('<strong>[SEMANA 15+ 📸 CLOSE-UP &amp; 🧬 DUPLAS]</strong> Use <strong>📸 ZOOM</strong> para pegar próteses/maquiagem falsa e confira parentesco em duplas!');
+      allowedIssues.push('prosthetic_disguise', 'fake_kinship');
+    }
+    if (week >= 16) {
+      rules.push('<strong>[SEMANA 16+ 💳 RENDA ABSURDA]</strong> Rejeite profissões humildes declarando R$ 45.000/mês (lavagem de dinheiro)!');
+      allowedIssues.push('absurd_income_launder');
+    }
+    if (week >= 18) {
+      rules.push('<strong>[SEMANA 18+ 📦 ENVELOPE PESADO]</strong> Envelopes suspeitos na mesa podem esconder contrabando!');
+      allowedIssues.push('heavy_envelope_fraud');
+    }
+    if (requiredInkColor) {
+      rules.push(`<strong>[SEMANA 19+ 🖋️ COR DA TINTA]</strong> Hoje apenas formulários em tinta <strong>${requiredInkColor}</strong> são válidos!`);
+      allowedIssues.push('wrong_ink_color');
+    }
+    if (week >= 20) {
+      rules.push('<strong>[SEMANA 20+ 🗺️ ROTA IMPOSSÍVEL]</strong> Rejeite passagens com distância/tempo fisicamente impossíveis!');
+      allowedIssues.push('impossible_route');
+    }
+    if (era && era.id === 'nuclear') {
+      rules.push('<strong>[ERA NUCLEAR ☢️ BAGAGENS]</strong> Passe o Geiger nas malas — bagagens radioativas são proibidas!');
+      allowedIssues.push('nuclear_bag_rad');
+    }
+    const promoCode = `CARIMBO-${10 + ((dayNumber * 17 + week * 13) % 89)}`;
 
     // --- 20 FERRAMENTAS ENDGAME SUPREMO (SEMANAS 23 A 42+ ∞) ---
     ENDGAME_TOOLS.forEach(tool => {
@@ -2372,6 +2426,8 @@ window.GameData = (() => {
       circuitBreakerActive,
       conditionalExceptionActive,
       advCfg,
+      requiredInkColor,
+      promoCode,
       decrees,
       event,
       secondEvent,

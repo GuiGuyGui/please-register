@@ -517,6 +517,16 @@ window.CitizenGenerator = (() => {
     const hasSecretKeyword = Boolean(adv.secretKeyword && !isFraud && Math.random() < 0.16);
     const dirtyDocs = week >= 29 && Math.random() < 0.25;
     const isPressReporter = week >= 14 && !isFraud && !isExtortionist && Math.random() < 0.11;
+    const isFakeReplacement = week >= 17 && !isFraud && !isExtortionist && !isPressReporter && Math.random() < 0.09;
+    const hasProsthetic = issueType === 'prosthetic_disguise';
+    const hasHeavyEnvelope = issueType === 'heavy_envelope_fraud' || (week >= 18 && Math.random() < 0.12);
+    const inkColor = dayConfig.requiredInkColor
+      ? (issueType === 'wrong_ink_color' ? (dayConfig.requiredInkColor === 'AZUL' ? 'VERMELHA' : 'AZUL') : dayConfig.requiredInkColor)
+      : null;
+    const routeNote = issueType === 'impossible_route' ? '1.200 km em 40 min (IMPOSSÍVEL!)' : '140 km em 2h30 (Normal)';
+    const emancipationPermit = week >= 12 && !isFraud && Math.random() < 0.1;
+    const nuclearBagRad = issueType === 'nuclear_bag_rad';
+    const bpmBase = isFraud ? randInt(112, 146) : randInt(66, 84);
     let recordDoc = null;
     if (week >= 14) {
       const recWrong = issueType === 'record_mismatch';
@@ -721,6 +731,13 @@ window.CitizenGenerator = (() => {
       signal_jammer: 'Bloqueador de sinal (Jammer) de espião detectado no cidadão',
       second_passport_luggage: '2º Passaporte com outra identidade escondido na mala',
       slang_spy: 'Espião estrangeiro errou o ditado/gíria local de Burocrátia',
+      prosthetic_disguise: 'Prótese/cicatriz falsa detectada no Close-Up (📸 ZOOM)',
+      fake_kinship: 'Parentesco falso declarado na ficha da dupla',
+      absurd_income_launder: 'Renda mensal absurda (R$ 45.000) incompatível com a profissão — lavagem de dinheiro',
+      heavy_envelope_fraud: 'Contrabando/chip escondido dentro de envelope pesado na mesa',
+      wrong_ink_color: `Formulário preenchido com tinta incorreta (hoje exige tinta ${dayConfig.requiredInkColor || 'AZUL'})`,
+      impossible_route: 'Rota de viagem fisicamente impossível na passagem (1.200 km em 40 min)',
+      nuclear_bag_rad: 'Bagagem altamente radioativa detectada na Era Nuclear',
       banned_profession: `Profissão PROIBIDA hoje conforme Jornal/Manual ("${job.role}")`,
       coup_old_seal: 'GOLPE DE ESTADO: RG usa Selo da República antiga em vez do Selo Imperial Dourado (♛)',
       luggage_contraband: 'Contrabando encontrado na mala',
@@ -876,6 +893,14 @@ window.CitizenGenerator = (() => {
       dirtyDocs,
       docsDisinfected: false,
       isPressReporter,
+      isFakeReplacement,
+      hasProsthetic,
+      hasHeavyEnvelope,
+      inkColor,
+      routeNote,
+      emancipationPermit,
+      nuclearBagRad,
+      bpmBase,
       questionsAskedCount: 0,
       actualGender: gender,
       actualWeight,

@@ -2405,6 +2405,62 @@ body.injured-blur .desk-documents {
   filter: blur(0.8px);
 }
 
+body.left-handed .workspace {
+  flex-direction: row-reverse;
+}
+
+.bpm-monitor-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 9;
+  background: rgba(15, 22, 16, 0.88);
+  border: 2px solid #4fa866;
+  color: #82f0a9;
+  font-family: var(--font-pixel);
+  font-size: 7.5px;
+  padding: 3px 6px;
+}
+
+.bpm-monitor-badge.high {
+  border-color: #e04638;
+  color: #ff8c7a;
+}
+
+.barricade-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  background: rgba(35, 10, 8, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.desk-postit {
+  position: absolute;
+  top: 112px;
+  right: 12px;
+  width: 148px;
+  z-index: 12;
+  background: #fff2a6;
+  color: #2c2510;
+  border: 2px solid #bfa440;
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.4);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  padding: 5px;
+  resize: none;
+}
+
+body.mobile-mode .desk-postit {
+  display: none;
+}
+
 .daily-leaderboard-box {
   background: #1c2219;
   border: 2px solid #d49b38;
