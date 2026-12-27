@@ -81,6 +81,66 @@
     return { grade: 'F', bonus: -60, gov: -12, label: 'PÉSSIMO! CORREGEDORIA DE OLHO (-R$ 60)' };
   }
 
+  // --- VENDEDOR AMBULANTE ("SEU ZÉ DA MUAMBA" — 15 x 12 x 10 x 8 = 14.400 ITENS ÚNICOS!) ---
+  const PEDDLER_BASES = [
+    { icon: '🧿', name: 'Amuleto' }, { icon: '🍾', name: 'Garrafa' }, { icon: '🗿', name: 'Estatueta' },
+    { icon: '🖋️', name: 'Caneta-Carimbo' }, { icon: '🕶️', name: 'Óculos' }, { icon: '☕', name: 'Caneca' },
+    { icon: '⏱️', name: 'Relógio' }, { icon: '🪴', name: 'Vaso' }, { icon: '🔑', name: 'Chaveiro' },
+    { icon: '🏮', name: 'Lampião' }, { icon: '🎩', name: 'Mini-Cartola' }, { icon: '🫙', name: 'Pote' },
+    { icon: '🏅', name: 'Medalha' }, { icon: '🗽', name: 'Busto' }, { icon: '🌵', name: 'Cacto' }
+  ];
+  const PEDDLER_ADJS = [
+    'Amaldiçoado(a)', 'Contrabandeado(a)', 'Radioativo(a)', 'do Ministro Bêbado',
+    'de Ouro Falso', 'do Paraguai de Burocrátia', 'do Subsolo', 'de Plástico Tóxico',
+    'Benzido(a) pela Seita', 'Roubado(a) do Museu', 'do Ex-Oficial', 'de Duplo Sentido'
+  ];
+  const PEDDLER_ORIGINS = [
+    'da Feira do Rolo', 'do Beco 09', 'do Lixão Oficial', 'do Porto', 'da Alfândega',
+    'da Sogra do Prefeito', 'do Porão do Cartório', 'de 1969', 'da Esquina Quente', 'do Mercado Clandestino'
+  ];
+  const PEDDLER_EFFECTS = [
+    { kind: 'salary_boost', tag: '⭐ MELHORIA', desc: '+R$ 2 permanentes por cidadão correto!', costMin: 75, costMax: 130 },
+    { kind: 'duel_boost', tag: '🔫 COMBATE', desc: '+0,4s permanentes de reação nos duelos!', costMin: 70, costMax: 120 },
+    { kind: 'heat_shield', tag: '🧼 SIGILO', desc: '-20% Calor Policial agora + +8% 🏛️ GOV!', costMin: 50, costMax: 90 },
+    { kind: 'cursed_profit', tag: '☠️ DEBUFF / LUCRO', desc: 'Ganha +R$ 110 na hora, MAS -14% 🧠 Sanidade e +12% Calor!', costMin: 25, costMax: 45 },
+    { kind: 'cursed_heal', tag: '🎲 DUVIDOSO', desc: '70% chance +30% ❤️ Saúde · 30% chance vencido (-12% ❤️)!', costMin: 30, costMax: 55 },
+    { kind: 'ammo_gas_pack', tag: '📦 SUPRIMENTOS', desc: '+4 Balas, +1 Gás e +1 Calmante Tarja Preta!', costMin: 60, costMax: 100 },
+    { kind: 'family_decor', tag: '🪴 DECORAÇÃO', desc: 'Decora sua mesa do guichê + +15% Conforto na família!', costMin: 45, costMax: 85 },
+    { kind: 'chaos_relic', tag: '🖼️ RELÍQUIA', desc: 'Vai pro Museu + reduz -14% Caos da cidade!', costMin: 55, costMax: 95 }
+  ];
+
+  function generatePeddlerCatalog(day, week) {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const items = [];
+    for (let i = 0; i < 3; i++) {
+      const base = pick(PEDDLER_BASES);
+      const adj = pick(PEDDLER_ADJS);
+      const orig = pick(PEDDLER_ORIGINS);
+      const eff = pick(PEDDLER_EFFECTS);
+      const scale = 1 + Math.min(1.5, (week - 1) * 0.04);
+      const cost = Math.round((eff.costMin + Math.floor(Math.random() * (eff.costMax - eff.costMin + 1))) * scale);
+      items.push({
+        uid: `ped_${day}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+        icon: base.icon,
+        name: `${base.name} ${adj} ${orig}`,
+        kind: eff.kind,
+        tag: eff.tag,
+        desc: eff.desc,
+        cost,
+        bought: false
+      });
+    }
+    return {
+      day,
+      greeting: pick([
+        'Shhh! Seu Zé da Muamba chegou na porta do prédio com o casaco cheio de raridades!',
+        'Psiu, oficial! Olha o que caiu do caminhão do Ministério hoje — só 3 peças únicas!',
+        'Ei, carimbador! Trouxe relíquias, decorações e bugigangas duvidosas direto do Beco 09!'
+      ]),
+      items
+    };
+  }
+
   window.AdvancedSystems = {
     SAFE_BOMB_WIRES,
     EMBARGO_POOL,
@@ -91,6 +151,7 @@
     LOCAL_SLANG_VALID,
     LOCAL_SLANG_SPY,
     getWeeklyAdvancedConfig,
-    computeWeeklyGrade
+    computeWeeklyGrade,
+    generatePeddlerCatalog
   };
 })();

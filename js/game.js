@@ -78,6 +78,11 @@
     nationalDecree: null, // 👑 Decreto Nacional do Conselho Supremo
     weekCorrectSum: 0, // 📊 Acertos na semana p/ Boletim S/A/B/C/F
     weekCitationsSum: 0,
+    peddlerOffer: null, // 🧳 Visita atual do Vendedor Ambulante (3 itens únicos dentre 14.400!)
+    nextPeddlerDay: 3,
+    peddlerSalaryBonus: 0,
+    peddlerDuelBonusMs: 0,
+    peddlerDecors: [], // Decorações compradas do ambulante exibidas na mesa!
     achievements: [],
     loanSharkDebt: 0,
     stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
@@ -834,6 +839,10 @@
       nationalDecree: state.nationalDecree,
       weekCorrectSum: state.weekCorrectSum,
       weekCitationsSum: state.weekCitationsSum,
+      nextPeddlerDay: state.nextPeddlerDay,
+      peddlerSalaryBonus: state.peddlerSalaryBonus,
+      peddlerDuelBonusMs: state.peddlerDuelBonusMs,
+      peddlerDecors: state.peddlerDecors,
       achievements: state.achievements,
       loanSharkDebt: state.loanSharkDebt,
       stocks: state.stocks,
@@ -1882,6 +1891,21 @@
   function renderDeskTrinkets() {
     if (!els.deskTrinkets) return;
     els.deskTrinkets.innerHTML = '';
+    // Decorações compradas do Vendedor Ambulante na mesa!
+    (state.peddlerDecors || []).forEach(dec => {
+      const dEl = document.createElement('div');
+      dEl.className = 'desk-trinket';
+      dEl.style.left = `${dec.x}px`;
+      dEl.style.top = `${dec.y}px`;
+      dEl.style.fontSize = '22px';
+      dEl.title = `🧳 ${dec.name}`;
+      dEl.textContent = dec.icon;
+      dEl.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        setStatus(`<strong>🧳 DECORAÇÃO DO AMBULANTE:</strong> ${dec.icon} ${dec.name} enfeitando seu Guichê 04!`);
+      });
+      els.deskTrinkets.appendChild(dEl);
+    });
     state.trinkets.forEach(entry => {
       const def = window.GameData.DESK_TRINKETS.find(t => t.id === entry.id);
       if (!def) return;
@@ -4564,7 +4588,7 @@
     state.duelActive = true;
     const dogBonusMs = (state.guardDogLevel || 0) > 0 ? (state.guardDogLevel >= 2 ? 1800 : 1200) : 0;
     const boozeBonusMs = state.boozeActiveToday ? 1800 : 0;
-    const totalMs = (isTerrorist ? 6000 : 5200) + (hasUpgrade('tactical_shotgun') ? 1800 : 0) + (hasSkill('gun_master') ? 1200 : 0) + dogBonusMs + boozeBonusMs;
+    const totalMs = (isTerrorist ? 6000 : 5200) + (hasUpgrade('tactical_shotgun') ? 1800 : 0) + (hasSkill('gun_master') ? 1200 : 0) + dogBonusMs + boozeBonusMs + (state.peddlerDuelBonusMs || 0);
     state.duelRemainingMs = totalMs;
     if (mobileMode) setMobileTab('booth');
     stopDistractionTimer();
@@ -6044,6 +6068,80 @@
     if (!els.enddayExtrasBody) return;
     els.enddayExtrasBody.innerHTML = '';
 
+    // 0. 🧳 VENDEDOR AMBULANTE ("SEU ZÉ DA MUAMBA" — aparece de tempos em tempos com 3 itens únicos dentre 14.400!)
+    if (state.peddlerOffer && Array.isArray(state.peddlerOffer.items)) {
+      const pCard = document.createElement('div');
+      pCard.className = 'extra-mini-card';
+      pCard.style.borderColor = '#ff9f43';
+      pCard.style.background = '#261e14';
+      pCard.innerHTML = `
+        <strong style="color:#ffbe76;">🧳 VENDEDOR AMBULANTE ("SEU ZÉ DA MUAMBA")</strong>
+        <div style="font-size:13px;color:#ebd8be;margin:2px 0 6px;">${state.peddlerOffer.greeting}</div>
+      `;
+      state.peddlerOffer.items.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'extra-row';
+        row.style.marginTop = '4px';
+        row.innerHTML = `
+          <span><strong>${item.icon} ${item.name}</strong> <span style="color:#ffd86b;font-size:12px;">[${item.tag}]</span><br/><span style="font-size:12.5px;color:#c9d4be;">${item.desc}</span></span>
+          <button type="button" class="pixel-btn primary btn-ped-buy" style="font-size:6px;padding:4px 6px;white-space:nowrap;" ${(item.bought || state.money < item.cost) ? 'disabled' : ''}>${item.bought ? '✓ COMPRADO' : `R$ ${item.cost}`}</button>
+        `;
+        row.querySelector('.btn-ped-buy').addEventListener('click', () => {
+          if (item.bought || state.money < item.cost) return;
+          item.bought = true;
+          state.money -= item.cost;
+          state.endDayBaseNet -= item.cost;
+          let msg = `🧳 Comprou ${item.icon} ${item.name}!`;
+          if (item.kind === 'salary_boost') {
+            state.peddlerSalaryBonus = Math.min(16, (state.peddlerSalaryBonus || 0) + 2);
+            msg = `⭐ ${item.name}: +R$ 2 permanentes por cidadão correto! (Total: +R$ ${state.peddlerSalaryBonus})`;
+          } else if (item.kind === 'duel_boost') {
+            state.peddlerDuelBonusMs = Math.min(2400, (state.peddlerDuelBonusMs || 0) + 400);
+            msg = `🔫 ${item.name}: +0,4s permanentes nos duelos!`;
+          } else if (item.kind === 'heat_shield') {
+            state.bmHeat = Math.max(0, (state.bmHeat || 0) - 20);
+            changeFactionRep(8, 0);
+            msg = `🧼 ${item.name}: -20% Calor Policial e +8% 🏛️ GOV!`;
+          } else if (item.kind === 'cursed_profit') {
+            state.money += 110; state.endDayBaseNet += 110;
+            state.sanity = Math.max(5, state.sanity - 14);
+            state.bmHeat = Math.min(100, (state.bmHeat || 0) + 12);
+            msg = `☠️ ITEM MALDITO! +R$ 110 na hora, mas -14% 🧠 Sanidade e +12% Calor!`;
+          } else if (item.kind === 'cursed_heal') {
+            if (Math.random() < 0.7) {
+              state.health = Math.min(100, state.health + 30);
+              msg = `💊 FUNCIONOU! ${item.name} recuperou +30% ❤️ Saúde!`;
+            } else {
+              state.health = Math.max(10, state.health - 12);
+              msg = `🤢 ESTAVA VENCIDO! ${item.name} tirou -12% ❤️ Saúde!`;
+            }
+          } else if (item.kind === 'ammo_gas_pack') {
+            state.ammo = Math.min(16, state.ammo + 4);
+            state.gasCharges = (state.gasCharges || 0) + 1;
+            state.pills = (state.pills || 0) + 1;
+            msg = `📦 SUPRIMENTOS DO AMBULANTE: +4 Balas, +1 Gás e +1 Calmante!`;
+          } else if (item.kind === 'family_decor') {
+            if (!Array.isArray(state.peddlerDecors)) state.peddlerDecors = [];
+            if (state.peddlerDecors.length < 6) {
+              state.peddlerDecors.push({ icon: item.icon, name: item.name, x: 460 + state.peddlerDecors.length * 36, y: 120 });
+            }
+            state.family.forEach(m => { if (!m.lost) m.comfort = Math.min(100, m.comfort + 15); });
+            msg = `🪴 DECORAÇÃO ADQUIRIDA! ${item.icon} ${item.name} agora enfeita sua mesa (+15% Família)!`;
+          } else if (item.kind === 'chaos_relic') {
+            recordMuseumEntry('contraband', { icon: item.icon, name: item.name });
+            state.cityChaos = Math.max(0, (state.cityChaos || 15) - 14);
+            msg = `🖼️ RELÍQUIA NO MUSEU! ${item.icon} ${item.name} catalogada (-14% Caos da cidade)!`;
+          }
+          window.RetroAudio.playBuy();
+          els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = msg;
+          saveProgress(); updateHUD(); renderFamilyPanel(); renderShop();
+        });
+        pCard.appendChild(row);
+      });
+      els.enddayExtrasBody.appendChild(pCard);
+    }
+
     // 1. Bolsa de Valores de Burocrátia
     const stockCard = document.createElement('div');
     stockCard.className = 'extra-mini-card';
@@ -7444,7 +7542,7 @@
       }
       const cutMult = (state.salaryCutDays || 0) > 0 ? 0.6 : 1;
       if ((state.salaryCutDays || 0) > 0) state.salaryCutDays--;
-      const payRate = Math.round(basePay * cutMult * (1 + (state.prestigeLevel || 0) * 0.25));
+      const payRate = Math.round(basePay * cutMult * (1 + (state.prestigeLevel || 0) * 0.25)) + (state.peddlerSalaryBonus || 0);
       const salary = state.correctCount * payRate;
       if (hasEvent('opposite_day')) unlockAchievement('opposite_win');
       if (state.citationsToday === 0 && state.processedCount >= 3) {
@@ -7545,6 +7643,13 @@
       state.dailyMail = window.GameData.generateDailyMail
         ? window.GameData.generateDailyMail(state.day - 1, state.dayConfig.week || 1)
         : null;
+      // 🧳 Vendedor Ambulante aparece de tempos em tempos (a cada 2–4 dias!)
+      if (state.day >= (state.nextPeddlerDay || 3) && window.AdvancedSystems && window.AdvancedSystems.generatePeddlerCatalog) {
+        state.peddlerOffer = window.AdvancedSystems.generatePeddlerCatalog(state.day - 1, state.dayConfig.week || 1);
+        state.nextPeddlerDay = state.day + 2 + Math.floor(Math.random() * 3);
+      } else {
+        state.peddlerOffer = null;
+      }
       if (els.homeFamilyChatBox) els.homeFamilyChatBox.classList.add('hidden');
       rollDailyFamilyCrises();
       saveProgress();
@@ -7813,6 +7918,10 @@
         state.nationalDecree = saved.nationalDecree || null;
         state.weekCorrectSum = saved.weekCorrectSum ?? 0;
         state.weekCitationsSum = saved.weekCitationsSum ?? 0;
+        state.nextPeddlerDay = saved.nextPeddlerDay ?? 3;
+        state.peddlerSalaryBonus = saved.peddlerSalaryBonus ?? 0;
+        state.peddlerDuelBonusMs = saved.peddlerDuelBonusMs ?? 0;
+        state.peddlerDecors = Array.isArray(saved.peddlerDecors) ? saved.peddlerDecors : [];
         state.achievements = Array.isArray(saved.achievements) ? saved.achievements : [];
         state.loanSharkDebt = saved.loanSharkDebt ?? 0;
         if (saved.stocks) state.stocks = saved.stocks;
