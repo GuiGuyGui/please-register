@@ -178,6 +178,21 @@
     return '📋 OFICIAL DE CARREIRA';
   }
 
+  // --- NEGÓCIOS DE FACHADA (RENDA PASSIVA DIÁRIA & LAVAGEM) + BICOS NOTURNOS ---
+  const BUSINESS_CATALOG = [
+    { id: 'bakery', icon: '🥖', name: 'Padaria de Fachada', cost: 180, dailyIncome: 22, heatDelta: -5, desc: '+R$ 22/dia e lava -5% Calor Policial toda manhã!' },
+    { id: 'printshop', icon: '🖨️', name: 'Gráfica Clandestina', cost: 280, dailyIncome: 40, heatDelta: 4, inkBonus: 2, desc: '+R$ 40/dia + +2 Tinta grátis/manhã (+4% Calor)!' },
+    { id: 'kitnet', icon: '🏢', name: 'Quitinete de Aluguel', cost: 380, dailyIncome: 55, heatDelta: 0, desc: '+R$ 55/dia de aluguel garantido!' },
+    { id: 'bingo', icon: '🎰', name: 'Casa de Bingo do Subsolo', cost: 560, dailyIncome: 90, heatDelta: 8, desc: '+R$ 90/dia em dinheiro vivo (+8% Calor/dia)!' }
+  ];
+
+  const NIGHT_GIGS = [
+    { id: 'ghost_broker', icon: '🗂️', name: 'Despachante Fantasma', pay: 45, sanDelta: -10, hpDelta: 0, heatDelta: 4, desc: '+R$ 45 / -10% 🧠 Sanidade / +4% Calor' },
+    { id: 'sell_blood', icon: '🩸', name: 'Doar Sangue no Postinho', pay: 35, sanDelta: 0, hpDelta: -12, heatDelta: 0, desc: '+R$ 35 / -12% ❤️ Saúde' },
+    { id: 'fake_minutes', icon: '📝', name: 'Falsificar Ata do Síndico', pay: 40, sanDelta: -4, hpDelta: 0, heatDelta: 6, desc: '+R$ 40 / +6% Calor Policial' },
+    { id: 'type_minister', icon: '⌨️', name: 'Digitar Processos do Ministro', pay: 55, sanDelta: -14, hpDelta: 0, heatDelta: 0, desc: '+R$ 55 / -14% 🧠 Sanidade' }
+  ];
+
   window.AdvancedSystems = {
     SAFE_BOMB_WIRES,
     EMBARGO_POOL,
@@ -190,6 +205,8 @@
     VEHICLE_TIERS,
     NIGHT_COURSES,
     DIET_TIERS,
+    BUSINESS_CATALOG,
+    NIGHT_GIGS,
     getWeeklyAdvancedConfig,
     computeWeeklyGrade,
     generatePeddlerCatalog,

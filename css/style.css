@@ -135,9 +135,85 @@ html, body {
   align-items: center;
 }
 
-.endday-mobile-tabs,
+.endday-mobile-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 1180px;
+  background: #141713;
+  border: 3px solid #0c0d0b;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
 .endday-mobile-footer {
   display: none;
+}
+
+.endday-hub-card {
+  flex: 1;
+  min-width: 300px;
+  max-width: 680px;
+  background: #20241e;
+  color: #e9e3d0;
+  text-align: left;
+  padding: 18px 20px;
+  border: 4px solid #0c0d0b;
+  box-shadow: inset 0 0 0 3px #4a4f43, 0 14px 40px rgba(0, 0, 0, 0.75);
+}
+
+#screen-endday[data-endtab="ledger"] .mail-card,
+#screen-endday[data-endtab="ledger"] .family-card,
+#screen-endday[data-endtab="ledger"] .shop-card,
+#screen-endday[data-endtab="ledger"] .endday-hub-card,
+#screen-endday[data-endtab="mail"] .ledger-card,
+#screen-endday[data-endtab="mail"] .family-card,
+#screen-endday[data-endtab="mail"] .shop-card,
+#screen-endday[data-endtab="mail"] .endday-hub-card,
+#screen-endday[data-endtab="family"] .ledger-card,
+#screen-endday[data-endtab="family"] .mail-card,
+#screen-endday[data-endtab="family"] .shop-card,
+#screen-endday[data-endtab="family"] .endday-hub-card,
+#screen-endday[data-endtab="shop"] .ledger-card,
+#screen-endday[data-endtab="shop"] .mail-card,
+#screen-endday[data-endtab="shop"] .family-card,
+#screen-endday[data-endtab="shop"] .endday-hub-card,
+#screen-endday[data-endtab="nightlife"] .ledger-card,
+#screen-endday[data-endtab="nightlife"] .mail-card,
+#screen-endday[data-endtab="nightlife"] .family-card,
+#screen-endday[data-endtab="nightlife"] .shop-card,
+#screen-endday[data-endtab="nightlife"] #empire-card,
+#screen-endday[data-endtab="nightlife"] #clinic-card,
+#screen-endday[data-endtab="nightlife"] #finance-card,
+#screen-endday[data-endtab="empire"] .ledger-card,
+#screen-endday[data-endtab="empire"] .mail-card,
+#screen-endday[data-endtab="empire"] .family-card,
+#screen-endday[data-endtab="empire"] .shop-card,
+#screen-endday[data-endtab="empire"] #nightlife-card,
+#screen-endday[data-endtab="empire"] #clinic-card,
+#screen-endday[data-endtab="empire"] #finance-card,
+#screen-endday[data-endtab="clinic"] .ledger-card,
+#screen-endday[data-endtab="clinic"] .mail-card,
+#screen-endday[data-endtab="clinic"] .family-card,
+#screen-endday[data-endtab="clinic"] .shop-card,
+#screen-endday[data-endtab="clinic"] #nightlife-card,
+#screen-endday[data-endtab="clinic"] #empire-card,
+#screen-endday[data-endtab="clinic"] #finance-card,
+#screen-endday[data-endtab="finance"] .ledger-card,
+#screen-endday[data-endtab="finance"] .mail-card,
+#screen-endday[data-endtab="finance"] .family-card,
+#screen-endday[data-endtab="finance"] .shop-card,
+#screen-endday[data-endtab="finance"] #nightlife-card,
+#screen-endday[data-endtab="finance"] #empire-card,
+#screen-endday[data-endtab="finance"] #clinic-card {
+  display: none;
+}
+
+#screen-endday .ledger-card,
+#screen-endday .mail-card,
+#screen-endday .family-card,
+#screen-endday .shop-card {
+  max-width: 720px;
 }
 
 .modal-screen.active {
