@@ -113,6 +113,29 @@
     queueFightActive: false, // 📢 Briga na fila
     todayHoliday: null, // 🎉 Feriado burocrático
     snitchNextHint: null, // 🐀 Dica de delação premiada
+    // === 40 NOVOS SISTEMAS EXTREMO & PROFUNDIDADE ===
+    offshoreCash: 0, // 🏦 Conta Offshore Suíça
+    informants: [], // 🕵️ Rede de Informantes ('port','precinct','press')
+    hasDocFactory: false, // 🖨️ Fábrica Clandestina no Porão
+    politicalRank: 0, // 🏛️ 0=Civil, 1=Vereador, 2=Deputado (Imunidade!)
+    foreclosureProps: [], // 🏘️ Imóveis Penhorados
+    combatTrained: false, // 🥊 Clube de Tiro & Colete Permanente
+    hasCriminalLawyer: false, // ⚖️ Advogado Criminalista Retido
+    fxWallet: { peso_norte: 0, marco_cinza: 0, buro_gold: 0 }, // 🪙 Câmbio Negro
+    fxPrices: { peso_norte: 30, marco_cinza: 65, buro_gold: 140 },
+    illegalBoothMods: [], // 🔧 Modificações Ilegais ('false_counter','oneway_mirror','desk_shock')
+    familyDecisions: [], // 👨‍👩‍👧‍👦 Decisões do Conselho de Família
+    roboSabotaged: false, // 🤖 Sabotagem do Robô Guichê 05
+    ministerClues: 0, // 🕵️ Pistas do Falso Ministro (3 = expor ou chantagear!)
+    ministerExposed: false,
+    dynastyRelics: [], // 🏆 Relíquias Permanentes de Dinastia
+    paperStock: 20, // 📄 Racionamento de Papel/Caneta
+    publicStrike: null, // 🚧 Greve Geral ativa
+    doubleShiftToday: false, // ⏱️ Turno Duplo 18h (3× Salário!)
+    auditorWatchingLeft: 0, // 👀 Auditor atrás de você na cabine (3 cidadãos)
+    ringCaughtCount: 0, // 💍 Anel de Falsificação detectado hoje
+    inquisitionPending: false, // ⚖️ Tribunal de Inquisição Burocrática
+    activeCoopReform: null, // 🌐 Reforma Global Online ativa
     achievements: [],
     loanSharkDebt: 0,
     stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
@@ -486,6 +509,18 @@
     boothMedalsStrip: document.getElementById('booth-medals-strip'),
     boothCompanionBadge: document.getElementById('booth-companion-badge'),
     briefingBetBox: document.getElementById('briefing-bet-box'),
+    briefingDoubleShiftBox: document.getElementById('briefing-doubleshift-box'),
+    auditorBehindBadge: document.getElementById('auditor-behind-badge'),
+    metalDetectorBadge: document.getElementById('metal-detector-badge'),
+    vipSideAlert: document.getElementById('vip-side-alert'),
+    btnPneumaticTube: document.getElementById('btn-pneumatic-tube'),
+    btnGateCam: document.getElementById('btn-gate-cam'),
+    btnRfidReader: document.getElementById('btn-rfid-reader'),
+    btnThermalSeal: document.getElementById('btn-thermal-seal'),
+    btnDeathRegistry: document.getElementById('btn-death-registry'),
+    btnBoothShock: document.getElementById('btn-booth-shock'),
+    btnStampQuarantine: document.getElementById('btn-stamp-quarantine'),
+    btnStampConfiscate: document.getElementById('btn-stamp-confiscate'),
     homeStateTv: document.getElementById('home-state-tv'),
     homeWallNotes: document.getElementById('home-wall-notes'),
     manualBook: document.getElementById('manual-book'),
@@ -645,6 +680,42 @@
     configure(els.btnGadgetPhone, 'phone', '☎️ LIGAR');
     configure(els.btnGadgetThermo, 'thermometer', '🌡️ FEBRE');
     configure(els.btnGadgetPolygraph, 'polygraph', '🎙️ POLÍGRAFO');
+
+    // === 6 NOVOS EQUIPAMENTOS + 2 CARIMBOS ESPECIAIS (SEMANAS AVANÇADAS) ===
+    const wkNow = (state.dayConfig && state.dayConfig.week) || 1;
+    const cit = state.currentCitizen;
+    if (els.btnPneumaticTube) {
+      const showSup = wkNow >= 8 && hasCit && cit.needsSupervisorSign && !cit.supervisorSigned;
+      els.btnPneumaticTube.classList.toggle('hidden', !showSup);
+      els.btnPneumaticTube.disabled = !showSup;
+    }
+    if (els.btnGateCam) {
+      const showGate = wkNow >= 8 && hasCit && Boolean(cit.vehicleInfo);
+      els.btnGateCam.classList.toggle('hidden', !showGate);
+      els.btnGateCam.disabled = !showGate;
+    }
+    if (els.btnRfidReader) {
+      const showRfid = wkNow >= 10;
+      els.btnRfidReader.classList.toggle('hidden', !showRfid);
+      els.btnRfidReader.disabled = !showRfid || !hasCit;
+    }
+    if (els.btnThermalSeal) {
+      const showTherm = wkNow >= 11;
+      els.btnThermalSeal.classList.toggle('hidden', !showTherm);
+      els.btnThermalSeal.disabled = !showTherm || !hasCit;
+    }
+    if (els.btnDeathRegistry) {
+      const showDeath = wkNow >= 8;
+      els.btnDeathRegistry.classList.toggle('hidden', !showDeath);
+      els.btnDeathRegistry.disabled = !showDeath || !hasCit;
+    }
+    if (els.btnBoothShock) {
+      const hasShock = Array.isArray(state.illegalBoothMods) && state.illegalBoothMods.includes('desk_shock');
+      els.btnBoothShock.classList.toggle('hidden', !hasShock);
+      els.btnBoothShock.disabled = !hasShock || !hasCit;
+    }
+    if (els.btnStampQuarantine) els.btnStampQuarantine.classList.toggle('hidden', wkNow < 9);
+    if (els.btnStampConfiscate) els.btnStampConfiscate.classList.toggle('hidden', wkNow < 9);
 
     // Teste Cívico (só aparece a partir do Dia 56 / Semana 12)
     if (els.btnGadgetCivic) {
@@ -928,6 +999,20 @@
       condoFeeDelta: state.condoFeeDelta,
       radioStation: state.radioStation,
       regimeCollapsedCount: state.regimeCollapsedCount,
+      offshoreCash: state.offshoreCash,
+      informants: state.informants,
+      hasDocFactory: state.hasDocFactory,
+      politicalRank: state.politicalRank,
+      foreclosureProps: state.foreclosureProps,
+      combatTrained: state.combatTrained,
+      hasCriminalLawyer: state.hasCriminalLawyer,
+      fxWallet: state.fxWallet,
+      fxPrices: state.fxPrices,
+      illegalBoothMods: state.illegalBoothMods,
+      familyDecisions: state.familyDecisions,
+      ministerClues: state.ministerClues,
+      ministerExposed: state.ministerExposed,
+      dynastyRelics: state.dynastyRelics,
       achievements: state.achievements,
       loanSharkDebt: state.loanSharkDebt,
       stocks: state.stocks,
@@ -1834,9 +1919,23 @@
            </div>`
         : '';
       const safeCode = window.AdvancedSystems ? window.AdvancedSystems.getSafeCodeForWeek(cfg.week || 1) : '4219';
+      const triggerWord = window.AdvancedSystems ? window.AdvancedSystems.getDailyTriggerWord(state.day) : 'CARIMBO AZUL';
+      const dailyMorse = window.AdvancedSystems ? window.AdvancedSystems.getDailyMorseAuth(state.day) : { code: '.- / -...', text: 'AB-84' };
+      const glossaryHtml = (cfg.week >= 7 && window.AdvancedSystems && window.AdvancedSystems.ARCHAIC_GLOSSARY)
+        ? `<div style="margin-top:6px;border:2px solid #4d4535;padding:5px 7px;background:#e0d6bc;font-size:13px;">
+            <strong>📖 GLOSSÁRIO ESTRANGEIRO (BUROCRATÊS):</strong><br/>
+            ${window.AdvancedSystems.ARCHAIC_GLOSSARY.map(g => `• <strong>${g.foreign}</strong>: ${g.valid ? '✅' : '⛔'} ${g.meaning}`).join('<br/>')}
+          </div>`
+        : '';
+      const intelBlock = (cfg.week >= 7)
+        ? `<div style="margin-top:6px;border:2px solid #7d1c17;padding:5px 7px;background:#ebd4ce;font-size:13px;">
+            🕵️ <strong>PALAVRA-GATILHO DE ESPIÃO HOJE:</strong> "${triggerWord}" (quem disser isso é infiltrado!)<br/>
+            ${cfg.week >= 10 ? `📡 <strong>CÓDIGO MORSE DO DIA:</strong> ${dailyMorse.code} = <strong>${dailyMorse.text}</strong>` : ''}
+          </div>`
+        : '';
       const safeBlock = `<div style="margin-top:8px;border:2px dashed #59503d;padding:5px 7px;background:#e3dcc6;font-size:14px;">
         🔐 <strong>COFRE DE EMERGÊNCIA (SEMANA ${cfg.week || 1}):</strong> Senha oficial <strong style="color:#7d1c17;">${safeCode}</strong> (abre 1× por semana no botão 🔐 COFRE).
-      </div>`;
+      </div>${glossaryHtml}${intelBlock}`;
       const profBlock = cfg.week >= 2 && cfg.professionDecree
         ? `<div class="doc-field inspectable" data-inspect-type="manual_professions" data-inspect-label="Decreto de Profissões Hoje" style="margin-top:8px;border:2px solid #7d2828;padding:6px;background:#e6d9c3;">
              <strong>💼 PROFISSÕES HOJE (DIA ${state.day}):</strong><br />
@@ -2347,6 +2446,30 @@
         });
       });
     }
+    // ⏱️ 38. Turno Duplo 18h + 🚧 32. Greve Geral + 🤖 35. Robô Guichê 05 + 📄 36. Racionamento
+    state.doubleShiftToday = false;
+    const strikePool = (window.AdvancedSystems && window.AdvancedSystems.PUBLIC_STRIKES) || [];
+    state.publicStrike = (cfg.week >= 7 && strikePool.length && Math.random() < 0.28)
+      ? strikePool[Math.floor(Math.random() * strikePool.length)]
+      : null;
+    if (els.briefingDoubleShiftBox) {
+      if (cfg.week >= 5) {
+        els.briefingDoubleShiftBox.classList.remove('hidden');
+        const strikeTxt = state.publicStrike ? `<div style="color:#ff8c7a;">🚧 <strong>${state.publicStrike.icon} ${state.publicStrike.name}:</strong> ${state.publicStrike.desc}</div>` : '';
+        const roboTxt = cfg.week >= 12 ? `<div style="color:#82f0a9;">🤖 <strong>AMEAÇA DO ROBÔ (GUICHÊ 05):</strong> Faça ${state.roboSabotaged ? '4+ (Sabotado!)' : '7+'} acertos hoje ou o Ministério corta R$ 40!</div>` : '';
+        els.briefingDoubleShiftBox.innerHTML = `
+          ${strikeTxt}${roboTxt}
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#ffd86b;">
+            <input type="checkbox" id="chk-double-shift" />
+            ⏱️ <strong>ATIVAR TURNO DUPLO (18h seguidas):</strong> 3× Salário hoje, mas visão turva e tremedeira na mesa!
+          </label>
+        `;
+        const chkDs = document.getElementById('chk-double-shift');
+        if (chkDs) chkDs.addEventListener('change', () => { state.doubleShiftToday = chkDs.checked; });
+      } else {
+        els.briefingDoubleShiftBox.classList.add('hidden');
+      }
+    }
     els.briefingNote.textContent = cfg.note;
     state.dailyVetoUsed = false;
     if (els.btnBriefingVeto) {
@@ -2437,6 +2560,57 @@
     state.watchedTvToday = false;
     state.condoVotedDay = null;
     state.queueFightActive = false;
+    state.ringCaughtCount = 0;
+    state.auditorWatchingLeft = (state.dayConfig && state.dayConfig.week >= 8 && Math.random() < 0.3) ? 3 : 0;
+    state.paperStock = (state.dayConfig && state.dayConfig.week >= 12 ? 12 : 99) + (state.activeCoopReform === 'free_ink' ? 10 : 0);
+    if (state.activeCoopReform === 'free_ink') state.ink = (state.ink || 12) + 10;
+    document.body.classList.toggle('double-shift-fatigue', Boolean(state.doubleShiftToday));
+    if (Array.isArray(state.dynastyRelics) && state.dynastyRelics.includes('iron_badge')) {
+      state.health = Math.min(100, state.health + 10);
+      state.sanity = Math.min(100, state.sanity + 10);
+    }
+    if (state.publicStrike) {
+      if (state.publicStrike.id === 'power') state.power = Math.min(state.power || 100, 65);
+      if (state.publicStrike.id === 'trash') changeSanity(-8);
+      if (state.publicStrike.id === 'water') state.family.forEach(m => { if (!m.lost) m.comfort = Math.max(5, m.comfort - 5); });
+    }
+    // 🕵️ 22. Alertas da Rede de Informantes + 2. Fila VIP Paralela aleatória
+    if (Array.isArray(state.informants) && state.informants.length) {
+      const tips = [];
+      if (state.informants.includes('precinct')) {
+        state.bmHeat = Math.max(0, (state.bmHeat || 0) - 6);
+        if (state.auditorWatchingLeft > 0) tips.push('🚓 Delegacia avisa: Auditor Relâmpago na cabine hoje!');
+      }
+      if (state.informants.includes('port')) tips.push('⚓ Porto avisa: cuidado com Contrabando Vivo e Anéis de Falsificação!');
+      if (state.informants.includes('press')) {
+        state.ministerClues = Math.min(3, (state.ministerClues || 0) + 1);
+        tips.push(`📰 Imprensa enviou pista secreta do Falso Ministro (${state.ministerClues}/3)!`);
+      }
+      if (tips.length) setTimeout(() => setStatus(`<strong>🕵️ REDE DE INFORMANTES:</strong> ${tips.join(' · ')}`, 'no-match'), 1400);
+    }
+    if (state.dayConfig && state.dayConfig.week >= 6 && Math.random() < 0.35) {
+      setTimeout(() => {
+        if (!state.dayEnded && els.vipSideAlert) {
+          els.vipSideAlert.classList.remove('hidden');
+          els.vipSideAlert.innerHTML = `
+            <div><strong>👑 FILA VIP LATERAL!</strong> Ministro pede carimbo expresso!</div>
+            <div style="display:flex;gap:4px;margin-top:4px;">
+              <button type="button" id="btn-vip-side-ok" class="pixel-btn primary" style="font-size:6px;padding:3px 5px;">✅ ATENDER (+R$30)</button>
+              <button type="button" id="btn-vip-side-no" class="pixel-btn warn-btn" style="font-size:6px;padding:3px 5px;">❌ IGNORAR</button>
+            </div>
+          `;
+          const bOk = document.getElementById('btn-vip-side-ok');
+          const bNo = document.getElementById('btn-vip-side-no');
+          if (bOk) bOk.addEventListener('click', () => {
+            state.bonusToday += 30; changeFactionRep(5, 0); els.vipSideAlert.classList.add('hidden');
+            window.RetroAudio.playCash(); updateHUD();
+          });
+          if (bNo) bNo.addEventListener('click', () => {
+            changeFactionRep(-4, 2); els.vipSideAlert.classList.add('hidden'); updateHUD();
+          });
+        }
+      }, 24000);
+    }
     state.coffeeSipsLeft = 3 + ((state.todayHoliday && state.todayHoliday.mods && state.todayHoliday.mods.extraCoffee) || 0);
     if (els.btnMegaphone) els.btnMegaphone.classList.add('hidden');
     if (state.todayHoliday && state.todayHoliday.mods) {
@@ -3661,6 +3835,65 @@
       } else {
         els.boothCompanionBadge.classList.add('hidden');
       }
+    }
+    // 👀 10. Auditor na Cabine + 🚨 8. Detector de Metais + 📋 Dossiê Extremo (5,6,11,15,17,18,19,20,34) + 🔄 9. Troca-Troca
+    if (els.auditorBehindBadge) {
+      els.auditorBehindBadge.classList.toggle('hidden', (state.auditorWatchingLeft || 0) <= 0);
+      if (state.auditorWatchingLeft > 0) els.auditorBehindBadge.textContent = `👀 AUDITOR NA CABINE (${state.auditorWatchingLeft})`;
+    }
+    if (els.metalDetectorBadge) {
+      const beep = Boolean(citizen.metalDetector && citizen.metalDetector.beeped);
+      els.metalDetectorBadge.classList.toggle('hidden', !beep);
+      if (beep) {
+        els.metalDetectorBadge.textContent = citizen.metalDetector.hasMedicalNote
+          ? '🚨 DETECTOR APITOU (Laudo: Pino Cirúrgico)'
+          : '🚨 DETECTOR APITOU! (Sem laudo — cheque Raio-X!)';
+      }
+    }
+    const extLines = [];
+    if (citizen.needsSupervisorSign) extLines.push('📨 <strong>EXIGE DUPLA ASSINATURA:</strong> Clique em <strong>📨 SUPERVISOR</strong> antes de devolver!');
+    if (citizen.requiredSpecialStamp === 'quarantine') extLines.push('☣️ <strong>DECRETO SANITÁRIO:</strong> Use o carimbo <strong>☣️ QUARENTENA</strong>!');
+    if (citizen.requiredSpecialStamp === 'confiscate') extLines.push('🚨 <strong>DECRETO ALFANDEGÁRIO:</strong> Use o carimbo <strong>🚨 CONFISCADO</strong>!');
+    if (citizen.archaicStamp) extLines.push(`📖 <strong>CARIMBO ESTRANGEIRO:</strong> <code>${citizen.archaicStamp.foreign}</code> (traduza no Manual!)`);
+    if (citizen.morseCodeDoc) extLines.push(`📡 <strong>AUTORIZAÇÃO MORSE:</strong> <code>${citizen.morseCodeDoc.shownCode}</code> (confira código do dia no Manual!)`);
+    if (citizen.ringFraudBatch) extLines.push(`💍 <strong>NÚMERO DE LOTE:</strong> <code>${citizen.ringFraudBatch}</code> (padrão de quadrilha!)`);
+    if (citizen.perfectSeqFraud) extLines.push(`🖨️ <strong>SÉRIE SEQUENCIAL:</strong> <code>${citizen.perfectSeqFraud}</code> (gráfica clandestina!)`);
+    if (citizen.gunPermitDoc) extLines.push(`🔫 <strong>PORTE DE ARMA:</strong> ${citizen.gunPermitDoc.caliber} · Ass.: ${citizen.gunPermitDoc.signedBy}`);
+    if (citizen.secededDistrictDoc) extLines.push(`🏴 <strong>PASSAPORTE SEPARATISTA:</strong> ${citizen.secededDistrictDoc} (rebeldes!)`);
+    if (citizen.isProtectedWitness) extLines.push(`🕶️ <strong style="color:#82f0a9;">ORDEM SECRETA — TESTEMUNHA PROTEGIDA:</strong> Ignore erros nos papéis e <strong>APROVE</strong>!`);
+    if (extLines.length || citizen.liveContraband) {
+      const extEl = document.createElement('div');
+      extEl.className = 'doc-card';
+      extEl.style.cssText = 'left:140px;top:295px;background:#1b2024;color:#e6eff5;border-color:#5a85a8;max-width:265px;z-index:' + (++state.zCounter) + ';';
+      extEl.innerHTML = `
+        <div class="doc-header" style="background:#26455e;color:#fff;">📑 ANEXO DE ALTA COMPLEXIDADE</div>
+        <div class="doc-body" style="padding:7px;font-size:12.5px;line-height:1.35;">
+          ${extLines.map(l => `<div style="margin-bottom:4px;">${l}</div>`).join('')}
+          ${citizen.liveContraband ? `<div style="margin-top:4px;color:#ffd86b;">🐾 <strong>MALA MEXENDO!</strong> <button type="button" class="pixel-btn warn-btn btn-open-live-bag" style="font-size:6px;padding:3px 5px;">🧤 ABRIR C/ LUVA</button></div>` : ''}
+        </div>
+      `;
+      const liveBtn = extEl.querySelector('.btn-open-live-bag');
+      if (liveBtn) {
+        liveBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.detectedDiscrepancy = true;
+          state.bonusToday += 25;
+          liveBtn.disabled = true;
+          liveBtn.textContent = `🚨 ${citizen.liveContraband}`;
+          window.RetroAudio.playSiren();
+          setStatus(`<strong>🐾 CONTRABANDO VIVO APREENDIDO:</strong> ${citizen.liveContraband}! (+R$ 25 bônus!)`, 'match-found');
+          updateHUD();
+        });
+      }
+      els.deskDocuments.appendChild(extEl);
+      makeDraggable(extEl);
+    }
+    if (citizen.swapDocTrap && !(Array.isArray(state.illegalBoothMods) && state.illegalBoothMods.includes('oneway_mirror'))) {
+      setTimeout(() => {
+        if (state.currentCitizen === citizen && !state.dayEnded) {
+          setStatus('<strong>🔄 TROCA-TROCA NA FILA!</strong> O cidadão tentou trocar o documento enquanto você se distraiu — desconfie!', 'match-found');
+        }
+      }, 9500);
     }
     if (citizen.blurredField) {
       const targetNode = Array.from(els.deskDocuments.querySelectorAll('.inspectable')).find(n => n.dataset.inspectType === citizen.blurredField);
@@ -5128,7 +5361,8 @@
     const dogBonusMs = (state.guardDogLevel || 0) > 0 ? (state.guardDogLevel >= 2 ? 1800 : 1200) : 0;
     const boozeBonusMs = state.boozeActiveToday ? 1800 : 0;
     const heirDuelBonusMs = (state.heirTrait && state.heirTrait.id === 'steady_hand') ? 1500 : 0;
-    const totalMs = (isTerrorist ? 6000 : 5200) + (hasUpgrade('tactical_shotgun') ? 1800 : 0) + (hasSkill('gun_master') ? 1200 : 0) + dogBonusMs + boozeBonusMs + heirDuelBonusMs + (state.peddlerDuelBonusMs || 0);
+    const extraDuelMs = (state.combatTrained ? 1500 : 0) + (Array.isArray(state.dynastyRelics) && state.dynastyRelics.includes('silver_revolver') ? 1000 : 0);
+    const totalMs = (isTerrorist ? 6000 : 5200) + (hasUpgrade('tactical_shotgun') ? 1800 : 0) + (hasSkill('gun_master') ? 1200 : 0) + dogBonusMs + boozeBonusMs + heirDuelBonusMs + extraDuelMs + (state.peddlerDuelBonusMs || 0);
     state.duelRemainingMs = totalMs;
     if (mobileMode) setMobileTab('booth');
     stopDistractionTimer();
@@ -5963,7 +6197,8 @@
     window.RetroAudio.playStamp();
     state.currentCitizen.form.stamp = decision;
 
-    const label = decision === 'approve' ? 'DEFERIDO' : 'INDEFERIDO';
+    const labelMap = { approve: 'DEFERIDO', deny: 'INDEFERIDO', quarantine: '☣️ QUARENTENA', confiscate: '🚨 CONFISCADO' };
+    const label = labelMap[decision] || 'INDEFERIDO';
     const smudgeCls = (state.day >= 106 && state.ink < 3) ? ' stamp-smudged' : '';
     stampZone.innerHTML = `<div class="stamp-mark ${decision}${smudgeCls}">${label}</div>`;
 
@@ -5988,9 +6223,38 @@
       return;
     }
 
-    const rawCorrect = (approved && citizen.isValid) || (!approved && !citizen.isValid);
+    const rawCorrect = citizen.isProtectedWitness
+      ? approved
+      : ((approved && citizen.isValid) || (!approved && !citizen.isValid));
     const isOppositeDay = hasEvent('opposite_day');
     const isCorrect = isOppositeDay ? !rawCorrect : rawCorrect;
+
+    // 📨 Dupla Assinatura, ☣️ Carimbo Especial, 💍 Anel de Falsificação, 👀 Auditor, 🏆 Relíquia de Ouro
+    if (citizen.needsSupervisorSign && !citizen.supervisorSigned) {
+      state.finesToday += 20;
+      printCitation('FALTOU DUPLA ASSINATURA DO SUPERVISOR! Envie pelo tubo pneumático (📨 SUPERVISOR) antes de devolver (-R$ 20)!', 20);
+    }
+    if (citizen.requiredSpecialStamp && citizen.form.stamp === citizen.requiredSpecialStamp) {
+      state.bonusToday += 20;
+    }
+    if (!approved && citizen.ringFraudBatch) {
+      state.ringCaughtCount = (state.ringCaughtCount || 0) + 1;
+      if (state.ringCaughtCount === 2) {
+        state.bonusToday += 80;
+        printCitation('💍 ANEL DE FALSIFICAÇÃO DESMANTELADO! Você pegou o lote repetido da quadrilha (+R$ 80)!', 0);
+      }
+    }
+    if ((state.auditorWatchingLeft || 0) > 0) {
+      state.auditorWatchingLeft--;
+      if (!isCorrect && !(Array.isArray(state.illegalBoothMods) && state.illegalBoothMods.includes('false_counter'))) {
+        state.finesToday += 35;
+        printCitation('👀 AUDITOR NA CABINE FLAGROU SEU ERRO! Multa triplicada (-R$ 35)!', 35);
+      }
+    }
+    if (isCorrect && Array.isArray(state.dynastyRelics) && state.dynastyRelics.includes('gold_stamp')) {
+      state.bonusToday += 5;
+    }
+    if (state.paperStock > 0 && state.paperStock < 90) state.paperStock--;
 
     state.processedCount++;
     stopDistractionTimer();
@@ -7996,6 +8260,133 @@
         saveProgress(); updateHUD(); renderHomeLobbyMail(); renderEnddayHubMenus();
       });
       els.empireBody.appendChild(facCard);
+
+      // === 22. Informantes + 24. Fábrica no Porão + 25. Política + 33. Inquisição + 35. Robô + 37. Falso Ministro + 39. Cooperativa Global ===
+      if (window.AdvancedSystems) {
+        const deepEmp = document.createElement('div');
+        deepEmp.className = 'extra-mini-card';
+        const polNames = ['Civil', 'Vereador', 'Deputado (-50% Multas!)'];
+        const nextPolCost = state.politicalRank === 0 ? 220 : 480;
+        const infHtml = (window.AdvancedSystems.INFORMANT_NETWORK || []).map(inf => {
+          const owned = (state.informants || []).includes(inf.id);
+          return `<button type="button" class="pixel-btn small btn-hire-inf" data-id="${inf.id}" ${owned || state.money < 90 ? 'disabled' : ''} title="${inf.desc}">${owned ? `✓ ${inf.icon}` : `${inf.icon} ${inf.name} (-R$90 · R$${inf.upkeep}/d)`}</button>`;
+        }).join('');
+        const inqHtml = state.inquisitionPending
+          ? `<div style="margin-top:6px;padding:6px;background:#2b1212;border:2px solid #e04638;">
+              <strong style="color:#ff9c8f;">⚖️ TRIBUNAL DE INQUISIÇÃO BUROCRÁTICA (CALOR ALTO!)</strong>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+                ${(window.AdvancedSystems.INQUISITION_DEFENSES || []).map(d => `<button type="button" class="pixel-btn warn-btn btn-inq-def" data-id="${d.id}" style="font-size:6px;padding:3px 5px;" ${state.money < d.cost ? 'disabled' : ''}>${d.label}</button>`).join('')}
+              </div>
+            </div>`
+          : '';
+        const minHtml = !state.ministerExposed && (state.ministerClues || 0) >= 3
+          ? `<div style="margin-top:6px;padding:6px;background:#1b1526;border:2px solid #b565f2;">
+              <strong style="color:#e6c2ff;">🕵️ CONSPIRAÇÃO DO FALSO MINISTRO (3/3 PISTAS!)</strong>
+              <div style="display:flex;gap:4px;margin-top:4px;">
+                <button type="button" class="pixel-btn primary btn-min-expose" style="font-size:6px;padding:3px 5px;">📰 EXPOR (+R$250 · +30% GOV)</button>
+                <button type="button" class="pixel-btn accent btn-min-blackmail" style="font-size:6px;padding:3px 5px;">💰 CHANTAGEAR (+R$450 · Imunidade)</button>
+              </div>
+            </div>`
+          : `<div style="font-size:12px;color:#b8c4ae;margin-top:4px;">🕵️ Pistas do Falso Ministro: <strong>${state.ministerClues || 0}/3</strong> ${state.ministerExposed ? '(RESOLVIDO!)' : '(Contrate Informante da Imprensa!)'}</div>`;
+        deepEmp.innerHTML = `
+          <strong style="color:#ffd86b;">🏛️ PODER, ESPIONAGEM &amp; SUBMUNDO PROFUNDO</strong>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            <button type="button" class="pixel-btn accent btn-run-pol" style="font-size:6px;padding:4px 6px;" ${(state.politicalRank >= 2 || state.money < nextPolCost) ? 'disabled' : ''}>🏛️ CARGO: ${polNames[state.politicalRank || 0]} ${state.politicalRank < 2 ? `(Subir -R$${nextPolCost})` : '✓'}</button>
+            <button type="button" class="pixel-btn warn-btn btn-doc-fac" style="font-size:6px;padding:4px 6px;" ${(state.hasDocFactory || state.money < 300) ? 'disabled' : ''}>${state.hasDocFactory ? '✓ 🖨️ FÁBRICA NO PORÃO (+R$55/d)' : '🖨️ FÁBRICA RG NO PORÃO (-R$300)'}</button>
+            <button type="button" class="pixel-btn btn-sab-robo" style="font-size:6px;padding:4px 6px;" ${(state.roboSabotaged || state.money < 50) ? 'disabled' : ''}>${state.roboSabotaged ? '✓ 🤖 ROBÔ G-05 SABOTADO' : '🤖 SABOTAR ROBÔ G-05 (-R$50)'}</button>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">${infHtml}</div>
+          ${minHtml}
+          ${inqHtml}
+          <div style="margin-top:6px;padding-top:5px;border-top:1px dashed #495241;">
+            <strong style="color:#82f0a9;">🌐 PACTO GLOBAL DOS GUICHÊS ONLINE (COOPERATIVA):</strong>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+              ${(window.AdvancedSystems.COOP_REFORMS_CATALOG || []).map(r => `<button type="button" class="pixel-btn small btn-coop-vote" data-id="${r.id}" title="${r.desc}">${r.icon} ${r.name}</button>`).join('')}
+            </div>
+          </div>
+        `;
+        deepEmp.querySelector('.btn-run-pol').addEventListener('click', () => {
+          if (state.politicalRank >= 2 || state.money < nextPolCost) return;
+          state.money -= nextPolCost; state.endDayBaseNet -= nextPolCost;
+          state.politicalRank = (state.politicalRank || 0) + 1;
+          window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = `🏛️ Eleito ${polNames[state.politicalRank]}!`;
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+        deepEmp.querySelector('.btn-doc-fac').addEventListener('click', () => {
+          if (state.hasDocFactory || state.money < 300) return;
+          state.money -= 300; state.endDayBaseNet -= 300; state.hasDocFactory = true;
+          window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = '🖨️ Fábrica clandestina montada no porão (+R$ 55/dia, +5% Calor)!';
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+        deepEmp.querySelector('.btn-sab-robo').addEventListener('click', () => {
+          if (state.roboSabotaged || state.money < 50) return;
+          state.money -= 50; state.endDayBaseNet -= 50; state.roboSabotaged = true;
+          window.RetroAudio.playStamp(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = '🤖 Você jogou café no circuito do Robô do Guichê 05! Meta reduzida amanhã!';
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+        deepEmp.querySelectorAll('.btn-hire-inf').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            if ((state.informants || []).includes(id) || state.money < 90) return;
+            state.money -= 90; state.endDayBaseNet -= 90;
+            state.informants = [...(state.informants || []), id];
+            window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+            els.enddayStatusMsg.textContent = '🕵️ Novo Informante recrutado para sua rede!';
+            saveProgress(); updateHUD(); renderEnddayHubMenus();
+          });
+        });
+        deepEmp.querySelectorAll('.btn-inq-def').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const def = (window.AdvancedSystems.INQUISITION_DEFENSES || []).find(x => x.id === btn.dataset.id);
+            if (!def || state.money < def.cost) return;
+            state.money -= def.cost; state.endDayBaseNet -= def.cost;
+            state.inquisitionPending = false;
+            const bonus = def.id === 'museum_proof' ? Math.min(0.4, (state.museumCriminals || []).length * 0.05) : 0;
+            if (Math.random() < (def.winChance + bonus)) {
+              state.bmHeat = 20;
+              window.RetroAudio.playMatchOk();
+              els.enddayStatusMsg.textContent = '⚖️ ABSOLVIDO NO TRIBUNAL DE INQUISIÇÃO! Calor caiu para 20%!';
+            } else {
+              state.money -= 100; state.endDayBaseNet -= 100; state.bmHeat = 40;
+              window.RetroAudio.playError();
+              els.enddayStatusMsg.textContent = '⚖️ CONDENADO A MULTA DE -R$ 100 NO TRIBUNAL!';
+            }
+            els.ledgerTotal.textContent = `R$ ${state.money}`;
+            saveProgress(); updateHUD(); renderEnddayHubMenus();
+          });
+        });
+        const btnExp = deepEmp.querySelector('.btn-min-expose');
+        if (btnExp) btnExp.addEventListener('click', () => {
+          state.ministerExposed = true; state.money += 250; state.endDayBaseNet += 250; changeFactionRep(30, -10);
+          window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = '📰 VOCÊ EXPOE O SÓSIA DO MINISTRO! Herói nacional (+R$ 250, +30% GOV)!';
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+        const btnBlk = deepEmp.querySelector('.btn-min-blackmail');
+        if (btnBlk) btnBlk.addEventListener('click', () => {
+          state.ministerExposed = true; state.money += 450; state.endDayBaseNet += 450; state.politicalRank = 2;
+          window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = '💰 SÓSIA CHANTAGEADO! +R$ 450 + Imunidade Parlamentar vitalícia!';
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+        deepEmp.querySelectorAll('.btn-coop-vote').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ref = btn.dataset.id;
+            fetch('/api/account', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'coop_vote', reform: ref })
+            }).then(r => r.json()).then(d => {
+              if (d && d.coopReforms) state.activeCoopReform = d.coopReforms.activeReform;
+              window.RetroAudio.playStamp();
+              els.enddayStatusMsg.textContent = `🌐 Voto enviado à Cooperativa Global! Reforma ativa: ${state.activeCoopReform || ref}!`;
+            }).catch(() => { state.activeCoopReform = ref; });
+          });
+        });
+        els.empireBody.appendChild(deepEmp);
+      }
     }
 
     // 3. 🏥 CLÍNICA, TERAPIA & 🛠️ OFICINA DO GUICHÊ
@@ -8077,6 +8468,67 @@
         saveProgress(); updateHUD(); renderEnddayHubMenus();
       });
       els.clinicBody.appendChild(wkCard);
+
+      // === 27. Clube de Tiro + 28. Advogado Criminalista + 30. Oficina Ilegal + 21. Conselho de Família ===
+      if (window.AdvancedSystems) {
+        const proCard = document.createElement('div');
+        proCard.className = 'extra-mini-card';
+        const modBtns = (window.AdvancedSystems.ILLEGAL_BOOTH_MODS || []).map(m => {
+          const owned = (state.illegalBoothMods || []).includes(m.id);
+          return `<button type="button" class="pixel-btn warn-btn btn-buy-mod" data-id="${m.id}" style="font-size:6px;padding:4px 5px;" ${owned || state.money < m.cost ? 'disabled' : ''} title="${m.desc}">${owned ? `✓ ${m.icon}` : `${m.icon} ${m.name} (-R$${m.cost})`}</button>`;
+        }).join('');
+        const famBtns = (window.AdvancedSystems.FAMILY_COUNCIL_EVENTS || []).map(f => {
+          const done = (state.familyDecisions || []).includes(f.id);
+          return `<button type="button" class="pixel-btn primary btn-fam-dec" data-id="${f.id}" style="font-size:6px;padding:4px 5px;" ${done || state.money < f.cost ? 'disabled' : ''} title="${f.desc}">${done ? `✓ ${f.title}` : `${f.title} (-R$${f.cost})`}</button>`;
+        }).join('');
+        proCard.innerHTML = `
+          <strong style="color:#ffd86b;">🥊 TREINO, ADVOGADO, OFICINA ILEGAL &amp; CONSELHO DE FAMÍLIA</strong>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            <button type="button" class="pixel-btn accent btn-buy-combat" style="font-size:6px;padding:4px 6px;" ${(state.combatTrained || state.money < 160) ? 'disabled' : ''}>${state.combatTrained ? '✓ 🥊 CLUBE DE TIRO (+1.5s Duelo)' : '🥊 CLUBE DE TIRO (-R$160 · +1.5s Duelo)'}</button>
+            <button type="button" class="pixel-btn primary btn-buy-lawyer" style="font-size:6px;padding:4px 6px;" ${(state.hasCriminalLawyer || state.money < 190) ? 'disabled' : ''}>${state.hasCriminalLawyer ? '✓ ⚖️ ADVOGADO RETIDO (-25% Multas)' : '⚖️ ADVOGADO CRIMINALISTA (-R$190)'}</button>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">${modBtns}</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">${famBtns}</div>
+        `;
+        proCard.querySelector('.btn-buy-combat').addEventListener('click', () => {
+          if (state.combatTrained || state.money < 160) return;
+          state.money -= 160; state.endDayBaseNet -= 160; state.combatTrained = true;
+          window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = '🥊 Treino de Combate & Colete concluído (+1,5s permanente nos duelos)!';
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+        proCard.querySelector('.btn-buy-lawyer').addEventListener('click', () => {
+          if (state.hasCriminalLawyer || state.money < 190) return;
+          state.money -= 190; state.endDayBaseNet -= 190; state.hasCriminalLawyer = true;
+          window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = '⚖️ Advogado Criminalista retido (-25% multas e -10% Calor/dia)!';
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+        proCard.querySelectorAll('.btn-buy-mod').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const m = (window.AdvancedSystems.ILLEGAL_BOOTH_MODS || []).find(x => x.id === btn.dataset.id);
+            if (!m || (state.illegalBoothMods || []).includes(m.id) || state.money < m.cost) return;
+            state.money -= m.cost; state.endDayBaseNet -= m.cost;
+            state.illegalBoothMods = [...(state.illegalBoothMods || []), m.id];
+            window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+            els.enddayStatusMsg.textContent = `🔧 Modificação ilegal instalada: ${m.icon} ${m.name}!`;
+            saveProgress(); updateHUD(); renderEnddayHubMenus();
+          });
+        });
+        proCard.querySelectorAll('.btn-fam-dec').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const f = (window.AdvancedSystems.FAMILY_COUNCIL_EVENTS || []).find(x => x.id === btn.dataset.id);
+            if (!f || (state.familyDecisions || []).includes(f.id) || state.money < f.cost) return;
+            state.money -= f.cost; state.endDayBaseNet -= f.cost;
+            state.familyDecisions = [...(state.familyDecisions || []), f.id];
+            state.family.forEach(m => { if (!m.lost) m.comfort = Math.min(100, m.comfort + f.comfort); });
+            window.RetroAudio.playMatchOk(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+            els.enddayStatusMsg.textContent = `👨‍👩‍👧‍👦 Decisão de Família aprovada: ${f.title}!`;
+            saveProgress(); updateHUD(); renderFamilyPanel(); renderEnddayHubMenus();
+          });
+        });
+        els.clinicBody.appendChild(proCard);
+      }
     }
 
     // 4. 📈 PATRIMÔNIO LÍQUIDO & 🎒 INVENTÁRIO PESSOAL
@@ -8097,14 +8549,82 @@
           </div>
         </div>
         <div class="extra-mini-card">
-          <strong style="color:#82f0a9;">🎒 INVENTÁRIO &amp; ESTOQUE PESSOAL</strong>
+          <strong style="color:#82f0a9;">🎒 INVENTÁRIO, OFFSHORE, IMÓVEIS &amp; CÂMBIO NEGRO</strong>
           <div style="font-size:13.5px;color:#dce6d2;margin-top:4px;line-height:1.45;">
-            • 💊 Calmantes: <strong>${state.pills || 0}</strong> · 🥃 Pingas: <strong>${state.booze || 0}</strong> · 🔑 Chaves de Cofre: <strong>${state.criminalVaultKeys || 0}</strong><br/>
-            • 🔫 Balas: <strong>${state.ammo || 0}</strong> · ☠️ Cilindros de Gás: <strong>${state.gasCharges || 0}</strong> · 🕶️ Itens Mercado Negro: <strong>${(state.blackMarketStash || []).length}</strong><br/>
+            • 🏦 Conta Offshore Suíça: <strong style="color:#ffd86b;">R$ ${state.offshoreCash || 0}</strong> (protegida de bloqueios!)<br/>
+            • 💊 Calmantes: <strong>${state.pills || 0}</strong> · 🥃 Pingas: <strong>${state.booze || 0}</strong> · 🔑 Chaves: <strong>${state.criminalVaultKeys || 0}</strong> · 🔫 Balas: <strong>${state.ammo || 0}</strong><br/>
+            • 🏆 Relíquias de Dinastia: <strong>${(state.dynastyRelics || []).length ? (state.dynastyRelics || []).join(', ') : 'Nenhuma ainda (Geração #2+)'}</strong><br/>
             • 🪴 Decorações da Mesa: ${decors}
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">
+            <button type="button" class="pixel-btn primary btn-off-dep" style="font-size:6px;padding:4px 5px;" ${state.money < 100 ? 'disabled' : ''}>🏦 ENVIAR R$100 OFFSHORE (-10% taxa)</button>
+            <button type="button" class="pixel-btn accent btn-off-wdr" style="font-size:6px;padding:4px 5px;" ${(state.offshoreCash || 0) < 50 ? 'disabled' : ''}>💸 SACAR R$50 OFFSHORE</button>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            ${((window.AdvancedSystems && window.AdvancedSystems.FORECLOSURE_PROPERTIES) || []).map(p => {
+              const owned = (state.foreclosureProps || []).includes(p.id);
+              return `<button type="button" class="pixel-btn small btn-buy-prop" data-id="${p.id}" ${owned || state.money < p.cost ? 'disabled' : ''}>${owned ? `✓ ${p.icon} +R$${p.dailyRent}/d` : `${p.icon} ${p.name} (-R$${p.cost})`}</button>`;
+            }).join('')}
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            ${((window.AdvancedSystems && window.AdvancedSystems.FOREIGN_CURRENCIES) || []).map(fc => {
+              const pr = (state.fxPrices && state.fxPrices[fc.id]) || fc.base;
+              const qty = (state.fxWallet && state.fxWallet[fc.id]) || 0;
+              return `<button type="button" class="pixel-btn small btn-fx-buy" data-id="${fc.id}" ${state.money < pr ? 'disabled' : ''}>${fc.icon} +1 (${pr}) [${qty}]</button>
+                      <button type="button" class="pixel-btn warn-btn btn-fx-sell" data-id="${fc.id}" style="font-size:6px;padding:3px 5px;" ${qty <= 0 ? 'disabled' : ''}>VENDER</button>`;
+            }).join('')}
           </div>
         </div>
       `;
+      const bDep = els.financeBody.querySelector('.btn-off-dep');
+      if (bDep) bDep.addEventListener('click', () => {
+        if (state.money < 100) return;
+        state.money -= 100; state.endDayBaseNet -= 100; state.offshoreCash = (state.offshoreCash || 0) + 90;
+        window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+        els.enddayStatusMsg.textContent = '🏦 R$ 90 enviados para sua Conta Offshore Suíça!';
+        saveProgress(); updateHUD(); renderEnddayHubMenus();
+      });
+      const bWdr = els.financeBody.querySelector('.btn-off-wdr');
+      if (bWdr) bWdr.addEventListener('click', () => {
+        if ((state.offshoreCash || 0) < 50) return;
+        state.offshoreCash -= 50; state.money += 50; state.endDayBaseNet += 50;
+        window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+        els.enddayStatusMsg.textContent = '💸 R$ 50 repatriados da Conta Offshore!';
+        saveProgress(); updateHUD(); renderEnddayHubMenus();
+      });
+      els.financeBody.querySelectorAll('.btn-buy-prop').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = (window.AdvancedSystems.FORECLOSURE_PROPERTIES || []).find(x => x.id === btn.dataset.id);
+          if (!p || (state.foreclosureProps || []).includes(p.id) || state.money < p.cost) return;
+          state.money -= p.cost; state.endDayBaseNet -= p.cost;
+          state.foreclosureProps = [...(state.foreclosureProps || []), p.id];
+          window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = `🏘️ Imóvel arrematado em leilão: ${p.name} (+R$ ${p.dailyRent}/dia)!`;
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+      });
+      els.financeBody.querySelectorAll('.btn-fx-buy').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const pr = (state.fxPrices && state.fxPrices[id]) || 30;
+          if (state.money < pr) return;
+          state.money -= pr; state.endDayBaseNet -= pr;
+          if (!state.fxWallet) state.fxWallet = {};
+          state.fxWallet[id] = (state.fxWallet[id] || 0) + 1;
+          window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+      });
+      els.financeBody.querySelectorAll('.btn-fx-sell').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const pr = (state.fxPrices && state.fxPrices[id]) || 30;
+          if (!state.fxWallet || (state.fxWallet[id] || 0) <= 0) return;
+          state.fxWallet[id]--; state.money += pr; state.endDayBaseNet += pr;
+          window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+      });
     }
   }
 
@@ -8578,7 +9098,44 @@
       }
       const cutMult = (state.salaryCutDays || 0) > 0 ? 0.6 : 1;
       if ((state.salaryCutDays || 0) > 0) state.salaryCutDays--;
-      const payRate = Math.round(basePay * cutMult * (1 + (state.prestigeLevel || 0) * 0.25) * ((state.heirTrait && state.heirTrait.id === 'bureaucratic_blood') ? 1.2 : 1)) + (state.peddlerSalaryBonus || 0);
+      const payRate = Math.round(basePay * cutMult * (state.doubleShiftToday ? 3 : 1) * (1 + (state.prestigeLevel || 0) * 0.25) * ((state.heirTrait && state.heirTrait.id === 'bureaucratic_blood') ? 1.2 : 1)) + (state.peddlerSalaryBonus || 0);
+      document.body.classList.remove('double-shift-fatigue');
+      state.doubleShiftToday = false;
+      // 🏘️ Imóveis Penhorados + 🖨️ Fábrica no Porão + 🕵️ Informantes + 🪙 Câmbio + 🤖 Robô + ⚖️ Advogado/Inquisição
+      if (window.AdvancedSystems) {
+        (state.foreclosureProps || []).forEach(pid => {
+          const p = (window.AdvancedSystems.FORECLOSURE_PROPERTIES || []).find(x => x.id === pid);
+          if (p) state.bonusToday += Math.random() < 0.1 ? 0 : p.dailyRent;
+        });
+        if (state.hasDocFactory) {
+          state.bonusToday += 55;
+          state.bmHeat = Math.min(100, (state.bmHeat || 0) + 5);
+        }
+        (state.informants || []).forEach(iid => {
+          const inf = (window.AdvancedSystems.INFORMANT_NETWORK || []).find(x => x.id === iid);
+          if (inf) state.finesToday += inf.upkeep;
+        });
+        (window.AdvancedSystems.FOREIGN_CURRENCIES || []).forEach(fc => {
+          const prevP = (state.fxPrices && state.fxPrices[fc.id]) || fc.base;
+          if (!state.fxPrices) state.fxPrices = {};
+          const warBoost = state.worldEvent && (state.worldEvent.id === 'total_war' || state.worldEvent.id === 'neighbor_war') ? 1.25 : 1;
+          state.fxPrices[fc.id] = Math.max(10, Math.round(prevP * (0.72 + Math.random() * 0.6) * warBoost));
+        });
+        if ((state.familyDecisions || []).includes('uni')) state.bonusToday += 12;
+        if (state.hasCriminalLawyer) {
+          state.bmHeat = Math.max(0, (state.bmHeat || 0) - 10);
+          state.finesToday = Math.round(state.finesToday * 0.75);
+        }
+        if (state.politicalRank >= 2) state.finesToday = Math.round(state.finesToday * 0.5);
+        if ((state.familyDecisions || []).includes('wedding')) state.finesToday = Math.round(state.finesToday * 0.8);
+        if (Array.isArray(state.dynastyRelics) && state.dynastyRelics.includes('annotated_manual')) state.finesToday = Math.round(state.finesToday * 0.8);
+        if (state.dayConfig && state.dayConfig.week >= 12) {
+          const roboTarget = state.roboSabotaged ? 4 : 7;
+          if (state.correctCount < roboTarget) state.finesToday += 40;
+          state.roboSabotaged = false;
+        }
+        if ((state.bmHeat || 0) >= 75) state.inquisitionPending = true;
+      }
       // 🎲 Resolve Aposta Voluntária de Turno
       if (state.activeShiftBet) {
         const bet = state.activeShiftBet;
@@ -8612,7 +9169,8 @@
       const baseFood = state.dayConfig.foodCost || 15;
       const baseHeat = state.dayConfig.heatCost || 0;
       const chaosCostMult = (state.cityChaos || 0) >= 50 ? 1.15 : 1;
-      const ownRent = Math.max(0, Math.round(baseRent * (house.rentMult ?? 1) * (hasLaw('law_cheap_rent') ? 0.6 : 1) * chaosCostMult) + (state.condoFeeDelta || 0));
+      const coopRentMult = state.activeCoopReform === 'tax_cut' ? 0.8 : 1;
+      const ownRent = Math.max(0, Math.round(baseRent * (house.rentMult ?? 1) * (hasLaw('law_cheap_rent') ? 0.6 : 1) * chaosCostMult * coopRentMult) + (state.condoFeeDelta || 0));
       const rent = ownRent + (state.hasSecondFamily ? baseRent : 0);
       const diet = (window.AdvancedSystems && window.AdvancedSystems.DIET_TIERS[state.dietTier || 'pf']) || { mult: 1, hpDelta: 0, sanDelta: 0, famDelta: 0 };
       const food = Math.round(baseFood * (house.foodMult ?? 1) * chaosCostMult * diet.mult) * (state.hasSecondFamily ? 2 : 1);
@@ -9013,6 +9571,20 @@
         state.condoFeeDelta = saved.condoFeeDelta ?? 0;
         state.radioStation = saved.radioStation ?? 0;
         state.regimeCollapsedCount = saved.regimeCollapsedCount ?? 0;
+        state.offshoreCash = saved.offshoreCash ?? 0;
+        state.informants = Array.isArray(saved.informants) ? saved.informants : [];
+        state.hasDocFactory = Boolean(saved.hasDocFactory);
+        state.politicalRank = saved.politicalRank ?? 0;
+        state.foreclosureProps = Array.isArray(saved.foreclosureProps) ? saved.foreclosureProps : [];
+        state.combatTrained = Boolean(saved.combatTrained);
+        state.hasCriminalLawyer = Boolean(saved.hasCriminalLawyer);
+        if (saved.fxWallet) state.fxWallet = saved.fxWallet;
+        if (saved.fxPrices) state.fxPrices = saved.fxPrices;
+        state.illegalBoothMods = Array.isArray(saved.illegalBoothMods) ? saved.illegalBoothMods : [];
+        state.familyDecisions = Array.isArray(saved.familyDecisions) ? saved.familyDecisions : [];
+        state.ministerClues = saved.ministerClues ?? 0;
+        state.ministerExposed = Boolean(saved.ministerExposed);
+        state.dynastyRelics = Array.isArray(saved.dynastyRelics) ? saved.dynastyRelics : [];
         state.achievements = Array.isArray(saved.achievements) ? saved.achievements : [];
         state.loanSharkDebt = saved.loanSharkDebt ?? 0;
         if (saved.stocks) state.stocks = saved.stocks;
@@ -9210,8 +9782,13 @@
         if (window.AdvancedSystems && window.AdvancedSystems.HEIR_TRAITS) {
           const traits = window.AdvancedSystems.HEIR_TRAITS;
           state.heirTrait = traits[Math.floor(Math.random() * traits.length)];
+          const relics = window.AdvancedSystems.DYNASTY_RELICS || [];
+          const nextRelic = relics.find(r => !(state.dynastyRelics || []).includes(r.id));
+          if (nextRelic) {
+            state.dynastyRelics = [...(state.dynastyRelics || []), nextRelic.id];
+          }
           state.diaryLog = state.diaryLog || [];
-          state.diaryLog.unshift(`Dia ${state.day}: 👑 Geração #${state.generation} assumiu com o traço ${state.heirTrait.icon} ${state.heirTrait.name}!`);
+          state.diaryLog.unshift(`Dia ${state.day}: 👑 Geração #${state.generation} assumiu com ${state.heirTrait.icon} ${state.heirTrait.name}${nextRelic ? ` + Relíquia ${nextRelic.icon} ${nextRelic.name}` : ''}!`);
         }
         state.money = Math.max(80, Math.floor(Math.max(0, state.money) * 0.5));
         state.health = 100;
@@ -9624,6 +10201,89 @@
 
     els.btnStampApprove.addEventListener('click', () => stampForm('approve'));
     els.btnStampDeny.addEventListener('click', () => stampForm('deny'));
+    if (els.btnStampQuarantine) els.btnStampQuarantine.addEventListener('click', () => stampForm('quarantine'));
+    if (els.btnStampConfiscate) els.btnStampConfiscate.addEventListener('click', () => stampForm('confiscate'));
+
+    // 📨 1. Tubo Pneumático do Supervisor + 🚗 7. Cancela + 📡 13. RFID + 🔥 16. Selo Térmico + ⚰️ 14. Óbito + ⚡ 30. Choque
+    if (els.btnPneumaticTube) {
+      els.btnPneumaticTube.addEventListener('click', () => {
+        const c = state.currentCitizen;
+        if (!c || !c.needsSupervisorSign || c.supervisorSigned) return;
+        els.btnPneumaticTube.disabled = true;
+        window.RetroAudio.playPaperDrop();
+        setStatus('<strong>📨 TUBO PNEUMÁTICO:</strong> Enviado ao Supervisor... aguardando assinatura (2s)...');
+        setTimeout(() => {
+          if (state.currentCitizen === c && !state.dayEnded) {
+            c.supervisorSigned = true;
+            window.RetroAudio.playStamp();
+            setStatus('<strong>📨 SUPERVISOR ASSINOU!</strong> Dupla assinatura concluída — já pode carimbar e devolver!', 'no-match');
+            updateGadgetButtons();
+          }
+        }, 2000);
+      });
+    }
+    if (els.btnGateCam) {
+      els.btnGateCam.addEventListener('click', () => {
+        const c = state.currentCitizen;
+        if (!c || !c.vehicleInfo) return;
+        const v = c.vehicleInfo;
+        const bad = v.docPlate !== v.camPlate || v.heavyTrunk;
+        if (bad) state.detectedDiscrepancy = true;
+        window.RetroAudio.playClick();
+        setStatus(`<strong>🚗 CÂMERA DA CANCELA:</strong> Placa no doc: <strong>${v.docPlate}</strong> · Placa no carro: <strong>${v.camPlate}</strong>${v.heavyTrunk ? ' · ⚠ PORTA-MALAS SUSPEITAMENTE PESADO!' : ''}`, bad ? 'match-found' : 'no-match');
+      });
+    }
+    if (els.btnRfidReader) {
+      els.btnRfidReader.addEventListener('click', () => {
+        const c = state.currentCitizen;
+        if (!c) return;
+        const r = c.rfidStatus;
+        const bad = Boolean(r && !r.valid);
+        if (bad) state.detectedDiscrepancy = true;
+        window.RetroAudio.playClick();
+        setStatus(bad ? `<strong>📡 LEITOR RFID:</strong> CHIP CLONADO! Chip registra "${r.chipName}" (diferente do RG)!` : '<strong>📡 LEITOR RFID:</strong> Chip interno 100% compatível com o passaporte.', bad ? 'match-found' : 'no-match');
+      });
+    }
+    if (els.btnThermalSeal) {
+      els.btnThermalSeal.addEventListener('click', () => {
+        const c = state.currentCitizen;
+        if (!c) return;
+        const t = c.thermalSeal;
+        const bad = Boolean(t && !t.valid);
+        if (bad) state.detectedDiscrepancy = true;
+        window.RetroAudio.playClick();
+        setStatus(bad ? '<strong>🔥 TESTE TÉRMICO:</strong> Tinta derreteu e revelou selo FALSIFICADO!' : '<strong>🔥 TESTE TÉRMICO:</strong> Selo resistiu ao calor — documento autêntico.', bad ? 'match-found' : 'no-match');
+      });
+    }
+    if (els.btnDeathRegistry) {
+      els.btnDeathRegistry.addEventListener('click', () => {
+        const c = state.currentCitizen;
+        if (!c) return;
+        const dead = Boolean(c.deathCertActive);
+        if (dead) state.detectedDiscrepancy = true;
+        window.RetroAudio.playClick();
+        setStatus(dead ? '<strong>⚰️ CARTÓRIO DE ÓBITOS:</strong> ALERTA! Este cidadão consta como FALECIDO há 2 anos — roubo de identidade!' : '<strong>⚰️ CARTÓRIO DE ÓBITOS:</strong> Cidadão ativo e vivo no registro civil.', dead ? 'match-found' : 'no-match');
+      });
+    }
+    if (els.btnBoothShock) {
+      els.btnBoothShock.addEventListener('click', () => {
+        const c = state.currentCitizen;
+        if (!c || state.dayEnded) return;
+        window.RetroAudio.playSiren();
+        if (state.duelActive || c.isExtortionist || c.willShoot) {
+          stopDuel();
+          state.bonusToday += 25;
+          changeFactionRep(2, -4);
+          setStatus('<strong>⚡ CHOQUE NO BALCÃO!</strong> Criminoso atordoado instantaneamente — duelo cancelado (+R$ 25)!', 'no-match');
+          c.willShoot = false;
+        } else {
+          state.finesToday += 20;
+          state.bmHeat = Math.min(100, (state.bmHeat || 0) + 8);
+          setStatus('<strong>⚡ CHOQUE EM INOCENTE!</strong> Você eletrocutou um cidadão comum (-R$ 20, +8% Calor)!', 'match-found');
+        }
+        updateHUD();
+      });
+    }
 
     // 📻 30. Trocar Estação de Rádio (Estatal / Pirata / Jazz)
     if (els.btnRadioStation) {

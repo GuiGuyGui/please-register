@@ -923,6 +923,71 @@ window.CitizenGenerator = (() => {
       ? pick(['rg_expiry', 'form_date', 'form_city'])
       : null;
 
+    // === 20 MECÂNICAS EXTREMAS NO GUICHÊ & CONTRA-INTELIGÊNCIA (SEMANAS AVANÇADAS) ===
+    const advSys = window.AdvancedSystems || {};
+    const needsSupervisorSign = week >= 8 && Math.random() < 0.14;
+    const requiredSpecialStamp = week >= 9 && isFraud
+      ? (isContagious || temperature >= 38.5
+        ? 'quarantine'
+        : (issueType === 'luggage_contraband' || issueType === 'xray_contraband' ? 'confiscate' : null))
+      : null;
+
+    const archaicPool = advSys.ARCHAIC_GLOSSARY || [];
+    const archaicStamp = week >= 7 && archaicPool.length && Math.random() < 0.15
+      ? pick(isFraud ? archaicPool.filter(a => !a.valid) : archaicPool.filter(a => a.valid))
+      : null;
+
+    const dailyMorse = advSys.getDailyMorseAuth ? advSys.getDailyMorseAuth(dayConfig.day || 1) : { code: '.- / -...', text: 'AB-84' };
+    const morseCodeDoc = week >= 10 && Math.random() < 0.13
+      ? { shownCode: isFraud && Math.random() < 0.5 ? 'XX-00' : dailyMorse.text, expectedMorse: dailyMorse.code, valid: !(isFraud && Math.random() < 0.5) }
+      : null;
+
+    const randPlate = () => `${pick(['BUR', 'CAR', 'IMP', 'REG'])}-${randInt(1000, 9999)}`;
+    const rgPlate = randPlate();
+    const vehicleInfo = week >= 8 && Math.random() < 0.16
+      ? {
+          docPlate: rgPlate,
+          camPlate: isFraud && Math.random() < 0.5 ? randPlate() : rgPlate,
+          heavyTrunk: isFraud && Math.random() < 0.45
+        }
+      : null;
+
+    const metalDetector = week >= 6 && Math.random() < 0.16
+      ? {
+          beeped: true,
+          isWeapon: isFraud && (willShoot || issueType === 'xray_contraband' || Math.random() < 0.45),
+          hasMedicalNote: !isFraud
+        }
+      : null;
+
+    const swapDocTrap = week >= 11 && isFraud && Math.random() < 0.12;
+    const ringFraudBatch = week >= 9 && isFraud && Math.random() < 0.15 ? `LOTE-CLANDESTINO #${(dayConfig.day || 1) * 3}` : null;
+    const triggerWord = advSys.getDailyTriggerWord ? advSys.getDailyTriggerWord(dayConfig.day || 1) : 'CARIMBO AZUL';
+    const triggerWordSpy = week >= 7 && isFraud && Math.random() < 0.12 ? triggerWord : null;
+    const rfidStatus = week >= 10 && Math.random() < 0.15
+      ? { valid: !isFraud, chipName: isFraud ? randomName([realName]) : realName }
+      : null;
+    const deathCertActive = week >= 8 && isFraud && Math.random() < 0.12;
+    const kinshipMathFraud = week >= 9 && isFraud && Math.random() < 0.12
+      ? 'Alega visitar o filho de 45 anos, mas o cidadão tem 28 anos no RG!'
+      : null;
+    const thermalSeal = week >= 11 && Math.random() < 0.14
+      ? { valid: !isFraud, tested: false }
+      : null;
+    const liveContraband = week >= 7 && isFraud && Math.random() < 0.12
+      ? pick(['🐍 Cobra Coral na Mala', '🐒 Sagui Contrabandeado', '🦂 Escorpião Raro'])
+      : null;
+    const perfectSeqFraud = week >= 12 && isFraud && Math.random() < 0.12 ? `000-00${randInt(1, 9)}` : null;
+    const gunPermitDoc = week >= 10 && Math.random() < 0.12
+      ? { caliber: isFraud ? '.50 ANTITANQUE (PROIBIDO)' : '.38 OFICIAL', signedBy: isFraud ? 'Delegado Zé Ninguém' : 'Comandante Geral', valid: !isFraud }
+      : null;
+    const isProtectedWitness = week >= 11 && isFraud && !isExtortionist && !corruptCop && !untouchableVip && Math.random() < 0.08;
+    const secededDistrictDoc = week >= 10 && Math.random() < 0.1 ? pick(['República Livre do Porto', 'Principado do Beco', 'Estado Independente da Vila']) : null;
+
+    const finalGreeting = triggerWordSpy
+      ? `${greeting} (Aliás, bela "${triggerWordSpy}" hoje, não é oficial?)`
+      : (kinshipMathFraud ? `${greeting} Vim visitar meu filho de 45 anos!` : greeting);
+
     return {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       voicePitch,
@@ -933,7 +998,26 @@ window.CitizenGenerator = (() => {
       cashTaxChange,
       snitchDeal,
       blurredField,
-      greeting,
+      needsSupervisorSign,
+      supervisorSigned: false,
+      requiredSpecialStamp,
+      archaicStamp,
+      morseCodeDoc,
+      vehicleInfo,
+      metalDetector,
+      swapDocTrap,
+      ringFraudBatch,
+      triggerWordSpy,
+      rfidStatus,
+      deathCertActive,
+      kinshipMathFraud,
+      thermalSeal,
+      liveContraband,
+      perfectSeqFraud,
+      gunPermitDoc,
+      isProtectedWitness,
+      secededDistrictDoc,
+      greeting: finalGreeting,
       excuse: issueType
         ? (endgameToolHit ? endgameToolHit.excuse : pick(EXCUSES[issueType] || ['Isso é um mal-entendido burocrático!']))
         : 'Está tudo certinho, oficial! Nem o polígrafo duvida de mim.',

@@ -228,6 +228,24 @@ async function getLeaderboard() {
     .slice(0, 30);
 }
 
+const memCoopReforms = { tax_cut: 3, double_arrest: 2, free_ink: 2 };
+
+async function getCoopReforms() {
+  if (!hasCloudDb()) {
+    const entries = Object.entries(memCoopReforms).sort((a, b) => b[1] - a[1]);
+    return { votes: { ...memCoopReforms }, activeReform: entries[0][0] };
+  }
+  const raw = await redisCmd(['HGETALL', 'pr:coop:reforms']);
+  const votes = { tax_cut: 0, double_arrest: 0, free_ink: 0 };
+  if (Array.isArray(raw)) {
+    for (let i = 0; i < raw.length; i += 2) {
+      if (raw[i] in votes) votes[raw[i]] = Number(raw[i + 1] || 0);
+    }
+  }
+  const entries = Object.entries(votes).sort((a, b) => b[1] - a[1]);
+  return { votes, activeReform: entries[0][0] };
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -236,13 +254,14 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const [leaderboard, globalPolitics, dailyLeaderboard, wallNotes] = await Promise.all([
+      const [leaderboard, globalPolitics, dailyLeaderboard, wallNotes, coopReforms] = await Promise.all([
         getLeaderboard(),
         getGlobalPolitics(),
         getDailyLeaderboard(),
-        getWallNotes()
+        getWallNotes(),
+        getCoopReforms()
       ]);
-      return res.status(200).json({ ok: true, cloud: hasCloudDb(), leaderboard, globalPolitics, dailyDate: todayDateKey(), dailyLeaderboard, wallNotes });
+      return res.status(200).json({ ok: true, cloud: hasCloudDb(), leaderboard, globalPolitics, dailyDate: todayDateKey(), dailyLeaderboard, wallNotes, coopReforms });
     }
 
     if (req.method !== 'POST') {
@@ -437,6 +456,20 @@ module.exports = async function handler(req, res) {
       await pushWallNote(note);
       const wallNotes = await getWallNotes();
       return res.status(200).json({ ok: true, wallNotes });
+    }
+
+    if (action === 'coop_vote') {
+      const reform = String(body.reform || '');
+      if (!['tax_cut', 'double_arrest', 'free_ink'].includes(reform)) {
+        return res.status(400).json({ error: 'Reforma global inválida.' });
+      }
+      if (!hasCloudDb()) {
+        memCoopReforms[reform] = (memCoopReforms[reform] || 0) + 1;
+      } else {
+        await redisCmd(['HINCRBY', 'pr:coop:reforms', reform, 1]);
+      }
+      const coopReforms = await getCoopReforms();
+      return res.status(200).json({ ok: true, coopReforms });
     }
 
     if (action === 'global_contrib') {

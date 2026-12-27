@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=51" />
+  <link rel="stylesheet" href="css/style.css?v=53" />
 </head>
 <body>
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -140,6 +140,7 @@
         <h3>NORMAS EM VIGOR HOJE:</h3>
         <ul id="briefing-rules-list" class="briefing-rules"></ul>
         <div id="briefing-bet-box" class="briefing-bet-box"></div>
+        <div id="briefing-doubleshift-box" class="briefing-bet-box hidden"></div>
         <div id="briefing-note" class="briefing-note"></div>
       </div>
       <div class="briefing-actions">
@@ -251,6 +252,9 @@
             <div id="booth-tv-badge" class="booth-tv-badge hidden">🔴 AO VIVO — TV</div>
             <div id="booth-pet-badge" class="booth-pet-badge hidden">🐕 *GRRRR!*</div>
             <div id="booth-companion-badge" class="booth-companion-badge hidden" title="Acompanhante no colo"></div>
+            <div id="auditor-behind-badge" class="auditor-behind-badge hidden">👀 AUDITOR NA CABINE!</div>
+            <div id="metal-detector-badge" class="metal-detector-badge hidden">🚨 DETECTOR DE METAIS APITOU!</div>
+            <div id="vip-side-alert" class="vip-side-alert hidden"></div>
             <div id="booth-medals-strip" class="booth-medals-strip" title="Medalhas de Carreira na Parede"></div>
             <!-- RÉGUA DE ALTURA NA PAREDE (DIA 8+ OU LOJA) -->
             <div id="height-ruler-overlay" class="height-ruler-overlay hidden inspectable" data-inspect-type="wall_height" data-inspect-label="Régua de Altura na Parede">
@@ -361,6 +365,12 @@
           <button id="btn-gadget-crank" class="gadget-btn hidden" title="Girar Manivela do Gerador (+22% Energia)">⚡ MANIVELA</button>
           <button id="btn-megaphone" class="gadget-btn hidden" title="Usar Megafone para apartar briga na fila!">📢 FILA</button>
           <button id="btn-wall-safe" class="gadget-btn" title="Abrir Cofre de Emergência na Parede (Código no Manual!)">🔐 COFRE</button>
+          <button id="btn-pneumatic-tube" class="gadget-btn hidden" disabled title="Enviar ao Supervisor p/ Dupla Assinatura (Tubo Pneumático)">📨 SUPERVISOR</button>
+          <button id="btn-gate-cam" class="gadget-btn hidden" disabled title="Câmera da Cancela (Placa &amp; Porta-Malas)">🚗 CANCELA</button>
+          <button id="btn-rfid-reader" class="gadget-btn hidden" disabled title="Leitor de Chip RFID do Passaporte">📡 RFID</button>
+          <button id="btn-thermal-seal" class="gadget-btn hidden" disabled title="Teste Térmico no Selo (Cuidado p/ não queimar!)">🔥 TÉRMICO</button>
+          <button id="btn-death-registry" class="gadget-btn hidden" disabled title="Consultar Cartório de Óbitos">⚰️ ÓBITO</button>
+          <button id="btn-booth-shock" class="gadget-btn guard hidden" disabled title="Botão de Choque Elétrico no Balcão (Oficina Ilegal)">⚡ CHOQUE</button>
           <button id="btn-gadget-endgame" class="gadget-btn endgame hidden" disabled title="Console de Investigação Endgame (Semanas 23–42+)">🧪 ENDGAME</button>
           <button id="btn-gadget-gun-quick" class="gadget-btn guard hidden" disabled title="Sacar/Guardar Revólver .38 [G]">🔫 ARMA</button>
           <button id="btn-gadget-gas" class="gadget-btn gas hidden" disabled title="Ativar Câmara de Gás Embutida na Cabine">☠️ GÁS (2)</button>
@@ -612,6 +622,14 @@
             <button id="btn-stamp-deny" class="stamp-tool deny" title="Carimbar INDEFERIDO no Formulário">
               <div class="stamp-handle-top"></div>
               <div class="stamp-pad">INDEFERIDO</div>
+            </button>
+            <button id="btn-stamp-quarantine" class="stamp-tool quarantine hidden" title="Carimbar QUARENTENA (Infectados — Sem. 9+)">
+              <div class="stamp-handle-top"></div>
+              <div class="stamp-pad">☣️ QUARENTENA</div>
+            </button>
+            <button id="btn-stamp-confiscate" class="stamp-tool confiscate hidden" title="Carimbar CONFISCADO (Contrabando — Sem. 9+)">
+              <div class="stamp-handle-top"></div>
+              <div class="stamp-pad">🚨 CONFISCADO</div>
             </button>
             <button id="btn-mobile-return" type="button" class="pixel-btn primary mobile-only-btn" disabled>ENVIAR</button>
           </div>
@@ -877,12 +895,12 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=51"></script>
-  <script src="js/portrait.js?v=51"></script>
-  <script src="js/advanced_systems.js?v=51"></script>
-  <script src="js/data.js?v=51"></script>
-  <script src="js/ai.js?v=51"></script>
-  <script src="js/generator.js?v=51"></script>
-  <script src="js/game.js?v=52"></script>
+  <script src="js/audio.js?v=53"></script>
+  <script src="js/portrait.js?v=53"></script>
+  <script src="js/advanced_systems.js?v=53"></script>
+  <script src="js/data.js?v=53"></script>
+  <script src="js/ai.js?v=53"></script>
+  <script src="js/generator.js?v=53"></script>
+  <script src="js/game.js?v=53"></script>
 </body>
 </html>

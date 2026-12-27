@@ -397,6 +397,111 @@
     return `${a}${b}${c}${d}`;
   }
 
+  // === 40 NOVOS SISTEMAS EXTREMO & PROFUNDIDADE (SEMANAS AVANÇADAS) ===
+  // 5. Dicionário de Burocratês Arcaico / Idioma Estrangeiro
+  const ARCHAIC_GLOSSARY = [
+    { foreign: 'KRAMB-OK', valid: true, meaning: 'Visto Diplomático Aprovado' },
+    { foreign: 'VEX-BAN', valid: false, meaning: 'PROIBIDO: Deportação Imediata' },
+    { foreign: 'ZOL-TAX', valid: true, meaning: 'Isento de Taxa Alfandegária' },
+    { foreign: 'NUL-CRIM', valid: false, meaning: 'PROIBIDO: Foragido Internacional' },
+    { foreign: 'PRAV-CIV', valid: true, meaning: 'Trânsito Civil Regular' },
+    { foreign: 'KONT-X', valid: false, meaning: 'PROIBIDO: Contrabandista Fichado' }
+  ];
+
+  // 6. Tabela de Código Morse Militar (por dia)
+  const MORSE_TABLE = [
+    { code: '.- / -...', text: 'AB-84' },
+    { code: '-.-. / -..', text: 'CD-91' },
+    { code: '. / ..-.', text: 'EF-42' },
+    { code: '--. / ....', text: 'GH-77' },
+    { code: '.. / .---', text: 'IJ-19' }
+  ];
+  function getDailyMorseAuth(day) {
+    return MORSE_TABLE[day % MORSE_TABLE.length];
+  }
+
+  // 12. Palavra-Gatilho de Espião Adormecido (publicada no Jornal / Manual)
+  const TRIGGER_WORDS_POOL = ['BORBOLETA DE CHUMBO', 'CARIMBO AZUL', 'SOPA FRIA', 'RELÓGIO PARADO', 'PATO DE FERRO', 'CHUVA SECA'];
+  function getDailyTriggerWord(day) {
+    return TRIGGER_WORDS_POOL[day % TRIGGER_WORDS_POOL.length];
+  }
+
+  // 21. Conselho de Família (Decisões de Vida)
+  const FAMILY_COUNCIL_EVENTS = [
+    {
+      id: 'uni', title: '🎓 Faculdade Particular pro Filho', cost: 180,
+      desc: 'Custa R$ 180 uma vez, mas garante +15% Conforto permanente e +R$ 12/dia quando formar!',
+      rewardPerDay: 12, comfort: 15
+    },
+    {
+      id: 'surgery', title: '🏥 Cirurgia de Ponta pra Mãe', cost: 220,
+      desc: 'Custa R$ 220, mas cura permanentemente a saúde familiar (+25% Conforto, +15% Sanidade)!',
+      rewardPerDay: 0, comfort: 25
+    },
+    {
+      id: 'wedding', title: '💍 Casamento da Irmã com Juiz', cost: 260,
+      desc: 'Custa R$ 260, mas reduz permanentemente 20% de todas as multas do Ministério!',
+      rewardPerDay: 0, comfort: 18, fineDiscount: true
+    }
+  ];
+
+  // 22. Rede de Informantes Própria
+  const INFORMANT_NETWORK = [
+    { id: 'port', icon: '⚓', name: 'Informante do Porto', upkeep: 18, desc: 'Avisa no início do turno se há Contrabando Vivo ou Anel de Falsificação hoje.' },
+    { id: 'precinct', icon: '🚓', name: 'Informante da Delegacia', upkeep: 22, desc: 'Reduz -6% Calor Policial por dia e avisa antes de Auditoria Relâmpago.' },
+    { id: 'press', icon: '📰', name: 'Informante da Imprensa', upkeep: 20, desc: 'Dá dica real de ação da Bolsa e pistas extras do Falso Ministro!' }
+  ];
+
+  // 26. Leilão de Imóveis Penhorados
+  const FORECLOSURE_PROPERTIES = [
+    { id: 'kitnet', icon: '🏚️', name: 'Kitnet Penhorada no Beco', cost: 240, dailyRent: 28, risk: '12% calote' },
+    { id: 'loja_centro', icon: '🏪', name: 'Loja Comercial no Centro', cost: 520, dailyRent: 62, risk: '10% incêndio' },
+    { id: 'galpao', icon: '🏭', name: 'Galpão da Fronteira', cost: 950, dailyRent: 118, risk: '8% batida' }
+  ];
+
+  // 29. Câmbio Negro / Cripto-Burocracia
+  const FOREIGN_CURRENCIES = [
+    { id: 'peso_norte', icon: '🪙', name: 'Peso de Burocrátia do Norte', base: 30 },
+    { id: 'marco_cinza', icon: '💶', name: 'Marco Cinza da Fronteira', base: 65 },
+    { id: 'buro_gold', icon: '🥇', name: 'Barra de Ouro Clandestino', base: 140 }
+  ];
+
+  // 30. Oficina de Modificação Ilegal da Cabine
+  const ILLEGAL_BOOTH_MODS = [
+    { id: 'false_counter', icon: '🗄️', name: 'Fundo Falso no Balcão', cost: 210, desc: 'Esconde propinas e ferramentas ilegais mesmo durante Auditoria Relâmpago!' },
+    { id: 'oneway_mirror', icon: '🪞', name: 'Vidro Espelhado Unidirecional', cost: 260, desc: 'Cidadãos não veem você mexendo no Manual — bloqueia Troca-Troca na Fila!' },
+    { id: 'desk_shock', icon: '⚡', name: 'Botão de Choque no Balcão', cost: 320, desc: 'Desbloqueia o botão ⚡ CHOQUE no guichê: atordoa criminosos/extorsionários na hora!' }
+  ];
+
+  // 32. Greves Gerais de Serviços Públicos
+  const PUBLIC_STRIKES = [
+    { id: 'water', icon: '🚰', name: 'GREVE DA ÁGUA', desc: 'Sem água na cidade: -5% Conforto da família e mais cidadãos com febre!' },
+    { id: 'power', icon: '⚡', name: 'GREVE DA ENERGIA', desc: 'Racionamento severo: começa o turno com 65% de Energia!' },
+    { id: 'trash', icon: '🗑️', name: 'GREVE DO LIXO', desc: 'Mau cheiro nas ruas: -8% Sanidade e fila 25% mais impaciente!' }
+  ];
+
+  // 33. Tribunal de Inquisição Burocrática (Defesas Jogáveis)
+  const INQUISITION_DEFENSES = [
+    { id: 'bribe_jury', label: '💰 Subornar Jurados (-R$ 120, 90% absolvição)', cost: 120, winChance: 0.9 },
+    { id: 'museum_proof', label: '🖼️ Apresentar Provas do Museu (Grátis, +10% por relíquia)', cost: 0, winChance: 0.55 },
+    { id: 'blame_intern', label: '🤖 Culpar o Guichê 03 / Estagiário (-10% GOV, 70% absolvição)', cost: 0, winChance: 0.7 }
+  ];
+
+  // 40. Relíquias Permanentes de Dinastia (Legado Imortal)
+  const DYNASTY_RELICS = [
+    { id: 'gold_stamp', icon: '🥇', name: 'Carimbo de Ouro da Família', desc: '+R$ 5 permanentes por cidadão correto.' },
+    { id: 'silver_revolver', icon: '🔫', name: 'Revólver de Prata do Avô', desc: '+1s extra em todos os duelos armados.' },
+    { id: 'annotated_manual', icon: '📓', name: 'Manual Anotado à Mão', desc: '-20% em todas as multas de advertência.' },
+    { id: 'iron_badge', icon: '🛡️', name: 'Distintivo de Ferro (Geração)', desc: '+10% Saúde e Sanidade máxima ao iniciar dia.' }
+  ];
+
+  // 39. Reformas Globais da Cooperativa Online
+  const COOP_REFORMS_CATALOG = [
+    { id: 'tax_cut', icon: '💸', name: 'Corte de Impostos Global', desc: '-20% Aluguel e Comida para todos os guichês online!' },
+    { id: 'double_arrest', icon: '🚨', name: 'Prêmio Dobrado de Prisão', desc: '2× Bônus ao chamar a Guarda contra criminosos!' },
+    { id: 'free_ink', icon: '🖋️', name: 'Tinta & Papel Subsidiados', desc: '+10 Tinta e +10 Papel grátis no início de cada turno!' }
+  ];
+
   window.AdvancedSystems = {
     SAFE_BOMB_WIRES,
     EMBARGO_POOL,
@@ -421,6 +526,20 @@
     SHIFT_BETS,
     HEIR_TRAITS,
     getSafeCodeForWeek,
+    ARCHAIC_GLOSSARY,
+    MORSE_TABLE,
+    getDailyMorseAuth,
+    TRIGGER_WORDS_POOL,
+    getDailyTriggerWord,
+    FAMILY_COUNCIL_EVENTS,
+    INFORMANT_NETWORK,
+    FORECLOSURE_PROPERTIES,
+    FOREIGN_CURRENCIES,
+    ILLEGAL_BOOTH_MODS,
+    PUBLIC_STRIKES,
+    INQUISITION_DEFENSES,
+    DYNASTY_RELICS,
+    COOP_REFORMS_CATALOG,
     getWeeklyAdvancedConfig,
     computeWeeklyGrade,
     generatePeddlerCatalog,
