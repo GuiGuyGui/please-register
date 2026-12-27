@@ -193,6 +193,121 @@
     { id: 'type_minister', icon: '⌨️', name: 'Digitar Processos do Ministro', pay: 55, sanDelta: -14, hpDelta: 0, heatDelta: 0, desc: '+R$ 55 / -14% 🧠 Sanidade' }
   ];
 
+  // --- 14 EVENTOS MUNDIAIS DINÂMICOS (DURAÇÕES VARIADAS, MANCHETES URGENTES & MUDANÇAS NOS CIDADÃOS!) ---
+  const WORLD_EVENTS_CATALOG = [
+    {
+      id: 'neighbor_war', icon: '⚔️', name: 'GUERRA ENTRE PAÍSES VIZINHOS', minDays: 3, maxDays: 5,
+      headline: '🚨 PLANTÃO MUNDIAL URGENTE: GUERRA ESTOURA ENTRE PAÍSES VIZINHOS — ONDA DE REFUGIADOS NA FRONTEIRA!',
+      subhead: 'Bombardeios nas fronteiras vizinhas multiplicaram refugiados desesperados e passaportes estrangeiros suspeitos no Guichê 04!',
+      effectText: '+Refugiados na fila · +Estrangeiros · +10% Caos/dia',
+      mods: { refugeeBoost: true, chaosPerDay: 8 }
+    },
+    {
+      id: 'total_war', icon: '🔥', name: 'GUERRA TOTAL: BUROCRÁTIA vs. VIZINHOS', minDays: 3, maxDays: 6,
+      headline: '🚨 EMERGÊNCIA NACIONAL: BUROCRÁTIA DECLARA GUERRA AOS VIZINHOS — LEI MARCIAL NA FRONTEIRA!',
+      subhead: 'Soldados inimigos, sabotadores e armados invadem a fila! Prisões e abates pagam +35% de prêmio de guerra!',
+      effectText: '+Armados/Espiões · +35% Prêmio em prisões/abates · +Risco de duelo',
+      mods: { armedBoost: true, arrestMult: 1.35, chaosPerDay: 10 }
+    },
+    {
+      id: 'stamp_pandemic', icon: '🦠', name: 'PANDEMIA DA "GRIPE DO CARIMBO"', minDays: 3, maxDays: 5,
+      headline: '🚨 ALERTA GLOBAL DA OMS: PANDEMIA DA "GRIPE DO CARIMBO" MUTA CIDADÃOS NA FRONTEIRA!',
+      subhead: 'Infectados chegam pálidos, suando, com febre >38,5°C e tossindo no vidro! Documentos contaminados exigem álcool!',
+      effectText: 'Cidadãos visualmente doentes/febris · Docs contaminados · Rejeitar infectados!',
+      mods: { pandemicMode: true, fineMult: 1.2 }
+    },
+    {
+      id: 'nuclear_fallout', icon: '☣️', name: 'VAZAMENTO NUCLEAR NA FRONTEIRA', minDays: 2, maxDays: 4,
+      headline: '🚨 PLANTÃO NUCLEAR: USINA VIZINHA VAZA RADIAÇÃO — CIDADÃOS E MALAS CONTAMINADOS!',
+      subhead: 'Viajantes chegam com sintomas estranhos e bagagens brilhando no escuro! Use Raio-X e Geiger sem dó!',
+      effectText: 'Cidadãos mutados/contaminados · +Contrabando tóxico/radioativo',
+      mods: { falloutMode: true, chaosPerDay: 6 }
+    },
+    {
+      id: 'global_crash', icon: '📉', name: 'QUEBRA GLOBAL DAS BOLSAS', minDays: 2, maxDays: 4,
+      headline: '🚨 PÂNICO ECONÔMICO MUNDIAL: BOLSAS DESABAM E CIDADÃOS OFERECEM SUBORNOS DESESPERADOS!',
+      subhead: 'Aluguel e comida sobem +25% durante a crise, mas a fila está cheia de gente tentando comprar passagem!',
+      effectText: '+25% Custo de vida · 2× mais subornos na fila',
+      mods: { costMult: 1.25, bribeBoost: true }
+    },
+    {
+      id: 'spy_crisis', icon: '🕵️', name: 'CRISE DE ESPIONAGEM INTERNACIONAL', minDays: 3, maxDays: 5,
+      headline: '🚨 CONTRA-ESPIONAGEM EM ALERTA MÁXIMO: REDE DE ESPIÕES INFILTRA O GUICHÊ 04!',
+      subhead: 'Aumento extremo de agentes usando sotaque falso, jammers, 2º passaporte e mentiras no interrogatório!',
+      effectText: '+Espiões, Jammers e Mentiras · +20% Salário de periculosidade',
+      mods: { spyBoost: true, salaryMult: 1.2 }
+    },
+    {
+      id: 'climate_catastrophe', icon: '🌪️', name: 'CATÁSTROFE CLIMÁTICA GLOBAL', minDays: 2, maxDays: 4,
+      headline: '🚨 TEMPESTADE SOLAR & NEVASCA HISTÓRICA ATINGEM BUROCRÁTIA!',
+      subhead: 'Frio/calor extremo, apagões repentinos e equipamentos descalibrando com o dobro de frequência!',
+      effectText: 'Clima extremo · Mais apagões · -5% Sanidade/dia sem climatizar',
+      mods: { stormMode: true, sanityDrain: 5 }
+    },
+    {
+      id: 'naval_blockade', icon: '🏴‍☠️', name: 'BLOQUEIO NAVAL & CONTRABANDO', minDays: 3, maxDays: 5,
+      headline: '🚨 BLOQUEIO NAVAL PARALISA PORTOS — MERCADO NEGRO DISPARA +60%!',
+      subhead: 'Contrabandistas desesperados tentam atravessar tudo nas malas! Lucro altíssimo no Mercado Negro e Leilão!',
+      effectText: '+60% Preço no Mercado Negro · 2× mais contrabando nas malas',
+      mods: { contrabandBoost: true, bmPriceMult: 1.6 }
+    },
+    {
+      id: 'diplomatic_summit', icon: '🏛️', name: 'CÚPULA DIPLOMÁTICA INTERNACIONAL', minDays: 2, maxDays: 3,
+      headline: '🚨 CÚPULA MUNDIAL EM BUROCRÁTIA: ENXURRADA DE EMBAIXADORES E VIPS INTOCÁVEIS!',
+      subhead: 'O mundo inteiro está olhando! Salário +35% por atendimento perfeito, mas qualquer erro custa 1,5× multa!',
+      effectText: '+35% Salário · 1,5× Multas · Mais Embaixadores e VIPs',
+      mods: { vipBoost: true, salaryMult: 1.35, fineMult: 1.5 }
+    },
+    {
+      id: 'border_spring', icon: '✊', name: 'PRIMAVERA DAS FRONTEIRAS (REVOLTA)', minDays: 3, maxDays: 5,
+      headline: '🚨 REVOLUÇÃO REGIONAL: MANIFESTANTES E REBELDES TOMAM AS RUAS DE BUROCRÁTIA!',
+      subhead: 'Ovos no vidro, agentes rebeldes infiltrados e protestos o dia inteiro — escolha de que lado você está!',
+      effectText: '2× mais Rebeldes · +Protestos no vidro · +10% Caos/dia',
+      mods: { rebelBoost: true, chaosPerDay: 10 }
+    },
+    {
+      id: 'insomnia_wave', icon: '💊', name: 'SURTO DE INSÔNIA & ALUCINAÇÃO', minDays: 2, maxDays: 4,
+      headline: '🚨 MISTÉRIO NA ÁGUA MUNICIPAL: POPULAÇÃO SOFRE ALUCINAÇÕES E INSÔNIA COLETIVA!',
+      subhead: 'Cidadãos chegam grogues, mentindo sem perceber no polígrafo e falando absurdos — sua sanidade está em risco!',
+      effectText: 'Cidadãos alucinados · +Mentiras no polígrafo · -6% Sanidade/dia',
+      mods: { hallucinationMode: true, sanityDrain: 6 }
+    },
+    {
+      id: 'gold_rush', icon: '💰', name: 'CORRIDA DO OURO CLANDESTINO', minDays: 2, maxDays: 4,
+      headline: '🚨 FEBRE DO OURO NA FRONTEIRA: GARIMPEIROS ESCONDEM BARRAS DE OURO NAS MALAS!',
+      subhead: 'Bônus +40% na Esteira de Malas e chance dobrada de achar Chaves de Cofre nos criminosos presos!',
+      effectText: '+40% Bônus em Malas · 2× Chaves de Cofre',
+      mods: { goldRushMode: true, salaryMult: 1.15 }
+    },
+    {
+      id: 'satellite_blackout', icon: '📡', name: 'APAGÃO GLOBAL DE SATÉLITES', minDays: 2, maxDays: 3,
+      headline: '🚨 SATÉLITES FORA DO AR: TELEFONES FALHAM E GOLPISTAS CLONAM PASSAPORTES!',
+      subhead: 'Sem verificação por satélite, aumentam drasticamente voos falsos e RGs clonados na fila!',
+      effectText: '+Voos falsos e RGs clonados · +20% Salário de emergência',
+      mods: { cloneBoost: true, salaryMult: 1.2 }
+    },
+    {
+      id: 'cult_eclipse', icon: '⛪', name: 'ECLIPSE & FRENESI DA SEITA', minDays: 3, maxDays: 4,
+      headline: '🚨 ECLIPSE DE SANGUE: SEITA DO GRANDE PROTOCOLO MARCHA SOBRE O CARTÓRIO!',
+      subhead: 'Fiéis fanáticos invadem a fila oferecendo dinheiro e bênçãos em troca de carimbos sem verificação!',
+      effectText: '2× mais seguidores da Seita · Oferendas maiores',
+      mods: { cultBoost: true }
+    }
+  ];
+
+  function rollWorldEvent(day, prevEventId = null) {
+    const pool = WORLD_EVENTS_CATALOG.filter(e => e.id !== prevEventId);
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    const duration = picked.minDays + Math.floor(Math.random() * (picked.maxDays - picked.minDays + 1));
+    return {
+      ...picked,
+      startDay: day,
+      totalDays: duration,
+      daysLeft: duration,
+      justStarted: true
+    };
+  }
+
   window.AdvancedSystems = {
     SAFE_BOMB_WIRES,
     EMBARGO_POOL,
@@ -207,6 +322,8 @@
     DIET_TIERS,
     BUSINESS_CATALOG,
     NIGHT_GIGS,
+    WORLD_EVENTS_CATALOG,
+    rollWorldEvent,
     getWeeklyAdvancedConfig,
     computeWeeklyGrade,
     generatePeddlerCatalog,

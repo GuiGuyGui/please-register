@@ -1041,6 +1041,47 @@ window.CitizenGenerator = (() => {
         if (c.hasSecretKeyword && dayConfig.advCfg && dayConfig.advCfg.secretKeyword) {
           c.greeting = `🕵️ "${dayConfig.advCfg.secretKeyword}" — ${c.greeting}`;
         }
+        // 🌍 MUTAÇÕES DE EVENTOS MUNDIAIS (Pandemia, Guerra, Radiação, Alucinação, Seita, Subornos!)
+        const weMods = dayConfig.worldEvent && dayConfig.worldEvent.mods ? dayConfig.worldEvent.mods : null;
+        if (weMods) {
+          if (weMods.pandemicMode && Math.random() < 0.48) {
+            c.faceAppearance.expression = 'sick';
+            if (c.realFaceAppearance) c.realFaceAppearance.expression = 'sick';
+            c.dirtyDocs = true;
+            c.greeting = `*COF COF* 🦠 ${c.greeting}`;
+            if (!c.isValid) {
+              c.temperature = 39.2;
+              c.isContagious = true;
+            }
+          }
+          if (weMods.falloutMode && Math.random() < 0.4) {
+            c.faceAppearance.expression = 'sick';
+            c.dirtyDocs = true;
+            c.greeting = `☣️ [ZONA NUCLEAR] ${c.greeting}`;
+          }
+          if (weMods.armedBoost && !c.isValid && Math.random() < 0.35) {
+            c.isExtortionist = true;
+            c.willShoot = true;
+            c.guardJustified = true;
+          }
+          if (weMods.refugeeBoost && !c.isValid && Math.random() < 0.35) {
+            c.isWarRefugee = true;
+            c.greeting = `⚔️ [REFUGIADO DA GUERRA] ${c.greeting}`;
+          }
+          if (weMods.bribeBoost && !c.bribe && Math.random() < 0.38) {
+            c.bribe = { amount: 25 + randInt(5, 35), status: 'pending', isAuditorTrap: false };
+          }
+          if (weMods.hallucinationMode && Math.random() < 0.45) {
+            c.greeting = `🌀 [ALUCINADO] ${pick(['As paredes do cartório estão derretendo…', 'O carimbo falou comigo no ônibus!', 'Por que tem 3 oficiais iguais no seu vidro?!'])} ${c.greeting}`;
+          }
+          if (weMods.rebelBoost && !c.isValid && Math.random() < 0.35) {
+            c.isRebel = true;
+          }
+          if (weMods.cultBoost && c.isValid && !c.cultFollower && Math.random() < 0.35) {
+            c.cultFollower = { dogma: '⛪ O ECLIPSE CHEGOU! Aceite R$ 45 em nome do Grande Protocolo!', reward: 45, status: 'pending' };
+            c.greeting = c.cultFollower.dogma;
+          }
+        }
         queue.push(c);
       }
     }

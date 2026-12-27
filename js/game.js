@@ -98,6 +98,9 @@
     nightOutDoneToday: false, // 🌃 1 saída noturna/noite
     nightGigDoneToday: false, // 📱 1 bico noturno/noite
     thermosCoffeeReady: false, // ☕ Garrafa térmica (+10% tempo amanhã!)
+    worldEvent: null, // 🌍 Evento Mundial ativo (duração 2-6 dias!)
+    nextWorldEventDay: 4,
+    lastWorldEventId: null,
     achievements: [],
     loanSharkDebt: 0,
     stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
@@ -894,6 +897,9 @@
       careerHistory: state.careerHistory,
       businesses: state.businesses,
       thermosCoffeeReady: state.thermosCoffeeReady,
+      worldEvent: state.worldEvent,
+      nextWorldEventDay: state.nextWorldEventDay,
+      lastWorldEventId: state.lastWorldEventId,
       achievements: state.achievements,
       loanSharkDebt: state.loanSharkDebt,
       stocks: state.stocks,
@@ -2149,6 +2155,19 @@
   // --- INÍCIO DE DIA: JORNAL DA MANHÃ (SEMPRE!) -> BRIEFING ---
   function openMorningFlow() {
     state.dayConfig = window.GameData.getDayConfig(state.day);
+    // 🌍 Ciclo de Eventos Mundiais Dinâmicos (intervalos aleatórios de 3–7 dias, duração 2–6 dias!)
+    if (state.worldEvent) {
+      if ((state.worldEvent.daysLeft || 0) <= 0) {
+        state.lastWorldEventId = state.worldEvent.id;
+        state.worldEvent = null;
+        state.nextWorldEventDay = state.day + 3 + Math.floor(Math.random() * 5);
+      } else {
+        state.worldEvent.justStarted = false;
+      }
+    } else if (state.day >= (state.nextWorldEventDay || 4) && window.AdvancedSystems && window.AdvancedSystems.rollWorldEvent) {
+      state.worldEvent = window.AdvancedSystems.rollWorldEvent(state.day, state.lastWorldEventId);
+    }
+    state.dayConfig.worldEvent = state.worldEvent;
     // 🚨 Consequência Pesada de Criminosos Liberados Ontem (Manchete de Tragédia + Punições Reais!)
     if (!state.prevStats) state.prevStats = {};
     state.prevStats.escapedCrimeReport = null;
@@ -2198,6 +2217,7 @@
     if (!state.dayConfig || state.dayConfig.day !== state.day) {
       state.dayConfig = window.GameData.getDayConfig(state.day);
     }
+    state.dayConfig.worldEvent = state.worldEvent;
     const cfg = state.dayConfig;
 
     els.briefingDayTitle.textContent = `SEMANA ${cfg.week} · DIA ${cfg.day} — ${window.GameData.formatDate(cfg.date)}`;
@@ -2206,6 +2226,10 @@
     const wkMod = window.AdvancedSystems ? window.AdvancedSystems.getWeekendGlobalModifier() : { active: false };
     if (wkMod.active) {
       allRules.unshift(`<strong>${wkMod.title}</strong>`);
+    }
+    if (state.worldEvent) {
+      const we = state.worldEvent;
+      allRules.unshift(`<strong>[🌍 EVENTO MUNDIAL — ${we.daysLeft}d RESTANTES] ${we.icon} ${we.name}:</strong> ${we.effectText}`);
     }
     const era = getCurrentEra();
     const frontier = getCurrentFrontier();
@@ -2264,6 +2288,7 @@
     if (!state.dayConfig || state.dayConfig.day !== state.day) {
       state.dayConfig = window.GameData.getDayConfig(state.day);
     }
+    state.dayConfig.worldEvent = state.worldEvent;
     const unlocked = getUnlockedUpgrades();
     // Em dia de Greve da Guarda, o Ministério garante pelo menos 2 balas na gaveta
     if (hasEvent('guard_strike') && unlocked.has('gun_drawer') && state.ammo < 2) {
@@ -4120,7 +4145,8 @@
     if (els.beltActions) els.beltActions.classList.add('hidden');
 
     if (correct) {
-      const beltReward = 8 + (getCurrentFrontier().beltBonus || 0);
+      const weGold = state.worldEvent && state.worldEvent.mods && state.worldEvent.mods.goldRushMode ? 1.4 : 1;
+      const beltReward = Math.round((8 + (getCurrentFrontier().beltBonus || 0)) * weGold);
       state.bonusToday += beltReward;
       window.RetroAudio.playMatchOk();
       setStatus(`<strong>🚚 MALA ${bag.tag} TRIADA CORRETAMENTE!</strong> (+R$ ${beltReward} · Cota: ${state.baggageDoneToday}/${state.dayConfig.baggageQuota})`, 'no-match');
@@ -8079,14 +8105,19 @@
       const era = getCurrentEra();
       const frontier = getCurrentFrontier();
       const inflationPayMult = 1 + Math.max(0, ((state.dayConfig.week || 1) - 1) * 0.08);
+      const weMods = (state.worldEvent && state.worldEvent.mods) || {};
       const basePay = (isBonusPayDay ? 15 : 10)
         * inflationPayMult
         * (state.nightShiftMode ? 2.5 : 1)
         * (state.nationalDecree === 'open_border' ? 1.25 : 1)
+        * (weMods.salaryMult || 1)
         * (hasEvent('hyperinflation') ? 2 : 1)
         * (hasLaw('law_overtime') ? 1.3 : 1)
         * (era.salaryMult || 1)
         * (frontier.salaryMult || 1);
+      if (weMods.chaosPerDay) state.cityChaos = Math.min(100, (state.cityChaos || 15) + weMods.chaosPerDay);
+      if (weMods.sanityDrain) state.sanity = Math.max(5, state.sanity - weMods.sanityDrain);
+      if (state.worldEvent && state.worldEvent.daysLeft > 0) state.worldEvent.daysLeft--;
       state.nightShiftMode = false;
       if (state.nationalDecree === 'triple_tax') { state.bonusToday += 80; changeFactionRep(-6, 0); }
       if (state.cartelActiveToday) {
@@ -8520,6 +8551,9 @@
         state.careerHistory = Array.isArray(saved.careerHistory) ? saved.careerHistory : [];
         state.businesses = Array.isArray(saved.businesses) ? saved.businesses : [];
         state.thermosCoffeeReady = Boolean(saved.thermosCoffeeReady);
+        state.worldEvent = saved.worldEvent || null;
+        state.nextWorldEventDay = saved.nextWorldEventDay ?? 4;
+        state.lastWorldEventId = saved.lastWorldEventId || null;
         state.achievements = Array.isArray(saved.achievements) ? saved.achievements : [];
         state.loanSharkDebt = saved.loanSharkDebt ?? 0;
         if (saved.stocks) state.stocks = saved.stocks;

@@ -1540,6 +1540,13 @@ window.GameData = (() => {
     if (prevStats.escapedCrimeReport) {
       headline = prevStats.escapedCrimeReport.headline;
       subhead = prevStats.escapedCrimeReport.subhead;
+    } else if (dayConfig && dayConfig.worldEvent) {
+      const we = dayConfig.worldEvent;
+      const dayIdx = (we.totalDays - we.daysLeft) + 1;
+      headline = we.justStarted
+        ? we.headline
+        : `🌍 [DIA ${dayIdx}/${we.totalDays}] ${we.icon} ${we.name} CONTINUA ABALANDO BUROCRÁTIA!`;
+      subhead = `${we.subhead} (${we.effectText} · Faltam ${we.daysLeft} dia(s)!)`;
     } else if (prevStats.killsYesterday > 0) {
       headline = 'OFICIAL DO GUICHÊ 04 ABATE CRIMINOSO E VOLTA A CARIMBAR NO MESMO MINUTO!';
       subhead = `Ministério elogia a "pontaria burocrática" após ${prevStats.killsYesterday} abate(s). Faxineiro pede adicional de insalubridade e é demitido.`;
