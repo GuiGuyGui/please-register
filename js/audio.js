@@ -107,6 +107,13 @@ window.RetroAudio = (() => {
   }
 
   return {
+    setRadioStation(idx) {
+      try {
+        window.__prRadioStation = Number(idx || 0) % 3;
+        if (musicEnabled) { stopMusic(); startMusic(); }
+      } catch (_) {}
+      return window.__prRadioStation || 0;
+    },
     playWeatherCue(weather) {
       if (!enabled) return;
       try {

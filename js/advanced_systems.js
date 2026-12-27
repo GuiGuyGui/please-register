@@ -308,6 +308,95 @@
     };
   }
 
+  // 🎉 19. FERIADOS BUROCRÁTICOS ABSURDOS
+  const HOLIDAYS_CATALOG = [
+    { id: 'carimbo_day', icon: '🎉', name: 'Dia Nacional do Carimbo', desc: 'Tinta infinita no expediente + R$ 20 de gratificação!', mods: { freeInk: true, bonusPay: 20 } },
+    { id: 'queue_day', icon: '⏳', name: 'Dia da Fila Interminável', desc: '+2 cidadãos na fila, mas +25% de salário por atendimento!', mods: { extraQueue: 2, salaryMult: 1.25 } },
+    { id: 'paper_saint', icon: '📄', name: 'Festa de São Protocolo', desc: '+12% Sanidade ao iniciar o turno e 0% chance de blackout!', mods: { sanityBonus: 12 } },
+    { id: 'tax_carnival', icon: '💸', name: 'Carnaval da Sonegação', desc: 'Cidadãos oferecem 1,5× mais propina, mas a Corregedoria está alerta!', mods: { bribeMult: 1.5 } },
+    { id: 'bureaucracy_anniv', icon: '🏛️', name: 'Aniversário de Burocrátia', desc: 'Salário +30% e 1 café extra na caneca da mesa!', mods: { salaryMult: 1.3, extraCoffee: 1 } }
+  ];
+
+  function getHolidayForDay(day) {
+    if (day < 4 || day % 6 !== 0) return null;
+    const idx = Math.floor(day / 6) % HOLIDAYS_CATALOG.length;
+    return HOLIDAYS_CATALOG[idx];
+  }
+
+  // 🐕 20. AVENTURAS DO CÃO DE GUARDA
+  function rollDogAdventure(dogLevel) {
+    if (!dogLevel || dogLevel <= 0 || Math.random() > 0.35) return null;
+    const pool = [
+      { icon: '🐕', text: 'Seu cão de guarda achou uma carteira perdida no beco!', money: 15 + dogLevel * 8, sanity: 5, ammo: 0 },
+      { icon: '🦴', text: 'Seu cão desenterrou um pacote de munição escondido atrás do cartório!', money: 0, sanity: 4, ammo: 2 },
+      { icon: '🐾', text: 'Seu cão expulsou um ladrão tentando pular o muro de casa! Família aliviada.', money: 0, sanity: 10, ammo: 0 },
+      { icon: '👞', text: 'Seu cão mordeu a perna de um fiscal da Receita e trouxe o sapato dele com R$ 30 dentro!', money: 30, sanity: 6, ammo: 0 },
+      { icon: '🌭', text: 'Seu cão roubou a salsicha do vizinho e você teve que pagar R$ 10 pelo prejuízo (mas valeu a risada).', money: -10, sanity: 8, ammo: 0 }
+    ];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // 🏢 21. REUNIÃO DE CONDOMÍNIO MENSAL (a cada 10 dias)
+  const CONDO_VOTES = [
+    {
+      title: '🏢 ASSEMBLEIA DE CONDOMÍNIO — Reforma da Fachada',
+      desc: 'O síndico quer pintar o prédio de "Cinza Repartição" e cobrar taxa extra no aluguel.',
+      options: [
+        { label: '✅ Aprovar Reforma (+R$ 6/dia aluguel, +10% Sanidade)', feeDelta: 6, sanity: 10, heat: -5 },
+        { label: '❌ Barrar & Brigar no Grupo (R$ 0 extra, -5% Sanidade)', feeDelta: 0, sanity: -5, heat: 3 },
+        { label: '💰 Subornar o Síndico (-R$ 25, aluguel -R$ 5/dia)', feeDelta: -5, money: -25, sanity: 4, heat: 5 }
+      ]
+    },
+    {
+      title: '🏢 ASSEMBLEIA DE CONDOMÍNIO — Câmera no Corredor',
+      desc: 'Os vizinhos querem instalar câmeras no prédio por causa dos "seus visitantes suspeitos".',
+      options: [
+        { label: '📹 Aprovar Câmeras (-15% Calor, +R$ 5/dia aluguel)', feeDelta: 5, sanity: 5, heat: -15 },
+        { label: '🔌 Sabotar a Votação (Sem câmeras, +5% Calor)', feeDelta: 0, sanity: 2, heat: 5 }
+      ]
+    },
+    {
+      title: '🏢 ASSEMBLEIA DE CONDOMÍNIO — Proibir Cachorros e Rádio Alto',
+      desc: 'A dona do 302 reclamou do seu cachorro e do rádio pirata de madrugada.',
+      options: [
+        { label: '🤫 Prometer Silêncio (-R$ 15 multa, paz na vizinhança)', feeDelta: 0, money: -15, sanity: 6, heat: -5 },
+        { label: '📢 Aumentar o Volume (+12% Sanidade, +R$ 4/dia taxa)', feeDelta: 4, sanity: 12, heat: 6 }
+      ]
+    }
+  ];
+
+  // 📺 22. TV ESTATAL INTERATIVA NO LOBBY
+  const STATE_TV_PROGRAMS = [
+    { title: '📺 JORNAL DO GRANDE CARIMBO', text: '“A inflação caiu 400%! Quem disser que o pão subiu será carimbado como traidor!”', effects: { sanity: 4, gov: 3 } },
+    { title: '📺 NOVELA: A FILA DO DESTINO', text: 'Capítulo 892: Clotilde descobre que seu verdadeiro pai era o Fiscal do Guichê 03!', effects: { sanity: 7, gov: 0 } },
+    { title: '📺 PLANTÃO DA FRONTEIRA', text: '“Atenção oficiais: se virem alguém com bigode suspeito, carimbem PRIMEIRO e perguntem depois!”', effects: { sanity: 3, gov: 2 } },
+    { title: '📺 RECEITAS DA CRISE', text: 'Hoje no programa culinário: como fazer um banquete com 2 batatas murchas e papel carbono!', effects: { sanity: 6, gov: 1 } }
+  ];
+
+  // 🎲 25. APOSTAS VOLUNTÁRIAS DE TURNO NO BRIEFING
+  const SHIFT_BETS = [
+    { id: 'zero_errors', label: '🎯 Zero Erros Hoje', reward: 80, penalty: 25, desc: 'Termine o turno sem nenhuma advertência (+R$ 80 ou perde R$ 25).' },
+    { id: 'no_xray', label: '☢️ Sem Usar Raio-X', reward: 65, penalty: 20, desc: 'Sobreviva ao expediente sem ligar o Raio-X (+R$ 65 ou perde R$ 20).' },
+    { id: 'fast_quota', label: '⚡ Atender 8+ Cidadãos', reward: 55, penalty: 15, desc: 'Processe pelo menos 8 cidadãos hoje (+R$ 55 ou perde R$ 15).' }
+  ];
+
+  // 👑 27. TRAÇOS HERDADOS NA DINASTIA FAMILIAR
+  const HEIR_TRAITS = [
+    { id: 'steady_hand', icon: '🔫', name: 'Mão Firme', desc: '+1.5s extra nos duelos armados de toda a carreira.' },
+    { id: 'silver_tongue', icon: '🗣️', name: 'Lábia de Ouro', desc: '+30% em todas as propinas e vendas no Mercado Negro.' },
+    { id: 'iron_nerves', icon: '🧠', name: 'Nervos de Aço', desc: 'Perde 35% menos Sanidade em traumas e multas.' },
+    { id: 'bureaucratic_blood', icon: '📜', name: 'Sangue Burocrático', desc: '+20% de salário permanente em todo expediente.' }
+  ];
+
+  // 🔐 18. CÓDIGO SEMANAL DO COFRE DE EMERGÊNCIA NA PAREDE
+  function getSafeCodeForWeek(week) {
+    const a = ((week * 7 + 3) % 9) + 1;
+    const b = ((week * 13 + 5) % 9) + 1;
+    const c = ((week * 19 + 2) % 9) + 1;
+    const d = ((week * 29 + 4) % 9) + 1;
+    return `${a}${b}${c}${d}`;
+  }
+
   window.AdvancedSystems = {
     SAFE_BOMB_WIRES,
     EMBARGO_POOL,
@@ -324,6 +413,14 @@
     NIGHT_GIGS,
     WORLD_EVENTS_CATALOG,
     rollWorldEvent,
+    HOLIDAYS_CATALOG,
+    getHolidayForDay,
+    rollDogAdventure,
+    CONDO_VOTES,
+    STATE_TV_PROGRAMS,
+    SHIFT_BETS,
+    HEIR_TRAITS,
+    getSafeCodeForWeek,
     getWeeklyAdvancedConfig,
     computeWeeklyGrade,
     generatePeddlerCatalog,

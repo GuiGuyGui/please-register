@@ -856,9 +856,83 @@ window.CitizenGenerator = (() => {
       : null;
     const hasElectionBallot = Boolean(options.forceElection);
 
+    // 🎭 5. Voz/Timbre por Arquétipo + 💍 7. Relíquia de Família + 🐶 8. Pet/Filho + 🌹 11. Admirador + 👑 13. VIP Fura-Fila + 💵 15. Troco + 🐀 16. Delação + 💧 17. Borrão
+    const voicePitch = isExtortionist
+      ? randInt(82, 108)
+      : ((dayConfig.worldEvent && dayConfig.worldEvent.mods && dayConfig.worldEvent.mods.hallucinationMode)
+        ? randInt(250, 315)
+        : (isContagious || temperature >= 38.5
+          ? randInt(215, 255)
+          : (isRebel || issueType === 'spy_infiltrator' ? randInt(105, 130) : randInt(135, 220))));
+
+    const beggingHeirloom = isFraud && !isExtortionist && !corruptCop && !untouchableVip && week >= 2 && Math.random() < 0.11
+      ? {
+          item: pick(['Anel de Casamento da Bisavó', 'Relógio de Bolso de Prata', 'Medalhão de Ouro', 'Aliança da Família']),
+          value: randInt(25, 55),
+          line: 'Por favor, oficial! Meus documentos têm um erro besta — aceite minha relíquia de família e me deixe passar!',
+          taken: false
+        }
+      : null;
+
+    const hasPetOrChild = !isExtortionist && Math.random() < 0.12
+      ? pick([{ icon: '🐶', label: 'Cachorrinho no colo' }, { icon: '👶', label: 'Bebê de colo' }, { icon: '🐱', label: 'Gatinho no ombro' }])
+      : null;
+
+    const isSecretAdmirer = !isFraud && !isExtortionist && !corruptCop && week >= 2 && Math.random() < 0.08
+      ? {
+          gift: pick(['🌹 Uma rosa vermelha', '🍫 Um bombom amassado', '💌 Um poema cafona no verso do protocolo']),
+          note: pick([
+            '“Admiro a forma autoritária como você bate o carimbo...”',
+            '“Desde que você negou meu RG semana passada, não tiro você da cabeça.”',
+            '“Seus olhos cansados brilham mais que a lâmpada UV deste guichê!”'
+          ])
+        }
+      : null;
+
+    const vipLineCutter = week >= 3 && !isExtortionist && !corruptCop && Math.random() < 0.09
+      ? {
+          badge: pick(['SENHA PREFERENCIAL #001', 'CARTEIRADA DO PRIMO DO PREFEITO', 'PASSE VIP DO CARTÓRIO']),
+          bribeOffer: randInt(18, 40)
+        }
+      : null;
+
+    const cashTaxChange = taxDoc && Math.random() < 0.16
+      ? (() => {
+          const paidCash = [20, 50, 100].find(n => n > expectedTaxNum) || (expectedTaxNum + 10);
+          return {
+            taxDue: expectedTaxNum,
+            paidCash,
+            correctChange: paidCash - expectedTaxNum,
+            settled: false
+          };
+        })()
+      : null;
+
+    const snitchDeal = (isExtortionist || wantedPhotoMatch || issueType === 'wanted_criminal' || isRebel) && week >= 4 && Math.random() < 0.25
+      ? {
+          secretHint: pick([
+            '“Se você me soltar, te conto: o próximo espião da fila vai mentir sobre o Bairro!”',
+            '“Me deixe fugir e te entrego o chefe do cartel: cheque a Mala de Fundo Falso hoje!”',
+            '“Acordo de delação: me libera que eu te dou R$ 45 e ainda delato um infiltrado!”'
+          ]),
+          rewardMoney: randInt(30, 55)
+        }
+      : null;
+
+    const blurredField = week >= 3 && Math.random() < 0.14
+      ? pick(['rg_expiry', 'form_date', 'form_city'])
+      : null;
+
     return {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      voicePitch: isExtortionist ? randInt(95, 125) : randInt(130, 235),
+      voicePitch,
+      beggingHeirloom,
+      hasPetOrChild,
+      isSecretAdmirer,
+      vipLineCutter,
+      cashTaxChange,
+      snitchDeal,
+      blurredField,
       greeting,
       excuse: issueType
         ? (endgameToolHit ? endgameToolHit.excuse : pick(EXCUSES[issueType] || ['Isso é um mal-entendido burocrático!']))

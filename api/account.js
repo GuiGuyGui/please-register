@@ -26,6 +26,24 @@ const memBooths = new Set();
 const memGifts = new Map();
 const memGlobal = { votes: { minister: 0, syndicate: 0, rebels: 0 }, arrests: 0 };
 const memDaily = new Map();
+const memWallNotes = [];
+
+async function getWallNotes() {
+  if (!hasCloudDb()) return memWallNotes.slice(0, 15);
+  const items = await redisCmd(['LRANGE', 'pr:wall:notes', '0', '14']);
+  if (!Array.isArray(items)) return [];
+  return items.map(x => { try { return JSON.parse(x); } catch (_) { return null; } }).filter(Boolean);
+}
+
+async function pushWallNote(note) {
+  if (!hasCloudDb()) {
+    memWallNotes.unshift(note);
+    if (memWallNotes.length > 20) memWallNotes.pop();
+    return;
+  }
+  await redisCmd(['LPUSH', 'pr:wall:notes', JSON.stringify(note)]);
+  await redisCmd(['LTRIM', 'pr:wall:notes', '0', '19']);
+}
 
 function todayDateKey() {
   return new Date().toISOString().slice(0, 10);
@@ -218,12 +236,13 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const [leaderboard, globalPolitics, dailyLeaderboard] = await Promise.all([
+      const [leaderboard, globalPolitics, dailyLeaderboard, wallNotes] = await Promise.all([
         getLeaderboard(),
         getGlobalPolitics(),
-        getDailyLeaderboard()
+        getDailyLeaderboard(),
+        getWallNotes()
       ]);
-      return res.status(200).json({ ok: true, cloud: hasCloudDb(), leaderboard, globalPolitics, dailyDate: todayDateKey(), dailyLeaderboard });
+      return res.status(200).json({ ok: true, cloud: hasCloudDb(), leaderboard, globalPolitics, dailyDate: todayDateKey(), dailyLeaderboard, wallNotes });
     }
 
     if (req.method !== 'POST') {
@@ -404,6 +423,20 @@ module.exports = async function handler(req, res) {
       }
       const dailyLeaderboard = await getDailyLeaderboard(dateKey);
       return res.status(200).json({ ok: true, dailyDate: dateKey, dailyLeaderboard });
+    }
+
+    if (action === 'wall_post') {
+      const text = String(body.text || '').trim().slice(0, 110);
+      if (text.length < 3) return res.status(400).json({ error: 'Escreva um recado com pelo menos 3 caracteres.' });
+      const note = {
+        author: String(body.displayName || username || 'Anônimo').slice(0, 20),
+        booth: String(body.boothNumber || '04').slice(0, 6),
+        text,
+        at: new Date().toISOString()
+      };
+      await pushWallNote(note);
+      const wallNotes = await getWallNotes();
+      return res.status(200).json({ ok: true, wallNotes });
     }
 
     if (action === 'global_contrib') {

@@ -139,6 +139,7 @@
         <p id="briefing-intro" class="briefing-intro"></p>
         <h3>NORMAS EM VIGOR HOJE:</h3>
         <ul id="briefing-rules-list" class="briefing-rules"></ul>
+        <div id="briefing-bet-box" class="briefing-bet-box"></div>
         <div id="briefing-note" class="briefing-note"></div>
       </div>
       <div class="briefing-actions">
@@ -190,6 +191,7 @@
         <button id="btn-achievements" class="pixel-btn small" title="Mural de Conquistas">🏆</button>
         <button id="btn-open-news" class="pixel-btn small" title="Abrir Jornal de Hoje a qualquer momento [N]">📰 JORNAL</button>
         <button id="btn-mobile-mode" class="pixel-btn small" title="Alternar Modo Celular / PC">📱 MODO</button>
+        <button id="btn-radio-station" class="pixel-btn small" title="Trocar Estação de Rádio (Estatal / Pirata / Jazz)">📻 EST</button>
         <button id="btn-music" class="pixel-btn small" title="Ligar/Desligar Trilha Sonora">MÚS: ON</button>
         <button id="btn-audio" class="pixel-btn small" title="Ligar/Desligar Efeitos">SFX: ON</button>
         <button id="btn-help" class="pixel-btn small" title="Como jogar">?</button>
@@ -248,6 +250,8 @@
             <div id="booth-luggage-badge" class="booth-luggage-badge hidden">💼 COM MALA</div>
             <div id="booth-tv-badge" class="booth-tv-badge hidden">🔴 AO VIVO — TV</div>
             <div id="booth-pet-badge" class="booth-pet-badge hidden">🐕 *GRRRR!*</div>
+            <div id="booth-companion-badge" class="booth-companion-badge hidden" title="Acompanhante no colo"></div>
+            <div id="booth-medals-strip" class="booth-medals-strip" title="Medalhas de Carreira na Parede"></div>
             <!-- RÉGUA DE ALTURA NA PAREDE (DIA 8+ OU LOJA) -->
             <div id="height-ruler-overlay" class="height-ruler-overlay hidden inspectable" data-inspect-type="wall_height" data-inspect-label="Régua de Altura na Parede">
               <div class="ruler-mark" style="top:18%">1,95m</div>
@@ -355,6 +359,8 @@
           <button id="btn-use-pills" class="gadget-btn hidden" title="Tomar Calmante Tarja Preta (+22% Sanidade / +Vício)">💊 CALMANTE</button>
           <button id="btn-use-booze" class="gadget-btn hidden" title="Beber Pinga do Balcão (+1,8s no Duelo +10% 🧠 / +Vício)">🥃 PINGA</button>
           <button id="btn-gadget-crank" class="gadget-btn hidden" title="Girar Manivela do Gerador (+22% Energia)">⚡ MANIVELA</button>
+          <button id="btn-megaphone" class="gadget-btn hidden" title="Usar Megafone para apartar briga na fila!">📢 FILA</button>
+          <button id="btn-wall-safe" class="gadget-btn" title="Abrir Cofre de Emergência na Parede (Código no Manual!)">🔐 COFRE</button>
           <button id="btn-gadget-endgame" class="gadget-btn endgame hidden" disabled title="Console de Investigação Endgame (Semanas 23–42+)">🧪 ENDGAME</button>
           <button id="btn-gadget-gun-quick" class="gadget-btn guard hidden" disabled title="Sacar/Guardar Revólver .38 [G]">🔫 ARMA</button>
           <button id="btn-gadget-gas" class="gadget-btn gas hidden" disabled title="Ativar Câmara de Gás Embutida na Cabine">☠️ GÁS (2)</button>
@@ -451,6 +457,11 @@
         <!-- MANUAL DE NORMAS -->
         <button id="btn-toggle-manual" class="desk-manual-tab" title="Abrir/Fechar Manual de Normas [M]">
           📘 MANUAL [M]
+        </button>
+
+        <!-- CANECA DE CAFÉ INTERATIVA NA MESA (3 GOLES/DIA, +3% SANIDADE) -->
+        <button id="desk-coffee-mug" type="button" class="desk-coffee-mug" title="Tomar um gole de café quente (+3% Sanidade)">
+          ☕ <span id="coffee-sips-count">3</span>
         </button>
 
         <!-- BANNER DE BOLETIM DE EMERGÊNCIA AO VIVO (SEMANA 8+) -->
@@ -689,6 +700,8 @@
           <div class="ledger-subtitle">CORRESPONDÊNCIA, TV DA SALA &amp; CONVERSAS</div>
         </div>
         <div id="home-lobby-news" class="home-lobby-news"></div>
+        <div id="home-state-tv" class="state-tv-box"></div>
+        <div id="home-wall-notes" class="wall-notes-box"></div>
         <div id="home-promo-box" class="home-promo-box" style="display:flex;gap:4px;margin-bottom:8px;">
           <input id="home-promo-input" type="text" placeholder="🎁 Código secreto do Jornal (ex: CARIMBO-84)..." style="flex:1;background:#141712;color:#f4eedb;border:1px solid #59634c;padding:4px 6px;font-size:13px;" />
           <button id="btn-redeem-promo" type="button" class="pixel-btn primary" style="font-size:6px;padding:4px 6px;">RESGATAR</button>
@@ -864,12 +877,12 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=50"></script>
-  <script src="js/portrait.js?v=50"></script>
-  <script src="js/advanced_systems.js?v=50"></script>
-  <script src="js/data.js?v=50"></script>
-  <script src="js/ai.js?v=50"></script>
-  <script src="js/generator.js?v=50"></script>
-  <script src="js/game.js?v=50"></script>
+  <script src="js/audio.js?v=51"></script>
+  <script src="js/portrait.js?v=51"></script>
+  <script src="js/advanced_systems.js?v=51"></script>
+  <script src="js/data.js?v=51"></script>
+  <script src="js/ai.js?v=51"></script>
+  <script src="js/generator.js?v=51"></script>
+  <script src="js/game.js?v=51"></script>
 </body>
 </html>
