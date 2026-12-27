@@ -984,6 +984,20 @@ window.CitizenGenerator = (() => {
     const isProtectedWitness = week >= 11 && isFraud && !isExtortionist && !corruptCop && !untouchableVip && Math.random() < 0.08;
     const secededDistrictDoc = week >= 10 && Math.random() < 0.1 ? pick(['República Livre do Porto', 'Principado do Beco', 'Estado Independente da Vila']) : null;
 
+    // 📋 30 Novos Cruzamentos Documentais Progressivos (Semanas 12–41+)
+    const extraCrossPool = (advSys.EXTRA_CROSS_CHECKS || []).filter(c => week >= c.week);
+    const activeExtraCross = extraCrossPool.length && Math.random() < 0.55
+      ? pick(extraCrossPool)
+      : null;
+    const extraCrossDoc = activeExtraCross
+      ? {
+          ...activeExtraCross,
+          isBad: isFraud && Math.random() < 0.65,
+          valA: (isFraud && Math.random() < 0.65) ? activeExtraCross.badA : activeExtraCross.okA,
+          valB: activeExtraCross.okB ? ((isFraud && Math.random() < 0.65 && activeExtraCross.badB) ? activeExtraCross.badB : activeExtraCross.okB) : null
+        }
+      : null;
+
     const finalGreeting = triggerWordSpy
       ? `${greeting} (Aliás, bela "${triggerWordSpy}" hoje, não é oficial?)`
       : (kinshipMathFraud ? `${greeting} Vim visitar meu filho de 45 anos!` : greeting);
@@ -1017,6 +1031,7 @@ window.CitizenGenerator = (() => {
       gunPermitDoc,
       isProtectedWitness,
       secededDistrictDoc,
+      extraCrossDoc,
       greeting: finalGreeting,
       excuse: issueType
         ? (endgameToolHit ? endgameToolHit.excuse : pick(EXCUSES[issueType] || ['Isso é um mal-entendido burocrático!']))

@@ -502,7 +502,67 @@
     { id: 'free_ink', icon: '🖋️', name: 'Tinta & Papel Subsidiados', desc: '+10 Tinta e +10 Papel grátis no início de cada turno!' }
   ];
 
+  // === 30 NOVOS CRUZAMENTOS DOCUMENTAIS (SEMANAS 12–41+) ===
+  const EXTRA_CROSS_CHECKS = [
+    { id: 'cpf_check_fraud', week: 12, tA: 'cpf_num', tB: 'rg_regnum', labelA: 'CPF Fiscal', labelB: 'Dígito RG', okA: '482.910.334-09', badA: '482.910.334-99', reason: 'CPF não bate com o dígito verificador do RG!' },
+    { id: 'birth_vs_issue_fraud', week: 13, tA: 'birth_year', tB: 'rg_issue_year', labelA: 'Nascimento', labelB: 'Emissão RG', okA: '1958', badA: '1982', okB: '1979', reason: 'RG emitido ANTES da data de nascimento do cidadão!' },
+    { id: 'cep_city_fraud', week: 14, tA: 'addr_cep', tB: 'form_city', labelA: 'CEP Endereço', labelB: 'Cidade', okA: '84000-010 (Oficial)', badA: '99999-666 (Outra Região)', reason: 'CEP informado não pertence à cidade declarada!' },
+    { id: 'visa_purpose_fraud', week: 15, tA: 'visa_type', tB: 'form_purpose', labelA: 'Tipo de Visto', labelB: 'Motivo', okA: 'Visto Compatível', badA: 'Turismo (Proibido p/ Trabalho)', reason: 'Tipo de visto incompatível com o motivo da solicitação!' },
+    { id: 'eye_color_fraud', week: 16, tA: 'doc_eye_color', tB: 'face', labelA: 'Olhos (RG)', labelB: 'Rosto', okA: 'Castanhos (Confere)', badA: 'Violeta Neon (Diverge)', reason: 'Cor dos olhos no RG não bate com o rosto no guichê!' },
+    { id: 'hair_type_fraud', week: 17, tA: 'doc_hair_type', tB: 'face', labelA: 'Cabelo (RG)', labelB: 'Rosto', okA: 'Compatível', badA: 'Ruivo Longo (Cidadão Careca)', reason: 'Descrição capilar no RG contradiz o rosto no guichê!' },
+    { id: 'scar_mark_fraud', week: 18, tA: 'doc_scar_mark', tB: 'face', labelA: 'Sinais/Cicatriz', labelB: 'Rosto', okA: 'Sem sinais', badA: 'Cicatriz em X na testa (Ausente)', reason: 'Cicatriz obrigatória registrada no RG não existe no rosto!' },
+    { id: 'issuer_org_fraud', week: 19, tA: 'rg_issuer_org', tB: 'form_city', labelA: 'Órgão Emissor', labelB: 'Cidade', okA: 'SSP-Burocrátia', badA: 'SSP-Clandestina do Sul', reason: 'Órgão emissor do RG incompatível com a jurisdição!' },
+    { id: 'minister_sig_fraud', week: 20, tA: 'dar_minister_sig', tB: 'manual_week_rules', labelA: 'Ass. Ministro', labelB: 'Norma', okA: 'Ministro Atual', badA: 'Ex-Ministro Deposto (Inválido)', reason: 'Guia assinada por ex-Ministro deposto!' },
+    { id: 'bag_kg_ticket_fraud', week: 21, tA: 'bag_ticket_kg', tB: 'scale_weight', labelA: 'Etiqueta Mala', labelB: 'Balança', okA: '12 kg', badA: '4 kg (Mala pesa 34 kg!)', reason: 'Peso na etiqueta da mala diverge brutalmente da balança!' },
+    { id: 'flight_board_fraud', week: 22, tA: 'flight_code_doc', tB: 'manual_week_rules', labelA: 'Voo Bilhete', labelB: 'Painel', okA: 'BUR-402 (Pousou)', badA: 'GHOST-999 (Inexistente)', reason: 'Número do voo não consta no painel de chegadas de hoje!' },
+    { id: 'companions_mirror_fraud', week: 23, tA: 'declared_companions', tB: 'face', labelA: 'Acompanhantes', labelB: 'Fila', okA: 'Sozinho', badA: 'Sozinho (Há 2 cúmplices atrás!)', reason: 'Declarou viajar sozinho, mas há acompanhantes suspeitos!' },
+    { id: 'stay_return_fraud', week: 24, tA: 'stay_days_doc', tB: 'return_ticket_date', labelA: 'Permanência', labelB: 'Volta', okA: '5 dias', badA: '3 dias', okB: 'Em 5 dias', badB: 'Daqui a 4 meses', reason: 'Prazo de permanência contradiz a data da passagem de volta!' },
+    { id: 'nat_stamp_lang_fraud', week: 25, tA: 'passport_nat', tB: 'entry_stamp_lang', labelA: 'Nacionalidade', labelB: 'Carimbo', okA: 'Aliado', badA: 'Aliado', okB: 'Idioma Aliado', badB: 'Carimbo de País Inimigo', reason: 'Carimbo de entrada em idioma de país inimigo!' },
+    { id: 'cnh_vehicle_fraud', week: 26, tA: 'cnh_category', tB: 'vehicle_plate_doc', labelA: 'Categoria CNH', labelB: 'Veículo', okA: 'Cat. D (Pesado)', badA: 'Cat. A (Moto)', okB: 'Caminhão na Cancela', reason: 'Categoria de CNH incompatível com o veículo na cancela!' },
+    { id: 'vac_batch_fraud', week: 27, tA: 'vac_batch_num', tB: 'manual_week_rules', labelA: 'Lote Vacina', labelB: 'Norma', okA: 'VAC-884 (Aprovado)', badA: 'VAC-666 (RECOLHIDO!)', reason: 'Vacina de lote recolhido/adulterado (VAC-666)!' },
+    { id: 'income_job_fraud', week: 28, tA: 'income_vs_job', tB: 'form_purpose', labelA: 'Renda/Prof.', labelB: 'Cargo', okA: 'R$ 1.800/mês (Coerente)', badA: 'R$ 95.000/mês (Pipoqueiro!)', reason: 'Renda absurda incompatível com a profissão (lavagem)!' },
+    { id: 'mother_name_fraud', week: 29, tA: 'mother_name_rg', tB: 'mother_name_rec', labelA: 'Mãe (RG)', labelB: 'Mãe (Cert.)', okA: 'Dona Lúcia Silva', badA: 'Dona Lúcia Silva', okB: 'Dona Lúcia Silva', badB: 'Dona Gertrudes Rocha', reason: 'Nome da mãe no RG não bate com a Certidão!' },
+    { id: 'allergy_bag_fraud', week: 30, tA: 'medical_allergy', tB: 'bag_ticket_kg', labelA: 'Alergia', labelB: 'Bagagem', okA: 'Nenhuma', badA: 'Alergia Fatal a Amendoim (Traz 5kg!)', reason: 'Alergia declarada contradiz conteúdo da própria mala!' },
+    { id: 'tax_exempt_fraud', week: 31, tA: 'tax_exempt_seal', tB: 'manual_rule_tax', labelA: 'Selo Isenção', labelB: 'Portaria', okA: 'Taxa Regular', badA: 'ISENTO (Categoria Proibida!)', reason: 'Selo de isenção fiscal usado por categoria não isenta!' },
+    { id: 'dar_time_fraud', week: 32, tA: 'dar_issue_time', tB: 'today_date', labelA: 'Hora da Guia', labelB: 'Hoje', okA: '08:12', badA: '23:59 (Futuro!)', reason: 'Horário de emissão da guia é no futuro!' },
+    { id: 'barcode_proto_fraud', week: 33, tA: 'form_barcode', tB: 'form_protocol', labelA: 'Cód. Barras', labelB: 'Protocolo', okA: '║▌ 8409 (Confere)', badA: '║▌ 0000 (Divergente!)', reason: 'Código de barras do formulário não bate com o protocolo!' },
+    { id: 'guarantor_debt_fraud', week: 34, tA: 'guarantor_sig', tB: 'manual_week_rules', labelA: 'Fiador', labelB: 'Lista Negra', okA: 'Fiador Regular', badA: 'Sr. Caloteiro (Lista Negra!)', reason: 'Fiador consta na lista negra de caloteiros do Estado!' },
+    { id: 'fx_currency_fraud', week: 35, tA: 'tax_fx_currency', tB: 'manual_rule_tax', labelA: 'Moeda Taxa', labelB: 'Câmbio', okA: 'R$ Nacional', badA: 'Peso Desvalorizado (Insuficiente)', reason: 'Pagamento em moeda estrangeira abaixo do câmbio oficial!' },
+    { id: 'postal_seal_fraud', week: 36, tA: 'postal_seal_year', tB: 'today_date', labelA: 'Selo Postal', labelB: 'Ano', okA: 'Selo 1984', badA: 'Selo 1979 (Fora de Circulação)', reason: 'Selo postal/fiscal fora de circulação!' },
+    { id: 'education_job_fraud', week: 37, tA: 'education_lvl', tB: 'form_purpose', labelA: 'Escolaridade', labelB: 'Profissão', okA: 'Superior Completo', badA: 'Primário Incompleto (Cirurgião!)', reason: 'Escolaridade incompatível com profissão regulamentada!' },
+    { id: 'union_badge_fraud', week: 38, tA: 'union_badge', tB: 'form_purpose', labelA: 'Sindicato', labelB: 'Empresa', okA: 'Sindicato Compatível', badA: 'Sind. Padeiros (Diz ser Nuclear!)', reason: 'Crachá sindical contradiz a empresa declarada!' },
+    { id: 'insurance_policy_fraud', week: 39, tA: 'travel_insurance', tB: 'today_date', labelA: 'Seguro Viagem', labelB: 'Validade', okA: 'Apólice Ativa', badA: 'SEM APÓLICE (Zona de Risco!)', reason: 'Seguro viagem obrigatório ausente ou vencido!' },
+    { id: 'paper_color_fraud', week: 40, tA: 'paper_watermark_color', tB: 'today_date', labelA: 'Papel Oficial', labelB: 'Dia', okA: 'Timbrado Oficial', badA: 'Xerox Comum (Proibido!)', reason: 'Formulário em papel xerocado em vez de timbrado oficial!' },
+    { id: 'exit_before_entry_fraud', week: 41, tA: 'prev_exit_date', tB: 'prev_entry_date', labelA: 'Saída Anterior', labelB: 'Entrada', okA: '15/11/1984', badA: '02/10/1984', okB: '10/11/1984', reason: 'Data de saída do país anterior é ANTERIOR à entrada!' }
+  ];
+
+  // === 20 NOVOS EQUIPAMENTOS FÍSICOS NA BARRA DO GUICHÊ (SEMANAS 13–32+) ===
+  const EXTRA_PHYSICAL_GADGETS = [
+    { id: 'grams', btnId: 'btn-gad-grams', week: 13, label: '⚖️ GRAMAS', desc: 'Balança de Precisão: pesa envelopes/notas para pegar falsificações ou microchips.' },
+    { id: 'magnet', btnId: 'btn-gad-magnet', week: 14, label: '🧲 ÍMÃ', desc: 'Ímã Industrial: detecta lâminas ocultas e grampos com escuta.' },
+    { id: 'breath', btnId: 'btn-gad-breath', week: 15, label: '🍺 BAFÔMETRO', desc: 'Bafômetro no Vidro: detecta embriaguez/drogas em dias de Lei Seca.' },
+    { id: 'infra', btnId: 'btn-gad-infra', week: 16, label: '🔴 INFRA', desc: 'Lanterna Infravermelha: revela sangue lavado e mensagens rebeldes invisíveis.' },
+    { id: 'caliper', btnId: 'btn-gad-caliper', week: 17, label: '📏 ESPESSURA', desc: 'Paquímetro de Papel: mede espessura do RG para pegar páginas coladas.' },
+    { id: 'tape', btnId: 'btn-gad-tape', week: 18, label: '📼 GRAVAR', desc: 'Gravador K7: grava ameaças/subornos como prova (-5% Calor Policial!).' },
+    { id: 'barcode', btnId: 'btn-gad-barcode', week: 19, label: '║▌ SCANNER', desc: 'Scanner de Código de Barras: valida protocolo e passagem no banco central.' },
+    { id: 'exhaust', btnId: 'btn-gad-exhaust', week: 20, label: '💨 EXAUSTOR', desc: 'Exaustor de Fumaça/Gás: limpa ar tóxico da cabine (+6% Saúde!).' },
+    { id: 'polaroid', btnId: 'btn-gad-polaroid', week: 21, label: '📷 FOTO', desc: 'Câmera Polaroid: fotografa suspeito para checar procurados ou vender à imprensa (+R$ 15).' },
+    { id: 'bell', btnId: 'btn-gad-bell', week: 22, label: '🔔 PRESSA', desc: 'Campainha de Pressão: acelera fila (+R$ 10 bônus produtividade, reduz paciência).' },
+    { id: 'extinguisher', btnId: 'btn-gad-extinguisher', week: 23, label: '🧯 EXTINTOR', desc: 'Extintor de Incêndio: apaga fogo na mesa ou bomba incendiária instantaneamente.' },
+    { id: 'shredder', btnId: 'btn-gad-shredder', week: 24, label: '✂️ TRITURAR', desc: 'Triturador de Papel: destrói provas de propina antes do Auditor (-8% Calor!).' },
+    { id: 'jammer', btnId: 'btn-gad-jammer', week: 25, label: '📵 JAMMER', desc: 'Interferidor de Sinal: bloqueia transmissões de espiões e impede reforços.' },
+    { id: 'oximeter', btnId: 'btn-gad-oximeter', week: 26, label: '🩺 PULSO', desc: 'Oxímetro de Balcão: mede tremedeira/pulso na entrega do documento.' },
+    { id: 'microscope', btnId: 'btn-gad-microscope', week: 27, label: '🔬 MICRO', desc: 'Microscópio Portátil: inspeciona fibras e micro-perfurações do selo oficial.' },
+    { id: 'handcuffs', btnId: 'btn-gad-handcuffs', week: 28, label: '⛓️ ALGEMAR', desc: 'Trava de Algemas na Grade: imobiliza extorsionário/criminoso antes do saque!' },
+    { id: 'guard_radio', btnId: 'btn-gad-escort-radio', week: 29, label: '📻 RÁDIO', desc: 'Rádio da Guarda: chama escolta preventiva para evitar duelo armado.' },
+    { id: 'spray', btnId: 'btn-gad-spray', week: 30, label: '🧽 LIMPAR', desc: 'Spray Limpa-Vidros: remove ovos, tomates e sangue do vidro (+3% Sanidade).' },
+    { id: 'battery', btnId: 'btn-gad-battery', week: 31, label: '🔋 BATERIA', desc: 'Bateria Auxiliar (1×/dia): recarga instantânea de +45% Energia!' },
+    { id: 'energy_coffee', btnId: 'btn-gad-energy-coffee', week: 32, label: '⚡ CAFÉ+', desc: 'Café Turbinado (1×/dia): 30s de Foco Burocrático (remove visão turva +10% 🧠)!' }
+  ];
+
   window.AdvancedSystems = {
+    EXTRA_CROSS_CHECKS,
+    EXTRA_PHYSICAL_GADGETS,
     SAFE_BOMB_WIRES,
     EMBARGO_POOL,
     SECRET_KEYWORDS,

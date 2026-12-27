@@ -714,6 +714,18 @@
       els.btnBoothShock.classList.toggle('hidden', !hasShock);
       els.btnBoothShock.disabled = !hasShock || !hasCit;
     }
+    // 🛠️ 20 Novos Equipamentos Físicos Progressivos na Barra do Guichê (Semanas 13–32+)
+    if (window.AdvancedSystems && window.AdvancedSystems.EXTRA_PHYSICAL_GADGETS) {
+      const noCitNeeded = new Set(['exhaust', 'extinguisher', 'shredder', 'spray', 'battery', 'energy_coffee']);
+      window.AdvancedSystems.EXTRA_PHYSICAL_GADGETS.forEach(g => {
+        const btn = document.getElementById(g.btnId);
+        if (!btn) return;
+        const unlockedW = wkNow >= g.week;
+        btn.classList.toggle('hidden', !unlockedW);
+        const usedDaily = (g.id === 'battery' && state.batteryUsedToday) || (g.id === 'energy_coffee' && state.energyCoffeeUsedToday);
+        btn.disabled = !unlockedW || state.dayEnded || usedDaily || (!noCitNeeded.has(g.id) && !hasCit);
+      });
+    }
     if (els.btnStampQuarantine) els.btnStampQuarantine.classList.toggle('hidden', wkNow < 9);
     if (els.btnStampConfiscate) els.btnStampConfiscate.classList.toggle('hidden', wkNow < 9);
 
@@ -2557,6 +2569,8 @@
     stopDeskChaos();
     // ☕ Café da mesa + 🎉 Feriado + 🐕 Aventura do Cão + 📢 Briga na Fila + 🏛️ Impeachment/Queda de Regime
     state.usedXrayToday = false;
+    state.batteryUsedToday = false;
+    state.energyCoffeeUsedToday = false;
     state.watchedTvToday = false;
     state.condoVotedDay = null;
     state.queueFightActive = false;
@@ -3887,6 +3901,36 @@
       }
       els.deskDocuments.appendChild(extEl);
       makeDraggable(extEl);
+    }
+    // 📋 30 Novos Cruzamentos Documentais (Ficha de Auditoria Avançada — Semanas 12–41+)
+    if (citizen.extraCrossDoc) {
+      const ec = citizen.extraCrossDoc;
+      const crossEl = document.createElement('div');
+      crossEl.className = 'doc-card';
+      crossEl.style.cssText = 'left:240px;top:270px;background:#e8e2cc;color:#1b1a14;border-color:#5a4d2c;max-width:255px;z-index:' + (++state.zCounter) + ';';
+      crossEl.innerHTML = `<div class="doc-header" style="background:#4a3d1f;color:#fff4d2;">📋 AUDITORIA AVANÇADA (SEM. ${ec.week}+)</div><div class="doc-body" style="padding:7px;font-size:13px;"></div>`;
+      const bodyEl = crossEl.querySelector('.doc-body');
+      const fA = document.createElement('div');
+      fA.className = 'doc-field inspectable';
+      fA.dataset.inspectType = ec.tA;
+      fA.dataset.inspectLabel = ec.labelA;
+      fA.innerHTML = `<span class="doc-field-label">${ec.labelA}</span><span class="doc-field-value">${ec.valA}</span>`;
+      bodyEl.appendChild(fA);
+      if (ec.valB) {
+        const fB = document.createElement('div');
+        fB.className = 'doc-field inspectable';
+        fB.dataset.inspectType = ec.tB;
+        fB.dataset.inspectLabel = ec.labelB;
+        fB.innerHTML = `<span class="doc-field-label">${ec.labelB}</span><span class="doc-field-value">${ec.valB}</span>`;
+        bodyEl.appendChild(fB);
+      } else {
+        const hint = document.createElement('div');
+        hint.style.cssText = 'font-size:11.5px;color:#5c523b;margin-top:3px;';
+        hint.textContent = `🔍 Cruze "${ec.labelA}" com "${ec.labelB}" usando CONFERIR!`;
+        bodyEl.appendChild(hint);
+      }
+      els.deskDocuments.appendChild(crossEl);
+      makeDraggable(crossEl);
     }
     if (citizen.swapDocTrap && !(Array.isArray(state.illegalBoothMods) && state.illegalBoothMods.includes('oneway_mirror'))) {
       setTimeout(() => {
@@ -5922,6 +5966,16 @@
 
   function evaluateDiscrepancyPair(a, b, citizen) {
     const issue = citizen.issueType;
+
+    // 📋 30 Novos Cruzamentos Documentais Progressivos (Semanas 12–41+)
+    if (citizen.extraCrossDoc) {
+      const ec = citizen.extraCrossDoc;
+      if (pairIs(a, b, ec.tA, ec.tB)) {
+        return ec.isBad
+          ? { discrepancy: true, message: `🚨 FRAUDE DE AUDITORIA: ${ec.reason}` }
+          : { discrepancy: false, message: `✅ Conferência avançada (${ec.labelA} vs ${ec.labelB}) 100% compatível.` };
+      }
+    }
 
     if (pairIs(a, b, 'form_profession', 'manual_professions')) {
       if (issue === 'banned_profession') {
@@ -10282,6 +10336,116 @@
           setStatus('<strong>⚡ CHOQUE EM INOCENTE!</strong> Você eletrocutou um cidadão comum (-R$ 20, +8% Calor)!', 'match-found');
         }
         updateHUD();
+      });
+    }
+
+    // 🛠️ 20 Novos Equipamentos Físicos na Barra do Guichê (Semanas 13–32+)
+    if (window.AdvancedSystems && window.AdvancedSystems.EXTRA_PHYSICAL_GADGETS) {
+      window.AdvancedSystems.EXTRA_PHYSICAL_GADGETS.forEach(g => {
+        const btn = document.getElementById(g.btnId);
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          if (state.dayEnded) return;
+          const c = state.currentCitizen;
+          const bad = Boolean(c && !c.isValid);
+          window.RetroAudio.playClick();
+          switch (g.id) {
+            case 'grams':
+              if (bad) state.detectedDiscrepancy = true;
+              setStatus(bad ? '<strong>⚖️ BALANÇA DE GRAMAS:</strong> Envelope/RG 4,2g acima do padrão — objeto/chip oculto!' : '<strong>⚖️ BALANÇA DE GRAMAS:</strong> Peso exato dentro da norma estatal.', bad ? 'match-found' : 'no-match');
+              break;
+            case 'magnet':
+              if (bad) state.detectedDiscrepancy = true;
+              setStatus(bad ? '<strong>🧲 ÍMÃ INDUSTRIAL:</strong> CLACK! Lâmina ou escuta metálica detectada nos papéis!' : '<strong>🧲 ÍMÃ INDUSTRIAL:</strong> Nenhum metal oculto encontrado.', bad ? 'match-found' : 'no-match');
+              break;
+            case 'breath':
+              if (bad) state.detectedDiscrepancy = true;
+              setStatus(bad ? '<strong>🍺 BAFÔMETRO:</strong> 1,4 mg/L de álcool! Cidadão completamente embriagado!' : '<strong>🍺 BAFÔMETRO:</strong> 0,0 mg/L — cidadão sóbrio.', bad ? 'match-found' : 'no-match');
+              break;
+            case 'infra':
+              if (bad) state.detectedDiscrepancy = true;
+              setStatus(bad ? '<strong>🔴 INFRAVERMELHO:</strong> Manchas de sangue lavado e código rebelde revelados!' : '<strong>🔴 INFRAVERMELHO:</strong> Papel limpo sem marcas térmicas ocultas.', bad ? 'match-found' : 'no-match');
+              break;
+            case 'caliper':
+              if (bad) state.detectedDiscrepancy = true;
+              setStatus(bad ? '<strong>📏 PAQUÍMETRO:</strong> Espessura dupla (0,9mm) — página falsificada colada por cima!' : '<strong>📏 PAQUÍMETRO:</strong> Espessura oficial (0,4mm) confere.', bad ? 'match-found' : 'no-match');
+              break;
+            case 'tape':
+              state.bmHeat = Math.max(0, (state.bmHeat || 0) - 5);
+              setStatus('<strong>📼 GRAVADOR K7:</strong> Depoimento gravado como prova na Corregedoria (-5% Calor Policial)!', 'no-match');
+              break;
+            case 'barcode':
+              if (bad) state.detectedDiscrepancy = true;
+              setStatus(bad ? '<strong>║▌ SCANNER CÓD. BARRAS:</strong> BEEP DE ERRO! Código não existe no banco central!' : '<strong>║▌ SCANNER CÓD. BARRAS:</strong> BEEP OK! Protocolo autenticado.', bad ? 'match-found' : 'no-match');
+              break;
+            case 'exhaust':
+              changeHealth(6);
+              setStatus('<strong>💨 EXAUSTOR LIGADO:</strong> Fumaça e cheiro tóxico drenados da cabine (+6% ❤️ Saúde)!', 'no-match');
+              break;
+            case 'polaroid':
+              state.bonusToday += 15;
+              window.RetroAudio.playCash();
+              setStatus('<strong>📷 POLAROID:</strong> Foto instantânea tirada e enviada pro arquivo da Imprensa (+R$ 15)!', 'no-match');
+              break;
+            case 'bell':
+              state.bonusToday += 10;
+              setStatus('<strong>🔔 CAMPAINHA DE PRESSA:</strong> “ANDA LOGO AÍ NA FILA!” (+R$ 10 bônus de agilidade)!', 'no-match');
+              break;
+            case 'extinguisher':
+              stopDeskChaos();
+              setStatus('<strong>🧯 EXTINTOR ACIONADO:</strong> Qualquer foco de incêndio/caos na mesa foi apagado!', 'no-match');
+              break;
+            case 'shredder':
+              state.bmHeat = Math.max(0, (state.bmHeat || 0) - 8);
+              setStatus('<strong>✂️ TRITURADOR DE PAPEL:</strong> Provas comprometedoras viraram confete (-8% Calor Policial)!', 'no-match');
+              break;
+            case 'jammer':
+              if (bad) state.detectedDiscrepancy = true;
+              setStatus('<strong>📵 JAMMER ATIVADO:</strong> Sinais de espiões e pedidos de reforço bloqueados na cabine!', 'no-match');
+              break;
+            case 'oximeter':
+              if (bad) state.detectedDiscrepancy = true;
+              setStatus(bad ? '<strong>🩺 OXÍMETRO DE BALCÃO:</strong> Tremor extremo na mão e saturação anormal — suspeito em pânico!' : '<strong>🩺 OXÍMETRO DE BALCÃO:</strong> Sinais vitais calmos e regulares.', bad ? 'match-found' : 'no-match');
+              break;
+            case 'microscope':
+              if (bad) state.detectedDiscrepancy = true;
+              setStatus(bad ? '<strong>🔬 MICROSCÓPIO:</strong> Fibras sintéticas baratas — falsificação de gráfica clandestina!' : '<strong>🔬 MICROSCÓPIO:</strong> Micro-perfurações e fibras 100% oficiais.', bad ? 'match-found' : 'no-match');
+              break;
+            case 'handcuffs':
+              if (c && (c.willShoot || c.isExtortionist || state.duelActive)) {
+                stopDuel();
+                c.willShoot = false;
+                state.bonusToday += 20;
+                window.RetroAudio.playSiren();
+                setStatus('<strong>⛓️ ALGEMADO NA GRADE!</strong> Suspeito imobilizado antes de atacar (+R$ 20)!', 'no-match');
+              } else {
+                setStatus('<strong>⛓️ ALGEMAS:</strong> Cidadão não ofereceu resistência armada — guardadas.', 'no-match');
+              }
+              break;
+            case 'guard_radio':
+              if (c) c.willShoot = false;
+              setStatus('<strong>📻 RÁDIO DA GUARDA:</strong> Escolta posicionada atrás do suspeito — duelo armado neutralizado!', 'no-match');
+              break;
+            case 'spray':
+              if (els.boothProtestLayer) els.boothProtestLayer.innerHTML = '';
+              changeSanity(3);
+              setStatus('<strong>🧽 SPRAY LIMPA-VIDROS:</strong> Ovos, tomates e manchas removidos do vidro (+3% 🧠 Sanidade)!', 'no-match');
+              break;
+            case 'battery':
+              state.batteryUsedToday = true;
+              state.power = Math.min(100, (state.power || 0) + 45);
+              setStatus('<strong>🔋 BATERIA AUXILIAR:</strong> +45% ⚡ Energia restaurada instantaneamente!', 'no-match');
+              break;
+            case 'energy_coffee':
+              state.energyCoffeeUsedToday = true;
+              changeSanity(10);
+              document.body.classList.remove('double-shift-fatigue');
+              setStatus('<strong>⚡ CAFÉ TURBINADO:</strong> Foco burocrático máximo! Visão limpa e +10% 🧠 Sanidade!', 'no-match');
+              break;
+          }
+          updateGadgetButtons();
+          updateHUD();
+        });
       });
     }
 
