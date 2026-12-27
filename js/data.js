@@ -444,6 +444,187 @@ window.GameData = (() => {
       failMsg: 'DESEQUILÍBRIO SEVERO! Tombou pro lado direito — carregando 12kg de chumbo oculto!',
       reason: 'Reprovado no Teste de Equilíbrio (carga oculta / dopagem)',
       excuse: 'O piso desse corredor que está inclinado pra esquerda!'
+    },
+    // --- TERCEIRO PACOTE DE 20 FERRAMENTAS FORENSES (SEMANAS 63 A 82+ ∞) ---
+    {
+      id: 'heat_ink', unlockWeek: 63, icon: '🔥', name: 'Teste de Calor (Tinta Simpática)', shortName: 'CALOR',
+      issueId: 'sympathetic_ink_hit', powerCost: 5,
+      rule: 'Aquece o papel para revelar anotações secretas invisíveis até para a Luz UV!',
+      okMsg: 'Papel aquecido — nenhuma escrita oculta em tinta simpática detectada.',
+      failMsg: 'ALERTA: TINTA SIMPÁTICA REVELADA! Mensagem secreta de sabotagem surgiu com o calor!',
+      reason: 'Mensagem clandestina em tinta simpática revelada pelo Teste de Calor',
+      excuse: 'Era só uma receita de bolo de limão invisível da minha tia, oficial!'
+    },
+    {
+      id: 'neodymium_magnet', unlockWeek: 64, icon: '🧲', name: 'Imã de Neodímio', shortName: 'IMÃ',
+      issueId: 'magnet_fail_paper', powerCost: 0,
+      rule: 'Testa o fio metálico de segurança do RG e detecta micro-lâminas na gola!',
+      okMsg: 'Fio metálico oficial do RG respondeu ao imã e nenhuma lâmina oculta na gola.',
+      failMsg: 'ALERTA MAGNÉTICO! RG sem fio de segurança + micro-lâmina grudou no imã sob a gola!',
+      reason: 'RG sem fio metálico / lâmina oculta detectada pelo Imã de Neodímio',
+      excuse: 'Essa lâmina na gola é só pra cortar etiqueta de roupa nova!'
+    },
+    {
+      id: 'steam_seal', unlockWeek: 65, icon: '💧', name: 'Teste de Vapor no Selo', shortName: 'VAPOR',
+      issueId: 'steam_seal_bleed', powerCost: 5,
+      rule: 'Selo original muda para verde-esmeralda no vapor; selo pirata borra a tinta inteira!',
+      okMsg: 'Selo oficial reagiu ao vapor ficando verde-esmeralda nítido.',
+      failMsg: 'SELO PIRATA! A tinta derreteu inteira no vapor formando um borrão barato!',
+      reason: 'Selo falsificado derreteu no Teste de Vapor',
+      excuse: 'O cartório tava economizando tinta à prova d’água esse mês!'
+    },
+    {
+      id: 'passport_thickness', unlockWeek: 66, icon: '📏', name: 'Medidor de Espessura (Passaporte)', shortName: 'ESPESS.',
+      issueId: 'thick_hollow_passport', powerCost: 0,
+      rule: 'Passaportes com páginas coladas ou compartimentos ocos passam de 4,2 mm!',
+      okMsg: 'Espessura medida: 2,8 mm — dentro do padrão oficial da República.',
+      failMsg: 'ESPESSURA ANORMAL: 6,4 mm! Páginas coladas escondendo compartimento oco!',
+      reason: 'Passaporte adulterado com compartimento oco (>4,2 mm)',
+      excuse: 'É que meu passaporte engordou com a umidade da fronteira!'
+    },
+    {
+      id: 'hologram_tilt', unlockWeek: 67, icon: '🔦', name: 'Inclinação de Holograma', shortName: 'HOLOGR.',
+      issueId: 'static_hologram_fake', powerCost: 0,
+      rule: 'Inclina o RG em 2 ângulos — holograma real alterna entre ★ e ✔; falso fica estático!',
+      okMsg: 'Holograma alternou perfeitamente entre ★ e ✔ nos dois ângulos.',
+      failMsg: 'HOLOGRAMA FALSO! Adesivo brilhante colado — imagem completamente estática!',
+      reason: 'Holograma falsificado (adesivo estático no RG)',
+      excuse: 'Você que não inclinou o documento com carinho o suficiente, oficial!'
+    },
+    {
+      id: 'dental_transmitter', unlockWeek: 68, icon: '🦷', name: 'Scanner de Obturação Dentária', shortName: 'DENTE',
+      issueId: 'dental_radio_bug', powerCost: 10,
+      rule: 'Detecta micro-transmissores de rádio escondidos em obturações metálicas de espiões!',
+      okMsg: 'Arcada dentária normal — apenas cáries burocráticas sem sinal de rádio.',
+      failMsg: 'ALERTA DE ESPIONAGEM! Micro-transmissor ativo detectado no molar esquerdo!',
+      reason: 'Micro-transmissor de espião escondido em obturação dentária',
+      excuse: 'Meu dentista disse que esse fio no dente era só pra pegar rádio FM!'
+    },
+    {
+      id: 'blink_reflex', unlockWeek: 69, icon: '👁️', name: 'Teste de Reflexo de Pisca', shortName: 'PISCA',
+      issueId: 'no_blink_synthetic', powerCost: 5,
+      rule: 'Cidadãos sob hipnose, droga sintética ou infiltrados não piscam normalmente sob a luz!',
+      okMsg: 'Frequência de piscadas normal (16/min) e reflexo ocular saudável.',
+      failMsg: 'ANOMALIA OCULAR! 0 piscadas em 15 segundos — cidadão sob hipnose/droga sintética!',
+      reason: 'Reflexo de pisca ausente (hipnose / droga sintética)',
+      excuse: 'Eu só estava jogando campeonato de quem pisca por último com você!'
+    },
+    {
+      id: 'ultrasonic_pulse', unlockWeek: 70, icon: '👂', name: 'Pulso Ultrassônico', shortName: 'ULTRAS.',
+      issueId: 'ultrasonic_reaction', powerCost: 10,
+      rule: 'Apito agudo faz animais contrabandeados se mexerem e espiões levarem a mão ao ponto eletrônico!',
+      okMsg: 'Nenhuma reação anômala ao pulso ultrassônico de 19 kHz.',
+      failMsg: 'REAÇÃO POSITIVA! Ponto eletrônico chiou no ouvido e algo vivo guinchou no casaco!',
+      reason: 'Reação ao Pulso Ultrassônico (ponto eletrônico / animal contrabandeado)',
+      excuse: 'Esse guincho no meu casaco foi só minha barriga roncando em agudo!'
+    },
+    {
+      id: 'hand_callus', unlockWeek: 71, icon: '🖐️', name: 'Inspeção de Calosidade nas Mãos', shortName: 'MÃOS',
+      issueId: 'fake_profession_hands', powerCost: 0,
+      rule: 'Compara calosidades das mãos com o trabalho declarado — pega falsos operários!',
+      okMsg: 'Aspecto das mãos perfeitamente compatível com a profissão declarada.',
+      failMsg: 'MENTIRA PROFISSIONAL! Declarou trabalho braçal pesado, mas tem mãos de seda com manicure!',
+      reason: 'Mãos incompatíveis com a profissão declarada (identidade falsa)',
+      excuse: 'Eu uso luva de veludo hidratante pra carregar saco de cimento, oficial!'
+    },
+    {
+      id: 'synthetic_sweat', unlockWeek: 72, icon: '💧', name: 'Teste de Suor / Toxina na Pele', shortName: 'SUOR',
+      issueId: 'toxic_skin_carrier', powerCost: 10,
+      rule: 'Detecta suor sintético, venenos de contato e contaminados da Fronteira Nuclear!',
+      okMsg: 'Ph do suor normal (5,5) — apenas estresse comum de fila de cartório.',
+      failMsg: 'CONTAMINAÇÃO TÓXICA! Vestígios de veneno sintético letal detectados na epiderme!',
+      reason: 'Portador de veneno/toxina sintética na pele',
+      excuse: 'É só meu desodorante importado da Fronteira Nuclear, cheira bem né?!'
+    },
+    {
+      id: 'shoe_cavity', unlockWeek: 73, icon: '👟', name: 'Inspeção de Sapatos & Saltos Ocos', shortName: 'SALTO',
+      issueId: 'hollow_shoe_microfilm', powerCost: 5,
+      rule: 'Manda tirar o calçado para pegar microfilmes, lâminas e notas escondidas no salto!',
+      okMsg: 'Sapatos gastos de andar na fila — nenhum compartimento secreto.',
+      failMsg: 'SALTO OCO ENCONTRADO! Microfilmes secretos e 2 lâminas escondidos sob a palmilha!',
+      reason: 'Microfilmes e lâminas escondidos em salto oco do sapato',
+      excuse: 'O sapateiro colocou esse microfilme ali só pra dar mais amortecimento!'
+    },
+    {
+      id: 'counterfeit_bill', unlockWeek: 74, icon: '💵', name: 'Detector de Nota Falsa', shortName: 'NOTAS',
+      issueId: 'counterfeit_currency_hit', powerCost: 5,
+      rule: 'Escaneia cédulas do cidadão — pega falsificadores de moeda de Burocrátia!',
+      okMsg: 'Cédulas autênticas com marca d’água oficial do Banco de Burocrátia.',
+      failMsg: 'MOEDA FALSA! Maço de notas de R$ 37 impressas em papel sulfite comum!',
+      reason: 'Portando maço de cédulas falsificadas',
+      excuse: 'Eu juro que recebi essas notas falsas de troco na padaria da esquina!'
+    },
+    {
+      id: 'wire_sweep', unlockWeek: 75, icon: '📻', name: 'Varredura de Microfone Oculto', shortName: 'ESCUTA',
+      issueId: 'hidden_wire_mic', powerCost: 10,
+      rule: 'Detecta gravadores escondidos de jornalistas infiltrados ou da Corregedoria!',
+      okMsg: 'Varredura limpa — nenhum gravador ou microfone oculto no cidadão.',
+      failMsg: 'MICROFONE OCULTO DETECTADO! Gravador ativo colado no botão da camisa!',
+      reason: 'Cidadão portando microfone/escuta clandestina no guichê',
+      excuse: 'Tô só gravando um podcast sobre o atendimento maravilhoso do Guichê 04!'
+    },
+    {
+      id: 'hotel_voucher', unlockWeek: 76, icon: '🏨', name: 'Conferência de Comprovante de Hotel', shortName: 'HOTEL',
+      issueId: 'fake_hotel_voucher', powerCost: 5,
+      rule: 'Confere se o hotel e o número do quarto existem — pega reservas inventadas!',
+      okMsg: 'Reserva confirmada na Pousada do Carimbo (Quarto 204 — real).',
+      failMsg: 'RESERVA FALSA! "Quarto 909" em uma pousada térrea que faliu em 1979!',
+      reason: 'Comprovante de hospedagem falso / hotel inexistente',
+      excuse: 'Eles me disseram que o 9º andar da pousada térrea fica no subsolo!'
+    },
+    {
+      id: 'rg_memory_reverse', unlockWeek: 77, icon: '🔢', name: 'Memória do RG (3 Dígitos Invertidos)', shortName: 'MEMÓR.',
+      issueId: 'stolen_rg_memory_fail', powerCost: 0,
+      rule: 'Pede os 3 últimos dígitos do RG de trás pra frente — quem roubou o RG trava e erra!',
+      okMsg: 'Recitou os 3 últimos dígitos invertidos sem hesitar.',
+      failMsg: 'TRAVOU E ERROU OS DÍGITOS! Tentou espiar o papel — RG claramente roubado!',
+      reason: 'Falhou no teste de memória do próprio RG (documento roubado)',
+      excuse: 'Sou péssimo em matemática reversa quando tô com fome, oficial!'
+    },
+    {
+      id: 'word_association', unlockWeek: 78, icon: '🧠', name: 'Associação Rápida de Palavras', shortName: 'ASSOC.',
+      issueId: 'freudian_slip_guilty', powerCost: 0,
+      rule: 'Solta palavras-gatilho ("Sindicato", "Explosivo") para arrancar um ato falho do culpado!',
+      okMsg: 'Associações normais: "Fronteira → Fila", "Carimbo → Sono".',
+      failMsg: 'ATO FALHO GRAVE! Você disse "Mala" e ele gritou "NÃO OLHA O FUNDO FALSO!"',
+      reason: 'Ato falho incriminador no Teste de Associação de Palavras',
+      excuse: 'Foi um reflexo poético! Eu escrevo poemas sobre fundos falsos!'
+    },
+    {
+      id: 'obituary_check', unlockWeek: 79, icon: '⚰️', name: 'Conferência de Obituário (Procuração)', shortName: 'ÓBITO',
+      issueId: 'dead_witness_fraud', powerCost: 5,
+      rule: 'Cruza a testemunha da procuração com o obituário — pega assinaturas de mortos!',
+      okMsg: 'Testemunha da procuração consta viva e regular no registro civil.',
+      failMsg: 'TESTEMUNHA MORTA! O signatário da procuração faleceu há 6 anos segundo o obituário!',
+      reason: 'Procuração assinada por testemunha já falecida',
+      excuse: 'Ele assinou por sessão espírita autenticada em cartório, oficial!'
+    },
+    {
+      id: 'debt_warrant', unlockWeek: 80, icon: '⚖️', name: 'Mandado de Impedimento (Caloteiros)', shortName: 'CALOTE',
+      issueId: 'debt_travel_ban', powerCost: 5,
+      rule: 'Consulta lista judicial de grandes devedores proibidos de cruzar a fronteira!',
+      okMsg: 'Nenhum mandado judicial de impedimento de saída encontrado.',
+      failMsg: 'IMPEDIMENTO JUDICIAL! Deve 48 meses de imposto e pensão — proibido de passar!',
+      reason: 'Mandado judicial de impedimento de saída por dívidas graves',
+      excuse: 'Eu ia pagar tudo semana que vem… assim que ganhasse na Mega-Carimbo!'
+    },
+    {
+      id: 'stamp_timezone', unlockWeek: 81, icon: '🕒', name: 'Fuso Horário do Carimbo de Origem', shortName: 'FUSO',
+      issueId: 'future_stamp_time', powerCost: 0,
+      rule: 'Carimbo de saída da cidade anterior com horário no FUTURO = adulteração!',
+      okMsg: 'Horário do carimbo de origem consistente com o relógio do guichê.',
+      failMsg: 'HORÁRIO IMPOSSÍVEL! Carimbo de saída marca 23:50 de HOJE (no futuro)!',
+      reason: 'Carimbo de origem com horário futuro impossível (adulterado)',
+      excuse: 'É que o ônibus veio tão rápido que dobrou o espaço-tempo, oficial!'
+    },
+    {
+      id: 'family_dna_blood', unlockWeek: 82, icon: '🧬', name: 'Compatibilidade Sanguínea Familiar', shortName: 'SANG.F',
+      issueId: 'impossible_family_blood', powerCost: 10,
+      rule: 'Confere se o tipo sanguíneo declarado do dependente é biologicamente possível!',
+      okMsg: 'Compatibilidade sanguínea familiar 100% consistente.',
+      failMsg: 'INCOMPATIBILIDADE BIOLÓGICA! Pais tipo O declarando filho tipo AB — sequestro/fraude!',
+      reason: 'Incompatibilidade sanguínea familiar (falsa filiação / fraude)',
+      excuse: 'É que o sangue dele mudou de tipo depois que tomou suco de beterraba!'
     }
   ];
 
