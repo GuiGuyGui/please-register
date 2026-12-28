@@ -998,6 +998,11 @@ window.CitizenGenerator = (() => {
         }
       : null;
 
+    // 📢 Panfleto de Propaganda (Governo vs. Resistência — 10.000+ cada, guardar na gaveta ou jogar fora!)
+    const propagandaPamphlet = (dayConfig.day || 1) >= 2 && advSys.generatePropagandaPamphlet && Math.random() < 0.22
+      ? advSys.generatePropagandaPamphlet(Math.random() < 0.5 ? 'gov' : 'resistance', dayConfig.day || 1)
+      : null;
+
     const finalGreeting = triggerWordSpy
       ? `${greeting} (Aliás, bela "${triggerWordSpy}" hoje, não é oficial?)`
       : (kinshipMathFraud ? `${greeting} Vim visitar meu filho de 45 anos!` : greeting);
@@ -1032,6 +1037,7 @@ window.CitizenGenerator = (() => {
       isProtectedWitness,
       secededDistrictDoc,
       extraCrossDoc,
+      propagandaPamphlet,
       greeting: finalGreeting,
       excuse: issueType
         ? (endgameToolHit ? endgameToolHit.excuse : pick(EXCUSES[issueType] || ['Isso é um mal-entendido burocrático!']))

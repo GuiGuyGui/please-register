@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=53" />
+  <link rel="stylesheet" href="css/style.css?v=55" />
 </head>
 <body>
   <div class="crt-overlay" aria-hidden="true"></div>
@@ -190,7 +190,9 @@
         <button id="btn-left-handed" class="pixel-btn small" title="Alternar Modo Canhoto (Inverte Mesa e Guichê)">🤚</button>
         <button id="btn-open-museum" class="pixel-btn small" title="Mural da Vergonha &amp; Museu de Contrabandos">🖼️</button>
         <button id="btn-achievements" class="pixel-btn small" title="Mural de Conquistas">🏆</button>
-        <button id="btn-open-news" class="pixel-btn small" title="Abrir Jornal de Hoje a qualquer momento [N]">📰 JORNAL</button>
+        <button id="btn-open-news" class="pixel-btn small" title="Abrir Jornal Oficial do Governo [N]">📰 JORNAL</button>
+        <button id="btn-underground-news" class="pixel-btn small" title="Ler Jornal Clandestino Independente (Não Controlado pelo Governo)">🗞️ CLANDESTINO</button>
+        <button id="btn-pamphlet-drawer" class="pixel-btn small" title="Abrir Gaveta de Panfletos de Propaganda Guardados">🗄️ GAVETA (<span id="pamphlet-drawer-count">0</span>)</button>
         <button id="btn-mobile-mode" class="pixel-btn small" title="Alternar Modo Celular / PC">📱 MODO</button>
         <button id="btn-radio-station" class="pixel-btn small" title="Trocar Estação de Rádio (Estatal / Pirata / Jazz)">📻 EST</button>
         <button id="btn-music" class="pixel-btn small" title="Ligar/Desligar Trilha Sonora">MÚS: ON</button>
@@ -894,6 +896,56 @@
     </div>
   </div>
 
+  <!-- MODAL: GAVETA DE PANFLETOS DE PROPAGANDA (GOVERNO & RESISTÊNCIA) -->
+  <div id="screen-pamphlet-drawer" class="modal-screen">
+    <div class="briefing-card" style="max-width:660px;">
+      <div class="briefing-header">
+        <span class="briefing-stamp">GAVETA SECRETA</span>
+        <h2>🗄️ GAVETA DE PANFLETOS DE PROPAGANDA</h2>
+      </div>
+      <div class="briefing-body">
+        <div style="font-size:13.5px;color:#ffd86b;background:#1a1d17;border:1px dashed #8a7335;padding:6px 8px;margin-bottom:8px;">
+          ⚠️ Guarde panfletos do <strong>Governo</strong> ou da <strong>Resistência</strong> para ler e decifrar depois. Cuidado: se um Auditor entrar na cabine e achar panfletos da Resistência aqui (sem Fundo Falso), você leva multa!
+        </div>
+        <div id="pamphlet-drawer-list" style="display:flex;flex-direction:column;gap:8px;max-height:54vh;overflow-y:auto;"></div>
+      </div>
+      <div class="briefing-actions">
+        <button id="btn-close-pamphlet-drawer" class="pixel-btn primary">FECHAR GAVETA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: JORNAL INDEPENDENTE / CLANDESTINO (NÃO CONTROLADO PELO GOVERNO) -->
+  <div id="screen-underground-news" class="modal-screen">
+    <div class="newspaper-card underground-paper">
+      <div class="news-masthead" style="border-bottom-color:#6b2620;">
+        <div class="news-meta" style="color:#ffd8a8;">
+          <span id="ug-edition">EDIÇÃO CLANDESTINA #307</span>
+          <span>IMPRENSA LIVRE · PROIBIDO PELO MINISTÉRIO</span>
+          <span id="ug-date">DIA 1</span>
+        </div>
+        <h2 id="ug-title" class="news-title" style="color:#ff9478;">A GAZETA DO SUBSOLO</h2>
+        <div id="ug-motto" class="news-motto" style="color:#e6ccb2;">"A VERDADE QUE O MINISTÉRIO PROIBIU VOCÊ DE LER"</div>
+      </div>
+      <div class="news-body">
+        <h3 id="ug-headline" class="news-headline" style="color:#fff0d4;"></h3>
+        <p id="ug-subhead" class="news-subhead" style="color:#e3d4c0;"></p>
+        <div class="news-col-card" style="background:#261a18;border-color:#7d342c;color:#f5dfd3;margin-bottom:8px;">
+          <div id="ug-foreign" class="news-col-text" style="color:#f5dfd3;"></div>
+        </div>
+        <div class="news-col-card" style="background:#1c241d;border-color:#496b4d;color:#d6f0d8;margin-bottom:8px;">
+          <div id="ug-tip" class="news-col-text" style="color:#d6f0d8;"></div>
+        </div>
+        <div id="ug-leak-box" style="background:#1a1514;border:2px dashed #d49b38;padding:8px;color:#ffe7a8;font-size:14px;"></div>
+      </div>
+      <div class="briefing-actions">
+        <button id="btn-ug-decode" type="button" class="pixel-btn accent">🔎 DECIFRAR VAZAMENTO</button>
+        <button id="btn-ug-burn" type="button" class="pixel-btn warn-btn">🔥 QUEIMAR EXEMPLAR (-3% Calor)</button>
+        <button id="btn-close-ug-news" type="button" class="pixel-btn primary">ESCONDER JORNAL</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL DE AJUDA -->
   <div id="screen-help" class="modal-screen">
     <div class="briefing-card help-card">
@@ -915,12 +967,12 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=54"></script>
-  <script src="js/portrait.js?v=54"></script>
-  <script src="js/advanced_systems.js?v=54"></script>
-  <script src="js/data.js?v=54"></script>
-  <script src="js/ai.js?v=54"></script>
-  <script src="js/generator.js?v=54"></script>
-  <script src="js/game.js?v=54"></script>
+  <script src="js/audio.js?v=55"></script>
+  <script src="js/portrait.js?v=55"></script>
+  <script src="js/advanced_systems.js?v=55"></script>
+  <script src="js/data.js?v=55"></script>
+  <script src="js/ai.js?v=55"></script>
+  <script src="js/generator.js?v=55"></script>
+  <script src="js/game.js?v=55"></script>
 </body>
 </html>

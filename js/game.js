@@ -136,6 +136,8 @@
     ringCaughtCount: 0, // 💍 Anel de Falsificação detectado hoje
     inquisitionPending: false, // ⚖️ Tribunal de Inquisição Burocrática
     activeCoopReform: null, // 🌐 Reforma Global Online ativa
+    pamphletDrawer: [], // 🗄️ Gaveta de Panfletos de Propaganda (Governo & Resistência)
+    undergroundNewsToday: null, // 🗞️ Jornal Clandestino Independente do Dia
     achievements: [],
     loanSharkDebt: 0,
     stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
@@ -523,6 +525,25 @@
     btnStampConfiscate: document.getElementById('btn-stamp-confiscate'),
     homeStateTv: document.getElementById('home-state-tv'),
     homeWallNotes: document.getElementById('home-wall-notes'),
+    btnPamphletDrawer: document.getElementById('btn-pamphlet-drawer'),
+    pamphletDrawerCount: document.getElementById('pamphlet-drawer-count'),
+    screenPamphletDrawer: document.getElementById('screen-pamphlet-drawer'),
+    pamphletDrawerList: document.getElementById('pamphlet-drawer-list'),
+    btnClosePamphletDrawer: document.getElementById('btn-close-pamphlet-drawer'),
+    btnUndergroundNews: document.getElementById('btn-underground-news'),
+    screenUndergroundNews: document.getElementById('screen-underground-news'),
+    ugEdition: document.getElementById('ug-edition'),
+    ugDate: document.getElementById('ug-date'),
+    ugTitle: document.getElementById('ug-title'),
+    ugMotto: document.getElementById('ug-motto'),
+    ugHeadline: document.getElementById('ug-headline'),
+    ugSubhead: document.getElementById('ug-subhead'),
+    ugForeign: document.getElementById('ug-foreign'),
+    ugTip: document.getElementById('ug-tip'),
+    ugLeakBox: document.getElementById('ug-leak-box'),
+    btnUgDecode: document.getElementById('btn-ug-decode'),
+    btnUgBurn: document.getElementById('btn-ug-burn'),
+    btnCloseUgNews: document.getElementById('btn-close-ug-news'),
     manualBook: document.getElementById('manual-book'),
     manualDayNum: document.getElementById('manual-day-num'),
     btnCloseManual: document.getElementById('btn-close-manual'),
@@ -1025,6 +1046,7 @@
       ministerClues: state.ministerClues,
       ministerExposed: state.ministerExposed,
       dynastyRelics: state.dynastyRelics,
+      pamphletDrawer: (state.pamphletDrawer || []).slice(0, 30),
       achievements: state.achievements,
       loanSharkDebt: state.loanSharkDebt,
       stocks: state.stocks,
@@ -1586,6 +1608,9 @@
     if (els.coffeeSipsCount && els.deskCoffeeMug) {
       els.coffeeSipsCount.textContent = String(Math.max(0, state.coffeeSipsLeft || 0));
       els.deskCoffeeMug.disabled = (state.coffeeSipsLeft || 0) <= 0;
+    }
+    if (els.pamphletDrawerCount) {
+      els.pamphletDrawerCount.textContent = String((state.pamphletDrawer || []).length);
     }
 
     const activeEvts = (cfg.activeEvents || (cfg.event && cfg.event.badge ? [cfg.event] : [])).filter(e => e && e.badge);
@@ -2576,6 +2601,19 @@
     state.queueFightActive = false;
     state.ringCaughtCount = 0;
     state.auditorWatchingLeft = (state.dayConfig && state.dayConfig.week >= 8 && Math.random() < 0.3) ? 3 : 0;
+    // 🗞️ Gera o Jornal Clandestino Independente do dia (50.000+ notícias únicas!)
+    if (window.AdvancedSystems && window.AdvancedSystems.generateUndergroundNewspaper) {
+      state.undergroundNewsToday = window.AdvancedSystems.generateUndergroundNewspaper(state.day);
+    }
+    // ⚠️ Se Auditor entrar e achar panfleto da Resistência na gaveta (sem Fundo Falso) -> multa + Calor!
+    if (state.auditorWatchingLeft > 0 && !(Array.isArray(state.illegalBoothMods) && state.illegalBoothMods.includes('false_counter'))) {
+      const hasRebelPam = (state.pamphletDrawer || []).some(p => p.side === 'resistance');
+      if (hasRebelPam) {
+        state.finesToday += 30;
+        state.bmHeat = Math.min(100, (state.bmHeat || 0) + 10);
+        setTimeout(() => setStatus('<strong>👀 AUDITOR REVISTOU SUA GAVETA!</strong> Achou panfleto da Resistência (-R$ 30, +10% Calor)!', 'match-found'), 1800);
+      }
+    }
     state.paperStock = (state.dayConfig && state.dayConfig.week >= 12 ? 12 : 99) + (state.activeCoopReform === 'free_ink' ? 10 : 0);
     if (state.activeCoopReform === 'free_ink') state.ink = (state.ink || 12) + 10;
     document.body.classList.toggle('double-shift-fatigue', Boolean(state.doubleShiftToday));
@@ -3932,6 +3970,63 @@
       els.deskDocuments.appendChild(crossEl);
       makeDraggable(crossEl);
     }
+    // 📢 Panfleto de Propaganda (Governo vs. Resistência — guardar na gaveta, decifrar ou jogar fora!)
+    if (citizen.propagandaPamphlet) {
+      const pam = citizen.propagandaPamphlet;
+      const pEl = document.createElement('div');
+      pEl.className = `doc-card doc-propaganda ${pam.side}`;
+      pEl.style.left = `${Math.max(130, Math.min(deskW - 280, wideDesk ? 310 : 140))}px`;
+      pEl.style.top = `${Math.min(deskH - 210, 325)}px`;
+      pEl.style.zIndex = ++state.zCounter + 4;
+      const sideBadge = pam.side === 'gov' ? '🏛️ PROPAGANDA DO GOVERNO' : '✊ PANFLETO DA RESISTÊNCIA';
+      pEl.innerHTML = `
+        <div class="doc-header">
+          <span>${sideBadge}</span>
+          <span>DIA ${pam.day}</span>
+        </div>
+        <div class="doc-body" style="padding:7px;font-size:12.5px;line-height:1.3;">
+          <div style="font-weight:bold;margin-bottom:4px;">${pam.header}</div>
+          <div style="margin-bottom:4px;">"${pam.slogan}"</div>
+          <div style="opacity:0.9;margin-bottom:4px;">${pam.body}</div>
+          <div class="prop-cipher-box">🔐 CIFRADO (+${pam.cipherShift}): <span class="prop-cipher-txt">${pam.encrypted}</span></div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            <button type="button" class="pixel-btn primary btn-pam-save" style="font-size:6px;padding:3px 5px;">🗄️ GUARDAR NA GAVETA</button>
+            <button type="button" class="pixel-btn accent btn-pam-decode" style="font-size:6px;padding:3px 5px;">🔓 DECIFRAR</button>
+            <button type="button" class="pixel-btn warn-btn btn-pam-trash" style="font-size:6px;padding:3px 5px;">🗑️ JOGAR FORA</button>
+          </div>
+        </div>
+      `;
+      pEl.querySelector('.btn-pam-decode').addEventListener('click', (e) => {
+        e.stopPropagation();
+        pam.decoded = true;
+        const cTxt = pEl.querySelector('.prop-cipher-txt');
+        if (cTxt) cTxt.innerHTML = `<strong style="color:#ffd86b;">${pam.secretPlain}</strong> — ${pam.secretDesc}`;
+        e.currentTarget.disabled = true;
+        window.RetroAudio.playMatchOk();
+      });
+      pEl.querySelector('.btn-pam-save').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.pamphletDrawer = [pam, ...(state.pamphletDrawer || [])].slice(0, 30);
+        window.RetroAudio.playPaperDrop();
+        pEl.remove();
+        saveProgress();
+        updateHUD();
+        setStatus(`<strong>🗄️ PANFLETO GUARDADO NA GAVETA!</strong> Leia ou decifre depois no botão <strong>🗄️ GAVETA</strong>.`, 'no-match');
+      });
+      pEl.querySelector('.btn-pam-trash').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (pam.side === 'gov') changeFactionRep(-2, 0, 2, 0);
+        else changeFactionRep(2, 0, -2, 0);
+        window.RetroAudio.playStamp();
+        pEl.remove();
+        updateHUD();
+        setStatus(pam.side === 'gov'
+          ? '<strong>🗑️ PANFLETO DO GOVERNO NO LIXO!</strong> (-2% GOV, +2% REB)'
+          : '<strong>🗑️ PANFLETO REBELDE NO LIXO!</strong> (+2% GOV, -2% REB)', 'no-match');
+      });
+      els.deskDocuments.appendChild(pEl);
+      makeDraggable(pEl);
+    }
     if (citizen.swapDocTrap && !(Array.isArray(state.illegalBoothMods) && state.illegalBoothMods.includes('oneway_mirror'))) {
       setTimeout(() => {
         if (state.currentCitizen === citizen && !state.dayEnded) {
@@ -5144,6 +5239,114 @@
   }
 
   let museumReturnScreen = null;
+  let drawerReturnScreen = null;
+  let ugNewsReturnScreen = null;
+
+  function applyPamphletReward(pam) {
+    if (!pam || pam.claimed) return;
+    pam.claimed = true;
+    pam.decoded = true;
+    if (pam.rewardType === 'money') {
+      state.money += pam.rewardVal;
+      if (pam.side === 'resistance') state.bmHeat = Math.min(100, (state.bmHeat || 0) + 4);
+      window.RetroAudio.playCash();
+    } else if (pam.rewardType === 'heat') {
+      state.bmHeat = Math.max(0, (state.bmHeat || 0) + pam.rewardVal);
+    } else if (pam.rewardType === 'gov') {
+      changeFactionRep(pam.rewardVal, 0, 0, 0);
+    } else if (pam.rewardType === 'rebel') {
+      changeFactionRep(0, 0, pam.rewardVal, 0);
+    } else if (pam.rewardType === 'sanity') {
+      changeSanity(pam.rewardVal);
+    } else if (pam.rewardType === 'clue') {
+      state.ministerClues = Math.min(3, (state.ministerClues || 0) + pam.rewardVal);
+    } else if (pam.rewardType === 'key') {
+      state.criminalVaultKeys = (state.criminalVaultKeys || 0) + pam.rewardVal;
+    } else if (pam.rewardType === 'ammo') {
+      state.ammo = Math.min(16, (state.ammo || 0) + pam.rewardVal);
+    }
+    saveProgress();
+    updateHUD();
+  }
+
+  function renderPamphletDrawer() {
+    if (!els.pamphletDrawerList) return;
+    const list = state.pamphletDrawer || [];
+    if (!list.length) {
+      els.pamphletDrawerList.innerHTML = '<div style="color:#a8b09c;font-size:14px;">Sua gaveta está vazia. Guarde panfletos de propaganda do Governo ou da Resistência durante o expediente!</div>';
+      return;
+    }
+    els.pamphletDrawerList.innerHTML = '';
+    list.forEach((pam, idx) => {
+      const card = document.createElement('div');
+      card.className = `drawer-pamphlet-item ${pam.side}`;
+      const badge = pam.side === 'gov' ? '🏛️ GOVERNO' : '✊ RESISTÊNCIA';
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-weight:bold;color:${pam.side === 'gov' ? '#9cf0a8' : '#ff9c8f'};">
+          <span>${badge} · ${pam.header}</span>
+          <span>DIA ${pam.day}</span>
+        </div>
+        <div style="margin:3px 0;">"${pam.slogan}"</div>
+        <div style="font-size:12px;opacity:0.88;">${pam.body}</div>
+        <div class="prop-cipher-box">
+          ${pam.decoded
+            ? `🔓 <strong>${pam.secretPlain}</strong> — ${pam.secretDesc} ${pam.claimed ? '<em>(Resgatado!)</em>' : ''}`
+            : `🔐 CIFRADO (+${pam.cipherShift}): ${pam.encrypted}`}
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
+          ${!pam.claimed ? `<button type="button" class="pixel-btn accent btn-drw-decode" style="font-size:6px;padding:3px 6px;">🔓 DECIFRAR &amp; APLICAR</button>` : ''}
+          <button type="button" class="pixel-btn warn-btn btn-drw-del" style="font-size:6px;padding:3px 6px;">🗑️ JOGAR FORA</button>
+        </div>
+      `;
+      const btnDec = card.querySelector('.btn-drw-decode');
+      if (btnDec) {
+        btnDec.addEventListener('click', () => {
+          applyPamphletReward(pam);
+          window.RetroAudio.playMatchOk();
+          renderPamphletDrawer();
+        });
+      }
+      card.querySelector('.btn-drw-del').addEventListener('click', () => {
+        state.pamphletDrawer.splice(idx, 1);
+        window.RetroAudio.playClick();
+        saveProgress();
+        updateHUD();
+        renderPamphletDrawer();
+      });
+      els.pamphletDrawerList.appendChild(card);
+    });
+  }
+
+  function openPamphletDrawer() {
+    drawerReturnScreen = document.querySelector('.modal-screen.active');
+    renderPamphletDrawer();
+    showScreen(els.screenPamphletDrawer);
+  }
+
+  function openUndergroundNewspaper() {
+    ugNewsReturnScreen = document.querySelector('.modal-screen.active');
+    if (!state.undergroundNewsToday && window.AdvancedSystems && window.AdvancedSystems.generateUndergroundNewspaper) {
+      state.undergroundNewsToday = window.AdvancedSystems.generateUndergroundNewspaper(state.day);
+    }
+    const ug = state.undergroundNewsToday;
+    if (!ug) return;
+    if (els.ugEdition) els.ugEdition.textContent = `EDIÇÃO CLANDESTINA #${ug.edition}`;
+    if (els.ugDate) els.ugDate.textContent = `DIA ${ug.day}`;
+    if (els.ugTitle) els.ugTitle.textContent = ug.outletName;
+    if (els.ugMotto) els.ugMotto.textContent = ug.outletMotto;
+    if (els.ugHeadline) els.ugHeadline.textContent = ug.headline;
+    if (els.ugSubhead) els.ugSubhead.textContent = ug.subhead;
+    if (els.ugForeign) els.ugForeign.textContent = ug.foreignLeak;
+    if (els.ugTip) els.ugTip.textContent = ug.streetTip;
+    if (els.ugLeakBox) {
+      els.ugLeakBox.innerHTML = ug.decoded
+        ? `<strong>🔓 VAZAMENTO DECIFRADO:</strong> ${ug.leakReward.text}`
+        : `🔐 <strong>MENSAGEM NAS ENTRELINHAS:</strong> Há um vazamento oculto nesta edição clandestina. Clique em <strong>🔎 DECIFRAR VAZAMENTO</strong>!`;
+    }
+    if (els.btnUgDecode) els.btnUgDecode.disabled = Boolean(ug.decoded);
+    showScreen(els.screenUndergroundNews);
+  }
+
   function openMuseumModal() {
     museumReturnScreen = document.querySelector('.modal-screen.active');
     showScreen(els.screenMuseum);
@@ -9639,6 +9842,7 @@
         state.ministerClues = saved.ministerClues ?? 0;
         state.ministerExposed = Boolean(saved.ministerExposed);
         state.dynastyRelics = Array.isArray(saved.dynastyRelics) ? saved.dynastyRelics : [];
+        state.pamphletDrawer = Array.isArray(saved.pamphletDrawer) ? saved.pamphletDrawer : [];
         state.achievements = Array.isArray(saved.achievements) ? saved.achievements : [];
         state.loanSharkDebt = saved.loanSharkDebt ?? 0;
         if (saved.stocks) state.stocks = saved.stocks;
@@ -10446,6 +10650,57 @@
           updateGadgetButtons();
           updateHUD();
         });
+      });
+    }
+
+    // 🗄️ Gaveta de Panfletos & 🗞️ Jornal Clandestino Independente
+    if (els.btnPamphletDrawer) {
+      els.btnPamphletDrawer.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        openPamphletDrawer();
+      });
+    }
+    if (els.btnClosePamphletDrawer) {
+      els.btnClosePamphletDrawer.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        showScreen(drawerReturnScreen || null);
+      });
+    }
+    if (els.btnUndergroundNews) {
+      els.btnUndergroundNews.addEventListener('click', () => {
+        window.RetroAudio.playPaperDrop();
+        openUndergroundNewspaper();
+      });
+    }
+    if (els.btnCloseUgNews) {
+      els.btnCloseUgNews.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        showScreen(ugNewsReturnScreen || null);
+      });
+    }
+    if (els.btnUgDecode) {
+      els.btnUgDecode.addEventListener('click', () => {
+        const ug = state.undergroundNewsToday;
+        if (!ug || ug.decoded) return;
+        ug.decoded = true;
+        if (ug.leakReward.type === 'clue') state.ministerClues = Math.min(3, (state.ministerClues || 0) + 1);
+        if (ug.leakReward.type === 'sanity') changeSanity(8);
+        if (ug.leakReward.type === 'money') { state.money += 25; window.RetroAudio.playCash(); }
+        if (ug.leakReward.type === 'heat') state.bmHeat = Math.max(0, (state.bmHeat || 0) - 7);
+        window.RetroAudio.playMatchOk();
+        if (els.ugLeakBox) els.ugLeakBox.innerHTML = `<strong>🔓 VAZAMENTO DECIFRADO:</strong> ${ug.leakReward.text}`;
+        els.btnUgDecode.disabled = true;
+        saveProgress();
+        updateHUD();
+      });
+    }
+    if (els.btnUgBurn) {
+      els.btnUgBurn.addEventListener('click', () => {
+        state.bmHeat = Math.max(0, (state.bmHeat || 0) - 3);
+        window.RetroAudio.playStamp();
+        updateHUD();
+        showScreen(ugNewsReturnScreen || null);
+        setStatus('<strong>🔥 JORNAL CLANDESTINO QUEIMADO!</strong> Nenhuma prova restou (-3% Calor Policial).', 'no-match');
       });
     }
 

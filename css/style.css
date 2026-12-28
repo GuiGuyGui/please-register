@@ -5244,3 +5244,53 @@ body.double-shift-fatigue .desk-documents {
   filter: blur(0.6px) contrast(1.06);
   animation: doubleShiftShake 2.4s infinite;
 }
+
+/* === PANFLETOS DE PROPAGANDA & JORNAL CLANDESTINO === */
+.doc-propaganda {
+  width: 260px;
+  border: 3px solid #1a1814;
+}
+.doc-propaganda.gov {
+  background: #e6dcc2;
+  color: #1f241c;
+  border-color: #36593a;
+}
+.doc-propaganda.gov .doc-header {
+  background: #2b4d30;
+  color: #ffe89c;
+}
+.doc-propaganda.resistance {
+  background: #291616;
+  color: #f7dfd8;
+  border-color: #b5332a;
+}
+.doc-propaganda.resistance .doc-header {
+  background: #8c1d18;
+  color: #fff2b2;
+}
+.prop-cipher-box {
+  margin: 5px 0;
+  padding: 4px 6px;
+  background: rgba(0, 0, 0, 0.14);
+  border: 1px dashed currentColor;
+  font-family: monospace;
+  font-size: 11.5px;
+  word-break: break-word;
+}
+.underground-paper {
+  background: #1f1916 !important;
+  color: #f0e2d0 !important;
+  border: 4px solid #7d2922 !important;
+  box-shadow: inset 0 0 0 3px #422520, 0 16px 44px rgba(0, 0, 0, 0.85) !important;
+}
+.drawer-pamphlet-item {
+  background: #171a15;
+  border: 2px solid #4c5744;
+  padding: 8px 10px;
+  color: #e6e0cc;
+  font-size: 13px;
+}
+.drawer-pamphlet-item.resistance {
+  border-color: #a8322a;
+  background: #241414;
+}

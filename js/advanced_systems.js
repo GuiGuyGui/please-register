@@ -560,7 +560,237 @@
     { id: 'energy_coffee', btnId: 'btn-gad-energy-coffee', week: 32, label: '⚡ CAFÉ+', desc: 'Café Turbinado (1×/dia): 30s de Foco Burocrático (remove visão turva +10% 🧠)!' }
   ];
 
+  // === PANFLETOS DE PROPAGANDA (10.000+ GOVERNO · 10.000+ RESISTÊNCIA/FACÇÕES) ===
+  function caesarShift(str, shift = 3) {
+    return str.replace(/[A-Z]/g, ch => String.fromCharCode(((ch.charCodeAt(0) - 65 + shift) % 26) + 65));
+  }
+
+  function generatePropagandaPamphlet(side, day) {
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const isGov = side === 'gov';
+
+    // >18.000 combinações únicas para o GOVERNO (12 × 12 × 12 × 12 = 20.736+)
+    const govHeaders = [
+      'MINISTÉRIO DA VERDADE ABSOLUTA', 'DIRETORIA DO SORRISO OBRIGATÓRIO', 'SECRETARIA DO CARIMBO FELIZ',
+      'COMITÊ DA FILA PATRIÓTICA', 'GABINETE DO IMPOSTO COM AMOR', 'DEPARTAMENTO DE OBEDIÊNCIA CIVIL',
+      'INSTITUTO DA FILA SAUDÁVEL', 'CONSELHO DO SALÁRIO SIMBÓLICO', 'FUNDAÇÃO AMOR AO BUROCRATA',
+      'CENTRAL DE ELOGIOS AO MINISTRO', 'AGÊNCIA DA FOME NUTRITIVA', 'TRIBUNAL DO BOM HUMOR ESTATAL'
+    ];
+    const govSlogans = [
+      'SORRIA! RECLAMAR DO ALUGUEL AGORA DÁ 4 ANOS DE CARIMBO FORÇADO!',
+      'COMER 1 VEZ POR DIA DEIXA O CIDADÃO MAIS LEVE E AERODINÂMICO!',
+      'A FILA DE 9 HORAS É UM PRESENTE DO ESTADO PARA VOCÊ FAZER AMIZADES!',
+      'PAGAR 85% DE IMPOSTO É A MAIOR PROVA DE AMOR À PÁTRIA!',
+      'DENUNCIE SEU VIZINHO HOJE E GANHE 1 CLIP DE PAPEL USADO!',
+      'SE A LUZ ACABOU, É PARA VOCÊ CONTEMPLAR A GRANDEZA DO MINISTRO NO ESCURO!',
+      'NÃO EXISTE INFLAÇÃO: O PÃO É QUE ESTÁ MAIS VALORIZADO EMOCIONALMENTE!',
+      'TRABALHAR 18 HORAS POR DIA PREVINE PENSAMENTOS PERIGOSOS!',
+      'QUEM LÊ JORNAL CLANDESTINO PERDE AUTOMATICAMENTE O DIREITO A RESPIRAR!',
+      'NOSSO PAÍS É TÃO RICO QUE ATÉ OS BURACOS DA RUA SÃO PISCINAS PÚBLICAS!',
+      'CARIMBAR SEM PERGUNTAR É O CAMINHO MAIS CURTO PARA A FELICIDADE!',
+      'SEU SALÁRIO NÃO ENCOLHEU — VOCÊ É QUE ESTÁ COMENDO DEMAIS!'
+    ];
+    const govBodies = [
+      'Nota oficial: qualquer oficial flagrado bocejando terá o café substituído por água de bateria.',
+      'Estudo científico do próprio Ministro prova que dormir 2 horas por noite aumenta a lealdade em 300%.',
+      'Lembrete patriótico: as paredes do guichê têm ouvidos e dois deles são concursados.',
+      'Promoção estatal: troque 3 rebeldes presos por um aperto de mão vigoroso do Chefe de Setor!',
+      'Atenção: quem questionar a foto oficial do Ministro será redirecionado para a fila do porão.',
+      'Pesquisa anônima (com RG obrigatório) mostrou que 114% dos cidadãos amam o governo atual.',
+      'Aviso da Fazenda: respirar dentro da repartição poderá ser tributado a partir de segunda-feira.',
+      'O Ministério informa que os boatos de crise são mentira — favor pagar a taxa de negação.',
+      'Ordem do dia: se um cidadão chorar no vidro, cobre R$ 15 de taxa de umidade excessiva.',
+      'Orgulho nacional: nossa fila já pode ser vista da órbita lunar (segundo nosso satélite de papelão).',
+      'Comitê de Ética lembra: aceitar propina é crime — exceto se dividir 70% com o Ministério.',
+      'Informamos que a água marrom da torneira agora contém ferro estatal 100% gratuito.'
+    ];
+    const govSecrets = [
+      { plain: 'AUDITORIA AMANHA ESCONDA TUDO', rewardType: 'heat', val: -8, desc: 'Dica cifrada de um fiscal amigo (-8% Calor Policial)!' },
+      { plain: 'SENHA DO BONUS DO MINISTERIO', rewardType: 'money', val: 25, desc: 'Código de gratificação oculto (+R$ 25)!' },
+      { plain: 'ALVO REBELDE NA FILA HOJE', rewardType: 'gov', val: 6, desc: 'Alerta de contra-espionagem (+6% GOV)!' },
+      { plain: 'ORCAMENTO SECRETO LIBERADO', rewardType: 'money', val: 35, desc: 'Verba secreta desviada pro seu caixa (+R$ 35)!' },
+      { plain: 'PERIGO QUEM LER SERA VIGIADO', rewardType: 'sanity', val: -4, desc: 'Ameaça oculta da Corregedoria (-4% Sanidade)!' },
+      { plain: 'CARIMBO PATRIOTICO PREMIADO', rewardType: 'sanity', val: 8, desc: 'Elogio secreto ao seu guichê (+8% Sanidade)!' },
+      { plain: 'DENUNCIE O GUICHE TRES HOJE', rewardType: 'gov', val: 8, desc: 'Você ganhou pontos políticos (+8% GOV)!' },
+      { plain: 'CORTA METADE DA MULTA HOJE', rewardType: 'money', val: 20, desc: 'Voucher burocrático secreto (+R$ 20)!' },
+      { plain: 'NAO CONFIE NO SUPERVISOR HOJE', rewardType: 'clue', val: 1, desc: 'Pista secreta sobre o Falso Ministro (+1 Pista)!' },
+      { plain: 'PROPINA LIBERADA SO HOJE', rewardType: 'heat', val: -6, desc: 'Salvo-conduto temporário (-6% Calor)!' }
+    ];
+
+    // >20.000 combinações únicas para a RESISTÊNCIA / FACÇÕES (12 × 12 × 12 × 10 = 17.280+)
+    const resHeaders = [
+      'FRENTE DO CARIMBO QUEBRADO', 'RESISTÊNCIA SUBTERRÂNEA DE BUROCRÁTIA', 'MOVIMENTO FILA LIVRE',
+      'SINDICATO DOS SEM-PROTOCOLO', 'BRIGADA DA TINTA VERMELHA', 'CÉLULA ANÔNIMA DO BAIRRO SUL',
+      'COLETIVO ANTI-MINISTRO', 'ORDEM DOS PAPÉIS RASGADOS', 'REBELDES DO PORÃO 09',
+      'COALIZÃO DOS SONEGADORES UNIDOS', 'CLUBE SECRETO DO CARIMBO FALSO', 'GUERRILHA DO CAFÉ FRIO'
+    ];
+    const resSlogans = [
+      'ACORDA, OFICIAL! O MINISTRO COME LAGOSTA ENQUANTO VOCÊ CONTA MOEDINHA!',
+      'QUEIME O MANUAL! DEIXE OS NOSSOS PASSAREM E O SUBMUNDO TE COBRE DE OURO!',
+      'O GOVERNO MENTE: O "MINISTRO" NA TV É UM ATOR PAGO COM SEU IMPOSTO!',
+      'CHEGA DE CARIMBAR POBRE! SÓ QUEM MERECE INDEFERIDO É O PALÁCIO!',
+      'SABOTE UM FISCAL HOJE E GANHE A ETERNA GRATIDÃO DA RESISTÊNCIA!',
+      'A FILA É UMA PRISÃO DE CIMENTO — ABRA A CANCELA PARA A REVOLUÇÃO!',
+      'SE VOCÊ NEGAR NOSSO AGENTE HOJE, SABEMOS ONDE FICA SEU CONDOMÍNIO!',
+      'TROQUE O CARIMBO VERDE PELA LIBERDADE (E POR R$ 40 EM NOTAS USADAS)!',
+      'O ROBÔ DO GUICHÊ 05 VAI ROUBAR SEU EMPREGO — JUNTE-SE A NÓS ANTES!',
+      'TODA MULTA QUE VOCÊ APLICA VIRA CHARUTO NA BOCA DO CHEFE DE SETOR!',
+      'NÃO SEJA CAPACHO DO REGIME! ESCONDA ESTE PANFLETO ANTES DO AUDITOR VER!',
+      'QUANDO O REGIME CAIR, SÓ OS OFICIAIS AMIGOS VÃO MANTER A CABEÇA NO LUGAR!'
+    ];
+    const resBodies = [
+      'Recado cifrado no rodapé: se guardar este papel na gaveta, decifre longe das câmeras.',
+      'Aviso amigável (com desenho de bomba): estamos de olho em quem carimba nossos irmãos.',
+      'Dossiê vazado: a "Taxa de Segurança" foi gasta na piscina aquecida do cachorro do Ministro.',
+      'Proposta da célula: finja que não viu o selo torto e receba proteção contra extorsionários.',
+      'Humor revolucionário: qual a diferença entre o Ministro e um carrapato? O carrapato solta quando morre.',
+      'Atenção oficial: temos um espião dentro da sua própria delegacia. Guarde isso na gaveta!',
+      'A resistência oferece plano odontológico clandestino para oficiais que colaborarem.',
+      'Se o Auditor encontrar este panfleto na sua gaveta, diga que caiu do ventilador.',
+      'Pista da madrugada: o estoque de munição do governo foi trocado por rolhas de cortiça.',
+      'Mensagem do chefe rebelde: "Carimbe com o coração, não com o bolso do Ministério!"',
+      'Ameaça elegante: se jogar este panfleto fora, vamos mandar 40 pombos pro vidro do seu guichê.',
+      'Convite secreto: reunião da revolução às 03h atrás da padaria (trazer café e ódio ao Estado).'
+    ];
+    const resSecrets = [
+      { plain: 'DOSSIE SECRETO DO FALSO MINISTRO', rewardType: 'clue', val: 1, desc: 'Pista explosiva do Falso Ministro (+1 Pista)!' },
+      { plain: 'ENVELOPE ESCONDIDO NO LIXO', rewardType: 'money', val: 35, desc: 'Você achou um envelope da resistência (+R$ 35)!' },
+      { plain: 'SENHA REBELDE DE PROTECAO', rewardType: 'rebel', val: 8, desc: 'Respeito ganho com a Resistência (+8% REB)!' },
+      { plain: 'MAPA DOS TUNEL DE FUGA', rewardType: 'sanity', val: 10, desc: 'Rota de fuga secreta memorizada (+10% Sanidade)!' },
+      { plain: 'SUBORNO DA CELULA SECRETA', rewardType: 'money', val: 45, desc: 'Pagamento clandestino decifrado (+R$ 45, +4% Calor)!' },
+      { plain: 'AMEACA SABEMOS SEU ENDERECO', rewardType: 'sanity', val: -6, desc: 'Ameaça criptografada da facção (-6% Sanidade)!' },
+      { plain: 'BOICOTE AO AUDITOR AMANHA', rewardType: 'heat', val: -10, desc: 'Resistência queimou sua ficha (-10% Calor)!' },
+      { plain: 'CHAVE DO COFRE DO CARTEL', rewardType: 'key', val: 1, desc: 'Localização de +1 Chave de Cofre Criminal!' },
+      { plain: 'BALAS ESCONDIDAS NO BANHEIRO', rewardType: 'ammo', val: 2, desc: 'Você recuperou +2 balas escondidas!' },
+      { plain: 'DICA DE OURO NA BOLSA', rewardType: 'money', val: 30, desc: 'Vazamento financeiro da resistência (+R$ 30)!' }
+    ];
+
+    const header = isGov ? pick(govHeaders) : pick(resHeaders);
+    const slogan = isGov ? pick(govSlogans) : pick(resSlogans);
+    const body = isGov ? pick(govBodies) : pick(resBodies);
+    const secret = isGov ? pick(govSecrets) : pick(resSecrets);
+    const cipherShift = 2 + (day % 5);
+    const encrypted = caesarShift(secret.plain, cipherShift);
+
+    return {
+      id: `pam_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      side: isGov ? 'gov' : 'resistance',
+      day,
+      header,
+      slogan,
+      body,
+      encrypted,
+      cipherShift,
+      secretPlain: secret.plain,
+      secretDesc: secret.desc,
+      rewardType: secret.rewardType,
+      rewardVal: secret.val,
+      decoded: false,
+      claimed: false
+    };
+  }
+
+  // === JORNAIS INDEPENDENTES / CLANDESTINOS (50.000+ NOTÍCIAS ÚNICAS NÃO CONTROLADAS PELO GOVERNO) ===
+  function generateUndergroundNewspaper(day) {
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const outlets = [
+      { name: 'A GAZETA DO SUBSOLO', motto: '"A VERDADE QUE O MINISTÉRIO PROIBIU VOCÊ DE LER"' },
+      { name: 'O CARIMBO CLANDESTINO', motto: '"IMPRESSO EM MIMEÓGRAFO NO PORÃO — QUEIME APÓS LER"' },
+      { name: 'VOZ SEM CENSURA', motto: '"JORNALISMO INDEPENDENTE · PROIBIDO EM 14 BAIRROS"' },
+      { name: 'FOLHA DA RESISTÊNCIA', motto: '"NENHUM MINISTRO APROVOU ESTA EDIÇÃO"' }
+    ];
+    // 15 × 15 × 15 × 15 = 50.625+ notícias únicas só na manchete principal + colunas!
+    const subjects = [
+      'Vazamento do Tesouro', 'Dossiê da Fronteira Norte', 'Gravação Secreta no Palácio',
+      'Relatório da Cruz Vermelha', 'Ex-Guarda Arrependido', 'Carta de Jornalista Exilado',
+      'Documentos Queimados no Porão', 'Interceptação de Rádio Militar', 'Escândalo da Vacina',
+      'Investigação Independente', 'Denúncia Anônima do Porto', 'Auditoria Estrangeira',
+      'Testemunho de Ex-Fiscal', 'Fuga em Massa na Prisão', 'Relatório Confidencial da ONU'
+    ];
+    const verbs = [
+      'revela que o Ministro', 'prova que a cúpula do regime', 'confirma que a Receita Federal',
+      'expõe como o Chefe de Setor', 'mostra que os bancos oficiais', 'entrega que o exército',
+      'denuncia que o jornal estatal', 'escancara que o Conselho Supremo', 'desmascara como o prefeito',
+      'detalha como os auditores', 'mostra que a fábrica de carimbos', 'prova que o Tribunal',
+      'revela que a guarda de fronteira', 'comprova que o Ministério da Saúde', 'entrega que o sósia do Ministro'
+    ];
+    const scandals = [
+      'desviou R$ 4 milhões para comprar 300 patos de porcelana suíça',
+      'trocou o estoque de remédios da cidade por balinhas de hortelã vencidas',
+      'vende passaportes originais no mercado negro por trás do cartório',
+      'inventou a crise climática para cobrar taxa extra sobre guarda-chuvas',
+      'mantém um cassino clandestino dentro da sala de arquivos mortos',
+      'substituiu o Ministro original por um ator de novela desde o mês passado',
+      'imprime dinheiro falso na própria gráfica do Banco Central de madrugada',
+      'usa as multas dos oficiais para financiar um iate chamado "Austeridade"',
+      'contratou robôs defeituosos que carimbam qualquer um que dê óleo lubrificante',
+      'escondeu que 3 países vizinhos já cortaram relações diplomáticas hoje',
+      'fabrica rebeldes falsos para justificar aumento de 40% nos impostos',
+      'alugou metade da fronteira para contrabandistas de queijo radioativo',
+      'censurou 19 notícias sobre epidemias para não atrapalhar o feriado',
+      'paga o triplo ao Guichê 03 só porque o Jorginho é sobrinho do síndico',
+      'planeja congelar poupanças de quem tiver mais de R$ 500 na conta'
+    ];
+    const impacts = [
+      'enquanto a TV Estatal exibe novela reprisada para distrair o povo!',
+      'e ameaça prender qualquer cidadão que comentar o assunto na fila!',
+      '— fontes garantem que a revolta nos bairros pode explodir a qualquer hora!',
+      'enquanto oficiais de guichê mal conseguem pagar o aluguel do mês!',
+      'e o Diário do Carimbo chamou tudo de "teoria da conspiração de padeiros"!',
+      '— leia rápido e passe adiante antes que a polícia apreenda os exemplares!',
+      'enquanto o preço do pão sobe 18% na calada da noite!',
+      'e juristas exilados classificam o caso como "o maior circo desde 1981"!',
+      '— documentos originais estão circulando em panfletos cifrados nos guichês!',
+      'enquanto o governo culpa "o excesso de café dos funcionários públicos"!',
+      'e embaixadores estrangeiros já estão fazendo as malas às pressas!',
+      '— o povo sussurra nos becos que o regime não dura mais duas semanas!',
+      'enquanto a propaganda oficial insiste que "está tudo maravilhoso"!',
+      'e testemunhas confirmam movimentação estranha de caminhões no porão!',
+      '— guarde esta informação: ela pode salvar sua pele numa auditoria!'
+    ];
+
+    const foreignLeaks = [
+      '🌍 NOTÍCIA DO EXTERIOR (CENSURADA): Países vizinhos zombam da nossa burocracia e criam imposto para turistas com "cara de cansado".',
+      '🌍 RÁDIO ESTRANGEIRA: Satélites internacionais detectaram fumaça verde saindo do Ministério — governo diz que é "churrasco de confraternização".',
+      '🌍 IMPRENSA LIVRE: O preço do Ouro Clandestino disparou lá fora após rumores de golpe em Burocrátia.',
+      '🌍 VAZAMENTO DIPLOMÁTICO: Embaixadores receberam ordem secreta de nunca beber a água municipal de Burocrátia.',
+      '🌍 BOLETIM EXTERNO: Organismos internacionais deram nota 0,4 em direitos humanos e nota 10 em criatividade para inventar multas.'
+    ];
+    const streetTips = [
+      '💡 DICA CLANDESTINA: Se um cidadão falar a Palavra-Gatilho do Manual, é espião adormecido — indefira ou chame a Guarda!',
+      '💡 DICA DO SUBSOLO: Guarde dinheiro excedente no Porão Secreto ou na Conta Offshore antes de qualquer bloqueio bancário!',
+      '💡 DICA DA RUA: O Vendedor Ambulante às vezes carrega relíquias que pagam o próprio preço em 2 turnos.',
+      '💡 DICA ANTI-AUDITOR: Panfletos da Resistência na sua gaveta dão multa se o Auditor entrar sem você ter o Fundo Falso no balcão!',
+      '💡 DICA DE SOBREVIVÊNCIA: Juntar 3 pistas do Falso Ministro permite expor a farsa ou chantagear o palácio!'
+    ];
+
+    const outlet = pick(outlets);
+    const headline = `${pick(subjects).toUpperCase()}: ${pick(verbs)} ${pick(scandals)}!`;
+    const subhead = `Segundo fontes independentes, tudo aconteceu ${pick(impacts)}`;
+    const leakReward = pick([
+      { type: 'clue', text: '🕵️ Você decifrou um vazamento real: +1 Pista sobre o Falso Ministro!' },
+      { type: 'sanity', text: '🧠 Saber a verdade lavou sua alma: +8% Sanidade!' },
+      { type: 'money', text: '💰 Dica de arbitragem nas entrelinhas rendeu +R$ 25!' },
+      { type: 'heat', text: '🧼 Você descobriu o horário da ronda policial: -7% Calor Policial!' }
+    ]);
+
+    return {
+      day,
+      edition: 300 + day * 7 + Math.floor(Math.random() * 5),
+      outletName: outlet.name,
+      outletMotto: outlet.motto,
+      headline,
+      subhead,
+      foreignLeak: pick(foreignLeaks),
+      streetTip: pick(streetTips),
+      leakReward,
+      decoded: false
+    };
+  }
+
   window.AdvancedSystems = {
+    generatePropagandaPamphlet,
+    generateUndergroundNewspaper,
     EXTRA_CROSS_CHECKS,
     EXTRA_PHYSICAL_GADGETS,
     SAFE_BOMB_WIRES,
