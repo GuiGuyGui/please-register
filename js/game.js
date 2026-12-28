@@ -140,6 +140,7 @@
     pinnedPosters: [], // 📌 Cartazes Políticos Ilustrados colados em qualquer lugar da tela!
     undergroundNewsToday: null, // 🗞️ Jornal Clandestino Independente do Dia
     bookShipmentsToday: [], // 📚 Remessas de Livros p/ Censura & Propaganda (Sem. 10+)
+    stateWritsToday: [], // ⚖️ Pós-Game: Mandados de Suspensão de Licenças & Confisco (Sem. 16+)
     achievements: [],
     loanSharkDebt: 0,
     stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
@@ -552,6 +553,10 @@
     bookKeywordsBar: document.getElementById('book-keywords-bar'),
     bookShipmentBody: document.getElementById('book-shipment-body'),
     btnCloseBookControl: document.getElementById('btn-close-book-control'),
+    btnStateWrits: document.getElementById('btn-state-writs'),
+    screenStateWrits: document.getElementById('screen-state-writs'),
+    stateWritsBody: document.getElementById('state-writs-body'),
+    btnCloseStateWrits: document.getElementById('btn-close-state-writs'),
     manualBook: document.getElementById('manual-book'),
     manualDayNum: document.getElementById('manual-day-num'),
     btnCloseManual: document.getElementById('btn-close-manual'),
@@ -763,6 +768,13 @@
       els.btnBookControl.classList.toggle('hidden', !showBooks);
       els.btnBookControl.disabled = !showBooks || state.dayEnded;
       els.btnBookControl.textContent = `📚 LIVROS (${pendingBooks})`;
+    }
+    if (els.btnStateWrits) {
+      const pendingWrits = (state.stateWritsToday || []).filter(w => !w.resolved).length;
+      const showWrits = wkNow >= 16;
+      els.btnStateWrits.classList.toggle('hidden', !showWrits);
+      els.btnStateWrits.disabled = !showWrits || state.dayEnded;
+      els.btnStateWrits.textContent = `⚖️ MANDADOS (${pendingWrits})`;
     }
 
     // Teste Cívico (só aparece a partir do Dia 56 / Semana 12)
@@ -2635,6 +2647,13 @@
         state.bookShipmentsToday.push(window.AdvancedSystems.generateBookShipment(state.day));
       }
     }
+    state.stateWritsToday = [];
+    if (state.dayConfig && state.dayConfig.week >= 16 && window.AdvancedSystems && window.AdvancedSystems.generateStateWrit) {
+      const wCount = 1 + (state.day % 2);
+      for (let i = 0; i < wCount; i++) {
+        state.stateWritsToday.push(window.AdvancedSystems.generateStateWrit(state.day));
+      }
+    }
     if (window.AdvancedSystems && window.AdvancedSystems.generateUndergroundNewspaper) {
       state.undergroundNewsToday = window.AdvancedSystems.generateUndergroundNewspaper(state.day);
     }
@@ -4046,6 +4065,59 @@
       els.deskDocuments.appendChild(bEl);
       makeDraggable(bEl);
     }
+    // 🗂️ Pós-Game (Sem. 15+): Dossiê Individual com Histórico Completo
+    if (citizen.individualDossier) {
+      const dos = citizen.individualDossier;
+      const dEl = document.createElement('div');
+      dEl.className = 'doc-card doc-dossier';
+      dEl.style.left = `${Math.max(135, Math.min(deskW - 285, wideDesk ? 305 : 138))}px`;
+      dEl.style.top = `${Math.min(deskH - 220, 305)}px`;
+      dEl.style.zIndex = ++state.zCounter + 3;
+      dEl.innerHTML = `
+        <div class="doc-header">
+          <span>🗂️ DOSSIÊ INDIVIDUAL</span>
+          <span>${dos.code}</span>
+        </div>
+        <div class="doc-body" style="padding:7px;font-size:12px;line-height:1.32;"></div>
+      `;
+      const dBody = dEl.querySelector('.doc-body');
+      const histField = document.createElement('div');
+      histField.className = 'doc-field inspectable';
+      histField.dataset.inspectType = 'dossier_history';
+      histField.dataset.inspectLabel = 'Histórico no Dossiê';
+      histField.innerHTML = `
+        <span class="doc-field-label">Titular: ${dos.subject}</span>
+        <div style="margin-top:3px;">${dos.entries.map(line => `• ${line}`).join('<br/>')}</div>
+      `;
+      dBody.appendChild(histField);
+      const repBtn = document.createElement('button');
+      repBtn.type = 'button';
+      repBtn.className = 'pixel-btn warn-btn';
+      repBtn.style.cssText = 'font-size:6px;padding:4px 6px;margin-top:5px;width:100%;';
+      repBtn.textContent = '🚩 REPORTAR ANOMALIA NO HISTÓRICO';
+      repBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (dos.reported) return;
+        dos.reported = true;
+        repBtn.disabled = true;
+        if (dos.hasAnomaly) {
+          state.detectedDiscrepancy = true;
+          state.bonusToday += 30;
+          window.RetroAudio.playCash();
+          repBtn.textContent = '✅ ANOMALIA CONFIRMADA (+R$30)';
+          setStatus(`<strong>🗂️ ANOMALIA HISTÓRICA CONFIRMADA!</strong> ${dos.anomalyText} (+R$ 30 bônus pós-game!)`, 'match-found');
+        } else {
+          state.finesToday += 15;
+          window.RetroAudio.playError();
+          repBtn.textContent = '❌ HISTÓRICO LIMPO (-R$15)';
+          setStatus('<strong>🗂️ FALSO ALERTA NO DOSSIÊ!</strong> O histórico deste cidadão estava limpo (-R$ 15)!', 'match-found');
+        }
+        updateHUD();
+      });
+      dBody.appendChild(repBtn);
+      els.deskDocuments.appendChild(dEl);
+      makeDraggable(dEl);
+    }
     // 📢 Panfleto de Propaganda (Governo vs. Resistência — guardar na gaveta, decifrar ou jogar fora!)
     if (citizen.propagandaPamphlet) {
       const pam = citizen.propagandaPamphlet;
@@ -5410,6 +5482,84 @@
     showScreen(els.screenBookControl);
   }
 
+  let stateWritsReturnScreen = null;
+  function renderStateWritsModal() {
+    if (!els.stateWritsBody) return;
+    const pending = (state.stateWritsToday || []).filter(w => !w.resolved);
+    if (!pending.length) {
+      els.stateWritsBody.innerHTML = '<div style="color:#9cf0a8;font-size:15px;padding:12px 0;">✅ Todos os mandados oficiais de hoje foram despachados!</div>';
+      return;
+    }
+    const w = pending[0];
+    els.stateWritsBody.innerHTML = `
+      <div style="font-size:13px;color:#ffd86b;"><strong>📁 MANDADO OFICIAL (${pending.length} restante(s)) · Nº ${w.docNum}</strong></div>
+      <div class="writ-paper-box">
+        <div style="font-weight:bold;color:#7d1c17;margin-bottom:4px;">${w.typeLabel}</div>
+        <div><strong>Alvo / Estabelecimento:</strong> ${w.target}</div>
+        <div><strong>Selo Oficial:</strong> <span style="color:${w.isArbitrary ? '#9e2618' : '#265934'};font-weight:bold;">${w.seal}</span></div>
+        <div><strong>Assinatura Judicial:</strong> ${w.signature}</div>
+        <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #6b6047;"><strong>Justificativa Oficial:</strong> ${w.reason}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+        <button type="button" id="btn-wrt-exec" class="pixel-btn warn-btn" style="font-size:6.5px;padding:5px 7px;">⚖️ EXECUTAR MANDADO</button>
+        <button type="button" id="btn-wrt-block" class="pixel-btn primary" style="font-size:6.5px;padding:5px 7px;">🛡️ ANULAR / BARRAR</button>
+        <button type="button" id="btn-wrt-bribe" class="pixel-btn accent" style="font-size:6.5px;padding:5px 7px;">💰 ENGAVETAR POR PROPINA (+R$75)</button>
+      </div>
+    `;
+    const resolveWrit = (act) => {
+      w.resolved = true;
+      if (act === 'exec') {
+        if (!w.isArbitrary) {
+          state.bonusToday += 45;
+          changeFactionRep(7, -3, -2, 0);
+          window.RetroAudio.playStamp();
+          setStatus(`<strong>⚖️ MANDADO JUDICIAL EXECUTADO!</strong> Ordem legal cumprida contra ${w.target} (+R$ 45, +7% GOV)!`, 'no-match');
+        } else {
+          state.bonusToday += 35;
+          changeFactionRep(6, 0, 8, 0);
+          changeSanity(-10);
+          state.cityChaos = Math.min(100, (state.cityChaos || 15) + 10);
+          window.RetroAudio.playStamp();
+          setStatus(`<strong>⚖️ CONFISCO/SUSPENSÃO ARBITRÁRIA EXECUTADA!</strong> +R$ 35, +6% GOV, mas -10% 🧠 Sanidade e +10% Caos!`, 'match-found');
+        }
+      } else if (act === 'block') {
+        if (w.isArbitrary) {
+          state.bonusToday += 35;
+          changeSanity(8);
+          changeFactionRep(-5, 0, 6, 0);
+          window.RetroAudio.playMatchOk();
+          setStatus(`<strong>🛡️ MANDADO ARBITRÁRIO BARRADO!</strong> Você salvou ${w.target} de abuso estatal (+R$ 35, +8% 🧠)!`, 'no-match');
+        } else {
+          state.finesToday += 25;
+          changeFactionRep(-6, 0, 0, 0);
+          window.RetroAudio.playError();
+          setStatus('<strong>🛡️ OBSTRUÇÃO DE JUSTIÇA!</strong> O mandado tinha selo e assinatura válidos (-R$ 25, -6% GOV)!', 'match-found');
+        }
+      } else if (act === 'bribe') {
+        state.money += 75;
+        state.bmHeat = Math.min(100, (state.bmHeat || 0) + 12);
+        changeFactionRep(-8, 5, 0, 0);
+        window.RetroAudio.playCash();
+        setStatus(`<strong>💰 MANDADO ENGAVETADO!</strong> ${w.target} pagou R$ 75 em segredo (+12% Calor Policial)!`, 'match-found');
+      }
+      updateGadgetButtons();
+      updateHUD();
+      renderStateWritsModal();
+    };
+    const bEx = document.getElementById('btn-wrt-exec');
+    const bBl = document.getElementById('btn-wrt-block');
+    const bBr = document.getElementById('btn-wrt-bribe');
+    if (bEx) bEx.addEventListener('click', () => resolveWrit('exec'));
+    if (bBl) bBl.addEventListener('click', () => resolveWrit('block'));
+    if (bBr) bBr.addEventListener('click', () => resolveWrit('bribe'));
+  }
+
+  function openStateWritsModal() {
+    stateWritsReturnScreen = document.querySelector('.modal-screen.active');
+    renderStateWritsModal();
+    showScreen(els.screenStateWrits);
+  }
+
   function applyPamphletReward(pam) {
     if (!pam || pam.claimed) return;
     pam.claimed = true;
@@ -6453,6 +6603,14 @@
 
   function evaluateDiscrepancyPair(a, b, citizen) {
     const issue = citizen.issueType;
+
+    // 🗂️ Pós-Game (Sem. 15+): Dossiê Individual com Histórico
+    if (citizen.individualDossier && (a === 'dossier_history' || b === 'dossier_history')) {
+      const dos = citizen.individualDossier;
+      return dos.hasAnomaly
+        ? { discrepancy: true, message: `🗂️ ANOMALIA NO DOSSIÊ! ${dos.anomalyText}` }
+        : { discrepancy: false, message: `🗂️ Histórico do Dossiê (${dos.code}) 100% limpo e coerente.` };
+    }
 
     // 🪪 40 Tipos de Crachás Governamentais (Número, Data e Registro — Sem. 5+)
     if (citizen.govBadge) {
@@ -11019,6 +11177,18 @@
       els.btnCloseBookControl.addEventListener('click', () => {
         window.RetroAudio.playClick();
         showScreen(bookControlReturnScreen || null);
+      });
+    }
+    if (els.btnStateWrits) {
+      els.btnStateWrits.addEventListener('click', () => {
+        window.RetroAudio.playPaperDrop();
+        openStateWritsModal();
+      });
+    }
+    if (els.btnCloseStateWrits) {
+      els.btnCloseStateWrits.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        showScreen(stateWritsReturnScreen || null);
       });
     }
 

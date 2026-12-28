@@ -908,7 +908,88 @@
     };
   }
 
+  // === PÓS-GAME (SEM. 15+): DOSSIÊS INDIVIDUAIS COM HISTÓRICO COMPLETO ===
+  function generateIndividualDossier(citizenName, isFraud, day) {
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const cleanEntries = [
+      '1981: Travessia regular pelo Posto Central — sem advertências.',
+      '1982: Imposto de Renda declarado em dia no Banco Oficial de Burocrátia.',
+      '1983: Renovação de RG aprovada sem pendências criminais.',
+      '1984: Emprego confirmado por telefone — histórico cívico estável.'
+    ];
+    const anomalies = [
+      '1983: Condenado por contrabando de armas — mas afirma ser ficha limpa hoje!',
+      '1984: Registrou entrada em DUAS cidades diferentes no mesmo minuto (identidade clonada!).',
+      '1984: Viajou clandestinamente para país em guerra há 48 horas sem carimbo!',
+      '1983: Demitido do Guichê 03 por falsificação de selos imperiais!',
+      '1984: Declarou falência total ontem, mas apresentou renda de R$ 85.000/mês hoje!',
+      '1982: Constava como desaparecido/falecido no Arquivo Morto até semana passada!',
+      '1984: Assinatura do processo anterior é de mão canhota (totalmente diferente da atual!).',
+      '1983: Suspeito de financiar célula rebelde no Bairro Sul — vigilância máxima!'
+    ];
+    const hasAnomaly = Boolean(isFraud && Math.random() < 0.72);
+    const e1 = pick(cleanEntries);
+    const e2 = pick(cleanEntries.filter(x => x !== e1));
+    const e3 = hasAnomaly ? pick(anomalies) : pick(cleanEntries.filter(x => x !== e1 && x !== e2));
+    return {
+      subject: citizenName,
+      code: `DOS-${1000 + ((day * 37 + Math.floor(Math.random() * 800)) % 8999)}`,
+      entries: [e1, e2, e3],
+      hasAnomaly,
+      anomalyText: hasAnomaly ? e3 : null,
+      reported: false
+    };
+  }
+
+  // === PÓS-GAME (SEM. 16+): SUSPENSÃO DE LICENÇAS COMERCIAIS & CONFISCO ARBITRÁRIO ===
+  function generateStateWrit(day) {
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const isConfiscation = Math.random() < 0.5;
+    const isArbitrary = Math.random() < 0.55;
+    const owners = [
+      'Padaria do Seu Manoel', 'Barbearia Bigode Real', 'Quitanda Dona Neide',
+      'Oficina do Zé da Graxa', 'Livraria Papel Velho', 'Farmácia Cura-Tudo',
+      'Família Oliveira (Casa #42)', 'Sítio das Batatas (Lote 09)', 'Pensão da Tia Rosa',
+      'Gráfica Clandestina Ltda.', 'Açougue Boi Cansado', 'Relojoaria Hora Errada'
+    ];
+    const validReasons = isConfiscation
+      ? [
+          'Ordem judicial comprovada: depósito de explosivos e contrabando pesado no subsolo.',
+          'Sentença transitada em julgado: imóvel usado como cativeiro do cartel.'
+        ]
+      : [
+          'Laudo sanitário oficial: venda de remédios falsificados e carne estragada.',
+          'Processo fiscal confirmado: 4 anos de sonegação com notas clonadas.'
+        ];
+    const arbitraryReasons = isConfiscation
+      ? [
+          'CONFISCO ARBITRÁRIO: O dono esqueceu de sorrir ao passar pelo retrato do Ministro!',
+          'CONFISCO SEM JUIZ: O primo do Chefe de Setor gostou da vista da casa e quer morar lá.',
+          'MANDADO IRREGULAR: Imóvel confiscado porque o cachorro latiu para um auditor.'
+        ]
+      : [
+          'SUSPENSÃO ARBITRÁRIA: Padaria vendeu pão sem cobrar taxa de "alegria cívica".',
+          'MANDADO SEM ASSINATURA: Concorrente pagou propina no Ministério para fechar esta loja!',
+          'SUSPENSÃO ILEGAL: O dono leu um jornal independente na calçada.'
+        ];
+
+    return {
+      id: `wrt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      type: isConfiscation ? 'confiscation' : 'license_suspension',
+      typeLabel: isConfiscation ? '🏚️ MANDADO DE CONFISCO DE PROPRIEDADE' : '🏪 MANDADO DE SUSPENSÃO DE LICENÇA COMERCIAL',
+      docNum: `${isConfiscation ? 'CNF' : 'LIC'}-${2000 + ((day * 53 + Math.floor(Math.random() * 900)) % 7999)}`,
+      target: pick(owners),
+      seal: isArbitrary ? '✦ SELO PROVISÓRIO (SEM CARIMBO DO JUIZ)' : '★ SELO JUDICIAL SUPREMO AUTENTICADO',
+      signature: isArbitrary ? 'Ass.: (Em branco / Rubrica suspeita)' : 'Ass.: Juiz-Corregedor Dr. Valdemar',
+      reason: isArbitrary ? pick(arbitraryReasons) : pick(validReasons),
+      isArbitrary,
+      resolved: false
+    };
+  }
+
   window.AdvancedSystems = {
+    generateIndividualDossier,
+    generateStateWrit,
     GOV_BADGE_TYPES,
     BOOK_FORBIDDEN_KEYWORDS,
     BOOK_PRO_GOV_KEYWORDS,

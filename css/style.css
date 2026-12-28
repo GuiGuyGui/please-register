@@ -5391,3 +5391,24 @@ body.double-shift-fatigue .desk-documents {
   max-height: 220px;
   overflow-y: auto;
 }
+
+/* === PÓS-GAME: DOSSIÊS INDIVIDUAIS & MANDADOS OFICIAIS === */
+.doc-dossier {
+  width: 266px;
+  background: #d9c89e;
+  color: #1f1b13;
+  border: 3px solid #3a2e19;
+}
+.doc-dossier .doc-header {
+  background: #4d391c;
+  color: #ffe8a3;
+}
+.writ-paper-box {
+  background: #ebe3cc;
+  color: #1a1813;
+  border: 3px double #383020;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.42;
+  margin: 8px 0;
+}

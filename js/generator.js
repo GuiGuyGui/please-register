@@ -1026,6 +1026,11 @@ window.CitizenGenerator = (() => {
         })()
       : null;
 
+    // 🗂️ Dossiê Individual com Histórico (Pós-Game — Sem. 15+)
+    const individualDossier = week >= 15 && advSys.generateIndividualDossier && Math.random() < 0.28
+      ? advSys.generateIndividualDossier(realName, isFraud, dayConfig.day || 1)
+      : null;
+
     // 📢 Panfleto de Propaganda (Governo vs. Resistência — 10.000+ cada, guardar na gaveta ou jogar fora!)
     const propagandaPamphlet = (dayConfig.day || 1) >= 2 && advSys.generatePropagandaPamphlet && Math.random() < 0.22
       ? advSys.generatePropagandaPamphlet(Math.random() < 0.5 ? 'gov' : 'resistance', dayConfig.day || 1)
@@ -1066,6 +1071,7 @@ window.CitizenGenerator = (() => {
       secededDistrictDoc,
       extraCrossDoc,
       govBadge,
+      individualDossier,
       propagandaPamphlet,
       greeting: finalGreeting,
       excuse: issueType
