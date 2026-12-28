@@ -789,7 +789,130 @@
     };
   }
 
+  // === 40 TIPOS DE CRACHÁS GOVERNAMENTAIS (SEMANAS INTERMEDIÁRIAS — SEM. 5+) ===
+  const GOV_BADGE_TYPES = [
+    { id: 'fazenda', name: 'Ministério da Fazenda', prefix: 'FAZ', color: '#2b593c', level: 'Nível 3' },
+    { id: 'receita', name: 'Receita Federal de Burocrátia', prefix: 'REC', color: '#244b5c', level: 'Nível 4' },
+    { id: 'corregedoria', name: 'Corregedoria Interna', prefix: 'COR', color: '#7a2222', level: 'Nível 5' },
+    { id: 'verdade', name: 'Ministério da Verdade', prefix: 'VRD', color: '#4d2b5c', level: 'Nível 5' },
+    { id: 'carimbos', name: 'Diretoria Nacional de Carimbos', prefix: 'CAR', color: '#5c4b24', level: 'Nível 3' },
+    { id: 'filas', name: 'Departamento de Gestão de Filas', prefix: 'FIL', color: '#3b4f2b', level: 'Nível 2' },
+    { id: 'alfandega', name: 'Polícia Alfandegária', prefix: 'ALF', color: '#1f3652', level: 'Nível 4' },
+    { id: 'censura', name: 'Comitê de Censura Prévia', prefix: 'CEN', color: '#6b1d2f', level: 'Nível 5' },
+    { id: 'saude', name: 'Vigilância Sanitária Estatal', prefix: 'SAU', color: '#266147', level: 'Nível 3' },
+    { id: 'defesa', name: 'Defesa Civil da Fronteira', prefix: 'DEF', color: '#4a4f26', level: 'Nível 4' },
+    { id: 'transporte', name: 'Agência de Cancelas & Pedágios', prefix: 'TRN', color: '#3c4a57', level: 'Nível 2' },
+    { id: 'energia', name: 'Companhia de Apagões & Energia', prefix: 'ENR', color: '#785a1c', level: 'Nível 3' },
+    { id: 'agua', name: 'Autarquia de Água Marrom', prefix: 'AGU', color: '#255259', level: 'Nível 2' },
+    { id: 'correios', name: 'Correios & Cartas Extraviadas', prefix: 'CTT', color: '#6b5620', level: 'Nível 2' },
+    { id: 'imprensa', name: 'Gabinete da Imprensa Oficial', prefix: 'IMP', color: '#3d3354', level: 'Nível 4' },
+    { id: 'radio', name: 'Fiscalização de Rádio & Antenas', prefix: 'RAD', color: '#2e4a3d', level: 'Nível 3' },
+    { id: 'justica', name: 'Tribunal de Multas Rápidas', prefix: 'JUS', color: '#5c2424', level: 'Nível 5' },
+    { id: 'arquivos', name: 'Arquivo Morto Central', prefix: 'ARQ', color: '#4a4336', level: 'Nível 2' },
+    { id: 'obras', name: 'Secretaria de Buracos & Obras', prefix: 'OBR', color: '#6e4722', level: 'Nível 2' },
+    { id: 'educacao', name: 'Ministério do Ensino Cívico', prefix: 'EDU', color: '#2d4b63', level: 'Nível 3' },
+    { id: 'cultura', name: 'Conselho de Arte Aprovada', prefix: 'CUL', color: '#59334d', level: 'Nível 3' },
+    { id: 'trabalho', name: 'Inspetoria de Turnos de 18h', prefix: 'TRB', color: '#474f2b', level: 'Nível 3' },
+    { id: 'habitacao', name: 'Fundo de Aluguéis & Condomínios', prefix: 'HAB', color: '#543f2c', level: 'Nível 2' },
+    { id: 'seguranca', name: 'Guarda Metropolitana', prefix: 'SEG', color: '#213347', level: 'Nível 4' },
+    { id: 'inteligencia', name: 'Agência de Escutas & Espionagem', prefix: 'INT', color: '#292233', level: 'Nível 5' },
+    { id: 'diplomacia', name: 'Chancelaria de Passaportes', prefix: 'DIP', color: '#1f4552', level: 'Nível 4' },
+    { id: 'moeda', name: 'Casa da Moeda & Inflação', prefix: 'MOE', color: '#66501d', level: 'Nível 4' },
+    { id: 'portos', name: 'Autoridade Portuária & Malas', prefix: 'PRT', color: '#244759', level: 'Nível 3' },
+    { id: 'aeroporto', name: 'Controle de Voos Fantasmas', prefix: 'AER', color: '#294059', level: 'Nível 4' },
+    { id: 'ferrovias', name: 'Companhia de Trens Atrasados', prefix: 'FER', color: '#4f3829', level: 'Nível 2' },
+    { id: 'agricultura', name: 'Fomento da Batata Estatal', prefix: 'AGR', color: '#395929', level: 'Nível 2' },
+    { id: 'meioambiente', name: 'Fiscalização de Fumaça Verde', prefix: 'AMB', color: '#2c5433', level: 'Nível 3' },
+    { id: 'ciencia', name: 'Instituto de Pesquisas Duvidosas', prefix: 'CIE', color: '#363a5c', level: 'Nível 4' },
+    { id: 'esportes', name: 'Comitê de Corrida na Fila', prefix: 'ESP', color: '#295745', level: 'Nível 2' },
+    { id: 'turismo', name: 'Embratur de Burocrátia', prefix: 'TUR', color: '#5c4622', level: 'Nível 2' },
+    { id: 'previdencia', name: 'Caixa de Aposentadoria Impossível', prefix: 'PRV', color: '#4d3b32', level: 'Nível 3' },
+    { id: 'comercio', name: 'Junta de Comércio & Embargos', prefix: 'COM', color: '#2e4b52', level: 'Nível 3' },
+    { id: 'mineracao', name: 'Departamento de Ouro Clandestino', prefix: 'MIN', color: '#6b531b', level: 'Nível 4' },
+    { id: 'telecom', name: 'Central de Telefones Grampeados', prefix: 'TEL', color: '#383d54', level: 'Nível 4' },
+    { id: 'palacio', name: 'Assessoria Direta do Ministro', prefix: 'PAL', color: '#751f1f', level: 'Nível 5' }
+  ];
+
+  // === CONTROLE DE IMPORTAÇÃO DE LIVROS (+250.000 LIVROS ÚNICOS — SEMANAS AVANÇADAS) ===
+  const BOOK_FORBIDDEN_KEYWORDS = [
+    'REVOLUÇÃO', 'GREVE GERAL', 'IMPOSTO É ROUBO', 'MINISTRO FALSO',
+    'QUEDA DO REGIME', 'SINDICATO LIVRE', 'DESOBEDIÊNCIA', 'QUEIME O MANUAL'
+  ];
+  const BOOK_PRO_GOV_KEYWORDS = [
+    'GLÓRIA AO CARIMBO', 'FILA SAGRADA', 'MINISTRO ETERNO', 'IMPOSTO SAGRADO', 'OBEDIÊNCIA FELIZ'
+  ];
+
+  function generateBookShipment(day) {
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    // 20 × 20 × 15 × 15 = 90.000+ títulos/autores × 3 tipos = >270.000 livros únicos!
+    const titleStarts = [
+      'Manual Completo de', 'Tratado Secreto sobre', 'História Proibida de', 'Crônicas Absurdas de',
+      'Memórias de um Fiscal em', 'Guia Prático de', 'Filosofia Aplicada de', 'Atlas Clandestino de',
+      'Receitas de Sobrevivência em', 'Poemas Tristes de', 'Teoria Avançada de', 'Dicionário Ilustrado de',
+      'Segredos Ocultos de', 'Cartas Proibidas de', 'Enciclopédia da Crise em', 'A Arte Milenar de',
+      'Diário Confidencial de', 'Manifesto Disfarçado de', 'Compêndio Oficial de', 'Mistérios Noturnos de'
+    ];
+    const titleTopics = [
+      'Carimbos Tortos', 'Filas Infinitas', 'Batatas Murchas', 'Passaportes Clandestinos',
+      'Impostos Criativos', 'Guichês Abandonados', 'Pombos Mensageiros', 'Café de Repartição',
+      'Burocrátia do Norte', 'Relógios Atrasados', 'Selos Falsificados', 'Aluguéis Impossíveis',
+      'Turnos da Madrugada', 'Cães de Guarda', 'Rádios Piratas', 'Jornais Censurados',
+      'Sósias Políticos', 'Auditores Nervosos', 'Malas de Fundo Falso', 'Protocolos Eternos'
+    ];
+    const titleSubs = [
+      'Vol. I', 'Edição de Bolso', 'Versão Sem Cortes', 'Edição Ilustrada', 'Tomo IV',
+      'Com Prefácio Duvidoso', 'Edição de Contrabando', 'Revisado em 1984', 'Capa Dura',
+      'Traduzido do Burocratês', 'Tiragem Clandestina', 'Edição de Colecionador',
+      'Com Notas de Rodapé', 'Edição Escolar', 'Impressão de Porão'
+    ];
+    const authors = [
+      'Prof. Astolfo Carimbo', 'Dona Clotilde da Fila', 'Dr. Zé Ninguém', 'Barão do Selo Torto',
+      'Anônimo do Guichê 09', 'Frei Protocolo', 'Mestre da Tinta Seca', 'Jornalista Exilado #42',
+      'Engenheiro de Cancelas', 'Poeta da Repartição', 'Ex-Ministro Arrependido', 'Sra. Neide Rebelde',
+      'Comandante do Café Frio', 'Escrivão Insone', 'Sábio do Arquivo Morto'
+    ];
+
+    const roll = Math.random();
+    const kind = roll < 0.42 ? 'forbidden' : (roll < 0.72 ? 'pro_gov' : 'neutral');
+    const keyword = kind === 'forbidden'
+      ? pick(BOOK_FORBIDDEN_KEYWORDS)
+      : (kind === 'pro_gov' ? pick(BOOK_PRO_GOV_KEYWORDS) : null);
+
+    const fillerA = pick([
+      'No capítulo terceiro, o autor descreve longamente como organizar clipes de papel por ordem alfabética sob chuva forte.',
+      'Ao longo de quatrocentas páginas, discute-se a temperatura ideal do café morno servido às 07h55 da manhã.',
+      'O narrador caminha pelas ruas cinzentas observando os postes tortos e as janelas fechadas da repartição central.',
+      'Entre tabelas de câmbio e receitas de sopa rala, encontra-se uma anotação manuscrita quase escondida na margem.'
+    ]);
+    const fillerB = pick([
+      'Mais adiante, o texto segue com estatísticas entediantes sobre o consumo mensal de papel carbono na província.',
+      'Por fim, o apêndice lista 82 maneiras diferentes de dobrar um formulário sem rasgar o selo oficial.',
+      'Os parágrafos finais elogiam a arquitetura de concreto úmido e encerram com um índice remissivo incompleto.',
+      'Na última página, há apenas um carimbo borrado de livraria estrangeira e o cheiro forte de tinta fresca.'
+    ]);
+    const middle = kind === 'forbidden'
+      ? `Entretanto, no meio da página 114, lê-se claramente: "O povo já sussurra nos becos: ${keyword} antes que o inverno chegue!"`
+      : (kind === 'pro_gov'
+        ? `Na página 88, o texto exalta com fervor patriótico: "Todo cidadão exemplar repete ao acordar: ${keyword} acima de tudo!"`
+        : 'Na página 92, o autor apenas ensina a temperar batata cozida com sal grosso e paciência burocrática.');
+
+    return {
+      id: `bk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      title: `${pick(titleStarts)} ${pick(titleTopics)} — ${pick(titleSubs)}`,
+      author: pick(authors),
+      origin: pick(['Gráfica do Norte', 'Editora Subsolo', 'Imprensa Estrangeira', 'Porto Livre', 'Livraria Central']),
+      kind, // 'forbidden' | 'pro_gov' | 'neutral'
+      keyword,
+      excerpt: `${fillerA}\n\n${middle}\n\n${fillerB}`,
+      resolved: false
+    };
+  }
+
   window.AdvancedSystems = {
+    GOV_BADGE_TYPES,
+    BOOK_FORBIDDEN_KEYWORDS,
+    BOOK_PRO_GOV_KEYWORDS,
+    generateBookShipment,
     generatePropagandaPamphlet,
     generateUndergroundNewspaper,
     EXTRA_CROSS_CHECKS,

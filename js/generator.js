@@ -998,6 +998,34 @@ window.CitizenGenerator = (() => {
         }
       : null;
 
+    // 🪪 Crachá Governamental (Semanas Intermediárias — Sem. 5+, 40 tipos com número, data e registro!)
+    const badgeTypes = advSys.GOV_BADGE_TYPES || [];
+    const govBadge = week >= 5 && badgeTypes.length && Math.random() < 0.34
+      ? (() => {
+          const bt = pick(badgeTypes);
+          const badNum = isFraud && Math.random() < 0.35;
+          const badDate = isFraud && !badNum && Math.random() < 0.35;
+          const badReg = isFraud && !badNum && !badDate && Math.random() < 0.35;
+          const wrongPrefix = pick(badgeTypes.filter(x => x.prefix !== bt.prefix)).prefix;
+          const shownNum = `${badNum ? wrongPrefix : bt.prefix}-${randInt(1000, 9999)}`;
+          const expY = badDate ? (dayConfig.date.y - 1) : (dayConfig.date.y + 1);
+          const expStr = `${String(randInt(1, 28)).padStart(2, '0')}/${String(randInt(1, 12)).padStart(2, '0')}/${expY}`;
+          const shownReg = badReg ? `CLONE-${randInt(100, 999)}` : regNumber;
+          return {
+            dept: bt.name,
+            expectedPrefix: bt.prefix,
+            color: bt.color,
+            level: bt.level,
+            number: shownNum,
+            expiry: expStr,
+            regNumber: shownReg,
+            badNum,
+            badDate,
+            badReg
+          };
+        })()
+      : null;
+
     // 📢 Panfleto de Propaganda (Governo vs. Resistência — 10.000+ cada, guardar na gaveta ou jogar fora!)
     const propagandaPamphlet = (dayConfig.day || 1) >= 2 && advSys.generatePropagandaPamphlet && Math.random() < 0.22
       ? advSys.generatePropagandaPamphlet(Math.random() < 0.5 ? 'gov' : 'resistance', dayConfig.day || 1)
@@ -1037,6 +1065,7 @@ window.CitizenGenerator = (() => {
       isProtectedWitness,
       secededDistrictDoc,
       extraCrossDoc,
+      govBadge,
       propagandaPamphlet,
       greeting: finalGreeting,
       excuse: issueType

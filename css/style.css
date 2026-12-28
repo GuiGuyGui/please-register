@@ -5370,3 +5370,24 @@ body.double-shift-fatigue .desk-documents {
   border: 2px solid #0e0d0b;
   background: #e6dcc2;
 }
+
+/* === CRACHÁS GOVERNAMENTAIS (40 TIPOS) & CONTROLE DE LIVROS === */
+.doc-gov-badge {
+  width: 248px;
+  background: #ece6d4;
+  color: #181a15;
+  border: 3px solid #161813;
+}
+.book-excerpt-box {
+  background: #f0e6cc;
+  color: #1e1b14;
+  border: 2px solid #5c5038;
+  padding: 10px 12px;
+  font-family: Georgia, serif;
+  font-size: 14.5px;
+  line-height: 1.45;
+  white-space: pre-line;
+  margin: 8px 0;
+  max-height: 220px;
+  overflow-y: auto;
+}

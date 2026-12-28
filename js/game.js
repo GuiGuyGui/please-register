@@ -139,6 +139,7 @@
     pamphletDrawer: [], // 🗄️ Gaveta de Panfletos de Propaganda (Governo & Resistência)
     pinnedPosters: [], // 📌 Cartazes Políticos Ilustrados colados em qualquer lugar da tela!
     undergroundNewsToday: null, // 🗞️ Jornal Clandestino Independente do Dia
+    bookShipmentsToday: [], // 📚 Remessas de Livros p/ Censura & Propaganda (Sem. 10+)
     achievements: [],
     loanSharkDebt: 0,
     stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
@@ -546,6 +547,11 @@
     btnUgDecode: document.getElementById('btn-ug-decode'),
     btnUgBurn: document.getElementById('btn-ug-burn'),
     btnCloseUgNews: document.getElementById('btn-close-ug-news'),
+    btnBookControl: document.getElementById('btn-book-control'),
+    screenBookControl: document.getElementById('screen-book-control'),
+    bookKeywordsBar: document.getElementById('book-keywords-bar'),
+    bookShipmentBody: document.getElementById('book-shipment-body'),
+    btnCloseBookControl: document.getElementById('btn-close-book-control'),
     manualBook: document.getElementById('manual-book'),
     manualDayNum: document.getElementById('manual-day-num'),
     btnCloseManual: document.getElementById('btn-close-manual'),
@@ -751,6 +757,13 @@
     }
     if (els.btnStampQuarantine) els.btnStampQuarantine.classList.toggle('hidden', wkNow < 9);
     if (els.btnStampConfiscate) els.btnStampConfiscate.classList.toggle('hidden', wkNow < 9);
+    if (els.btnBookControl) {
+      const pendingBooks = (state.bookShipmentsToday || []).filter(b => !b.resolved).length;
+      const showBooks = wkNow >= 10;
+      els.btnBookControl.classList.toggle('hidden', !showBooks);
+      els.btnBookControl.disabled = !showBooks || state.dayEnded;
+      els.btnBookControl.textContent = `📚 LIVROS (${pendingBooks})`;
+    }
 
     // Teste Cívico (só aparece a partir do Dia 56 / Semana 12)
     if (els.btnGadgetCivic) {
@@ -1973,9 +1986,18 @@
             ${cfg.week >= 10 ? `📡 <strong>CÓDIGO MORSE DO DIA:</strong> ${dailyMorse.code} = <strong>${dailyMorse.text}</strong>` : ''}
           </div>`
         : '';
+      const badgeBlock = (cfg.week >= 5 && window.AdvancedSystems && window.AdvancedSystems.GOV_BADGE_TYPES)
+        ? `<div style="margin-top:6px;border:2px solid #3c4f3d;padding:5px 7px;background:#dce3d5;font-size:12px;">
+            <strong>🪪 CRACHÁS GOVERNAMENTAIS (40 ÓRGÃOS — SEM. 5+):</strong><br/>
+            Confira sempre: <strong>Prefixo do Nº</strong> vs Órgão, <strong>Validade</strong> vs HOJE e <strong>Registro</strong> vs RG!<br/>
+            <details style="margin-top:3px;"><summary style="cursor:pointer;font-weight:bold;">Ver lista completa dos 40 prefixos</summary>
+              <div style="margin-top:3px;line-height:1.35;">${window.AdvancedSystems.GOV_BADGE_TYPES.map(b => `<strong>${b.prefix}</strong>: ${b.name}`).join(' · ')}</div>
+            </details>
+          </div>`
+        : '';
       const safeBlock = `<div style="margin-top:8px;border:2px dashed #59503d;padding:5px 7px;background:#e3dcc6;font-size:14px;">
         🔐 <strong>COFRE DE EMERGÊNCIA (SEMANA ${cfg.week || 1}):</strong> Senha oficial <strong style="color:#7d1c17;">${safeCode}</strong> (abre 1× por semana no botão 🔐 COFRE).
-      </div>${glossaryHtml}${intelBlock}`;
+      </div>${badgeBlock}${glossaryHtml}${intelBlock}`;
       const profBlock = cfg.week >= 2 && cfg.professionDecree
         ? `<div class="doc-field inspectable" data-inspect-type="manual_professions" data-inspect-label="Decreto de Profissões Hoje" style="margin-top:8px;border:2px solid #7d2828;padding:6px;background:#e6d9c3;">
              <strong>💼 PROFISSÕES HOJE (DIA ${state.day}):</strong><br />
@@ -2604,8 +2626,15 @@
     state.queueFightActive = false;
     state.ringCaughtCount = 0;
     state.auditorWatchingLeft = (state.dayConfig && state.dayConfig.week >= 8 && Math.random() < 0.3) ? 3 : 0;
-    // 🗞️ Gera o Jornal Clandestino Independente do dia (50.000+ notícias únicas!)
+    // 🗞️ Gera o Jornal Clandestino Independente do dia (50.000+ notícias únicas!) + 📚 Remessas de Livros (Sem. 10+)
     renderPinnedPosters();
+    state.bookShipmentsToday = [];
+    if (state.dayConfig && state.dayConfig.week >= 10 && window.AdvancedSystems && window.AdvancedSystems.generateBookShipment) {
+      const count = 2 + (state.day % 2);
+      for (let i = 0; i < count; i++) {
+        state.bookShipmentsToday.push(window.AdvancedSystems.generateBookShipment(state.day));
+      }
+    }
     if (window.AdvancedSystems && window.AdvancedSystems.generateUndergroundNewspaper) {
       state.undergroundNewsToday = window.AdvancedSystems.generateUndergroundNewspaper(state.day);
     }
@@ -3974,6 +4003,49 @@
       els.deskDocuments.appendChild(crossEl);
       makeDraggable(crossEl);
     }
+    // 🪪 Crachá Governamental (40 tipos — Semanas Intermediárias Sem. 5+)
+    if (citizen.govBadge) {
+      const b = citizen.govBadge;
+      const bEl = document.createElement('div');
+      bEl.className = 'doc-card doc-gov-badge';
+      bEl.style.left = `${Math.max(125, Math.min(deskW - 265, wideDesk ? 275 : 130))}px`;
+      bEl.style.top = `${Math.min(deskH - 200, 290)}px`;
+      bEl.style.zIndex = ++state.zCounter + 2;
+      bEl.innerHTML = `
+        <div class="doc-header" style="background:${b.color};color:#fff;">
+          <span>🪪 CRACHÁ ESTATAL</span>
+          <span>${b.level}</span>
+        </div>
+        <div class="doc-body" style="padding:7px;font-size:12.5px;"></div>
+      `;
+      const bBody = bEl.querySelector('.doc-body');
+      const dDept = document.createElement('div');
+      dDept.className = 'doc-field inspectable';
+      dDept.dataset.inspectType = 'badge_dept';
+      dDept.dataset.inspectLabel = 'Órgão do Crachá';
+      dDept.innerHTML = `<span class="doc-field-label">Órgão (Prefixo oficial: ${b.expectedPrefix})</span><span class="doc-field-value" style="font-size:14px;">${b.dept}</span>`;
+      const dNum = document.createElement('div');
+      dNum.className = 'doc-field inspectable';
+      dNum.dataset.inspectType = 'badge_num';
+      dNum.dataset.inspectLabel = 'Nº do Crachá';
+      dNum.innerHTML = `<span class="doc-field-label">Número</span><span class="doc-field-value">${b.number}</span>`;
+      const dDate = document.createElement('div');
+      dDate.className = 'doc-field inspectable';
+      dDate.dataset.inspectType = 'badge_date';
+      dDate.dataset.inspectLabel = 'Validade do Crachá';
+      dDate.innerHTML = `<span class="doc-field-label">Validade</span><span class="doc-field-value">${b.expiry}</span>`;
+      const dReg = document.createElement('div');
+      dReg.className = 'doc-field inspectable';
+      dReg.dataset.inspectType = 'badge_reg';
+      dReg.dataset.inspectLabel = 'Registro Funcional';
+      dReg.innerHTML = `<span class="doc-field-label">Registro Funcional</span><span class="doc-field-value" style="font-size:14px;">${b.regNumber}</span>`;
+      bBody.appendChild(dDept);
+      bBody.appendChild(dNum);
+      bBody.appendChild(dDate);
+      bBody.appendChild(dReg);
+      els.deskDocuments.appendChild(bEl);
+      makeDraggable(bEl);
+    }
     // 📢 Panfleto de Propaganda (Governo vs. Resistência — guardar na gaveta, decifrar ou jogar fora!)
     if (citizen.propagandaPamphlet) {
       const pam = citizen.propagandaPamphlet;
@@ -5256,6 +5328,87 @@
   let museumReturnScreen = null;
   let drawerReturnScreen = null;
   let ugNewsReturnScreen = null;
+  let bookControlReturnScreen = null;
+
+  function renderBookControlModal() {
+    if (!els.bookShipmentBody) return;
+    const adv = window.AdvancedSystems || {};
+    if (els.bookKeywordsBar) {
+      els.bookKeywordsBar.innerHTML = `
+        <div>⛔ <strong>PALAVRAS PROIBIDAS (CENSURAR!):</strong> ${(adv.BOOK_FORBIDDEN_KEYWORDS || []).join(' · ')}</div>
+        <div style="color:#9cf0a8;margin-top:3px;">🏛️ <strong>ELOGIOS AO REGIME (PROPAGANDA GOV):</strong> ${(adv.BOOK_PRO_GOV_KEYWORDS || []).join(' · ')}</div>
+      `;
+    }
+    const pending = (state.bookShipmentsToday || []).filter(b => !b.resolved);
+    if (!pending.length) {
+      els.bookShipmentBody.innerHTML = '<div style="color:#9cf0a8;font-size:15px;padding:12px 0;">✅ Todas as remessas de livros de hoje já foram auditadas!</div>';
+      return;
+    }
+    const bk = pending[0];
+    els.bookShipmentBody.innerHTML = `
+      <div style="font-size:13.5px;color:#ffd86b;"><strong>📦 REMESSA PENDENTE (${pending.length} restante(s)):</strong></div>
+      <div style="font-size:16px;font-weight:bold;color:#fff;margin-top:2px;">📖 ${bk.title}</div>
+      <div style="font-size:13px;color:#cbd4be;">Autor: <strong>${bk.author}</strong> · Origem: <strong>${bk.origin}</strong></div>
+      <div class="book-excerpt-box">${bk.excerpt}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+        <button type="button" id="btn-bk-approve" class="pixel-btn primary" style="font-size:6.5px;padding:5px 7px;">✅ LIBERAR IMPORTAÇÃO</button>
+        <button type="button" id="btn-bk-prop" class="pixel-btn accent" style="font-size:6.5px;padding:5px 7px;">🏛️ USAR NA PROPAGANDA GOV</button>
+        <button type="button" id="btn-bk-censor" class="pixel-btn warn-btn" style="font-size:6.5px;padding:5px 7px;">🔥 CENSURAR / APREENDER</button>
+      </div>
+    `;
+    const resolveBook = (action) => {
+      bk.resolved = true;
+      if (action === 'approve') {
+        if (bk.kind === 'forbidden') {
+          changeFactionRep(-6, 0, 10, 0);
+          setStatus(`<strong>📚 LIVRO SUBVERSIVO LIBERADO!</strong> "${bk.keyword}" circulou nas ruas (+10% Oposição/Rebeldes, -6% GOV)!`, 'match-found');
+        } else {
+          state.bonusToday += 25;
+          if (bk.kind === 'pro_gov') changeFactionRep(4, 0, 0, 0);
+          window.RetroAudio.playCash();
+          setStatus('<strong>📚 LIVRO LIBERADO CORRETAMENTE!</strong> Taxa alfandegária de importação: <strong>+R$ 25</strong>!', 'no-match');
+        }
+      } else if (action === 'propaganda') {
+        if (bk.kind === 'pro_gov') {
+          state.bonusToday += 30;
+          changeFactionRep(8, 0, -4, 0);
+          state.cityChaos = Math.max(0, (state.cityChaos || 15) - 4);
+          window.RetroAudio.playCash();
+          setStatus(`<strong>🏛️ PROPAGANDA ESTATAL APROVADA!</strong> "${bk.keyword}" virou cartilha oficial (+R$ 30, +8% GOV)!`, 'no-match');
+        } else {
+          state.finesToday += 20;
+          window.RetroAudio.playError();
+          setStatus('<strong>🏛️ ERRO DE PROPAGANDA!</strong> Este livro não era elogio ao governo (-R$ 20)!', 'match-found');
+        }
+      } else if (action === 'censor') {
+        if (bk.kind === 'forbidden') {
+          state.bonusToday += 30;
+          changeFactionRep(6, 0, -5, 0);
+          window.RetroAudio.playStamp();
+          setStatus(`<strong>🔥 LIVRO SUBVERSIVO APREENDIDO!</strong> Palavra-chave "${bk.keyword}" neutralizada (+R$ 30, +6% GOV)!`, 'no-match');
+        } else {
+          state.finesToday += 15;
+          window.RetroAudio.playError();
+          setStatus('<strong>🔥 CENSURA INDEVIDA!</strong> O livro era inocente — multa por excesso de zelo (-R$ 15)!', 'match-found');
+        }
+      }
+      updateGadgetButtons();
+      updateHUD();
+      renderBookControlModal();
+    };
+    const bApp = document.getElementById('btn-bk-approve');
+    const bProp = document.getElementById('btn-bk-prop');
+    const bCen = document.getElementById('btn-bk-censor');
+    if (bApp) bApp.addEventListener('click', () => resolveBook('approve'));
+    if (bProp) bProp.addEventListener('click', () => resolveBook('propaganda'));
+    if (bCen) bCen.addEventListener('click', () => resolveBook('censor'));
+  }
+
+  function openBookControlModal() {
+    bookControlReturnScreen = document.querySelector('.modal-screen.active');
+    renderBookControlModal();
+    showScreen(els.screenBookControl);
+  }
 
   function applyPamphletReward(pam) {
     if (!pam || pam.claimed) return;
@@ -6300,6 +6453,26 @@
 
   function evaluateDiscrepancyPair(a, b, citizen) {
     const issue = citizen.issueType;
+
+    // 🪪 40 Tipos de Crachás Governamentais (Número, Data e Registro — Sem. 5+)
+    if (citizen.govBadge) {
+      const b = citizen.govBadge;
+      if (pairIs(a, b, 'badge_num', 'badge_dept') || pairIs(a, b, 'badge_num', 'manual_week_rules')) {
+        return b.badNum
+          ? { discrepancy: true, message: `🪪 CRACHÁ FALSO! Nº "${b.number}" não usa o prefixo oficial "${b.expectedPrefix}-" de ${b.dept}!` }
+          : { discrepancy: false, message: `🪪 Prefixo do Crachá (${b.number}) confere com ${b.dept}.` };
+      }
+      if (pairIs(a, b, 'badge_date', 'today_date')) {
+        return b.badDate
+          ? { discrepancy: true, message: `🪪 CRACHÁ VENCIDO! Validade (${b.expiry}) já expirou!` }
+          : { discrepancy: false, message: `🪪 Validade do Crachá (${b.expiry}) em dia.` };
+      }
+      if (pairIs(a, b, 'badge_reg', 'rg_regnum') || pairIs(a, b, 'badge_reg', 'badge_dept')) {
+        return b.badReg
+          ? { discrepancy: true, message: `🪪 REGISTRO FUNCIONAL CLONADO! "${b.regNumber}" não bate com o RG (${citizen.rg.regNumber})!` }
+          : { discrepancy: false, message: `🪪 Registro Funcional (${b.regNumber}) compatível.` };
+      }
+    }
 
     // 📋 30 Novos Cruzamentos Documentais Progressivos (Semanas 12–41+)
     if (citizen.extraCrossDoc) {
@@ -10834,6 +11007,18 @@
         updateHUD();
         showScreen(ugNewsReturnScreen || null);
         setStatus('<strong>🔥 JORNAL CLANDESTINO QUEIMADO!</strong> Nenhuma prova restou (-3% Calor Policial).', 'no-match');
+      });
+    }
+    if (els.btnBookControl) {
+      els.btnBookControl.addEventListener('click', () => {
+        window.RetroAudio.playPaperDrop();
+        openBookControlModal();
+      });
+    }
+    if (els.btnCloseBookControl) {
+      els.btnCloseBookControl.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        showScreen(bookControlReturnScreen || null);
       });
     }
 
