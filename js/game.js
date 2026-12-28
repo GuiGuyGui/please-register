@@ -140,6 +140,7 @@
     pinnedPosters: [], // 📌 Cartazes Políticos Ilustrados colados em qualquer lugar da tela!
     undergroundNewsToday: null, // 🗞️ Jornal Clandestino Independente do Dia
     bookShipmentsToday: [], // 📚 Remessas de Livros p/ Censura & Propaganda (Sem. 10+)
+    artShipmentsToday: [], // 🖼️ Obras de Arte p/ Arquivo de Obras Proibidas & Desvio (Sem. 8+)
     stateWritsToday: [], // ⚖️ Pós-Game: Mandados de Suspensão de Licenças & Confisco (Sem. 16+)
     achievements: [],
     loanSharkDebt: 0,
@@ -557,6 +558,10 @@
     screenStateWrits: document.getElementById('screen-state-writs'),
     stateWritsBody: document.getElementById('state-writs-body'),
     btnCloseStateWrits: document.getElementById('btn-close-state-writs'),
+    btnArtArchive: document.getElementById('btn-art-archive'),
+    screenArtArchive: document.getElementById('screen-art-archive'),
+    artArchiveBody: document.getElementById('art-archive-body'),
+    btnCloseArtArchive: document.getElementById('btn-close-art-archive'),
     manualBook: document.getElementById('manual-book'),
     manualDayNum: document.getElementById('manual-day-num'),
     btnCloseManual: document.getElementById('btn-close-manual'),
@@ -775,6 +780,13 @@
       els.btnStateWrits.classList.toggle('hidden', !showWrits);
       els.btnStateWrits.disabled = !showWrits || state.dayEnded;
       els.btnStateWrits.textContent = `⚖️ MANDADOS (${pendingWrits})`;
+    }
+    if (els.btnArtArchive) {
+      const pendingArts = (state.artShipmentsToday || []).filter(a => !a.resolved).length;
+      const showArts = wkNow >= 8;
+      els.btnArtArchive.classList.toggle('hidden', !showArts);
+      els.btnArtArchive.disabled = !showArts || state.dayEnded;
+      els.btnArtArchive.textContent = `🖼️ ARTES (${pendingArts})`;
     }
 
     // Teste Cívico (só aparece a partir do Dia 56 / Semana 12)
@@ -2648,6 +2660,12 @@
     // 🗞️ Gera o Jornal Clandestino Independente do dia (50.000+ notícias únicas!) + 📚 Remessas de Livros (Sem. 10+)
     renderPinnedPosters();
     state.bookShipmentsToday = [];
+    state.artShipmentsToday = [];
+    if (state.dayConfig && state.dayConfig.week >= 8 && window.ArtworkEngine && window.ArtworkEngine.generateArtworkInspection) {
+      for (let i = 0; i < 2; i++) {
+        state.artShipmentsToday.push(window.ArtworkEngine.generateArtworkInspection(state.day));
+      }
+    }
     if (state.dayConfig && state.dayConfig.week >= 10 && window.AdvancedSystems && window.AdvancedSystems.generateBookShipment) {
       const count = 2 + (state.day % 2);
       for (let i = 0; i < count; i++) {
@@ -5618,6 +5636,94 @@
     stateWritsReturnScreen = document.querySelector('.modal-screen.active');
     renderStateWritsModal();
     showScreen(els.screenStateWrits);
+  }
+
+  let artArchiveReturnScreen = null;
+  function renderArtArchiveModal() {
+    if (!els.artArchiveBody) return;
+    const pending = (state.artShipmentsToday || []).filter(a => !a.resolved);
+    if (!pending.length) {
+      els.artArchiveBody.innerHTML = '<div style="color:#9cf0a8;font-size:15px;padding:12px 0;">✅ Todas as obras de arte da alfândega de hoje já foram avaliadas!</div>';
+      return;
+    }
+    const art = pending[0];
+    els.artArchiveBody.innerHTML = `
+      <div style="font-size:13px;color:#ffd86b;margin-bottom:6px;"><strong>🏛️ OBRA NA ALFÂNDEGA (${pending.length} restante(s)) · Valor Estimado no Submundo: R$ ${art.estimatedValue}</strong></div>
+      <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+        <div class="art-gallery-frame">${art.artSvg}</div>
+        <div style="flex:1;min-width:210px;font-size:13.5px;line-height:1.4;">
+          <div style="font-size:16px;font-weight:bold;color:#fff;">🎨 "${art.title}"</div>
+          <div style="color:#cbd4be;">Artista: <strong>${art.artist}</strong> · Estilo: <strong>${art.movement}</strong></div>
+          <div style="margin:6px 0;padding:6px 8px;background:${art.isBanned ? '#2b1414' : '#162418'};border:2px solid ${art.isBanned ? '#c93b3b' : '#4fa866'};color:${art.isBanned ? '#ffd2cc' : '#c8f5d2'};">
+            <strong>📜 ARQUIVO DE OBRAS PROIBIDAS:</strong><br/>${art.banReason}
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+            <button type="button" id="btn-art-allow" class="pixel-btn primary" style="font-size:6px;padding:5px 7px;">✅ LIBERAR OBRA</button>
+            <button type="button" id="btn-art-ban" class="pixel-btn warn-btn" style="font-size:6px;padding:5px 7px;">🚫 BARRAR / APREENDER</button>
+            <button type="button" id="btn-art-divert" class="pixel-btn accent" style="font-size:6px;padding:5px 7px;">🕶️ DESVIAR P/ VENDER (+R$${art.estimatedValue})</button>
+          </div>
+        </div>
+      </div>
+    `;
+    const resolveArt = (act) => {
+      art.resolved = true;
+      if (act === 'allow') {
+        if (!art.isBanned) {
+          state.bonusToday += 30;
+          window.RetroAudio.playCash();
+          setStatus(`<strong>🖼️ OBRA LIBERADA!</strong> "${art.title}" seguiu para a galeria (+R$ 30)!`, 'no-match');
+        } else {
+          state.finesToday += 20;
+          changeSanity(5);
+          changeFactionRep(-5, 0, 8, 0);
+          window.RetroAudio.playError();
+          setStatus(`<strong>🖼️ OBRA PROIBIDA LIBERADA!</strong> Multa de -R$ 20, mas artistas e rebeldes aplaudiram (+8% REB, +5% 🧠)!`, 'match-found');
+        }
+      } else if (act === 'ban') {
+        if (art.isBanned) {
+          state.bonusToday += 35;
+          changeFactionRep(6, 0, -4, 0);
+          window.RetroAudio.playStamp();
+          setStatus(`<strong>🚫 OBRA SUBVERSIVA APREENDIDA!</strong> Prêmio do Arquivo de Obras Proibidas (+R$ 35, +6% GOV)!`, 'no-match');
+        } else {
+          state.finesToday += 15;
+          window.RetroAudio.playError();
+          setStatus('<strong>🚫 ERRO DE CENSURA!</strong> A obra era aprovada pelo Conselho (-R$ 15)!', 'match-found');
+        }
+      } else if (act === 'divert') {
+        if (!Array.isArray(state.blackMarketStash)) state.blackMarketStash = [];
+        state.blackMarketStash.push({
+          id: art.id,
+          icon: '🖼️',
+          name: `Obra Desviada: "${art.title}" (${art.artist})`,
+          sellMin: art.estimatedValue,
+          sellMax: Math.round(art.estimatedValue * 1.45),
+          riskPct: 24,
+          heldToday: false,
+          heldDays: 0
+        });
+        state.bmHeat = Math.min(100, (state.bmHeat || 0) + 10);
+        changeFactionRep(-4, 6, 0, 0);
+        window.RetroAudio.playCash();
+        saveProgress();
+        setStatus(`<strong>🕶️ OBRA DESVIADA PRO MERCADO NEGRO!</strong> "${art.title}" está no seu estoque — segure dias para valorizar +25%/dia e venda na Loja!`, 'match-found');
+      }
+      updateGadgetButtons();
+      updateHUD();
+      renderArtArchiveModal();
+    };
+    const bAl = document.getElementById('btn-art-allow');
+    const bBn = document.getElementById('btn-art-ban');
+    const bDv = document.getElementById('btn-art-divert');
+    if (bAl) bAl.addEventListener('click', () => resolveArt('allow'));
+    if (bBn) bBn.addEventListener('click', () => resolveArt('ban'));
+    if (bDv) bDv.addEventListener('click', () => resolveArt('divert'));
+  }
+
+  function openArtArchiveModal() {
+    artArchiveReturnScreen = document.querySelector('.modal-screen.active');
+    renderArtArchiveModal();
+    showScreen(els.screenArtArchive);
   }
 
   function applyPamphletReward(pam) {
@@ -11249,6 +11355,18 @@
       els.btnCloseStateWrits.addEventListener('click', () => {
         window.RetroAudio.playClick();
         showScreen(stateWritsReturnScreen || null);
+      });
+    }
+    if (els.btnArtArchive) {
+      els.btnArtArchive.addEventListener('click', () => {
+        window.RetroAudio.playPaperDrop();
+        openArtArchiveModal();
+      });
+    }
+    if (els.btnCloseArtArchive) {
+      els.btnCloseArtArchive.addEventListener('click', () => {
+        window.RetroAudio.playClick();
+        showScreen(artArchiveReturnScreen || null);
       });
     }
 
