@@ -674,7 +674,7 @@
 
     return {
       id: `pam_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      artSeed: Math.floor(Math.random() * 10000),
+      artSeed: Math.floor(Math.random() * 9000000),
       side: isGov ? 'gov' : 'resistance',
       day,
       header,
