@@ -5412,3 +5412,23 @@ body.double-shift-fatigue .desk-documents {
   line-height: 1.42;
   margin: 8px 0;
 }
+.book-cover-preview {
+  width: 118px;
+  min-height: 158px;
+  flex-shrink: 0;
+  border: 3px solid #12100d;
+  border-left: 8px solid rgba(0, 0, 0, 0.35);
+  box-shadow: 4px 5px 10px rgba(0, 0, 0, 0.55);
+  padding: 8px 6px;
+  color: #f7ebd2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+.book-cover-symbol {
+  font-size: 36px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+}

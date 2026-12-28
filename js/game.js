@@ -2007,9 +2007,16 @@
             </details>
           </div>`
         : '';
+      const enemyBlock = state.internalEnemyCampaign
+        ? `<div style="margin-top:6px;border:2px solid #8c221d;padding:5px 7px;background:#edd8d1;font-size:12px;">
+            📣 <strong>INIMIGO INTERNO DO DIA:</strong> <strong>${state.internalEnemyCampaign.group}</strong><br/>
+            • Acusação: ${state.internalEnemyCampaign.accusation}.<br/>
+            • Ordem: ${state.internalEnemyCampaign.measure}.
+          </div>`
+        : '';
       const safeBlock = `<div style="margin-top:8px;border:2px dashed #59503d;padding:5px 7px;background:#e3dcc6;font-size:14px;">
         🔐 <strong>COFRE DE EMERGÊNCIA (SEMANA ${cfg.week || 1}):</strong> Senha oficial <strong style="color:#7d1c17;">${safeCode}</strong> (abre 1× por semana no botão 🔐 COFRE).
-      </div>${badgeBlock}${glossaryHtml}${intelBlock}`;
+      </div>${enemyBlock}${badgeBlock}${glossaryHtml}${intelBlock}`;
       const profBlock = cfg.week >= 2 && cfg.professionDecree
         ? `<div class="doc-field inspectable" data-inspect-type="manual_professions" data-inspect-label="Decreto de Profissões Hoje" style="margin-top:8px;border:2px solid #7d2828;padding:6px;background:#e6d9c3;">
              <strong>💼 PROFISSÕES HOJE (DIA ${state.day}):</strong><br />
@@ -2648,6 +2655,9 @@
       }
     }
     state.stateWritsToday = [];
+    if (window.AdvancedSystems && window.AdvancedSystems.generateInternalEnemyCampaign) {
+      state.internalEnemyCampaign = window.AdvancedSystems.generateInternalEnemyCampaign(state.day);
+    }
     if (state.dayConfig && state.dayConfig.week >= 16 && window.AdvancedSystems && window.AdvancedSystems.generateStateWrit) {
       const wCount = 1 + (state.day % 2);
       for (let i = 0; i < wCount; i++) {
@@ -4118,6 +4128,45 @@
       els.deskDocuments.appendChild(dEl);
       makeDraggable(dEl);
     }
+    // 📣 Estigmatização de Grupo Absurdo / Propaganda de Inimigo Interno (+320.000 campanhas)
+    if (state.day >= 3 && state.internalEnemyCampaign && Math.random() < 0.18) {
+      const camp = state.internalEnemyCampaign;
+      const eEl = document.createElement('div');
+      eEl.className = 'doc-card';
+      eEl.style.cssText = 'left:165px;top:350px;background:#291714;color:#ffe5dc;border-color:#c93b3b;max-width:255px;z-index:' + (++state.zCounter + 2) + ';';
+      eEl.innerHTML = `
+        <div class="doc-header" style="background:#8c1d18;color:#fff2b2;">📣 ALVO DA PROPAGANDA</div>
+        <div class="doc-body" style="padding:7px;font-size:12.5px;line-height:1.3;">
+          <div>Este cidadão pertence ao grupo alvo de hoje: <strong>${camp.group}</strong>!</div>
+          <div style="font-size:11.5px;opacity:0.9;margin:3px 0;">"${camp.slogan}"</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="pixel-btn warn-btn btn-en-tax" style="font-size:6px;padding:3px 5px;">💸 TAXAR (+R$20 · +5% GOV)</button>
+            <button type="button" class="pixel-btn primary btn-en-ign" style="font-size:6px;padding:3px 5px;">🤝 TRATAR IGUAL (+4% 🧠)</button>
+          </div>
+        </div>
+      `;
+      eEl.querySelector('.btn-en-tax').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.bonusToday += 20;
+        changeFactionRep(5, 0, -2, 0);
+        changeSanity(-4);
+        window.RetroAudio.playCash();
+        eEl.remove();
+        updateHUD();
+        setStatus(`<strong>📣 TAXA DE INIMIGO INTERNO COBRADA!</strong> +R$ 20, +5% GOV, -4% 🧠 Sanidade.`, 'match-found');
+      });
+      eEl.querySelector('.btn-en-ign').addEventListener('click', (e) => {
+        e.stopPropagation();
+        changeSanity(4);
+        changeFactionRep(-2, 0, 3, 0);
+        window.RetroAudio.playMatchOk();
+        eEl.remove();
+        updateHUD();
+        setStatus('<strong>🤝 PROPAGANDA IGNORADA!</strong> Você tratou o cidadão com dignidade (+4% 🧠, +3% REB).', 'no-match');
+      });
+      els.deskDocuments.appendChild(eEl);
+      makeDraggable(eEl);
+    }
     // 📢 Panfleto de Propaganda (Governo vs. Resistência — guardar na gaveta, decifrar ou jogar fora!)
     if (citizen.propagandaPamphlet) {
       const pam = citizen.propagandaPamphlet;
@@ -5407,8 +5456,9 @@
     const adv = window.AdvancedSystems || {};
     if (els.bookKeywordsBar) {
       els.bookKeywordsBar.innerHTML = `
-        <div>⛔ <strong>PALAVRAS PROIBIDAS (CENSURAR!):</strong> ${(adv.BOOK_FORBIDDEN_KEYWORDS || []).join(' · ')}</div>
-        <div style="color:#9cf0a8;margin-top:3px;">🏛️ <strong>ELOGIOS AO REGIME (PROPAGANDA GOV):</strong> ${(adv.BOOK_PRO_GOV_KEYWORDS || []).join(' · ')}</div>
+        <div>⛔ <strong>PALAVRAS PROIBIDAS:</strong> ${(adv.BOOK_FORBIDDEN_KEYWORDS || []).join(' · ')}</div>
+        <div style="color:#ffb3a7;margin-top:2px;">🚫 <strong>SÍMBOLOS PROIBIDOS NA CAPA (PÓS-GAME):</strong> 🦆 Pato · 🔥 Carimbo em Chamas · ✊ Punho · 👁️ Olho · ☠️ Caveira · 💣 Bomba</div>
+        <div style="color:#9cf0a8;margin-top:2px;">🏛️ <strong>ELOGIOS AO REGIME (PROPAGANDA GOV):</strong> ${(adv.BOOK_PRO_GOV_KEYWORDS || []).join(' · ')}</div>
       `;
     }
     const pending = (state.bookShipmentsToday || []).filter(b => !b.resolved);
@@ -5417,15 +5467,25 @@
       return;
     }
     const bk = pending[0];
+    const sym = bk.coverSymbol || { icon: '📖', name: 'Capa Simples' };
     els.bookShipmentBody.innerHTML = `
-      <div style="font-size:13.5px;color:#ffd86b;"><strong>📦 REMESSA PENDENTE (${pending.length} restante(s)):</strong></div>
-      <div style="font-size:16px;font-weight:bold;color:#fff;margin-top:2px;">📖 ${bk.title}</div>
-      <div style="font-size:13px;color:#cbd4be;">Autor: <strong>${bk.author}</strong> · Origem: <strong>${bk.origin}</strong></div>
-      <div class="book-excerpt-box">${bk.excerpt}</div>
+      <div style="font-size:13.5px;color:#ffd86b;margin-bottom:6px;"><strong>📦 REMESSA PENDENTE (${pending.length} restante(s)):</strong></div>
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div class="book-cover-preview" style="background:${bk.coverColor || '#3b2e26'};" title="Símbolo na capa: ${sym.name}">
+          <div style="font-size:9px;font-weight:bold;letter-spacing:0.5px;line-height:1.2;">${bk.title.slice(0, 38)}</div>
+          <div class="book-cover-symbol">${sym.icon}</div>
+          <div style="font-size:8.5px;opacity:0.88;">${bk.author}</div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:15.5px;font-weight:bold;color:#fff;">📖 ${bk.title}</div>
+          <div style="font-size:13px;color:#cbd4be;">Autor: <strong>${bk.author}</strong> · Origem: <strong>${bk.origin}</strong> · Símbolo: <strong>${sym.icon} ${sym.name}</strong></div>
+          <div class="book-excerpt-box">${bk.excerpt}</div>
+        </div>
+      </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-        <button type="button" id="btn-bk-approve" class="pixel-btn primary" style="font-size:6.5px;padding:5px 7px;">✅ LIBERAR IMPORTAÇÃO</button>
+        <button type="button" id="btn-bk-approve" class="pixel-btn primary" style="font-size:6.5px;padding:5px 7px;">✅ LIBERAR ENTRADA</button>
         <button type="button" id="btn-bk-prop" class="pixel-btn accent" style="font-size:6.5px;padding:5px 7px;">🏛️ USAR NA PROPAGANDA GOV</button>
-        <button type="button" id="btn-bk-censor" class="pixel-btn warn-btn" style="font-size:6.5px;padding:5px 7px;">🔥 CENSURAR / APREENDER</button>
+        <button type="button" id="btn-bk-censor" class="pixel-btn warn-btn" style="font-size:6.5px;padding:5px 7px;">🚫 PROIBIR / APREENDER LIVRO</button>
       </div>
     `;
     const resolveBook = (action) => {

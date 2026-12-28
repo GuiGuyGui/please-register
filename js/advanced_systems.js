@@ -873,10 +873,32 @@
     ];
 
     const roll = Math.random();
-    const kind = roll < 0.42 ? 'forbidden' : (roll < 0.72 ? 'pro_gov' : 'neutral');
+    const kind = roll < 0.44 ? 'forbidden' : (roll < 0.72 ? 'pro_gov' : 'neutral');
     const keyword = kind === 'forbidden'
       ? pick(BOOK_FORBIDDEN_KEYWORDS)
       : (kind === 'pro_gov' ? pick(BOOK_PRO_GOV_KEYWORDS) : null);
+
+    // 📕 Pós-Game: Símbolos & Palavras Proibidas nas Capas (+300.000 variações engraçadas!)
+    const forbiddenSymbols = [
+      { icon: '🦆', name: 'Pato Coroado (Zombaria ao Ministro)' },
+      { icon: '🔥', name: 'Carimbo em Chamas (Subversão)' },
+      { icon: '✊', name: 'Punho de Tinta (Revolta)' },
+      { icon: '👁️', name: 'Olho Clandestino (Sociedade Secreta)' },
+      { icon: '☠️', name: 'Caveira Sonegadora (Anti-Imposto)' },
+      { icon: '💣', name: 'Bomba de Papel (Terrorismo Literário)' }
+    ];
+    const safeSymbols = [
+      { icon: '⭐', name: 'Estrela Burocrática Oficial' },
+      { icon: '🥔', name: 'Batata Patriótica' },
+      { icon: '☕', name: 'Xícara do Expediente' },
+      { icon: '📐', name: 'Esquadro do Protocolo' },
+      { icon: '🏛️', name: 'Coluna do Ministério' },
+      { icon: '📎', name: 'Clipe de Papel Cívico' }
+    ];
+    const coverColors = ['#5c2222', '#264259', '#2b4d33', '#5c4620', '#422952', '#2f3630', '#6b3222', '#243b42'];
+    const coverForbidden = kind === 'forbidden' && Math.random() < 0.55;
+    const coverSymbol = coverForbidden ? pick(forbiddenSymbols) : pick(safeSymbols);
+    const coverColor = pick(coverColors);
 
     const fillerA = pick([
       'No capítulo terceiro, o autor descreve longamente como organizar clipes de papel por ordem alfabética sob chuva forte.',
@@ -903,8 +925,98 @@
       origin: pick(['Gráfica do Norte', 'Editora Subsolo', 'Imprensa Estrangeira', 'Porto Livre', 'Livraria Central']),
       kind, // 'forbidden' | 'pro_gov' | 'neutral'
       keyword,
+      coverSymbol,
+      coverColor,
+      coverForbidden,
       excerpt: `${fillerA}\n\n${middle}\n\n${fillerB}`,
       resolved: false
+    };
+  }
+
+  // === 320.000+ CAMPANHAS SATÍRICAS DE ESTIGMATIZAÇÃO & INIMIGOS INTERNOS FICTÍCIOS ===
+  function generateInternalEnemyCampaign(day) {
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const absurdGroups = [
+      'Pessoas que Dobram o RG ao Meio', 'Bebedores de Café Sem Açúcar', 'Cidadãos que Chegam no Horário',
+      'Donos de Guarda-Chuva Amarelo', 'Comedores de Batata Com Casca', 'Quem Não Sorri na Foto 3×4',
+      'Colecionadores de Clipes Tortos', 'Moradores do Lado Par da Rua', 'Pessoas que Espirram Duas Vezes',
+      'Fãs de Música em Volume Baixo', 'Usuários de Caneta Azul-Claro', 'Quem Anda Rápido na Calçada',
+      'Pessoas que Leem as Letras Miúdas', 'Cidadãos com Dois Sobrenomes Curtos', 'Quem Pede Troco em Moedas',
+      'Amantes de Pão Francês Torrado', 'Pessoas que Bocejam Antes das 10h', 'Donos de Gatos Desconfiados',
+      'Quem Usa Meia de Cor Diferente', 'Cidadãos que Guardam Recibos Antigos'
+    ];
+    const fakeAccusations = [
+      'estão drenando a energia da lâmpada UV do cartório',
+      'conspiram secretamente para encurtar o tempo da fila',
+      'são responsáveis diretos pelo preço alto da batata murcha',
+      'enviam sinais de fumaça para países vizinhos durante o almoço',
+      'desgastam o piso oficial com passos anti-patrióticos',
+      'planejam substituir o carimbo verde por figurinhas brilhantes',
+      'espalham boatos perigosos de que existe vida fora da fila',
+      'sabotam a tinta das impressoras de advertência com olhares frios',
+      'recusam-se a aplaudir o retrato do Ministro por 40 segundos',
+      'acumulam oxigênio estatal sem pagar taxa de respiração',
+      'incentivam cidadãos honestos a questionarem o aluguel',
+      'mantêm estoques clandestinos de bom humor não regulamentado',
+      'causam interferência no rádio estatal apenas existindo',
+      'tentam desmoralizar o Chefe de Setor usando lógica básica',
+      'traficam canetas que funcionam na primeira tentativa',
+      'boicotam a novela estatal assistindo à parede de casa',
+      'promovem o caos urbano andando com documentos organizados demais',
+      'desacreditam a previsão do tempo oficial usando janelas',
+      'recusam-se a chorar de emoção ao receber uma multa',
+      'criam teorias absurdas de que o Ministro não sabe ler'
+    ];
+    const stateMeasures = [
+      'devem pagar taxa extra de R$ 20 por suspeita crônica',
+      'precisam ser vigiados de perto no guichê com olhar severo',
+      'perdem o direito a bom-dia oficial durante todo o expediente',
+      'estão proibidos de encostar os cotovelos no balcão',
+      'devem declarar quantas vezes sorriram na última semana',
+      'terão seus protocolos carimbados com 300% mais força',
+      'ficam sujeitos a inspeção surpresa de intenção cívica',
+      'devem aguardar 3 segundos extras antes de receber o RG',
+      'serão incluídos no Cadastro Nacional de Gente Estranha',
+      'precisam apresentar justificativa por parecerem calmos demais',
+      'não podem reclamar do calor nem do frio dentro do prédio',
+      'devem contribuir com o Fundo Patriótico de Carimbos Novos',
+      'serão fotografados preventivamente para o Mural de Suspeitos',
+      'precisam assinar termo prometendo não pensar demais hoje',
+      'terão suas malas chacoalhadas com entusiasmo estatal',
+      'estão temporariamente proibidos de elogiar países vizinhos',
+      'devem repetir "Glória ao Registro" em voz audível',
+      'serão monitorados por pombos concursados até o fim do mês',
+      'não podem pedir segunda via sem chorar um pouquinho',
+      'devem pagar taxa de suspeição preventiva no ato do carimbo'
+    ];
+    const slogans = [
+      'DESCONFIE DO SEU VIZINHO — ELE PODE ESTAR ORGANIZADO DEMAIS!',
+      'O INIMIGO INTERNO MORA NA FILA AO LADO!',
+      'VIGILÂNCIA TOTAL CONTRA HÁBITOS SUSPEITOS!',
+      'SE É DIFERENTE DO MANUAL, É TRAIÇÃO À PÁTRIA!',
+      'DENUNCIE COMPORTAMENTOS ESTRANHOS E GANHE PRESTÍGIO!',
+      'A UNIDADE NACIONAL DEPENDE DE ODIAR O GRUPO DA SEMANA!',
+      'NÃO DEIXE O INIMIGO INTERNO FURAR A BUROCRACIA!',
+      'CUIDADO: ELES PARECEM NORMAIS, MAS TÊM OPINIÃO PRÓPRIA!',
+      'OBEDIÊNCIA CEGA É A ÚNICA VACINA CONTRA INIMIGOS INTERNOS!',
+      'PROTEJA O CARIMBO — COBRE TAXA DOS SUSPEITOS HOJE!',
+      'QUEM DEFENDE O GRUPO ALVO VIRA O PRÓXIMO ALVO!',
+      'O MINISTÉRIO AVISOU: OLHO VIVO NOS ESQUISITOS!',
+      'CONTRA A SUBVERSÃO COTIDIANA, MULTA SEM DÓ!',
+      'SEU DEVER CÍVICO É DESCONFIAR DE QUEM CHEGA CEDO!',
+      'A PROPAGANDA OFICIAL NUNCA ERRA (E QUEM DISCORDAR LEVA MULTA)!',
+      'CIDADÃO EXEMPLAR APONTA O DEDO PRIMEIRO!',
+      'MANTENHA A PARANOIA EM DIA — ORDEM DO PALÁCIO!',
+      'HOJE O CULPADO DE TUDO JÁ FOI ESCOLHIDO PELO MINISTÉRIO!',
+      'NÃO QUESTIONE O BODE EXPIATÓRIO OFICIAL DO DIA!',
+      'GLÓRIA AO ESTADO — ABAIXO OS HÁBITOS INACEITÁVEIS!'
+    ];
+    return {
+      day,
+      group: pick(absurdGroups),
+      accusation: pick(fakeAccusations),
+      measure: pick(stateMeasures),
+      slogan: pick(slogans)
     };
   }
 
@@ -988,6 +1100,7 @@
   }
 
   window.AdvancedSystems = {
+    generateInternalEnemyCampaign,
     generateIndividualDossier,
     generateStateWrit,
     GOV_BADGE_TYPES,
