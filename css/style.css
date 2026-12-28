@@ -5294,3 +5294,79 @@ body.double-shift-fatigue .desk-documents {
   border-color: #a8322a;
   background: #241414;
 }
+
+/* === CARTAZES POLÍTICOS ILUSTRADOS COLÁVEIS EM QUALQUER LUGAR === */
+.pinned-posters-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 420;
+}
+.pinned-poster-card {
+  position: absolute;
+  width: 112px;
+  pointer-events: auto;
+  cursor: grab;
+  background: #1b1915;
+  border: 2px solid #0e0d0b;
+  box-shadow: 4px 6px 14px rgba(0, 0, 0, 0.6);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  user-select: none;
+}
+.pinned-poster-card:hover {
+  transform: scale(1.35) rotate(0deg) !important;
+  z-index: 999 !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+}
+.pinned-poster-card:active {
+  cursor: grabbing;
+}
+.pinned-poster-tape {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 34px;
+  height: 11px;
+  background: rgba(235, 222, 178, 0.78);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+.pinned-poster-actions {
+  display: flex;
+  justify-content: space-between;
+  background: #161814;
+  padding: 2px 3px;
+  gap: 2px;
+}
+.pinned-poster-actions button {
+  flex: 1;
+  background: #2b3027;
+  color: #f0e6c8;
+  border: 1px solid #4c5744;
+  font-size: 9px;
+  cursor: pointer;
+  padding: 1px 2px;
+}
+.pinned-poster-actions button:hover {
+  background: #8c2d2d;
+}
+.poster-art-frame {
+  width: 100%;
+  overflow: hidden;
+  border: 2px solid #14120e;
+  margin-bottom: 5px;
+  background: #e6dcc2;
+}
+.retro-poster-svg, .retro-poster-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.drawer-poster-thumb {
+  width: 68px;
+  flex-shrink: 0;
+  border: 2px solid #0e0d0b;
+  background: #e6dcc2;
+}

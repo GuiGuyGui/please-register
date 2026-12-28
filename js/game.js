@@ -137,6 +137,7 @@
     inquisitionPending: false, // ⚖️ Tribunal de Inquisição Burocrática
     activeCoopReform: null, // 🌐 Reforma Global Online ativa
     pamphletDrawer: [], // 🗄️ Gaveta de Panfletos de Propaganda (Governo & Resistência)
+    pinnedPosters: [], // 📌 Cartazes Políticos Ilustrados colados em qualquer lugar da tela!
     undergroundNewsToday: null, // 🗞️ Jornal Clandestino Independente do Dia
     achievements: [],
     loanSharkDebt: 0,
@@ -526,6 +527,7 @@
     homeStateTv: document.getElementById('home-state-tv'),
     homeWallNotes: document.getElementById('home-wall-notes'),
     btnPamphletDrawer: document.getElementById('btn-pamphlet-drawer'),
+    pinnedPostersLayer: document.getElementById('pinned-posters-layer'),
     pamphletDrawerCount: document.getElementById('pamphlet-drawer-count'),
     screenPamphletDrawer: document.getElementById('screen-pamphlet-drawer'),
     pamphletDrawerList: document.getElementById('pamphlet-drawer-list'),
@@ -1047,6 +1049,7 @@
       ministerExposed: state.ministerExposed,
       dynastyRelics: state.dynastyRelics,
       pamphletDrawer: (state.pamphletDrawer || []).slice(0, 30),
+      pinnedPosters: (state.pinnedPosters || []).slice(0, 14),
       achievements: state.achievements,
       loanSharkDebt: state.loanSharkDebt,
       stocks: state.stocks,
@@ -2602,6 +2605,7 @@
     state.ringCaughtCount = 0;
     state.auditorWatchingLeft = (state.dayConfig && state.dayConfig.week >= 8 && Math.random() < 0.3) ? 3 : 0;
     // 🗞️ Gera o Jornal Clandestino Independente do dia (50.000+ notícias únicas!)
+    renderPinnedPosters();
     if (window.AdvancedSystems && window.AdvancedSystems.generateUndergroundNewspaper) {
       state.undergroundNewsToday = window.AdvancedSystems.generateUndergroundNewspaper(state.day);
     }
@@ -3978,24 +3982,35 @@
       pEl.style.left = `${Math.max(130, Math.min(deskW - 280, wideDesk ? 310 : 140))}px`;
       pEl.style.top = `${Math.min(deskH - 210, 325)}px`;
       pEl.style.zIndex = ++state.zCounter + 4;
-      const sideBadge = pam.side === 'gov' ? '🏛️ PROPAGANDA DO GOVERNO' : '✊ PANFLETO DA RESISTÊNCIA';
+      const sideBadge = pam.side === 'gov' ? '🏛️ CARTAZ DO GOVERNO' : '✊ CARTAZ DA RESISTÊNCIA';
+      const posterVisual = (window.PosterArt && window.PosterArt.renderPosterVisual)
+        ? `<div class="poster-art-frame">${window.PosterArt.renderPosterVisual(pam)}</div>`
+        : '';
       pEl.innerHTML = `
         <div class="doc-header">
           <span>${sideBadge}</span>
           <span>DIA ${pam.day}</span>
         </div>
         <div class="doc-body" style="padding:7px;font-size:12.5px;line-height:1.3;">
-          <div style="font-weight:bold;margin-bottom:4px;">${pam.header}</div>
-          <div style="margin-bottom:4px;">"${pam.slogan}"</div>
+          ${posterVisual}
+          <div style="font-weight:bold;margin-bottom:3px;">${pam.header}</div>
+          <div style="margin-bottom:3px;">"${pam.slogan}"</div>
           <div style="opacity:0.9;margin-bottom:4px;">${pam.body}</div>
           <div class="prop-cipher-box">🔐 CIFRADO (+${pam.cipherShift}): <span class="prop-cipher-txt">${pam.encrypted}</span></div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
-            <button type="button" class="pixel-btn primary btn-pam-save" style="font-size:6px;padding:3px 5px;">🗄️ GUARDAR NA GAVETA</button>
-            <button type="button" class="pixel-btn accent btn-pam-decode" style="font-size:6px;padding:3px 5px;">🔓 DECIFRAR</button>
-            <button type="button" class="pixel-btn warn-btn btn-pam-trash" style="font-size:6px;padding:3px 5px;">🗑️ JOGAR FORA</button>
+            <button type="button" class="pixel-btn primary btn-pam-pin" style="font-size:6px;padding:3px 5px;">📌 COLAR NA PAREDE</button>
+            <button type="button" class="pixel-btn accent btn-pam-save" style="font-size:6px;padding:3px 5px;">🗄️ GAVETA</button>
+            <button type="button" class="pixel-btn btn-pam-decode" style="font-size:6px;padding:3px 5px;">🔓 DECIFRAR</button>
+            <button type="button" class="pixel-btn warn-btn btn-pam-trash" style="font-size:6px;padding:3px 5px;">🗑️ LIXO</button>
           </div>
         </div>
       `;
+      pEl.querySelector('.btn-pam-pin').addEventListener('click', (e) => {
+        e.stopPropagation();
+        pinPosterToWorkspace(pam);
+        pEl.remove();
+        setStatus('<strong>📌 CARTAZ COLADO!</strong> Arraste-o para QUALQUER LUGAR da tela (fica salvo na sua cabine)!', 'no-match');
+      });
       pEl.querySelector('.btn-pam-decode').addEventListener('click', (e) => {
         e.stopPropagation();
         pam.decoded = true;
@@ -5269,11 +5284,113 @@
     updateHUD();
   }
 
+  function pinPosterToWorkspace(pam) {
+    if (!pam) return;
+    if (!Array.isArray(state.pinnedPosters)) state.pinnedPosters = [];
+    const existing = state.pinnedPosters.find(x => x.id === pam.id);
+    if (!existing) {
+      const vw = Math.max(320, window.innerWidth || 960);
+      const vh = Math.max(320, window.innerHeight || 640);
+      state.pinnedPosters.push({
+        ...pam,
+        x: Math.round(Math.min(vw - 140, 120 + (state.pinnedPosters.length * 36) % Math.max(160, vw - 280))),
+        y: Math.round(Math.min(vh - 180, 90 + (state.pinnedPosters.length * 28) % Math.max(160, vh - 260))),
+        rot: Math.round((Math.random() - 0.5) * 8)
+      });
+      state.pinnedPosters = state.pinnedPosters.slice(-14);
+    }
+    window.RetroAudio.playStamp();
+    saveProgress();
+    renderPinnedPosters();
+  }
+
+  function renderPinnedPosters() {
+    if (!els.pinnedPostersLayer) return;
+    els.pinnedPostersLayer.innerHTML = '';
+    const list = state.pinnedPosters || [];
+    list.forEach((p, idx) => {
+      const card = document.createElement('div');
+      card.className = 'pinned-poster-card';
+      card.style.left = `${p.x || 120}px`;
+      card.style.top = `${p.y || 90}px`;
+      card.style.transform = `rotate(${p.rot || 0}deg)`;
+      card.title = `${p.header} — "${p.slogan}" (Arraste para colar onde quiser!)`;
+      const visual = (window.PosterArt && window.PosterArt.renderPosterVisual)
+        ? window.PosterArt.renderPosterVisual(p)
+        : '';
+      card.innerHTML = `
+        <div class="pinned-poster-tape"></div>
+        ${visual}
+        <div class="pinned-poster-actions">
+          <button type="button" class="btn-pin-to-drawer" title="Guardar na Gaveta">🗄️</button>
+          <button type="button" class="btn-pin-remove" title="Rasgar/Remover">✕</button>
+        </div>
+      `;
+      let dragging = false;
+      let ox = 0; let oy = 0;
+      const startDrag = (clientX, clientY) => {
+        dragging = true;
+        ox = clientX - card.offsetLeft;
+        oy = clientY - card.offsetTop;
+      };
+      const moveDrag = (clientX, clientY) => {
+        if (!dragging) return;
+        const nx = Math.max(4, Math.min((window.innerWidth || 960) - 90, clientX - ox));
+        const ny = Math.max(40, Math.min((window.innerHeight || 640) - 90, clientY - oy));
+        card.style.left = `${nx}px`;
+        card.style.top = `${ny}px`;
+        p.x = Math.round(nx);
+        p.y = Math.round(ny);
+      };
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        saveProgress();
+      };
+      card.addEventListener('mousedown', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        e.preventDefault();
+        startDrag(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+      card.addEventListener('touchstart', (e) => {
+        if (e.target.tagName === 'BUTTON' || !e.touches[0]) return;
+        startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      card.addEventListener('touchmove', (e) => {
+        if (!dragging || !e.touches[0]) return;
+        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      card.addEventListener('touchend', endDrag);
+
+      card.querySelector('.btn-pin-to-drawer').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.pinnedPosters.splice(idx, 1);
+        if (!(state.pamphletDrawer || []).some(x => x.id === p.id)) {
+          state.pamphletDrawer = [p, ...(state.pamphletDrawer || [])].slice(0, 30);
+        }
+        window.RetroAudio.playPaperDrop();
+        saveProgress();
+        updateHUD();
+        renderPinnedPosters();
+      });
+      card.querySelector('.btn-pin-remove').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.pinnedPosters.splice(idx, 1);
+        window.RetroAudio.playClick();
+        saveProgress();
+        renderPinnedPosters();
+      });
+      els.pinnedPostersLayer.appendChild(card);
+    });
+  }
+
   function renderPamphletDrawer() {
     if (!els.pamphletDrawerList) return;
     const list = state.pamphletDrawer || [];
     if (!list.length) {
-      els.pamphletDrawerList.innerHTML = '<div style="color:#a8b09c;font-size:14px;">Sua gaveta está vazia. Guarde panfletos de propaganda do Governo ou da Resistência durante o expediente!</div>';
+      els.pamphletDrawerList.innerHTML = '<div style="color:#a8b09c;font-size:14px;">Sua gaveta está vazia. Guarde cartazes e panfletos do Governo ou da Resistência durante o expediente!</div>';
       return;
     }
     els.pamphletDrawerList.innerHTML = '';
@@ -5281,23 +5398,37 @@
       const card = document.createElement('div');
       card.className = `drawer-pamphlet-item ${pam.side}`;
       const badge = pam.side === 'gov' ? '🏛️ GOVERNO' : '✊ RESISTÊNCIA';
+      const thumb = (window.PosterArt && window.PosterArt.renderPosterVisual)
+        ? `<div class="drawer-poster-thumb">${window.PosterArt.renderPosterVisual(pam)}</div>`
+        : '';
       card.innerHTML = `
-        <div style="display:flex;justify-content:space-between;font-weight:bold;color:${pam.side === 'gov' ? '#9cf0a8' : '#ff9c8f'};">
-          <span>${badge} · ${pam.header}</span>
-          <span>DIA ${pam.day}</span>
-        </div>
-        <div style="margin:3px 0;">"${pam.slogan}"</div>
-        <div style="font-size:12px;opacity:0.88;">${pam.body}</div>
-        <div class="prop-cipher-box">
-          ${pam.decoded
-            ? `🔓 <strong>${pam.secretPlain}</strong> — ${pam.secretDesc} ${pam.claimed ? '<em>(Resgatado!)</em>' : ''}`
-            : `🔐 CIFRADO (+${pam.cipherShift}): ${pam.encrypted}`}
-        </div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
-          ${!pam.claimed ? `<button type="button" class="pixel-btn accent btn-drw-decode" style="font-size:6px;padding:3px 6px;">🔓 DECIFRAR &amp; APLICAR</button>` : ''}
-          <button type="button" class="pixel-btn warn-btn btn-drw-del" style="font-size:6px;padding:3px 6px;">🗑️ JOGAR FORA</button>
+        <div style="display:flex;gap:10px;align-items:flex-start;">
+          ${thumb}
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;font-weight:bold;color:${pam.side === 'gov' ? '#9cf0a8' : '#ff9c8f'};">
+              <span>${badge} · ${pam.header}</span>
+              <span>DIA ${pam.day}</span>
+            </div>
+            <div style="margin:3px 0;">"${pam.slogan}"</div>
+            <div style="font-size:12px;opacity:0.88;">${pam.body}</div>
+            <div class="prop-cipher-box">
+              ${pam.decoded
+                ? `🔓 <strong>${pam.secretPlain}</strong> — ${pam.secretDesc} ${pam.claimed ? '<em>(Resgatado!)</em>' : ''}`
+                : `🔐 CIFRADO (+${pam.cipherShift}): ${pam.encrypted}`}
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
+              <button type="button" class="pixel-btn primary btn-drw-pin" style="font-size:6px;padding:3px 6px;">📌 COLAR NA PAREDE</button>
+              ${!pam.claimed ? `<button type="button" class="pixel-btn accent btn-drw-decode" style="font-size:6px;padding:3px 6px;">🔓 DECIFRAR &amp; APLICAR</button>` : ''}
+              <button type="button" class="pixel-btn warn-btn btn-drw-del" style="font-size:6px;padding:3px 6px;">🗑️ JOGAR FORA</button>
+            </div>
+          </div>
         </div>
       `;
+      card.querySelector('.btn-drw-pin').addEventListener('click', () => {
+        pinPosterToWorkspace(pam);
+        showScreen(drawerReturnScreen || null);
+        setStatus('<strong>📌 CARTAZ COLADO NA TELA!</strong> Arraste para posicionar onde você quiser!', 'no-match');
+      });
       const btnDec = card.querySelector('.btn-drw-decode');
       if (btnDec) {
         btnDec.addEventListener('click', () => {
@@ -9843,6 +9974,8 @@
         state.ministerExposed = Boolean(saved.ministerExposed);
         state.dynastyRelics = Array.isArray(saved.dynastyRelics) ? saved.dynastyRelics : [];
         state.pamphletDrawer = Array.isArray(saved.pamphletDrawer) ? saved.pamphletDrawer : [];
+        state.pinnedPosters = Array.isArray(saved.pinnedPosters) ? saved.pinnedPosters : [];
+        renderPinnedPosters();
         state.achievements = Array.isArray(saved.achievements) ? saved.achievements : [];
         state.loanSharkDebt = saved.loanSharkDebt ?? 0;
         if (saved.stocks) state.stocks = saved.stocks;
