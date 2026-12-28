@@ -5604,7 +5604,9 @@
         }
       } else if (action === 'censor') {
         if (bk.kind === 'forbidden') {
-          state.bonusToday += 30;
+          const censorMult = (Array.isArray(state.ngMutators) && state.ngMutators.includes('total_censor')) ? 1.5 : 1;
+          state.bonusToday += Math.round(30 * censorMult);
+          if (state.careerStats) state.careerStats.booksCensored = (state.careerStats.booksCensored || 0) + 1;
           changeFactionRep(6, 0, -5, 0);
           window.RetroAudio.playStamp();
           setStatus(`<strong>🔥 LIVRO SUBVERSIVO APREENDIDO!</strong> Palavra-chave "${bk.keyword}" neutralizada (+R$ 30, +6% GOV)!`, 'no-match');
@@ -5659,6 +5661,7 @@
     const resolveWrit = (act) => {
       w.resolved = true;
       if (act === 'exec') {
+        if (state.careerStats) state.careerStats.writsExec = (state.careerStats.writsExec || 0) + 1;
         if (!w.isArbitrary) {
           state.bonusToday += 45;
           changeFactionRep(7, -3, -2, 0);
@@ -5753,10 +5756,11 @@
         }
       } else if (act === 'ban') {
         if (art.isBanned) {
-          state.bonusToday += 35;
+          const censorMult = (Array.isArray(state.ngMutators) && state.ngMutators.includes('total_censor')) ? 1.5 : 1;
+          state.bonusToday += Math.round(35 * censorMult);
           changeFactionRep(6, 0, -4, 0);
           window.RetroAudio.playStamp();
-          setStatus(`<strong>🚫 OBRA SUBVERSIVA APREENDIDA!</strong> Prêmio do Arquivo de Obras Proibidas (+R$ 35, +6% GOV)!`, 'no-match');
+          setStatus(`<strong>🚫 OBRA SUBVERSIVA APREENDIDA!</strong> Prêmio do Arquivo de Obras Proibidas (+R$ ${Math.round(35 * censorMult)}, +6% GOV)!`, 'no-match');
         } else {
           state.finesToday += 15;
           window.RetroAudio.playError();
@@ -5764,12 +5768,14 @@
         }
       } else if (act === 'divert') {
         if (!Array.isArray(state.blackMarketStash)) state.blackMarketStash = [];
+        const artColMult = (Array.isArray(state.rareCollections) && state.rareCollections.includes('art_col')) ? 1.2 : 1;
+        if (state.careerStats) state.careerStats.artsDiverted = (state.careerStats.artsDiverted || 0) + 1;
         state.blackMarketStash.push({
           id: art.id,
           icon: '🖼️',
           name: `Obra Desviada: "${art.title}" (${art.artist})`,
-          sellMin: art.estimatedValue,
-          sellMax: Math.round(art.estimatedValue * 1.45),
+          sellMin: Math.round(art.estimatedValue * artColMult),
+          sellMax: Math.round(art.estimatedValue * 1.45 * artColMult),
           riskPct: 24,
           heldToday: false,
           heldDays: 0
@@ -6540,7 +6546,9 @@
 
     if (citizen.guardJustified) {
       state.correctCount++;
-      state.bonusToday += Math.round(20 * getMuseumBonusMult());
+      const mutArrestBonus = (Array.isArray(state.ngMutators) && state.ngMutators.includes('armed_queue')) ? 30 : 0;
+      const coopArrestMult = state.activeCoopReform === 'double_arrest' ? 2 : 1;
+      state.bonusToday += Math.round((20 + mutArrestBonus) * coopArrestMult * getMuseumBonusMult());
       if (citizen.snitchDeal) {
         state.snitchNextHint = citizen.snitchDeal.secretHint;
         state.bonusToday += 10;
@@ -10287,8 +10295,8 @@
         * (hasLaw('law_overtime') ? 1.3 : 1)
         * (era.salaryMult || 1)
         * (frontier.salaryMult || 1);
-      if (weMods.chaosPerDay) state.cityChaos = Math.min(100, (state.cityChaos || 15) + weMods.chaosPerDay);
-      if (weMods.sanityDrain) state.sanity = Math.max(5, state.sanity - weMods.sanityDrain);
+      if (weMods.chaosPerDay && (state.bunkerLevel || 0) < 4) state.cityChaos = Math.min(100, (state.cityChaos || 15) + weMods.chaosPerDay);
+      if (weMods.sanityDrain && (state.bunkerLevel || 0) < 4) state.sanity = Math.max(5, state.sanity - weMods.sanityDrain);
       if (state.worldEvent && state.worldEvent.daysLeft > 0) state.worldEvent.daysLeft--;
       state.nightShiftMode = false;
       if (state.nationalDecree === 'triple_tax') { state.bonusToday += 80; changeFactionRep(-6, 0); }
@@ -10417,7 +10425,8 @@
       const ownRent = Math.max(0, Math.round(baseRent * (house.rentMult ?? 1) * (hasLaw('law_cheap_rent') ? 0.6 : 1) * chaosCostMult * coopRentMult) + (state.condoFeeDelta || 0));
       const rent = ownRent + (state.hasSecondFamily ? baseRent : 0);
       const diet = (window.AdvancedSystems && window.AdvancedSystems.DIET_TIERS[state.dietTier || 'pf']) || { mult: 1, hpDelta: 0, sanDelta: 0, famDelta: 0 };
-      const food = Math.round(baseFood * (house.foodMult ?? 1) * chaosCostMult * diet.mult) * (state.hasSecondFamily ? 2 : 1);
+      const bunkerFoodMult = (state.bunkerLevel || 0) >= 2 ? 0.7 : 1;
+      const food = Math.round(baseFood * (house.foodMult ?? 1) * chaosCostMult * diet.mult * bunkerFoodMult) * (state.hasSecondFamily ? 2 : 1);
       if (diet.hpDelta) state.health = Math.max(10, Math.min(100, state.health + diet.hpDelta));
       if (diet.sanDelta) state.sanity = Math.max(10, Math.min(100, state.sanity + diet.sanDelta));
       if (diet.famDelta) state.family.forEach(m => { if (!m.lost) m.comfort = Math.max(5, Math.min(100, m.comfort + diet.famDelta)); });
