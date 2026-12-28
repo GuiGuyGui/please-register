@@ -1099,7 +1099,60 @@
     };
   }
 
+  // === 30 NOVOS SISTEMAS DE GESTÃO ENTRE DIAS & PÓS-GAME PROFUNDO ===
+  const ESCAPE_PLAN_STAGES = [
+    { step: 1, name: 'Passaporte Suíço Falso', cost: 220 },
+    { step: 2, name: 'Passagem de Barco Clandestino', cost: 340 },
+    { step: 3, name: 'Identidade Nova no Exterior', cost: 480 },
+    { step: 4, name: 'Suborno do Piloto & Rota de Exílio (PRONTO!)', cost: 650 }
+  ];
+  const DINNER_GUESTS = [
+    { id: 'jorginho', icon: '⚔️', name: 'Jorginho (Guichê 03)', cost: 30, desc: 'Jantar tenso: -3 pts no placar dele e +5% Sanidade!' },
+    { id: 'delegado', icon: '👮', name: 'Delegado da Fronteira', cost: 45, desc: 'Vinho caro: -12% Calor Policial e +5% GOV!' },
+    { id: 'rebelde', icon: '✊', name: 'Líder da Resistência', cost: 25, desc: 'Sopa secreta: +10% REB e +1 pista do Falso Ministro!' },
+    { id: 'ambulante', icon: '🧳', name: 'Seu Zé da Muamba', cost: 20, desc: 'Papo de negócios: +R$ 45 em dica comercial e +6% 🧠!' }
+  ];
+  const CUSTOM_WEEKLY_LAWS = [
+    { id: 'mustache_tax', label: '👨 Taxa de R$ 10 por Bigode (+R$ 30/dia)', cost: 110, bonusPerDay: 30 },
+    { id: 'friday_amnesty', label: '🕊️ Anistia de Multas (-30% Multas)', cost: 130, fineMult: 0.7 },
+    { id: 'stamp_bonus', label: '🟢 Gratificação de Carimbo (+R$ 4/acerto)', cost: 150, perCorrect: 4 }
+  ];
+  const DIPLOMATIC_TREATIES = [
+    { id: 'trade_pact', icon: '🤝', name: 'Tratado Comercial do Norte', cost: 140, desc: '+25% renda de negócios e imóveis por 5 dias!' },
+    { id: 'peace_accord', icon: '🕊️', name: 'Acordo de Paz na Fronteira', cost: 160, desc: '-15% Caos urbano e encerra embargos imediatamente!' },
+    { id: 'visa_deal', icon: '🛂', name: 'Acordo de Vistos Expressos', cost: 120, desc: '+R$ 35/dia de taxa diplomática por 5 dias!' }
+  ];
+  const BUNKER_LEVELS = [
+    { lvl: 1, icon: '⚡', name: 'Bunker Nv.1: Gerador Próprio', cost: 260, desc: 'Imune a apagões e Greve de Energia!' },
+    { lvl: 2, icon: '🥔', name: 'Bunker Nv.2: Estufa de Batatas', cost: 380, desc: '-30% gasto de comida da família!' },
+    { lvl: 3, icon: '🔫', name: 'Bunker Nv.3: Arsenal Subterrâneo', cost: 520, desc: '+2 balas grátis todo dia e +1s em duelos!' },
+    { lvl: 4, icon: '☢️', name: 'Bunker Nv.4: Blindagem Nuclear Total', cost: 780, desc: 'Proteção total contra Guerra Total & Fallout Nuclear!' }
+  ];
+  const NG_PLUS_MUTATORS = [
+    { id: 'hyper_econ', label: '📈 Economia Hiperinflacionária (2× Salário & 2× Custos)' },
+    { id: 'armed_queue', label: '🔫 Fronteira Armada (+Duelos & +R$ 30 por captura)' },
+    { id: 'total_censor', label: '🔥 Censura Total (+50% bônus em Livros/Artes)' }
+  ];
+  const RARE_COLLECTIONS = [
+    { id: 'seals_col', icon: '♛', name: 'Coleção 5 Selos Imperiais', cost: 280, desc: '+15% salário permanente!' },
+    { id: 'art_col', icon: '🖼️', name: 'Coleção 5 Obras Proibidas', cost: 340, desc: '+20% valor de revenda no Mercado Negro!' },
+    { id: 'poster_col', icon: '📢', name: 'Coleção 5 Cartazes Raros', cost: 240, desc: '-15% em todas as multas permanentemente!' }
+  ];
+  const HAIA_DEFENSES = [
+    { id: 'diplomatic_imm', label: '🏛️ Invocar Imunidade Diplomática (-R$ 200, 85% absolvição)', cost: 200, winChance: 0.85 },
+    { id: 'blame_minister', label: '🦆 Culpar o Ministro Pato (-15% GOV, 70% absolvição)', cost: 0, winChance: 0.7 },
+    { id: 'use_escape', label: '✈️ Acionar Plano de Fuga (100% — se completo!)', cost: 0, winChance: 1.0 }
+  ];
+
   window.AdvancedSystems = {
+    ESCAPE_PLAN_STAGES,
+    DINNER_GUESTS,
+    CUSTOM_WEEKLY_LAWS,
+    DIPLOMATIC_TREATIES,
+    BUNKER_LEVELS,
+    NG_PLUS_MUTATORS,
+    RARE_COLLECTIONS,
+    HAIA_DEFENSES,
     generateInternalEnemyCampaign,
     generateIndividualDossier,
     generateStateWrit,

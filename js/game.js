@@ -142,6 +142,36 @@
     bookShipmentsToday: [], // 📚 Remessas de Livros p/ Censura & Propaganda (Sem. 10+)
     artShipmentsToday: [], // 🖼️ Obras de Arte p/ Arquivo de Obras Proibidas & Desvio (Sem. 8+)
     stateWritsToday: [], // ⚖️ Pós-Game: Mandados de Suspensão de Licenças & Confisco (Sem. 16+)
+    // === 30 NOVOS SISTEMAS DE GESTÃO ENTRE DIAS & PÓS-GAME ===
+    smuggleClientsBooked: 0, // ✈️ Agência de Viagens Clandestina
+    unionPower: 0, // ✊ Sindicato dos Guichês (nível 0–5)
+    hasArtGallery: false, // 🖼️ Galeria Clandestina Própria
+    hasBookPress: false, // 📚 Editora Subterrânea de Livros Censurados
+    escapePlanStage: 0, // ✈️ Plano de Fuga (0–4)
+    homeSecurityLevel: 0, // 🔒 Cofre/Segurança Residencial
+    bakerySawdust: false, // 🥖 Pão com Serragem (2x lucro, +Caos)
+    dinnerDoneToday: false, // 🍽️ Jantar Secreto em Casa
+    familyLifeInsurance: false, // 🛡️ Seguro de Vida VIP Familiar
+    stampInkLab: false, // 🧪 Oficina de Carimbos & Tintas
+    customLaw: null, // 🏛️ Lei Semanal de Lobby Própria
+    hasBodyguard: false, // 🕶️ Guarda-Costas Particular
+    chiefBribePact: false, // 🤝 Consórcio de Propina c/ Chefe de Setor
+    neighborhoodBias: null, // ⚖️ Mediação de Bairros
+    pensionFund: 0, // 🏦 Fundo de Aposentadoria (Juros Compostos)
+    pensionLockDays: 0,
+    roboHackedTomorrow: false, // 💻 Espionagem Industrial no Robô G-05
+    soldStateSecrets: 0, // 🕵️ Segredos de Estado Vendidos
+    hasBorderParking: false, // 🅿️ Estacionamento & Banheiro Pago da Fila
+    presidentialVotes: 0, // 🗳️ Campanha Presidencial (meta 100 votos!)
+    subordinateStaff: 0, // 🏢 Diretor-Geral: Oficiais nos Guichês 01–03 (0–3)
+    activeTreaty: null, // 🌍 Tratado Diplomático ativo
+    cryoRejuvenations: 0, // ❄️ Rejuvenescimentos Criogênicos
+    haiaPending: false, // ⚖️ Tribunal de Haia / ONU
+    rareCollections: [], // 🏆 Coleções de Relíquias Raras
+    bunkerLevel: 0, // ☢️ Bunker Subterrâneo (0–4)
+    ngMutators: [], // 🌀 Mutadores Linha do Tempo Alternativa
+    customChallengeNote: '', // 🌐 Desafio Personalizado do Conselho
+    careerStats: { booksCensored: 0, artsDiverted: 0, writsExec: 0 },
     achievements: [],
     loanSharkDebt: 0,
     stocks: { carimbo_sa: 0, burocoin: 0, mortadela: 0 },
@@ -1087,6 +1117,29 @@
       dynastyRelics: state.dynastyRelics,
       pamphletDrawer: (state.pamphletDrawer || []).slice(0, 30),
       pinnedPosters: (state.pinnedPosters || []).slice(0, 14),
+      unionPower: state.unionPower,
+      hasArtGallery: state.hasArtGallery,
+      hasBookPress: state.hasBookPress,
+      escapePlanStage: state.escapePlanStage,
+      homeSecurityLevel: state.homeSecurityLevel,
+      bakerySawdust: state.bakerySawdust,
+      familyLifeInsurance: state.familyLifeInsurance,
+      stampInkLab: state.stampInkLab,
+      customLaw: state.customLaw,
+      hasBodyguard: state.hasBodyguard,
+      chiefBribePact: state.chiefBribePact,
+      pensionFund: state.pensionFund,
+      pensionLockDays: state.pensionLockDays,
+      soldStateSecrets: state.soldStateSecrets,
+      hasBorderParking: state.hasBorderParking,
+      presidentialVotes: state.presidentialVotes,
+      subordinateStaff: state.subordinateStaff,
+      activeTreaty: state.activeTreaty,
+      cryoRejuvenations: state.cryoRejuvenations,
+      rareCollections: state.rareCollections,
+      bunkerLevel: state.bunkerLevel,
+      ngMutators: state.ngMutators,
+      careerStats: state.careerStats,
       achievements: state.achievements,
       loanSharkDebt: state.loanSharkDebt,
       stocks: state.stocks,
@@ -2652,6 +2705,25 @@
     state.usedXrayToday = false;
     state.batteryUsedToday = false;
     state.energyCoffeeUsedToday = false;
+    state.dinnerDoneToday = false;
+    if (state.chiefBribePact && state.auditorWatchingLeft > 0) {
+      state.auditorWatchingLeft = 0; // Consórcio com Chefe de Setor blinda 1 auditoria!
+    }
+    if (state.bunkerLevel >= 1) state.power = 100;
+    if (state.bunkerLevel >= 3) state.ammo = Math.min(16, (state.ammo || 0) + 2);
+    if (state.stampInkLab) state.ink = Math.max(state.ink || 12, 20);
+    if (state.roboHackedTomorrow) {
+      state.roboHackedTomorrow = false;
+      state.correctCount += 2;
+      setTimeout(() => setStatus('<strong>💻 ESPIONAGEM NO ROBÔ G-05:</strong> Relatórios roubados renderam <strong>+2 acertos automáticos</strong> hoje!', 'no-match'), 1600);
+    }
+    if ((state.smuggleClientsBooked || 0) > 0) {
+      const gain = state.smuggleClientsBooked * 90;
+      state.bonusToday += gain;
+      state.bmHeat = Math.min(100, (state.bmHeat || 0) + state.smuggleClientsBooked * 6);
+      state.smuggleClientsBooked = 0;
+      setTimeout(() => setStatus(`<strong>✈️ AGÊNCIA CLANDESTINA:</strong> Clientes VIP atravessaram na calada! <strong>+R$ ${gain}</strong>!`, 'match-found'), 2100);
+    }
     state.watchedTvToday = false;
     state.condoVotedDay = null;
     state.queueFightActive = false;
@@ -5986,6 +6058,11 @@
           ${items.length ? items.slice(0, 15).map(i => `${i.icon || '📦'} ${i.name}`).join(' · ') : 'Nenhum contrabando catalogado ainda.'}
         </div>
         <div class="story-arc-row">
+          <strong style="color:#ffd86b;">🏛️ MEMORIAL NACIONAL — BIOGRAFIA OFICIAL vs. CLANDESTINA:</strong><br/>
+          • <strong>Oficial:</strong> Dia ${state.day} · Geração #${state.generation || 1} · Bunker Nv.${state.bunkerLevel || 0} · Votos Presidenciais: ${state.presidentialVotes || 0}/100<br/>
+          • <strong>Clandestina:</strong> Propinas: ${state.totalBribesAccepted || 0} · Segredos Vendidos: ${state.soldStateSecrets || 0} · Plano de Fuga: ${state.escapePlanStage || 0}/4 · Criogenias: ${state.cryoRejuvenations || 0}
+        </div>
+        <div class="story-arc-row">
           <strong style="color:#ffd86b;">📖 DIÁRIO SECRETO DO OFICIAL (${(state.diaryLog || []).length} registros):</strong><br/>
           ${(state.diaryLog && state.diaryLog.length) ? state.diaryLog.slice(0, 10).map(l => `• ${l}`).join('<br/>') : 'Sua história no guichê ainda está começando...'}
         </div>
@@ -9082,6 +9159,34 @@
         gigCard.appendChild(row);
       });
       els.nightlifeBody.appendChild(gigCard);
+
+      // 🍽️ 8. Clube do Livro / Jantar Secreto em Casa com NPCs
+      if (window.AdvancedSystems && window.AdvancedSystems.DINNER_GUESTS) {
+        const dinCard = document.createElement('div');
+        dinCard.className = 'extra-mini-card';
+        dinCard.innerHTML = `
+          <strong style="color:#ffd86b;">🍽️ JANTAR SECRETO EM CASA (1×/NOITE)</strong>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            ${window.AdvancedSystems.DINNER_GUESTS.map(g => `<button type="button" class="pixel-btn small btn-din-guest" data-id="${g.id}" ${(state.dinnerDoneToday || state.money < g.cost) ? 'disabled' : ''} title="${g.desc}">${g.icon} ${g.name} (-R$${g.cost})</button>`).join('')}
+          </div>
+        `;
+        dinCard.querySelectorAll('.btn-din-guest').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const g = window.AdvancedSystems.DINNER_GUESTS.find(x => x.id === btn.dataset.id);
+            if (!g || state.dinnerDoneToday || state.money < g.cost) return;
+            state.dinnerDoneToday = true;
+            state.money -= g.cost; state.endDayBaseNet -= g.cost;
+            if (g.id === 'jorginho') { state.rivalScore = Math.max(0, (state.rivalScore || 0) - 3); changeSanity(5); }
+            if (g.id === 'delegado') { state.bmHeat = Math.max(0, (state.bmHeat || 0) - 12); changeFactionRep(5, 0, 0, 0); }
+            if (g.id === 'rebelde') { changeFactionRep(0, 0, 10, 0); state.ministerClues = Math.min(3, (state.ministerClues || 0) + 1); }
+            if (g.id === 'ambulante') { state.money += 45; state.endDayBaseNet += 45; changeSanity(6); }
+            window.RetroAudio.playMatchOk(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+            els.enddayStatusMsg.textContent = `🍽️ Jantar com ${g.name}: ${g.desc}`;
+            saveProgress(); updateHUD(); renderEnddayHubMenus();
+          });
+        });
+        els.nightlifeBody.appendChild(dinCard);
+      }
     }
 
     // 2. 🏢 NEGÓCIOS DE FACHADA & ⚖️ POLÍTICA / FACÇÕES
@@ -9271,6 +9376,124 @@
           });
         });
         els.empireBody.appendChild(deepEmp);
+
+        // === 1,2,3,4,7,11,12,13,15,16,18,19,20,22,23,24,26: IMPÉRIO, BASTIDORES & PÓS-GAME ===
+        const megaEmp = document.createElement('div');
+        megaEmp.className = 'extra-mini-card';
+        const haiaHtml = state.haiaPending
+          ? `<div style="margin-bottom:6px;padding:6px;background:#2b1116;border:2px solid #ff5e5e;">
+              <strong style="color:#ff9e9e;">⚖️ TRIBUNAL DE HAIA / AUDITORIA DA ONU!</strong>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+                ${(window.AdvancedSystems.HAIA_DEFENSES || []).map(h => `<button type="button" class="pixel-btn warn-btn btn-haia-def" data-id="${h.id}" style="font-size:6px;padding:3px 5px;" ${(state.money < h.cost || (h.id === 'use_escape' && (state.escapePlanStage || 0) < 4)) ? 'disabled' : ''}>${h.label}</button>`).join('')}
+              </div>
+            </div>`
+          : '';
+        megaEmp.innerHTML = `
+          ${haiaHtml}
+          <strong style="color:#82f0a9;">👑 IMPÉRIO CLANDESTINO, DIRETORIA &amp; PALÁCIO (PÓS-GAME)</strong>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            <button type="button" class="pixel-btn warn-btn btn-smug-book" style="font-size:6px;padding:4px 5px;" ${(state.smuggleClientsBooked || 0) >= 3 ? 'disabled' : ''}>✈️ AGENDAR CONTRABANDO VIP (+R$90 amanhã · ${state.smuggleClientsBooked || 0}/3)</button>
+            <button type="button" class="pixel-btn primary btn-union-up" style="font-size:6px;padding:4px 5px;" ${((state.unionPower || 0) >= 5 || state.money < 95) ? 'disabled' : ''}>✊ SINDICATO NV.${state.unionPower || 0}/5 (-R$95 · +R$12/d)</button>
+            <button type="button" class="pixel-btn accent btn-art-gal" style="font-size:6px;padding:4px 5px;" ${(state.hasArtGallery || state.money < 260) ? 'disabled' : ''}>${state.hasArtGallery ? '✓ 🖼️ GALERIA (+R$45/d)' : '🖼️ GALERIA CLANDESTINA (-R$260)'}</button>
+            <button type="button" class="pixel-btn accent btn-book-prs" style="font-size:6px;padding:4px 5px;" ${(state.hasBookPress || state.money < 240) ? 'disabled' : ''}>${state.hasBookPress ? '✓ 📚 EDITORA (+R$40/d)' : '📚 EDITORA SUBTERRÂNEA (-R$240)'}</button>
+            <button type="button" class="pixel-btn btn-park-lot" style="font-size:6px;padding:4px 5px;" ${(state.hasBorderParking || state.money < 210) ? 'disabled' : ''}>${state.hasBorderParking ? '✓ 🅿️ ESTAC./BANHEIRO (+R$35/d)' : '🅿️ LOTE DA FILA (-R$210)'}</button>
+            <button type="button" class="pixel-btn warn-btn btn-sawdust" style="font-size:6px;padding:4px 5px;">${state.bakerySawdust ? '✓ 🥖 PÃO S/ SERRAGEM' : '🥖 PÃO C/ SERRAGEM (+R$35/d +Caos)'}</button>
+            <button type="button" class="pixel-btn primary btn-publi" style="font-size:6px;padding:4px 5px;" ${state.money < 65 ? 'disabled' : ''}>📰 PUBLI-EDITORIAL (-R$65 · -15% Calor +10% GOV)</button>
+            <button type="button" class="pixel-btn accent btn-blackmail" style="font-size:6px;padding:4px 5px;" ${(state.ministerClues || 0) <= 0 ? 'disabled' : ''}>🗂️ CHANTAGEAR POLÍTICO (Usa 1 Pista · +R$120)</button>
+            <button type="button" class="pixel-btn btn-chief-pact" style="font-size:6px;padding:4px 5px;" ${(state.chiefBribePact || state.money < 140) ? 'disabled' : ''}>${state.chiefBribePact ? '✓ 🤝 PACTO CHEFE (Blinda Auditor)' : '🤝 PACTO CHEFE SETOR (-R$140)'}</button>
+            <button type="button" class="pixel-btn primary btn-hack-robo" style="font-size:6px;padding:4px 5px;" ${(state.roboHackedTomorrow || state.money < 70) ? 'disabled' : ''}>${state.roboHackedTomorrow ? '✓ 💻 ROBÔ HACKEADO (+2 amanhã)' : '💻 HACKEAR ROBÔ G-05 (-R$70)'}</button>
+            <button type="button" class="pixel-btn warn-btn btn-sell-sec" style="font-size:6px;padding:4px 5px;">🕵️ VENDER SEGREDO DE ESTADO (+R$180 · +18% Calor)</button>
+            <button type="button" class="pixel-btn btn-arb-hood" style="font-size:6px;padding:4px 5px;">⚖️ MEDIAR BAIRROS (+R$40 · -6% Caos)</button>
+            <button type="button" class="pixel-btn accent btn-dir-sub" style="font-size:6px;padding:4px 5px;" ${((state.subordinateStaff || 0) >= 3 || state.money < 220) ? 'disabled' : ''}>🏢 GERIR GUICHÊS 01-03 (${state.subordinateStaff || 0}/3 · -R$220)</button>
+            <button type="button" class="pixel-btn primary btn-pres-run" style="font-size:6px;padding:4px 5px;" ${state.money < 120 ? 'disabled' : ''}>🗳️ CAMPANHA PRESIDENCIAL (${state.presidentialVotes || 0}/100 · -R$120)</button>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            ${(window.AdvancedSystems.CUSTOM_WEEKLY_LAWS || []).map(l => `<button type="button" class="pixel-btn small btn-cust-law" data-id="${l.id}" ${(state.customLaw === l.id || state.money < l.cost) ? 'disabled' : ''}>${state.customLaw === l.id ? '✓ ' : ''}${l.label} (-R$${l.cost})</button>`).join('')}
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            ${(window.AdvancedSystems.DIPLOMATIC_TREATIES || []).map(t => `<button type="button" class="pixel-btn small btn-dip-tr" data-id="${t.id}" ${(state.activeTreaty === t.id || state.money < t.cost) ? 'disabled' : ''} title="${t.desc}">${state.activeTreaty === t.id ? '✓ ' : ''}${t.icon} ${t.name} (-R$${t.cost})</button>`).join('')}
+          </div>
+        `;
+        const spend = (cost, msg, fn) => {
+          if (state.money < cost) return;
+          state.money -= cost; state.endDayBaseNet -= cost;
+          if (fn) fn();
+          window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = msg;
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        };
+        megaEmp.querySelector('.btn-smug-book').addEventListener('click', () => {
+          state.smuggleClientsBooked = (state.smuggleClientsBooked || 0) + 1;
+          window.RetroAudio.playClick(); els.enddayStatusMsg.textContent = '✈️ Passagem clandestina agendada (+R$ 90 garantidos amanhã)!';
+          saveProgress(); renderEnddayHubMenus();
+        });
+        megaEmp.querySelector('.btn-union-up').addEventListener('click', () => spend(95, '✊ Poder do Sindicato dos Guichês ampliado (+R$ 12/dia)!', () => { state.unionPower = (state.unionPower || 0) + 1; }));
+        megaEmp.querySelector('.btn-art-gal').addEventListener('click', () => spend(260, '🖼️ Galeria Clandestina aberta no porão (+R$ 45/dia)!', () => { state.hasArtGallery = true; }));
+        megaEmp.querySelector('.btn-book-prs').addEventListener('click', () => spend(240, '📚 Editora Subterrânea montada (+R$ 40/dia, +4% REB)!', () => { state.hasBookPress = true; }));
+        megaEmp.querySelector('.btn-park-lot').addEventListener('click', () => spend(210, '🅿️ Estacionamento & Banheiro Pago da Fila aberto (+R$ 35/dia)!', () => { state.hasBorderParking = true; }));
+        megaEmp.querySelector('.btn-sawdust').addEventListener('click', () => {
+          state.bakerySawdust = !state.bakerySawdust;
+          els.enddayStatusMsg.textContent = state.bakerySawdust ? '🥖 Pão com serragem ativado (+R$ 35/dia, +4% Caos/dia)!' : '🥖 Qualidade da padaria restaurada!';
+          saveProgress(); renderEnddayHubMenus();
+        });
+        megaEmp.querySelector('.btn-publi').addEventListener('click', () => spend(65, '📰 Publi-Editorial publicado no Diário do Carimbo (-15% Calor, +10% GOV)!', () => {
+          state.bmHeat = Math.max(0, (state.bmHeat || 0) - 15); changeFactionRep(10, 0, 0, 0);
+        }));
+        megaEmp.querySelector('.btn-blackmail').addEventListener('click', () => {
+          if ((state.ministerClues || 0) <= 0) return;
+          state.ministerClues--; state.money += 120; state.endDayBaseNet += 120;
+          window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = '🗂️ Político chantageado com dossiê (+R$ 120 no caixa)!';
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+        megaEmp.querySelector('.btn-chief-pact').addEventListener('click', () => spend(140, '🤝 Consórcio fechado com Chefe de Setor (blinda Auditoria Relâmpago)!', () => { state.chiefBribePact = true; }));
+        megaEmp.querySelector('.btn-hack-robo').addEventListener('click', () => spend(70, '💻 Robô do Guichê 05 hackeado (+2 acertos automáticos amanhã)!', () => { state.roboHackedTomorrow = true; }));
+        megaEmp.querySelector('.btn-sell-sec').addEventListener('click', () => {
+          state.soldStateSecrets = (state.soldStateSecrets || 0) + 1;
+          state.money += 180; state.endDayBaseNet += 180; state.bmHeat = Math.min(100, (state.bmHeat || 0) + 18);
+          window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = '🕵️ Segredo de Estado vendido ao exterior (+R$ 180, +18% Calor — risco de Haia)!';
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+        megaEmp.querySelector('.btn-arb-hood').addEventListener('click', () => {
+          state.money += 40; state.endDayBaseNet += 40; state.cityChaos = Math.max(0, (state.cityChaos || 15) - 6);
+          window.RetroAudio.playMatchOk(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = '⚖️ Mediação popular concluída (+R$ 40, -6% Caos Urbano)!';
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+        megaEmp.querySelector('.btn-dir-sub').addEventListener('click', () => spend(220, '🏢 Novo oficial contratado sob sua Diretoria (+R$ 32/dia)!', () => { state.subordinateStaff = (state.subordinateStaff || 0) + 1; }));
+        megaEmp.querySelector('.btn-pres-run').addEventListener('click', () => spend(120, '🗳️ Comício presidencial realizado (+25 votos)!', () => {
+          state.presidentialVotes = Math.min(100, (state.presidentialVotes || 0) + 25);
+          if (state.presidentialVotes >= 100) {
+            state.politicalRank = 2; state.money += 500; state.endDayBaseNet += 500;
+            els.enddayStatusMsg.textContent = '👑 ELEITO PRESIDENTE DE BUROCRÁTIA! (+R$ 500 & Imunidade Suprema!)';
+          }
+        }));
+        megaEmp.querySelectorAll('.btn-cust-law').forEach(btn => btn.addEventListener('click', () => {
+          const l = window.AdvancedSystems.CUSTOM_WEEKLY_LAWS.find(x => x.id === btn.dataset.id);
+          if (l) spend(l.cost, `🏛️ Lei de Lobby aprovada: ${l.label}!`, () => { state.customLaw = l.id; });
+        }));
+        megaEmp.querySelectorAll('.btn-dip-tr').forEach(btn => btn.addEventListener('click', () => {
+          const t = window.AdvancedSystems.DIPLOMATIC_TREATIES.find(x => x.id === btn.dataset.id);
+          if (t) spend(t.cost, `${t.icon} Tratado firmado: ${t.name}!`, () => {
+            state.activeTreaty = t.id;
+            if (t.id === 'peace_accord') state.cityChaos = Math.max(0, (state.cityChaos || 15) - 15);
+          });
+        }));
+        megaEmp.querySelectorAll('.btn-haia-def').forEach(btn => btn.addEventListener('click', () => {
+          const h = window.AdvancedSystems.HAIA_DEFENSES.find(x => x.id === btn.dataset.id);
+          if (!h || state.money < h.cost) return;
+          state.money -= h.cost; state.endDayBaseNet -= h.cost; state.haiaPending = false;
+          if (Math.random() < h.winChance) {
+            state.bmHeat = 15; window.RetroAudio.playMatchOk();
+            els.enddayStatusMsg.textContent = '⚖️ ABSOLVIDO NO TRIBUNAL DE HAIA!';
+          } else {
+            state.money -= 180; state.endDayBaseNet -= 180; window.RetroAudio.playError();
+            els.enddayStatusMsg.textContent = '⚖️ SANÇÃO DA ONU: Multa internacional de -R$ 180!';
+          }
+          els.ledgerTotal.textContent = `R$ ${state.money}`; saveProgress(); updateHUD(); renderEnddayHubMenus();
+        }));
+        els.empireBody.appendChild(megaEmp);
       }
     }
 
@@ -9413,6 +9636,36 @@
           });
         });
         els.clinicBody.appendChild(proCard);
+
+        // === 6. Cofre Residencial + 10. Oficina Tintas + 14. Guarda-Costas + 25. Criogenia + 28. Bunker 4 Níveis ===
+        const survCard = document.createElement('div');
+        survCard.className = 'extra-mini-card';
+        const nextBunker = (window.AdvancedSystems.BUNKER_LEVELS || []).find(b => b.lvl === (state.bunkerLevel || 0) + 1);
+        survCard.innerHTML = `
+          <strong style="color:#82f0a9;">☢️ BUNKER, CRIOGENIA, SEGURANÇA &amp; OFICINA DE TINTAS</strong>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            <button type="button" class="pixel-btn primary btn-home-sec" style="font-size:6px;padding:4px 5px;" ${((state.homeSecurityLevel || 0) >= 1 || state.money < 140) ? 'disabled' : ''}>${state.homeSecurityLevel ? '✓ 🔒 COFRE RESIDENCIAL' : '🔒 COFRE EM CASA (-R$140 · Evita Roubo)'}</button>
+            <button type="button" class="pixel-btn accent btn-bodyguard" style="font-size:6px;padding:4px 5px;" ${(state.hasBodyguard || state.money < 180) ? 'disabled' : ''}>${state.hasBodyguard ? '✓ 🕶️ GUARDA-COSTAS ATIVO' : '🕶️ GUARDA-COSTAS (-R$180)'}</button>
+            <button type="button" class="pixel-btn btn-ink-lab" style="font-size:6px;padding:4px 5px;" ${(state.stampInkLab || state.money < 130) ? 'disabled' : ''}>${state.stampInkLab ? '✓ 🧪 OFICINA TINTAS (20+ tinta/d)' : '🧪 OFICINA CARIMBOS/TINTAS (-R$130)'}</button>
+            <button type="button" class="pixel-btn warn-btn btn-cryo" style="font-size:6px;padding:4px 5px;" ${state.money < 380 ? 'disabled' : ''}>❄️ CRIOGENIA IMORTAL (-R$380 · 100% ❤️/🧠 · ${state.cryoRejuvenations || 0}×)</button>
+            ${nextBunker ? `<button type="button" class="pixel-btn primary btn-bunker-up" style="font-size:6px;padding:4px 5px;" ${state.money < nextBunker.cost ? 'disabled' : ''} title="${nextBunker.desc}">${nextBunker.icon} ${nextBunker.name} (-R$${nextBunker.cost})</button>` : '<span style="font-size:12px;color:#82f0a9;">✓ ☢️ BUNKER NV.4 MÁXIMO!</span>'}
+          </div>
+        `;
+        const buySurv = (cost, msg, fn) => {
+          if (state.money < cost) return;
+          state.money -= cost; state.endDayBaseNet -= cost; fn();
+          window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = msg; saveProgress(); updateHUD(); renderEnddayHubMenus();
+        };
+        survCard.querySelector('.btn-home-sec').addEventListener('click', () => buySurv(140, '🔒 Cofre blindado instalado em casa (protegido contra ladrões)!', () => { state.homeSecurityLevel = 1; }));
+        survCard.querySelector('.btn-bodyguard').addEventListener('click', () => buySurv(180, '🕶️ Guarda-Costas particular contratado!', () => { state.hasBodyguard = true; }));
+        survCard.querySelector('.btn-ink-lab').addEventListener('click', () => buySurv(130, '🧪 Oficina de Carimbos & Tintas montada (20+ tinta/dia)!', () => { state.stampInkLab = true; }));
+        survCard.querySelector('.btn-cryo').addEventListener('click', () => buySurv(380, '❄️ Rejuvenescimento Criogênico concluído (100% ❤️ Saúde & 100% 🧠 Sanidade)!', () => {
+          state.cryoRejuvenations = (state.cryoRejuvenations || 0) + 1; state.health = 100; state.sanity = 100;
+        }));
+        const bBnk = survCard.querySelector('.btn-bunker-up');
+        if (bBnk && nextBunker) bBnk.addEventListener('click', () => buySurv(nextBunker.cost, `${nextBunker.icon} ${nextBunker.name} construído!`, () => { state.bunkerLevel = nextBunker.lvl; }));
+        els.clinicBody.appendChild(survCard);
       }
     }
 
@@ -9510,6 +9763,85 @@
           saveProgress(); updateHUD(); renderEnddayHubMenus();
         });
       });
+
+      // === 5. Plano de Fuga + 9. Seguro Família + 17. Previdência + 27. Coleções Raras + 29. Mutadores NG+ + 21. Conselho ===
+      if (window.AdvancedSystems) {
+        const finPlus = document.createElement('div');
+        finPlus.className = 'extra-mini-card';
+        const nextEsc = (window.AdvancedSystems.ESCAPE_PLAN_STAGES || []).find(s => s.step === (state.escapePlanStage || 0) + 1);
+        finPlus.innerHTML = `
+          <strong style="color:#ffd86b;">✈️ PLANO DE FUGA, PREVIDÊNCIA, COLEÇÕES &amp; MUTADORES</strong>
+          <div style="font-size:12.5px;color:#dce6d2;margin-top:3px;">
+            • 🏦 Previdência Privada (+8%/5d): <strong>R$ ${state.pensionFund || 0}</strong> (Trava: ${state.pensionLockDays || 0}d) · ✈️ Plano de Fuga: <strong>${state.escapePlanStage || 0}/4</strong>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            ${nextEsc ? `<button type="button" class="pixel-btn warn-btn btn-esc-step" style="font-size:6px;padding:4px 5px;" ${state.money < nextEsc.cost ? 'disabled' : ''}>✈️ ETAPA ${nextEsc.step}: ${nextEsc.name} (-R$${nextEsc.cost})</button>` : '<span style="font-size:12px;color:#82f0a9;">✓ ✈️ ROTA DE EXÍLIO PRONTA!</span>'}
+            <button type="button" class="pixel-btn primary btn-pen-dep" style="font-size:6px;padding:4px 5px;" ${state.money < 100 ? 'disabled' : ''}>🏦 APLICAR R$100 PREVIDÊNCIA</button>
+            <button type="button" class="pixel-btn accent btn-pen-wdr" style="font-size:6px;padding:4px 5px;" ${(state.pensionFund || 0) <= 0 ? 'disabled' : ''}>💸 RESGATAR PREVIDÊNCIA</button>
+            <button type="button" class="pixel-btn btn-fam-ins" style="font-size:6px;padding:4px 5px;" ${(state.familyLifeInsurance || state.money < 110) ? 'disabled' : ''}>${state.familyLifeInsurance ? '✓ 🛡️ SEGURO FAMÍLIA VIP' : '🛡️ SEGURO VIDA FAMÍLIA (-R$110)'}</button>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            ${(window.AdvancedSystems.RARE_COLLECTIONS || []).map(rc => {
+              const owned = (state.rareCollections || []).includes(rc.id);
+              return `<button type="button" class="pixel-btn small btn-rare-col" data-id="${rc.id}" ${(owned || state.money < rc.cost) ? 'disabled' : ''} title="${rc.desc}">${owned ? `✓ ${rc.icon}` : `${rc.icon} ${rc.name} (-R$${rc.cost})`}</button>`;
+            }).join('')}
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+            ${(window.AdvancedSystems.NG_PLUS_MUTATORS || []).map(m => {
+              const on = (state.ngMutators || []).includes(m.id);
+              return `<button type="button" class="pixel-btn small btn-ng-mut" data-id="${m.id}">${on ? '✅ ' : '⬜ '}${m.label}</button>`;
+            }).join('')}
+          </div>
+        `;
+        const bEsc = finPlus.querySelector('.btn-esc-step');
+        if (bEsc && nextEsc) bEsc.addEventListener('click', () => {
+          if (state.money < nextEsc.cost) return;
+          state.money -= nextEsc.cost; state.endDayBaseNet -= nextEsc.cost; state.escapePlanStage = nextEsc.step;
+          window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = `✈️ Etapa ${nextEsc.step}/4 do Plano de Fuga concluída: ${nextEsc.name}!`;
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+        finPlus.querySelector('.btn-pen-dep').addEventListener('click', () => {
+          if (state.money < 100) return;
+          state.money -= 100; state.endDayBaseNet -= 100; state.pensionFund = (state.pensionFund || 0) + 100; state.pensionLockDays = 10;
+          window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = '🏦 R$ 100 aplicados na Previdência Privada (+8% juros compostos a cada 5 dias)!';
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+        finPlus.querySelector('.btn-pen-wdr').addEventListener('click', () => {
+          if ((state.pensionFund || 0) <= 0) return;
+          const mult = (state.pensionLockDays || 0) > 0 ? 0.85 : 1;
+          const out = Math.round(state.pensionFund * mult);
+          state.pensionFund = 0; state.money += out; state.endDayBaseNet += out;
+          window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = `💸 Previdência resgatada: +R$ ${out}${mult < 1 ? ' (15% multa de saque antecipado)' : ''}!`;
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        });
+        finPlus.querySelector('.btn-fam-ins').addEventListener('click', () => {
+          if (state.familyLifeInsurance || state.money < 110) return;
+          state.money -= 110; state.endDayBaseNet -= 110; state.familyLifeInsurance = true;
+          state.family.forEach(m => { if (!m.lost) m.comfort = Math.min(100, m.comfort + 15); });
+          window.RetroAudio.playMatchOk(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = '🛡️ Seguro de Vida VIP Familiar contratado (+15% Conforto)!';
+          saveProgress(); updateHUD(); renderFamilyPanel(); renderEnddayHubMenus();
+        });
+        finPlus.querySelectorAll('.btn-rare-col').forEach(btn => btn.addEventListener('click', () => {
+          const rc = window.AdvancedSystems.RARE_COLLECTIONS.find(x => x.id === btn.dataset.id);
+          if (!rc || (state.rareCollections || []).includes(rc.id) || state.money < rc.cost) return;
+          state.money -= rc.cost; state.endDayBaseNet -= rc.cost;
+          state.rareCollections = [...(state.rareCollections || []), rc.id];
+          window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
+          els.enddayStatusMsg.textContent = `🏆 Coleção rara completada: ${rc.name} (${rc.desc})!`;
+          saveProgress(); updateHUD(); renderEnddayHubMenus();
+        }));
+        finPlus.querySelectorAll('.btn-ng-mut').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const cur = state.ngMutators || [];
+          state.ngMutators = cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id];
+          window.RetroAudio.playClick(); saveProgress(); renderEnddayHubMenus();
+        }));
+        els.financeBody.appendChild(finPlus);
+      }
     }
   }
 
@@ -10020,6 +10352,33 @@
           state.roboSabotaged = false;
         }
         if ((state.bmHeat || 0) >= 75) state.inquisitionPending = true;
+        // === EFEITOS DIÁRIOS DOS 30 SISTEMAS DE GESTÃO & PÓS-GAME ===
+        if (state.hasArtGallery) state.bonusToday += 45;
+        if (state.hasBookPress) { state.bonusToday += 40; changeFactionRep(-2, 0, 4, 0); }
+        if (state.hasBorderParking) state.bonusToday += 35;
+        if ((state.subordinateStaff || 0) > 0) state.bonusToday += state.subordinateStaff * 32;
+        if ((state.unionPower || 0) > 0) state.bonusToday += state.unionPower * 12;
+        if (state.bakerySawdust) { state.bonusToday += 35; state.cityChaos = Math.min(100, (state.cityChaos || 15) + 4); }
+        if (state.customLaw === 'mustache_tax') state.bonusToday += 30;
+        if (state.customLaw === 'stamp_bonus') state.bonusToday += state.correctCount * 4;
+        if (state.customLaw === 'friday_amnesty') state.finesToday = Math.round(state.finesToday * 0.7);
+        if (state.activeTreaty === 'visa_deal') state.bonusToday += 35;
+        if (state.activeTreaty === 'trade_pact') state.bonusToday += 28;
+        if (Array.isArray(state.rareCollections) && state.rareCollections.includes('seals_col')) state.bonusToday += Math.round(state.correctCount * 3);
+        if (Array.isArray(state.rareCollections) && state.rareCollections.includes('poster_col')) state.finesToday = Math.round(state.finesToday * 0.85);
+        if (Array.isArray(state.ngMutators) && state.ngMutators.includes('hyper_econ')) state.bonusToday += Math.round(state.correctCount * 8);
+        if ((state.pensionFund || 0) > 0) {
+          if (state.pensionLockDays > 0) state.pensionLockDays--;
+          if (state.day % 5 === 0) state.pensionFund = Math.round(state.pensionFund * 1.08);
+        }
+        // Risco de invasão noturna se rico sem Cofre Residencial ou Guarda-Costas!
+        if (state.money >= 600 && (state.homeSecurityLevel || 0) <= 0 && !state.hasBodyguard && Math.random() < 0.14) {
+          state.finesToday += 60;
+        }
+        // Tribunal de Haia / ONU no Pós-Game se acumular abusos/segredos vendidos
+        if (state.day >= 65 && ((state.soldStateSecrets || 0) >= 2 || (state.careerStats && state.careerStats.writsExec >= 3)) && Math.random() < 0.25) {
+          state.haiaPending = true;
+        }
       }
       // 🎲 Resolve Aposta Voluntária de Turno
       if (state.activeShiftBet) {
@@ -10472,6 +10831,29 @@
         state.dynastyRelics = Array.isArray(saved.dynastyRelics) ? saved.dynastyRelics : [];
         state.pamphletDrawer = Array.isArray(saved.pamphletDrawer) ? saved.pamphletDrawer : [];
         state.pinnedPosters = Array.isArray(saved.pinnedPosters) ? saved.pinnedPosters : [];
+        state.unionPower = saved.unionPower ?? 0;
+        state.hasArtGallery = Boolean(saved.hasArtGallery);
+        state.hasBookPress = Boolean(saved.hasBookPress);
+        state.escapePlanStage = saved.escapePlanStage ?? 0;
+        state.homeSecurityLevel = saved.homeSecurityLevel ?? 0;
+        state.bakerySawdust = Boolean(saved.bakerySawdust);
+        state.familyLifeInsurance = Boolean(saved.familyLifeInsurance);
+        state.stampInkLab = Boolean(saved.stampInkLab);
+        state.customLaw = saved.customLaw || null;
+        state.hasBodyguard = Boolean(saved.hasBodyguard);
+        state.chiefBribePact = Boolean(saved.chiefBribePact);
+        state.pensionFund = saved.pensionFund ?? 0;
+        state.pensionLockDays = saved.pensionLockDays ?? 0;
+        state.soldStateSecrets = saved.soldStateSecrets ?? 0;
+        state.hasBorderParking = Boolean(saved.hasBorderParking);
+        state.presidentialVotes = saved.presidentialVotes ?? 0;
+        state.subordinateStaff = saved.subordinateStaff ?? 0;
+        state.activeTreaty = saved.activeTreaty || null;
+        state.cryoRejuvenations = saved.cryoRejuvenations ?? 0;
+        state.rareCollections = Array.isArray(saved.rareCollections) ? saved.rareCollections : [];
+        state.bunkerLevel = saved.bunkerLevel ?? 0;
+        state.ngMutators = Array.isArray(saved.ngMutators) ? saved.ngMutators : [];
+        if (saved.careerStats) state.careerStats = saved.careerStats;
         renderPinnedPosters();
         state.achievements = Array.isArray(saved.achievements) ? saved.achievements : [];
         state.loanSharkDebt = saved.loanSharkDebt ?? 0;
