@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="#e8dcc2"/>
+  <rect x="16" y="16" width="568" height="768" fill="none" stroke="#1c1917" stroke-width="8"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#b91c1c" stroke-width="3"/>
+
+  <!-- Top Kicker Bar -->
+  <rect x="28" y="28" width="544" height="44" fill="#1c1917"/>
+  <text x="300" y="57" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="18" fill="#f5e6c8" letter-spacing="2.2">DIRETORIA DE CONTROLE FRONTEIRIÇO</text>
+
+  <!-- Main Title -->
+  <text x="300" y="136" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="56" fill="#b91c1c" letter-spacing="2">VIGILÂNCIA</text>
+  <text x="300" y="192" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="52" fill="#1c1917" letter-spacing="2">É LEALDADE</text>
+  <line x1="56" y1="208" x2="544" y2="208" stroke="#b91c1c" stroke-width="5"/>
+
+  <!-- Bespoke Constructivist Artwork -->
+  
+      <polygon points="300,390 1200.0,390.0 1188.9,530.8" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 1156.0,668.1 1101.9,798.6" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 1028.1,919.0 936.4,1026.4" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 829.0,1118.1 708.6,1191.9" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 578.1,1246.0 440.8,1278.9" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 300.0,1290.0 159.2,1278.9" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 21.9,1246.0 -108.6,1191.9" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 -229.0,1118.1 -336.4,1026.4" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 -428.1,919.0 -501.9,798.6" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 -556.0,668.1 -588.9,530.8" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 -600.0,390.0 -588.9,249.2" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 -556.0,111.9 -501.9,-18.6" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 -428.1,-139.0 -336.4,-246.4" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 -229.0,-338.1 -108.6,-411.9" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 21.9,-466.0 159.2,-498.9" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 300.0,-510.0 440.8,-498.9" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 578.1,-466.0 708.6,-411.9" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 829.0,-338.1 936.4,-246.4" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 1028.1,-139.0 1101.9,-18.6" fill="#b91c1c" opacity="0.18"/><polygon points="300,390 1156.0,111.9 1188.9,249.2" fill="#b91c1c" opacity="0.18"/>
+      <polygon points="0,560 600,480 600,640 0,640" fill="#1c1917"/>
+      <!-- Checkpoint barrier striped pole -->
+      <g transform="rotate(-12 300 500)">
+        <rect x="30" y="485" width="540" height="32" fill="#e8dcc2" stroke="#1c1917" stroke-width="5"/>
+        <polygon points="70,485 120,485 95,517 45,517" fill="#b91c1c"/>
+        <polygon points="170,485 220,485 195,517 145,517" fill="#b91c1c"/>
+        <polygon points="270,485 320,485 295,517 245,517" fill="#b91c1c"/>
+        <polygon points="370,485 420,485 395,517 345,517" fill="#b91c1c"/>
+        <polygon points="470,485 520,485 495,517 445,517" fill="#b91c1c"/>
+      </g>
+      <!-- Giant Wooden Stamp slamming down -->
+      <g transform="translate(300,320) rotate(8)">
+        <ellipse cx="0" cy="-95" rx="44" ry="34" fill="#1c1917"/>
+        <path d="M-26,-68 C-20,-20 -38,10 -50,35 L50,35 C38,10 20,-20 26,-68 Z" fill="#1c1917"/>
+        <rect x="-105" y="32" width="210" height="34" rx="4" fill="#b91c1c" stroke="#1c1917" stroke-width="6"/>
+        <rect x="-112" y="66" width="224" height="16" fill="#d97706" stroke="#1c1917" stroke-width="5"/>
+        <polygon points="0.0,-113.0 4.1,-100.7 17.1,-100.6 6.7,-92.8 10.6,-80.4 0.0,-88.0 -10.6,-80.4 -6.7,-92.8 -17.1,-100.6 -4.1,-100.7" fill="#d97706"/>
+      </g>
+      <!-- Impact shockwaves -->
+      <path d="M130,450 L175,430 M470,450 L425,430 M160,480 L200,470 M440,480 L400,470" stroke="#d97706" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- Bottom Slogan Banner -->
+  <rect x="28" y="654" width="544" height="62" fill="#b91c1c"/>
+  <text x="300" y="694" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" fill="#fffbeb" letter-spacing="1.5">CADA CARIMBO PROTEGE A REPÚBLICA</text>
+
+  <!-- Footer -->
+  <rect x="28" y="716" width="544" height="56" fill="#1c1917"/>
+  <text x="300" y="751" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="16" fill="#d97706" letter-spacing="2">★ REPÚBLICA SUPREMA DE KRAVÓVIA • 1985 ★</text>
+
+  <!-- Aged Paper Grain Overlay -->
+  <rect width="600" height="800" filter="url(#grain)" pointer-events="none"/>
+</svg>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="#20242a"/>
+  <rect x="16" y="16" width="568" height="768" fill="none" stroke="#e5e7eb" stroke-width="8"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#b91c1c" stroke-width="3"/>
+
+  <!-- Top Kicker Bar -->
+  <rect x="28" y="28" width="544" height="44" fill="#e5e7eb"/>
+  <text x="300" y="57" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="18" fill="#1c1917" letter-spacing="2.2">TRIBUNAL FRONTEIRIÇO SUPREMO</text>
+
+  <!-- Main Title -->
+  <text x="300" y="136" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="56" fill="#b91c1c" letter-spacing="2">SELO OFICIAL</text>
+  <text x="300" y="192" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="52" fill="#e5e7eb" letter-spacing="2">OU NORTE-4</text>
+  <line x1="56" y1="208" x2="544" y2="208" stroke="#b91c1c" stroke-width="5"/>
+
+  <!-- Bespoke Constructivist Artwork -->
+  
+      <polygon points="300,360 1200.0,360.0 1182.7,535.6" fill="#eab308" opacity="0.18"/><polygon points="300,360 1131.5,704.4 1048.3,860.0" fill="#eab308" opacity="0.18"/><polygon points="300,360 936.4,996.4 800.0,1108.3" fill="#eab308" opacity="0.18"/><polygon points="300,360 644.4,1191.5 475.6,1242.7" fill="#eab308" opacity="0.18"/><polygon points="300,360 300.0,1260.0 124.4,1242.7" fill="#eab308" opacity="0.18"/><polygon points="300,360 -44.4,1191.5 -200.0,1108.3" fill="#eab308" opacity="0.18"/><polygon points="300,360 -336.4,996.4 -448.3,860.0" fill="#eab308" opacity="0.18"/><polygon points="300,360 -531.5,704.4 -582.7,535.6" fill="#eab308" opacity="0.18"/><polygon points="300,360 -600.0,360.0 -582.7,184.4" fill="#eab308" opacity="0.18"/><polygon points="300,360 -531.5,15.6 -448.3,-140.0" fill="#eab308" opacity="0.18"/><polygon points="300,360 -336.4,-276.4 -200.0,-388.3" fill="#eab308" opacity="0.18"/><polygon points="300,360 -44.4,-471.5 124.4,-522.7" fill="#eab308" opacity="0.18"/><polygon points="300,360 300.0,-540.0 475.6,-522.7" fill="#eab308" opacity="0.18"/><polygon points="300,360 644.4,-471.5 800.0,-388.3" fill="#eab308" opacity="0.18"/><polygon points="300,360 936.4,-276.4 1048.3,-140.0" fill="#eab308" opacity="0.18"/><polygon points="300,360 1131.5,15.6 1182.7,184.4" fill="#eab308" opacity="0.18"/>
+      <!-- Fortress Prison Gates -->
+      <rect x="110" y="290" width="380" height="310" fill="#0f172a" stroke="#e5e7eb" stroke-width="8"/>
+      <g stroke="#64748b" stroke-width="10">
+        <line x1="165" y1="290" x2="165" y2="600"/><line x1="220" y1="290" x2="220" y2="600"/>
+        <line x1="275" y1="290" x2="275" y2="600"/><line x1="330" y1="290" x2="330" y2="600"/>
+        <line x1="385" y1="290" x2="385" y2="600"/><line x1="440" y1="290" x2="440" y2="600"/>
+      </g>
+      <!-- Glowing Golden Seal -->
+      <circle cx="300" cy="435" r="92" fill="#b91c1c" stroke="#eab308" stroke-width="10"/>
+      <circle cx="300" cy="435" r="72" fill="none" stroke="#eab308" stroke-width="3" stroke-dasharray="6,6"/>
+      <polygon points="300.0,391.0 310.6,420.4 341.8,421.4 317.1,440.6 325.9,470.6 300.0,453.0 274.1,470.6 282.9,440.6 258.2,421.4 289.4,420.4" fill="#eab308"/>
+
+  <!-- Bottom Slogan Banner -->
+  <rect x="28" y="654" width="544" height="62" fill="#b91c1c"/>
+  <text x="300" y="694" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" fill="#fffbeb" letter-spacing="1.5">FALSIFICADORES NÃO VOLTAM PARA CASA</text>
+
+  <!-- Footer -->
+  <rect x="28" y="716" width="544" height="56" fill="#e5e7eb"/>
+  <text x="300" y="751" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="16" fill="#eab308" letter-spacing="2">★ REPÚBLICA SUPREMA DE KRAVÓVIA • 1985 ★</text>
+
+  <!-- Aged Paper Grain Overlay -->
+  <rect width="600" height="800" filter="url(#grain)" pointer-events="none"/>
+</svg>

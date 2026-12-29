@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="#f0e1c0"/>
+  <rect x="16" y="16" width="568" height="768" fill="none" stroke="#1c1917" stroke-width="8"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#b91c1c" stroke-width="3"/>
+
+  <!-- Top Kicker Bar -->
+  <rect x="28" y="28" width="544" height="44" fill="#1c1917"/>
+  <text x="300" y="57" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="18" fill="#f5e6c8" letter-spacing="2.2">MINISTÉRIO DA AGRICULTURA • +412%</text>
+
+  <!-- Main Title -->
+  <text x="300" y="136" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="56" fill="#b91c1c" letter-spacing="2">COLHEITA</text>
+  <text x="300" y="192" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="52" fill="#1c1917" letter-spacing="2">RECORDE</text>
+  <line x1="56" y1="208" x2="544" y2="208" stroke="#b91c1c" stroke-width="5"/>
+
+  <!-- Bespoke Constructivist Artwork -->
+  
+      <polygon points="300,390 1200.0,390.0 1188.9,530.8" fill="#d97706" opacity="0.18"/><polygon points="300,390 1156.0,668.1 1101.9,798.6" fill="#d97706" opacity="0.18"/><polygon points="300,390 1028.1,919.0 936.4,1026.4" fill="#d97706" opacity="0.18"/><polygon points="300,390 829.0,1118.1 708.6,1191.9" fill="#d97706" opacity="0.18"/><polygon points="300,390 578.1,1246.0 440.8,1278.9" fill="#d97706" opacity="0.18"/><polygon points="300,390 300.0,1290.0 159.2,1278.9" fill="#d97706" opacity="0.18"/><polygon points="300,390 21.9,1246.0 -108.6,1191.9" fill="#d97706" opacity="0.18"/><polygon points="300,390 -229.0,1118.1 -336.4,1026.4" fill="#d97706" opacity="0.18"/><polygon points="300,390 -428.1,919.0 -501.9,798.6" fill="#d97706" opacity="0.18"/><polygon points="300,390 -556.0,668.1 -588.9,530.8" fill="#d97706" opacity="0.18"/><polygon points="300,390 -600.0,390.0 -588.9,249.2" fill="#d97706" opacity="0.18"/><polygon points="300,390 -556.0,111.9 -501.9,-18.6" fill="#d97706" opacity="0.18"/><polygon points="300,390 -428.1,-139.0 -336.4,-246.4" fill="#d97706" opacity="0.18"/><polygon points="300,390 -229.0,-338.1 -108.6,-411.9" fill="#d97706" opacity="0.18"/><polygon points="300,390 21.9,-466.0 159.2,-498.9" fill="#d97706" opacity="0.18"/><polygon points="300,390 300.0,-510.0 440.8,-498.9" fill="#d97706" opacity="0.18"/><polygon points="300,390 578.1,-466.0 708.6,-411.9" fill="#d97706" opacity="0.18"/><polygon points="300,390 829.0,-338.1 936.4,-246.4" fill="#d97706" opacity="0.18"/><polygon points="300,390 1028.1,-139.0 1101.9,-18.6" fill="#d97706" opacity="0.18"/><polygon points="300,390 1156.0,111.9 1188.9,249.2" fill="#d97706" opacity="0.18"/>
+      <!-- Giant Heroic Red Beet -->
+      <path d="M300,260 C275,205 220,195 210,245 C245,255 275,275 290,300 Z" fill="#15803d" stroke="#1c1917" stroke-width="5"/>
+      <path d="M300,260 C325,205 380,195 390,245 C355,255 325,275 310,300 Z" fill="#15803d" stroke="#1c1917" stroke-width="5"/>
+      <path d="M300,270 C295,190 305,190 300,270 M280,255 C270,185 330,185 320,255 Z" fill="#166534" stroke="#1c1917" stroke-width="5"/>
+      <path d="M300,285 C215,285 180,375 215,455 C245,525 290,565 300,605 C310,565 355,525 385,455 C420,375 385,285 300,285 Z" fill="#b91c1c" stroke="#1c1917" stroke-width="8"/>
+      <path d="M245,355 Q235,415 265,465" fill="none" stroke="#f0e1c0" stroke-width="7" stroke-linecap="round" opacity="0.6"/>
+      <polygon points="300.0,369.0 308.2,393.7 334.2,393.9 313.3,409.3 321.2,434.1 300.0,419.0 278.8,434.1 286.7,409.3 265.8,393.9 291.8,393.7" fill="#f0e1c0"/>
+
+  <!-- Bottom Slogan Banner -->
+  <rect x="28" y="654" width="544" height="62" fill="#b91c1c"/>
+  <text x="300" y="694" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" fill="#fffbeb" letter-spacing="1.5">BETERRABAS GIGANTES NO PAPEL E NO PRATO</text>
+
+  <!-- Footer -->
+  <rect x="28" y="716" width="544" height="56" fill="#1c1917"/>
+  <text x="300" y="751" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="16" fill="#15803d" letter-spacing="2">★ REPÚBLICA SUPREMA DE KRAVÓVIA • 1985 ★</text>
+
+  <!-- Aged Paper Grain Overlay -->
+  <rect width="600" height="800" filter="url(#grain)" pointer-events="none"/>
+</svg>

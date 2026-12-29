@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="#e7dac0"/>
+  <rect x="16" y="16" width="568" height="768" fill="none" stroke="#1c1917" stroke-width="8"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#b91c1c" stroke-width="3"/>
+
+  <!-- Top Kicker Bar -->
+  <rect x="28" y="28" width="544" height="44" fill="#1c1917"/>
+  <text x="300" y="57" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="18" fill="#f5e6c8" letter-spacing="2.2">DECRETO DEC-214/A • TOLERÂNCIA ZERO</text>
+
+  <!-- Main Title -->
+  <text x="300" y="136" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="56" fill="#b91c1c" letter-spacing="2">LEI SECA</text>
+  <text x="300" y="192" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="52" fill="#1c1917" letter-spacing="2">NA FRONTEIRA</text>
+  <line x1="56" y1="208" x2="544" y2="208" stroke="#b91c1c" stroke-width="5"/>
+
+  <!-- Bespoke Constructivist Artwork -->
+  
+      <polygon points="300,400 1200.0,400.0 1182.7,575.6" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 1131.5,744.4 1048.3,900.0" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 936.4,1036.4 800.0,1148.3" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 644.4,1231.5 475.6,1282.7" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 300.0,1300.0 124.4,1282.7" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 -44.4,1231.5 -200.0,1148.3" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 -336.4,1036.4 -448.3,900.0" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 -531.5,744.4 -582.7,575.6" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 -600.0,400.0 -582.7,224.4" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 -531.5,55.6 -448.3,-100.0" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 -336.4,-236.4 -200.0,-348.3" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 -44.4,-431.5 124.4,-482.7" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 300.0,-500.0 475.6,-482.7" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 644.4,-431.5 800.0,-348.3" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 936.4,-236.4 1048.3,-100.0" fill="#ca8a04" opacity="0.18"/><polygon points="300,400 1131.5,55.6 1182.7,224.4" fill="#ca8a04" opacity="0.18"/>
+      <!-- Contraband Bottle -->
+      <path d="M276,245 L324,245 L324,315 L368,365 L368,565 L232,565 L232,365 L276,315 Z" fill="#1c1917" stroke="#ca8a04" stroke-width="6"/>
+      <rect x="252" y="405" width="96" height="82" fill="#e7dac0"/>
+      <!-- Giant Red Prohibition Slash -->
+      <circle cx="300" cy="415" r="145" fill="none" stroke="#b91c1c" stroke-width="24"/>
+      <line x1="198" y1="313" x2="402" y2="517" stroke="#b91c1c" stroke-width="24"/>
+
+  <!-- Bottom Slogan Banner -->
+  <rect x="28" y="654" width="544" height="62" fill="#b91c1c"/>
+  <text x="300" y="694" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" fill="#fffbeb" letter-spacing="1.5">CONFISQUE QUALQUER BEBIDA CLANDESTINA</text>
+
+  <!-- Footer -->
+  <rect x="28" y="716" width="544" height="56" fill="#1c1917"/>
+  <text x="300" y="751" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="16" fill="#ca8a04" letter-spacing="2">★ REPÚBLICA SUPREMA DE KRAVÓVIA • 1985 ★</text>
+
+  <!-- Aged Paper Grain Overlay -->
+  <rect width="600" height="800" filter="url(#grain)" pointer-events="none"/>
+</svg>

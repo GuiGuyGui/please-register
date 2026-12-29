@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="#1c1917"/>
+  <rect x="16" y="16" width="568" height="768" fill="none" stroke="#e7e5e4" stroke-width="8"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#dc2626" stroke-width="3"/>
+
+  <!-- Top Kicker Bar -->
+  <rect x="28" y="28" width="544" height="44" fill="#e7e5e4"/>
+  <text x="300" y="57" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="18" fill="#1c1917" letter-spacing="2.2">TORRES DE VIGIA • FRONTEIRA SUL</text>
+
+  <!-- Main Title -->
+  <text x="300" y="136" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="56" fill="#dc2626" letter-spacing="2">OLHOS ABERTOS</text>
+  <text x="300" y="192" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="52" fill="#e7e5e4" letter-spacing="2">NO SETOR 4</text>
+  <line x1="56" y1="208" x2="544" y2="208" stroke="#dc2626" stroke-width="5"/>
+
+  <!-- Bespoke Constructivist Artwork -->
+  
+      <polygon points="300,340 1200.0,340.0 1190.8,468.1" fill="#dc2626" opacity="0.18"/><polygon points="300,340 1163.5,593.6 1118.7,713.9" fill="#dc2626" opacity="0.18"/><polygon points="300,340 1057.1,826.6 980.2,929.4" fill="#dc2626" opacity="0.18"/><polygon points="300,340 889.4,1020.2 786.6,1097.1" fill="#dc2626" opacity="0.18"/><polygon points="300,340 673.9,1158.7 553.6,1203.5" fill="#dc2626" opacity="0.18"/><polygon points="300,340 428.1,1230.8 300.0,1240.0" fill="#dc2626" opacity="0.18"/><polygon points="300,340 171.9,1230.8 46.4,1203.5" fill="#dc2626" opacity="0.18"/><polygon points="300,340 -73.9,1158.7 -186.6,1097.1" fill="#dc2626" opacity="0.18"/><polygon points="300,340 -289.4,1020.2 -380.2,929.4" fill="#dc2626" opacity="0.18"/><polygon points="300,340 -457.1,826.6 -518.7,713.9" fill="#dc2626" opacity="0.18"/><polygon points="300,340 -563.5,593.6 -590.8,468.1" fill="#dc2626" opacity="0.18"/><polygon points="300,340 -600.0,340.0 -590.8,211.9" fill="#dc2626" opacity="0.18"/><polygon points="300,340 -563.5,86.4 -518.7,-33.9" fill="#dc2626" opacity="0.18"/><polygon points="300,340 -457.1,-146.6 -380.2,-249.4" fill="#dc2626" opacity="0.18"/><polygon points="300,340 -289.4,-340.2 -186.6,-417.1" fill="#dc2626" opacity="0.18"/><polygon points="300,340 -73.9,-478.7 46.4,-523.5" fill="#dc2626" opacity="0.18"/><polygon points="300,340 171.9,-550.8 300.0,-560.0" fill="#dc2626" opacity="0.18"/><polygon points="300,340 428.1,-550.8 553.6,-523.5" fill="#dc2626" opacity="0.18"/><polygon points="300,340 673.9,-478.7 786.6,-417.1" fill="#dc2626" opacity="0.18"/><polygon points="300,340 889.4,-340.2 980.2,-249.4" fill="#dc2626" opacity="0.18"/><polygon points="300,340 1057.1,-146.6 1118.7,-33.9" fill="#dc2626" opacity="0.18"/><polygon points="300,340 1163.5,86.4 1190.8,211.9" fill="#dc2626" opacity="0.18"/>
+      <!-- Giant Crimson Eye -->
+      <path d="M85,340 Q300,180 515,340 Q300,500 85,340 Z" fill="#e7e5e4" stroke="#dc2626" stroke-width="10"/>
+      <circle cx="300" cy="340" r="76" fill="#dc2626"/>
+      <circle cx="300" cy="340" r="36" fill="#1c1917"/>
+      <polygon points="300.0,318.0 305.3,332.7 320.9,333.2 308.6,342.8 312.9,357.8 300.0,349.0 287.1,357.8 291.4,342.8 279.1,333.2 294.7,332.7" fill="#f59e0b"/>
+      <!-- Watchtowers & Barbed Wire -->
+      <polygon points="80,620 115,470 150,620" fill="#09090b" stroke="#e7e5e4" stroke-width="3"/>
+      <rect x="92" y="455" width="46" height="24" fill="#dc2626"/>
+      <polygon points="450,620 485,470 520,620" fill="#09090b" stroke="#e7e5e4" stroke-width="3"/>
+      <rect x="462" y="455" width="46" height="24" fill="#dc2626"/>
+      <path d="M40,545 Q300,520 560,545 M40,575 Q300,555 560,575" stroke="#f59e0b" stroke-width="4" fill="none"/>
+
+  <!-- Bottom Slogan Banner -->
+  <rect x="28" y="654" width="544" height="62" fill="#dc2626"/>
+  <text x="300" y="694" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" fill="#fffbeb" letter-spacing="1.5">O ESTADO VÊ ATRAVÉS DA NEBLINA</text>
+
+  <!-- Footer -->
+  <rect x="28" y="716" width="544" height="56" fill="#e7e5e4"/>
+  <text x="300" y="751" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="16" fill="#f59e0b" letter-spacing="2">★ REPÚBLICA SUPREMA DE KRAVÓVIA • 1985 ★</text>
+
+  <!-- Aged Paper Grain Overlay -->
+  <rect width="600" height="800" filter="url(#grain)" pointer-events="none"/>
+</svg>

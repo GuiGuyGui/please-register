@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="#e5d7be"/>
+  <rect x="16" y="16" width="568" height="768" fill="none" stroke="#1f2937" stroke-width="8"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#b91c1c" stroke-width="3"/>
+
+  <!-- Top Kicker Bar -->
+  <rect x="28" y="28" width="544" height="44" fill="#1f2937"/>
+  <text x="300" y="57" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="18" fill="#f5e6c8" letter-spacing="2.2">ALFÂNDEGA PESADA DE KRAVÓVIA</text>
+
+  <!-- Main Title -->
+  <text x="300" y="136" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="56" fill="#b91c1c" letter-spacing="2">A BALANÇA</text>
+  <text x="300" y="192" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="52" fill="#1f2937" letter-spacing="2">NÃO MENTE</text>
+  <line x1="56" y1="208" x2="544" y2="208" stroke="#b91c1c" stroke-width="5"/>
+
+  <!-- Bespoke Constructivist Artwork -->
+  
+      <polygon points="300,310 1200.0,310.0 1182.7,485.6" fill="#d97706" opacity="0.18"/><polygon points="300,310 1131.5,654.4 1048.3,810.0" fill="#d97706" opacity="0.18"/><polygon points="300,310 936.4,946.4 800.0,1058.3" fill="#d97706" opacity="0.18"/><polygon points="300,310 644.4,1141.5 475.6,1192.7" fill="#d97706" opacity="0.18"/><polygon points="300,310 300.0,1210.0 124.4,1192.7" fill="#d97706" opacity="0.18"/><polygon points="300,310 -44.4,1141.5 -200.0,1058.3" fill="#d97706" opacity="0.18"/><polygon points="300,310 -336.4,946.4 -448.3,810.0" fill="#d97706" opacity="0.18"/><polygon points="300,310 -531.5,654.4 -582.7,485.6" fill="#d97706" opacity="0.18"/><polygon points="300,310 -600.0,310.0 -582.7,134.4" fill="#d97706" opacity="0.18"/><polygon points="300,310 -531.5,-34.4 -448.3,-190.0" fill="#d97706" opacity="0.18"/><polygon points="300,310 -336.4,-326.4 -200.0,-438.3" fill="#d97706" opacity="0.18"/><polygon points="300,310 -44.4,-521.5 124.4,-572.7" fill="#d97706" opacity="0.18"/><polygon points="300,310 300.0,-590.0 475.6,-572.7" fill="#d97706" opacity="0.18"/><polygon points="300,310 644.4,-521.5 800.0,-438.3" fill="#d97706" opacity="0.18"/><polygon points="300,310 936.4,-326.4 1048.3,-190.0" fill="#d97706" opacity="0.18"/><polygon points="300,310 1131.5,-34.4 1182.7,134.4" fill="#d97706" opacity="0.18"/>
+      <!-- Giant Industrial Scale Dial -->
+      <circle cx="300" cy="315" r="115" fill="#1f2937" stroke="#b91c1c" stroke-width="10"/>
+      <circle cx="300" cy="315" r="95" fill="#e5d7be"/>
+      <path d="M220,315 A80,80 0 0,1 380,315" fill="none" stroke="#1f2937" stroke-width="10" stroke-dasharray="10,12"/>
+      <line x1="300" y1="315" x2="365" y2="262" stroke="#b91c1c" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="300" cy="315" r="14" fill="#1f2937"/>
+      <!-- Heavy Eastern Bloc Truck -->
+      <g transform="translate(80,430)">
+        <rect x="20" y="20" width="265" height="115" fill="#b91c1c" stroke="#1f2937" stroke-width="6"/>
+        <path d="M292,45 L385,45 L420,90 L420,135 L292,135 Z" fill="#1f2937"/>
+        <polygon points="310,58 372,58 395,88 310,88" fill="#e5d7be"/>
+        <rect x="10" y="135" width="420" height="18" fill="#1f2937"/>
+        <circle cx="95" cy="155" r="34" fill="#1f2937" stroke="#e5d7be" stroke-width="6"/>
+        <circle cx="355" cy="155" r="34" fill="#1f2937" stroke="#e5d7be" stroke-width="6"/>
+        <polygon points="152.0,48.0 159.1,68.3 180.5,68.7 163.4,81.7 169.6,102.3 152.0,90.0 134.4,102.3 140.6,81.7 123.5,68.7 144.9,68.3" fill="#e5d7be"/>
+      </g>
+      <rect x="45" y="618" width="510" height="16" fill="#b91c1c"/>
+
+  <!-- Bottom Slogan Banner -->
+  <rect x="28" y="654" width="544" height="62" fill="#b91c1c"/>
+  <text x="300" y="694" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" fill="#fffbeb" letter-spacing="1.5">PESO EXATO • ZERO CONTRABANDO OCULTO</text>
+
+  <!-- Footer -->
+  <rect x="28" y="716" width="544" height="56" fill="#1f2937"/>
+  <text x="300" y="751" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="16" fill="#d97706" letter-spacing="2">★ REPÚBLICA SUPREMA DE KRAVÓVIA • 1985 ★</text>
+
+  <!-- Aged Paper Grain Overlay -->
+  <rect width="600" height="800" filter="url(#grain)" pointer-events="none"/>
+</svg>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="#e8dcc2"/>
+  <rect x="16" y="16" width="568" height="768" fill="none" stroke="#18181b" stroke-width="8"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#b91c1c" stroke-width="3"/>
+
+  <!-- Top Kicker Bar -->
+  <rect x="28" y="28" width="544" height="44" fill="#18181b"/>
+  <text x="300" y="57" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="18" fill="#f5e6c8" letter-spacing="2.2">FERROVIA ESTATAL DE KRAVÓVIA</text>
+
+  <!-- Main Title -->
+  <text x="300" y="136" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="56" fill="#b91c1c" letter-spacing="2">TRILHOS DO</text>
+  <text x="300" y="192" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="52" fill="#18181b" letter-spacing="2">PROGRESSO</text>
+  <line x1="56" y1="208" x2="544" y2="208" stroke="#b91c1c" stroke-width="5"/>
+
+  <!-- Bespoke Constructivist Artwork -->
+  
+      <polygon points="300,360 1200.0,360.0 1186.3,516.3" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 1145.7,667.8 1079.4,810.0" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 989.4,938.5 878.5,1049.4" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 750.0,1139.4 607.8,1205.7" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 456.3,1246.3 300.0,1260.0" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 143.7,1246.3 -7.8,1205.7" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 -150.0,1139.4 -278.5,1049.4" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 -389.4,938.5 -479.4,810.0" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 -545.7,667.8 -586.3,516.3" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 -600.0,360.0 -586.3,203.7" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 -545.7,52.2 -479.4,-90.0" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 -389.4,-218.5 -278.5,-329.4" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 -150.0,-419.4 -7.8,-485.7" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 143.7,-526.3 300.0,-540.0" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 456.3,-526.3 607.8,-485.7" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 750.0,-419.4 878.5,-329.4" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 989.4,-218.5 1079.4,-90.0" fill="#b91c1c" opacity="0.18"/><polygon points="300,360 1145.7,52.2 1186.3,203.7" fill="#b91c1c" opacity="0.18"/>
+      <!-- Diagonal Rails -->
+      <polygon points="100,620 270,450 330,450 500,620" fill="#18181b"/>
+      <polygon points="145,620 282,460 318,460 455,620" fill="#e8dcc2"/>
+      <!-- Massive Front Locomotive -->
+      <rect x="175" y="290" width="250" height="220" rx="18" fill="#b91c1c" stroke="#18181b" stroke-width="8"/>
+      <circle cx="300" cy="395" r="78" fill="#18181b" stroke="#d97706" stroke-width="6"/>
+      <polygon points="300.0,353.0 310.0,381.2 339.9,382.0 316.2,400.3 324.7,429.0 300.0,412.0 275.3,429.0 283.8,400.3 260.1,382.0 290.0,381.2" fill="#b91c1c"/>
+      <circle cx="220" cy="480" r="18" fill="#fef08a" stroke="#18181b" stroke-width="5"/>
+      <circle cx="380" cy="480" r="18" fill="#fef08a" stroke="#18181b" stroke-width="5"/>
+      <polygon points="185,510 415,510 445,565 155,565" fill="#18181b"/>
+
+  <!-- Bottom Slogan Banner -->
+  <rect x="28" y="654" width="544" height="62" fill="#b91c1c"/>
+  <text x="300" y="694" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" fill="#fffbeb" letter-spacing="1.5">NENHUMA GREVE PARARÁ A LOCOMOTIVA</text>
+
+  <!-- Footer -->
+  <rect x="28" y="716" width="544" height="56" fill="#18181b"/>
+  <text x="300" y="751" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="16" fill="#d97706" letter-spacing="2">★ REPÚBLICA SUPREMA DE KRAVÓVIA • 1985 ★</text>
+
+  <!-- Aged Paper Grain Overlay -->
+  <rect width="600" height="800" filter="url(#grain)" pointer-events="none"/>
+</svg>

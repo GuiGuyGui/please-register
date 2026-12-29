@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FRONTEIRA DE FERRO — Posto de Controle da República Suprema de Kravóvia</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- =========================================================
+         TELA 1: TELA INICIAL
+    ========================================================== -->
+    <section id="screen-title" class="screen active">
+      <div class="title-bg-overlay"></div>
+      <div class="title-container">
+        <div class="title-poster-col">
+          <div class="poster-frame" id="title-poster-frame">
+            <img id="title-poster-img" src="assets/propaganda_poster.jpg" alt="Cartaz de Propaganda de Kravóvia" class="propaganda-img" onerror="this.style.display='none'; this.parentElement.classList.add('poster-fallback');">
+            <div class="poster-fallback-art">
+              <div class="pf-star">★</div>
+              <div class="pf-title">VIGILÂNCIA É LEALDADE</div>
+              <div class="pf-sub">NENHUM CONTRABANDO PASSARÁ</div>
+            </div>
+            <div class="poster-caption" id="title-poster-caption">MINISTÉRIO DA VERDADE • CARTAZ Nº 1985-K</div>
+          </div>
+        </div>
+
+        <div class="title-main-col">
+          <div class="title-badge-row">
+            <img src="assets/inspector_badge.jpg" alt="Emblema do Ministério" class="inspector-badge-lg" onerror="this.style.display='none'">
+            <div class="title-ministry">
+              <span class="ministry-kicker">REPÚBLICA SUPREMA DE KRAVÓVIA</span>
+              <span class="ministry-sub">DIRETORIA GERAL DE CONTROLE FRONTEIRIÇO • SETOR 4</span>
+            </div>
+          </div>
+
+          <h1 class="game-logo">FRONTEIRA<br><span>DE FERRO</span></h1>
+          <div id="pr-frontier-account-bar" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:rgba(16,20,16,0.85);border:2px solid #59634c;padding:6px 10px;margin:8px 0;font-size:12px;color:#e6ead8;"></div>
+          <p class="game-tagline">Organize os papéis na mesa. Confira Passaporte, CNH, CRLV e Manifesto. Vasculhe veículos na guarita. Proteja sua família.</p>
+
+          <div class="title-actions">
+            <button id="btn-start-campaign" class="btn btn-primary btn-lg">
+              <span class="btn-icon">🛂</span>
+              <span id="btn-start-label">INICIAR TURNO (DIA 1 • SEM. 1)</span>
+            </button>
+            <button id="btn-new-campaign" class="btn btn-secondary hidden">
+              <span class="btn-icon">↺</span>
+              <span>NOVO TURNO (REINICIAR DO DIA 1)</span>
+            </button>
+            <div class="title-sub-actions title-sub-actions-4">
+              <button id="btn-open-catalog-title" class="btn btn-paper">
+                <span class="btn-icon">📚</span>
+                <span>ARQUIVO CENTRAL</span>
+              </button>
+              <button id="btn-open-newspaper-title" class="btn btn-gold">
+                <span class="btn-icon">📰</span>
+                <span>BANCA DE JORNAIS</span>
+              </button>
+              <button id="btn-open-propaganda-title" class="btn btn-propaganda">
+                <span class="btn-icon">📢</span>
+                <span>MURAL DE PROPAGANDAS</span>
+              </button>
+              <button id="btn-open-resistance-title" class="btn btn-danger hidden">
+                <span class="btn-icon">🕯️</span>
+                <span>O SUBTERRÂNEO (RESISTÊNCIA)</span>
+              </button>
+              <button id="btn-open-postgame-title" class="btn btn-gold hidden">
+                <span class="btn-icon">🏆</span>
+                <span>PÓS-GAME, UPGRADES &amp; RANKING</span>
+              </button>
+              <button id="btn-toggle-audio-title" class="btn btn-dark">
+                <span class="btn-icon" id="audio-icon-title">🔊</span>
+                <span id="audio-label-title">SOM: LIGADO</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="title-dossier-note">
+            <strong>DIRETRIZ DO COMISSÁRIO:</strong> Arraste livremente <em>Passaporte, CNH, CRLV e Manifesto</em> na mesa. Confira a <em>Classe da CNH (D1/C2/B2/A1/ESP)</em>, passe a <em>Luz UV</em> nos selos, use <em>Raio-X, Cão K-9 e Pé-de-Cabra</em> no veículo isométrico e acione o <em>Alarme</em> contra fugas.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TELA 2: JORNAL MATINAL / BRIEFING DO DIA
+    ========================================================== -->
+    <section id="screen-briefing" class="screen">
+      <div class="newspaper-wrapper">
+        <div class="newspaper-sheet">
+          <header class="newspaper-masthead">
+            <div class="np-meta-row">
+              <span id="briefing-edition">EDIÇÃO OFICIAL Nº 401</span>
+              <span class="np-motto" id="briefing-motto">“ORDEM, AÇO E SILÊNCIO”</span>
+              <span id="briefing-date">28/12/1985</span>
+            </div>
+            <div class="np-title">A VOZ DE KRAVÓVIA</div>
+            <div class="np-subbar">
+              <span id="briefing-day-badge">DIA 1 DE SERVIÇO</span>
+              <span id="briefing-weather-badge">CLIMA: NEBLINA DENSA</span>
+              <span id="briefing-quota-badge">COTA DO TURNO: 5 VEÍCULOS</span>
+            </div>
+          </header>
+
+          <div class="np-headline-block">
+            <div class="np-headline-kicker-row">
+              <span class="np-kicker-tag" id="briefing-kicker">DECRETO DO COMITÊ CENTRAL</span>
+              <span class="np-stupidity-pill" id="briefing-stupidity-badge">ÍNDICE DE ESTUPIDEZ: 92/100</span>
+            </div>
+            <h2 id="briefing-headline">POSTO FRONTEIRIÇO ENTRA EM ESTADO DE ALERTA MÁXIMO</h2>
+            <p id="briefing-subhead">O Ministério ordena rigor absoluto na revista de veículos e documentos.</p>
+            <blockquote id="briefing-minister-quote" class="np-minister-quote hidden"></blockquote>
+          </div>
+
+          <div class="np-briefing-gazette-strip">
+            <article class="np-gazette-card np-gazette-weird">
+              <div class="np-gazette-hdr">
+                <span>🤡 COLUNA BIZARRA DO PAÍS</span>
+                <span class="np-city-chip" id="briefing-weird-city">KRAVOGRAD</span>
+              </div>
+              <h4 id="briefing-weird-headline">Cidadãos aplaudem inauguração de fila para entrar na fila</h4>
+              <p id="briefing-weird-body">Relatório estatal garante que a espera de 14 horas fortalece a paciência patriótica.</p>
+            </article>
+
+            <article class="np-gazette-card np-gazette-econ">
+              <div class="np-gazette-hdr">
+                <span>📉 ECONOMIA • MENTIRA OFICIAL</span>
+              </div>
+              <h4 id="briefing-econ-headline">Produção de beterrabas cresce 412% no papel</h4>
+              <p id="briefing-econ-body">Estatísticas revisadas apontam superávit histórico apesar das prateleiras vazias.</p>
+              <div class="np-official-lie" id="briefing-econ-lie">Nota do Censor: “Fome é apenas excesso de imaginação.”</div>
+            </article>
+          </div>
+
+          <div class="np-temp-rules-panel" id="briefing-temp-rules-panel">
+            <div class="np-temp-rules-hdr">
+              <span>⏳ QUADRO DE LIBERAÇÕES TEMPORÁRIAS & ⚡ PROIBIÇÕES RELÂMPAGO</span>
+              <span class="np-temp-rules-day" id="briefing-temp-day-tag">VIGÊNCIA: DIA 1</span>
+            </div>
+            <div id="briefing-temp-rules-body" class="np-temp-rules-grid"></div>
+          </div>
+
+          <div class="np-week-tools-panel hidden" id="briefing-week-tools-panel">
+            <div class="np-week-tools-hdr">
+              <span id="briefing-week-tools-title">🔬 NOVOS EQUIPAMENTOS LIBERADOS NA SEMANA 2</span>
+              <span class="np-week-energy-pill" id="briefing-week-energy-pill">⚡ ENERGIA: 8 / VEÍCULO</span>
+            </div>
+            <div class="np-week-tools-sub" id="briefing-week-tools-sub">Novos instrumentos forenses disponíveis na Maleta Forense (Tecla F).</div>
+            <div id="briefing-week-tools-grid" class="np-week-tools-grid"></div>
+          </div>
+
+          <div class="np-columns">
+            <div class="np-col-decrees">
+              <h3 class="np-section-title">📜 DECRETOS VIGENTES HOJE</h3>
+              <div id="briefing-decrees-list" class="briefing-decrees-list"></div>
+
+              <div class="briefing-tip-box">
+                <div class="tip-label">📌 MEMORANDO INTERNO DO INSPETOR-CHEFE</div>
+                <p id="briefing-tip">Verifique sempre a validade dos documentos, a classe autorizada na CNH azul e o peso real na balança.</p>
+              </div>
+            </div>
+
+            <div class="np-col-wanted">
+              <div class="wanted-poster">
+                <div class="wanted-header">PROCURADO PELO ESTADO</div>
+                <div class="wanted-subheader">ORDEM DE PRISÃO IMEDIATA • CONFISCAR VEÍCULO</div>
+                <div class="wanted-portrait-box" id="briefing-wanted-portrait"></div>
+                <div class="wanted-name" id="briefing-wanted-name">DESCONHECIDO</div>
+                <div class="wanted-details" id="briefing-wanted-details"></div>
+                <div class="wanted-reward" id="briefing-wanted-reward">RECOMPENSA: R$ 120</div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="np-footer">
+            <div class="np-footer-info">
+              <span>SALÁRIO BASE: <strong>R$ 45+</strong></span>
+              <span>•</span>
+              <span>BÔNUS POR ACERTO: <strong>R$ 35–85</strong></span>
+              <span>•</span>
+              <span>MULTA POR ERRO: <strong>-R$ 35–110</strong></span>
+            </div>
+            <div class="np-footer-actions">
+              <button id="btn-briefing-resistance-paper" type="button" class="btn btn-danger btn-lg hidden">
+                <span>🕯️ JORNAL DA RESISTÊNCIA</span>
+              </button>
+              <button id="btn-briefing-full-newspaper" type="button" class="btn btn-paper btn-lg">
+                <span>📰 LER EDIÇÃO COMPLETA</span>
+              </button>
+              <button id="btn-begin-shift" type="button" class="btn btn-primary btn-lg">
+                <span>🚧 ABRIR POSTO FRONTEIRIÇO</span>
+              </button>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TELA 3: POSTO DE INSPEÇÃO — DIVISÃO 50/50 (MESA | CENA 3/4)
+    ========================================================== -->
+    <section id="screen-game" class="screen">
+      <!-- BARRA SUPERIOR (HUD) -->
+      <header id="hud-bar">
+        <div class="hud-left">
+          <img src="assets/inspector_badge.jpg" alt="Emblema" class="hud-badge" onerror="this.style.display='none'">
+          <div class="hud-day-block">
+            <span class="hud-day" id="hud-day">SEM. 1 • DIA 1</span>
+            <span class="hud-date" id="hud-date">28/12/1985</span>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="hud-stat">
+            <span class="hud-label">COTA</span>
+            <span class="hud-value" id="hud-quota">0 / 5</span>
+          </div>
+          <div class="hud-stat hud-energy-stat" id="hud-energy-stat" title="Energia de Inspeção Forense disponível para este veículo (recarrega a cada novo veículo)">
+            <span class="hud-label">ENERGIA</span>
+            <div class="energy-mini-wrap">
+              <span class="hud-value hud-energy" id="hud-energy">⚡ 6/6</span>
+              <div class="energy-mini-bar"><div id="hud-energy-fill" style="width: 100%"></div></div>
+            </div>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">CRÉDITOS</span>
+            <span class="hud-value hud-credits" id="hud-credits">R$ 100</span>
+          </div>
+          <div class="hud-stat hud-loyalty-stat">
+            <span class="hud-label">LEALDADE</span>
+            <div class="loyalty-mini-wrap">
+              <div class="loyalty-mini-bar"><div id="hud-loyalty-fill" style="width: 75%"></div></div>
+              <span class="hud-value" id="hud-loyalty">75%</span>
+            </div>
+          </div>
+          <div class="hud-stat" title="Desconfiança do Governo (sobe com erros/dívidas e desce com acertos; 100% = Fim de Jogo)">
+            <span class="hud-label">DESCONFIANÇA</span>
+            <span class="hud-value" id="hud-warnings">25%</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-hud-decrees" class="btn btn-hud btn-hud-alert" title="Ver Decretos e Procurado do Dia">
+            📜 DECRETOS <span id="hud-decrees-count" class="mini-badge">3</span>
+          </button>
+          <button id="btn-hud-newspaper" class="btn btn-hud btn-hud-news" title="Abrir A Voz de Kravóvia — Edição Completa do Dia (Tecla J)">
+            📰 JORNAL
+          </button>
+          <button id="btn-hud-propaganda" class="btn btn-hud btn-hud-propaganda" title="Abrir Mural de Propagandas / Rádio Pirata (Tecla P)">
+            📢
+          </button>
+          <button id="btn-hud-resistance" class="btn btn-hud btn-hud-alert hidden" title="Abrir O Subterrâneo — Jornal Clandestino da Resistência (Tecla R)">
+            🕯️
+          </button>
+          <button id="btn-hud-shop" class="btn btn-hud btn-hud-news" title="Abrir Almoxarifado & Upgrades da Cabine/Inspetor (Tecla U)">
+            🛒
+          </button>
+          <button id="btn-hud-postgame" class="btn btn-hud btn-hud-news hidden" title="Abrir Central Pós-Game, Upgrades, Mutadores & 50 Medalhas (Tecla M)">
+            🏆
+          </button>
+          <button id="btn-hud-catalog" class="btn btn-hud" title="Abrir Arquivo Completo de Contrabandos e Veículos">
+            📚 CATÁLOGO
+          </button>
+          <button id="btn-hud-audio" class="btn btn-hud" title="Ativar/Desativar Áudio">
+            <span id="hud-audio-icon">🔊</span>
+          </button>
+          <button id="btn-hud-menu" class="btn btn-hud" title="Voltar ao Menu Principal">
+            ☰
+          </button>
+        </div>
+      </header>
+
+      <!-- ÁREA PRINCIPAL 50/50 FIEL À REFERÊNCIA -->
+      <main id="inspection-workspace">
+
+        <!-- =======================================================
+             METADE ESQUERDA: MESA DE DOCUMENTOS ARRASTÁVEIS + CARIMBOS
+        ======================================================== -->
+        <section id="left-desk-panel">
+          <!-- Barra de Foco Rápido & Organização -->
+          <nav id="desk-quick-bar" class="desk-quick-bar">
+            <div class="quick-docs-group">
+              <button type="button" class="quick-doc-btn" data-focus-doc="passport" title="Trazer Passaporte para frente">🛂 Passaporte</button>
+              <button type="button" class="quick-doc-btn" data-focus-doc="license" title="Trazer Carteira de Habilitação (CNH) para frente">🪪 CNH</button>
+              <button type="button" class="quick-doc-btn" data-focus-doc="registration" title="Trazer Registro do Veículo (CRLV) para frente">🚘 CRLV</button>
+              <button type="button" class="quick-doc-btn" data-focus-doc="manifest" title="Trazer Manifesto de Carga para frente">📋 Manifesto</button>
+              <button type="button" class="quick-doc-btn" data-focus-doc="permit" id="qbtn-permit" title="Trazer Permissão Especial para frente">🎖️ Permissão</button>
+              <button type="button" class="quick-doc-btn quick-doc-decrees" data-focus-doc="folder" title="Trazer Pasta de Decretos para frente">📜 Decretos</button>
+            </div>
+            <button type="button" id="btn-organize-desk" class="quick-doc-btn quick-organize-btn" title="Restaurar posição organizada dos documentos na mesa">
+              ↺ Organizar Mesa
+            </button>
+          </nav>
+
+          <!-- Superfície Física da Mesa com Cartões Arrastáveis -->
+          <div id="documents-desk" class="documents-desk">
+            <div class="desk-date-calendar" title="Data oficial de hoje no Posto Fronteiriço">
+              <span class="cal-top">DATA DE HOJE</span>
+              <strong id="desk-today-date">28/12/1985</strong>
+            </div>
+
+            <div class="desk-hint-watermark">
+              CLIQUE PARA TRAZER À FRENTE • ARRASTE OS DOCUMENTOS LIVREMENTE
+            </div>
+
+            <!-- Camada dos Documentos Físicos Desenhados à Mão -->
+            <div id="desk-cards-layer" class="desk-cards-layer"></div>
+
+            <!-- Camada de Lanterna UV (varre todos os papéis da mesa) -->
+            <div id="uv-overlay" class="uv-overlay hidden">
+              <div class="uv-badge">🔦 LUZ UV ATIVA — INSPEÇÃO DE SELOS E MARCAS OCULTAS EM TODOS OS PAPÉIS</div>
+            </div>
+
+            <!-- Efeito de Batida de Carimbo -->
+            <div id="stamp-fx" class="stamp-fx hidden">APROVADO</div>
+          </div>
+
+          <!-- Bandeja Inferior: Carimbos de Madeira Desenhados à Mão -->
+          <div id="decision-bar" class="wood-stamps-tray">
+            <button id="btn-approve" class="wood-stamp-btn stamp-approve" type="button" title="Carimbar APROVADO e liberar entrada">
+              <span class="wood-stamp-art" aria-hidden="true">
+                <svg viewBox="0 0 92 54" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M35 8 C35 3 57 3 57 8 L53 23 L39 23 Z" fill="#a87444" stroke="#1b1a17" stroke-width="2.2"/>
+                  <ellipse cx="46" cy="7" rx="11" ry="4" fill="#c28c59" stroke="#1b1a17" stroke-width="2"/>
+                  <rect x="14" y="23" width="64" height="14" rx="3" fill="#8f5f35" stroke="#1b1a17" stroke-width="2.2"/>
+                  <rect x="10" y="36" width="72" height="10" rx="2" fill="#2f6d3f" stroke="#1b1a17" stroke-width="2.2"/>
+                  <line x1="18" y1="28" x2="74" y2="28" stroke="#613d1e" stroke-width="1.4"/>
+                  <text x="46" y="44" text-anchor="middle" font-family="Impact, sans-serif" font-size="7.5" fill="#f5efd9" letter-spacing="1">APROVAR</text>
+                </svg>
+              </span>
+              <span class="wood-stamp-label">
+                <strong>APROVAR</strong>
+                <small>LIBERAR ENTRADA</small>
+              </span>
+            </button>
+
+            <button id="btn-deny" class="wood-stamp-btn stamp-deny" type="button" title="Carimbar REJEITAR e mandar o veículo retornar">
+              <span class="wood-stamp-art" aria-hidden="true">
+                <svg viewBox="0 0 92 54" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M35 8 C35 3 57 3 57 8 L53 23 L39 23 Z" fill="#a87444" stroke="#1b1a17" stroke-width="2.2"/>
+                  <ellipse cx="46" cy="7" rx="11" ry="4" fill="#c28c59" stroke="#1b1a17" stroke-width="2"/>
+                  <rect x="14" y="23" width="64" height="14" rx="3" fill="#8f5f35" stroke="#1b1a17" stroke-width="2.2"/>
+                  <rect x="10" y="36" width="72" height="10" rx="2" fill="#c4472c" stroke="#1b1a17" stroke-width="2.2"/>
+                  <line x1="18" y1="28" x2="74" y2="28" stroke="#613d1e" stroke-width="1.4"/>
+                  <text x="46" y="44" text-anchor="middle" font-family="Impact, sans-serif" font-size="7.5" fill="#fff5e6" letter-spacing="1">REJEITAR</text>
+                </svg>
+              </span>
+              <span class="wood-stamp-label">
+                <strong>REJEITAR</strong>
+                <small>NEGAR PASSAGEM</small>
+              </span>
+            </button>
+
+            <button id="btn-confiscate" class="wood-stamp-btn stamp-confiscate" type="button" title="Carimbar CONFISCAR, apreender veículo e prender motorista">
+              <span class="wood-stamp-art" aria-hidden="true">
+                <svg viewBox="0 0 92 54" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M35 8 C35 3 57 3 57 8 L53 23 L39 23 Z" fill="#6b4b32" stroke="#1b1a17" stroke-width="2.2"/>
+                  <ellipse cx="46" cy="7" rx="11" ry="4" fill="#855e40" stroke="#1b1a17" stroke-width="2"/>
+                  <rect x="14" y="23" width="64" height="14" rx="3" fill="#3a2924" stroke="#1b1a17" stroke-width="2.2"/>
+                  <rect x="10" y="36" width="72" height="10" rx="2" fill="#7f1515" stroke="#1b1a17" stroke-width="2.2"/>
+                  <text x="46" y="44" text-anchor="middle" font-family="Impact, sans-serif" font-size="7" fill="#f6d57a" letter-spacing="0.8">★ CONFISCAR</text>
+                </svg>
+              </span>
+              <span class="wood-stamp-label">
+                <strong>CONFISCAR</strong>
+                <small>APREENDER & PRENDER</small>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             METADE DIREITA: CENA ISOMÉTRICA 3/4 + FERRAMENTAS + MOTORISTA
+        ======================================================== -->
+        <section id="right-scene-panel">
+
+          <!-- FAIXA AO VIVO: ALTO-FALANTE ESTATAL / RÁDIO PIRATA (50/50) -->
+          <div id="propaganda-ticker" class="propaganda-ticker ticker-pro" role="region" aria-label="Transmissão de Propaganda">
+            <div class="ticker-badge-group">
+              <span id="ticker-side-badge" class="ticker-side-badge">📢 ALTO-FALANTE • ★ PRÓ</span>
+              <span id="ticker-tone-badge" class="ticker-tone-badge">🧠 INFLUÊNCIA</span>
+            </div>
+            <div class="ticker-text-wrap" id="ticker-text-wrap" title="Clique em Ouvir/Abrir para ver o cartaz ou panfleto completo">
+              <span id="ticker-headline" class="ticker-headline">Sintonizando alto-falantes da fronteira...</span>
+              <span id="ticker-sender" class="ticker-sender">Ministério da Verdade</span>
+            </div>
+            <div class="ticker-actions">
+              <button type="button" id="btn-ticker-react" class="ticker-btn ticker-btn-react" title="Reagir à transmissão (ganha Lealdade uma vez por veículo)">
+                👏 Aplaudir (+1)
+              </button>
+              <button type="button" id="btn-ticker-open" class="ticker-btn ticker-btn-open" title="Abrir card completo no Mural de Propagandas (Tecla P)">
+                👁️ Abrir
+              </button>
+              <button type="button" id="btn-ticker-next" class="ticker-btn ticker-btn-next" title="Sintonizar outra transmissão aleatória">
+                ↻
+              </button>
+            </div>
+          </div>
+
+          <!-- CENA ISOMÉTRICA 3/4 DA FRONTEIRA -->
+          <div id="checkpoint-stage" class="weather-fog">
+
+            <!-- Fallback SVG Isométrico Desenhado à Mão (caso border_iso_bg.jpg não carregue) -->
+            <svg id="iso-fallback-svg" class="iso-fallback-svg" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+              <rect width="800" height="560" fill="#9a9382"/>
+              <!-- Neve / lama nas bordas -->
+              <polygon points="0,0 800,0 800,560 0,560" fill="#a79e8d"/>
+              <!-- Estrada diagonal isométrica (inferior-esquerdo para superior-direito) -->
+              <polygon points="-40,390 540,-30 840,120 220,590" fill="#8d8f8b" stroke="#1b1a17" stroke-width="3"/>
+              <line x1="90" y1="470" x2="690" y2="38" stroke="#dcd6c4" stroke-width="5" stroke-dasharray="32 28" opacity="0.75"/>
+              <!-- Barreiras amarelo-e-preto superiores -->
+              <g stroke="#1b1a17" stroke-width="2.2">
+                <polygon points="40,305 140,235 148,265 48,335" fill="#d4b347"/>
+                <polygon points="180,205 280,135 288,165 188,235" fill="#d4b347"/>
+                <polygon points="340,95 440,25 448,55 348,125" fill="#d4b347"/>
+              </g>
+              <!-- Torre de vigia no canto superior esquerdo -->
+              <g stroke="#1b1a17" stroke-width="2.2">
+                <polygon points="90,10 185,10 198,82 78,82" fill="#5e6b48"/>
+                <line x1="92" y1="82" x2="72" y2="210" stroke="#5c4938" stroke-width="6"/>
+                <line x1="184" y1="82" x2="204" y2="210" stroke="#5c4938" stroke-width="6"/>
+                <line x1="80" y1="145" x2="195" y2="145" stroke="#5c4938" stroke-width="4"/>
+              </g>
+              <!-- Arame farpado -->
+              <path d="M0,175 L340,20" stroke="#2c2b27" stroke-width="2" stroke-dasharray="8 6"/>
+              <!-- Guarita verde-oliva no canto inferior direito -->
+              <g id="fallback-booth" stroke="#1b1a17" stroke-width="2.4">
+                <polygon points="615,355 705,315 775,355 685,395" fill="#7c8277"/>
+                <polygon points="622,360 685,395 685,495 622,455" fill="#5c6947"/>
+                <polygon points="685,395 768,358 768,455 685,495" fill="#4b5739"/>
+                <polygon points="638,390 668,406 668,442 638,425" fill="#2c3533"/>
+              </g>
+            </svg>
+
+            <!-- Fundo Ilustrado Isométrico Principal -->
+            <img id="iso-bg-img" class="iso-bg-img" src="assets/border_iso_bg.jpg" alt="Posto Fronteiriço Isométrico" onerror="this.style.display='none'; document.getElementById('checkpoint-stage').classList.add('using-fallback-bg');">
+
+            <!-- Clima e Iluminação -->
+            <canvas id="weather-canvas"></canvas>
+            <div id="searchlight"></div>
+            <div id="alarm-strobe"></div>
+
+            <!-- Placas Militares da Balança e Identificação do Veículo -->
+            <div class="checkpoint-top-hud">
+              <div class="road-sign scale-sign" id="scale-sign" title="Peso real na balança rodoviária (tara do veículo + carga total)">
+                <span class="scale-label">⚖️ BALANÇA RODOVIÁRIA</span>
+                <span class="scale-reading" id="scale-reading">--- kg</span>
+                <span class="scale-sub" id="scale-declared-diff">Aguardando veículo</span>
+              </div>
+
+              <div class="road-sign vehicle-tag-sign" id="vehicle-tag-sign">
+                <span class="vtag-type" id="vtag-type">POSTO LIVRE</span>
+                <div class="vtag-row">
+                  <span class="vtag-plate" id="vtag-plate">---</span>
+                  <span class="vtag-license" id="vtag-license" title="Categoria de habilitação exigida por lei para conduzir este veículo — confira na CNH azul na mesa!">CNH: --</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Banner de Alerta Crítico Forense -->
+            <button type="button" id="forensic-alert-banner" class="forensic-alert-banner hidden" title="Clique para abrir a Maleta Forense e rever o laudo">
+              🚨 INFRAÇÃO FORENSE DETECTADA (<span id="forensic-alert-count">1</span>)
+            </button>
+
+            <!-- Banner de Tentativa de Fuga -->
+            <div id="flee-banner" class="flee-banner hidden">
+              <div class="flee-text">🚨 CONTRABANDISTA TENTANDO FUGIR! ACIONE O ALARME AGORA!</div>
+              <div class="flee-timer-bar"><div id="flee-timer-fill"></div></div>
+            </div>
+
+            <!-- Cancela Animada na Saída da Estrada Isométrica -->
+            <div id="checkpoint-gate-post" title="Cancela de Controle Fronteiriço">
+              <div class="gate-pivot"></div>
+              <div id="checkpoint-gate" class="gate-arm closed"></div>
+            </div>
+
+            <!-- Palco do Veículo Isométrico 3/4 + Hotspots Clicáveis -->
+            <div id="vehicle-stage" class="vehicle-idle">
+              <div id="vehicle-xray-badge" class="xray-badge hidden">☢️ SCANNER RAIO-X ATIVO</div>
+              <div id="vehicle-svg-wrap"></div>
+              <div id="vehicle-hotspots"></div>
+            </div>
+
+            <!-- Oficial Inspetor em Nanquim ao lado da janela do motorista -->
+            <div id="scene-inspector-svg" class="scene-char scene-inspector" title="Inspetor da Fronteira">
+              <svg viewBox="0 0 74 120" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="37" cy="112" rx="20" ry="6" fill="rgba(20,18,15,0.35)"/>
+                <!-- Botas -->
+                <path d="M26 92 L24 110 L35 110 L35 92 Z" fill="#23201c" stroke="#1b1a17" stroke-width="2"/>
+                <path d="M39 92 L39 110 L51 110 L48 92 Z" fill="#23201c" stroke="#1b1a17" stroke-width="2"/>
+                <!-- Sobretudo militar verde-oliva -->
+                <path d="M20 44 L54 44 L58 95 L16 95 Z" fill="#596644" stroke="#1b1a17" stroke-width="2.2"/>
+                <line x1="37" y1="46" x2="37" y2="94" stroke="#1b1a17" stroke-width="1.8"/>
+                <!-- Cinto -->
+                <rect x="19" y="66" width="36" height="6" fill="#3b2c1e" stroke="#1b1a17" stroke-width="1.8"/>
+                <rect x="33" y="65" width="8" height="8" fill="#c9a23f" stroke="#1b1a17" stroke-width="1.5"/>
+                <!-- Braço esquerdo segurando prancheta -->
+                <path d="M19 48 L9 64 L19 72 L25 60" fill="#4f5b3c" stroke="#1b1a17" stroke-width="2"/>
+                <rect x="4" y="57" width="16" height="21" rx="1" transform="rotate(-12 12 67)" fill="#8b6239" stroke="#1b1a17" stroke-width="1.8"/>
+                <rect x="6" y="60" width="12" height="15" transform="rotate(-12 12 67)" fill="#f3ebd3" stroke="#1b1a17" stroke-width="1.1"/>
+                <!-- Braço direito -->
+                <path d="M54 48 L62 68 L54 72 L49 58" fill="#4f5b3c" stroke="#1b1a17" stroke-width="2"/>
+                <!-- Cabeça e Quepe -->
+                <circle cx="37" cy="31" r="11" fill="#e5c5a3" stroke="#1b1a17" stroke-width="2"/>
+                <circle cx="33" cy="30" r="1.4" fill="#1b1a17"/>
+                <circle cx="40" cy="30" r="1.4" fill="#1b1a17"/>
+                <path d="M34 36 L40 36" stroke="#1b1a17" stroke-width="1.6"/>
+                <!-- Quepe oficial -->
+                <path d="M22 22 L52 22 L49 12 L25 12 Z" fill="#475436" stroke="#1b1a17" stroke-width="2"/>
+                <path d="M21 22 L53 22 L50 26 L24 26 Z" fill="#1f1d1a" stroke="#1b1a17" stroke-width="1.6"/>
+                <circle cx="37" cy="17" r="2.2" fill="#c8372d" stroke="#1b1a17" stroke-width="1"/>
+              </svg>
+            </div>
+
+            <!-- Sentinela Armado no canto inferior esquerdo -->
+            <div id="scene-guard-svg" class="scene-char scene-guard" title="Sentinela da Guarnição">
+              <svg viewBox="0 0 78 124" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="38" cy="116" rx="22" ry="6" fill="rgba(20,18,15,0.38)"/>
+                <!-- Botas -->
+                <path d="M26 94 L23 114 L35 114 L36 94 Z" fill="#1e1c19" stroke="#1b1a17" stroke-width="2"/>
+                <path d="M40 94 L42 114 L54 114 L50 94 Z" fill="#1e1c19" stroke="#1b1a17" stroke-width="2"/>
+                <!-- Casaco militar -->
+                <path d="M21 44 L55 44 L58 96 L18 96 Z" fill="#4c583b" stroke="#1b1a17" stroke-width="2.2"/>
+                <rect x="20" y="68" width="36" height="6" fill="#3a2a1c" stroke="#1b1a17" stroke-width="1.6"/>
+                <!-- Fuzil diagonal -->
+                <line x1="16" y1="86" x2="64" y2="34" stroke="#3c2b1e" stroke-width="5.5" stroke-linecap="round"/>
+                <line x1="16" y1="86" x2="64" y2="34" stroke="#1b1a17" stroke-width="1.4"/>
+                <line x1="48" y1="51" x2="70" y2="27" stroke="#2c3034" stroke-width="3" stroke-linecap="round"/>
+                <!-- Mãos segurando o fuzil -->
+                <circle cx="31" cy="70" r="4.2" fill="#ddb996" stroke="#1b1a17" stroke-width="1.6"/>
+                <circle cx="48" cy="54" r="4.2" fill="#ddb996" stroke="#1b1a17" stroke-width="1.6"/>
+                <!-- Cabeça e Capacete -->
+                <circle cx="38" cy="31" r="10.5" fill="#ddb996" stroke="#1b1a17" stroke-width="2"/>
+                <path d="M25 26 C26 13 50 13 51 26 Z" fill="#465236" stroke="#1b1a17" stroke-width="2.2"/>
+                <circle cx="38" cy="20" r="2" fill="#c8372d"/>
+              </svg>
+            </div>
+
+            <!-- Strip Discreto de Observações Visuais / Pistas de Campo -->
+            <div id="forensic-clues-strip" class="forensic-clues-strip hidden" title="Observações de campo — clique para abrir a Maleta Forense (Tecla F)">
+              <span class="clues-prefix">👁️ PISTAS:</span>
+              <div id="forensic-clues-list" class="clues-list"></div>
+            </div>
+
+            <!-- GAVETA LIMPA DE INSPEÇÃO DE COMPARTIMENTO (NÃO TAPA A MESA DE DOCUMENTOS!) -->
+            <section id="compartment-drawer" class="compartment-drawer collapsed">
+              <div class="drawer-header">
+                <div class="drawer-title-group">
+                  <span class="panel-icon">📦</span>
+                  <h3 id="compartment-title">INSPEÇÃO DE CARGA</h3>
+                </div>
+                <div class="drawer-actions">
+                  <button type="button" id="btn-search-hidden" class="btn btn-xs btn-dark" title="Bater na lataria procurando fundo falso">
+                    🔍 Vasculhar Estrutura
+                  </button>
+                  <button type="button" id="btn-close-compartment" class="btn btn-xs btn-danger" title="Fechar gaveta de carga">
+                    ✕ Fechar
+                  </button>
+                </div>
+              </div>
+              <div class="compartment-tabs-mini" id="compartment-tabs-mini"></div>
+              <div id="compartment-body" class="compartment-body">
+                <div class="empty-compartment-msg">
+                  Clique nos compartimentos destacados sobre o veículo — ou use <strong>Raio-X</strong> / <strong>Cão K-9</strong> — para inspecionar a carga.
+                </div>
+              </div>
+            </section>
+
+            <!-- MALETA FORENSE AVANÇADA (+40 FERRAMENTAS, SOBRE A CENA DIREITA) -->
+            <section id="forensics-drawer" class="forensics-drawer collapsed" aria-label="Maleta Forense Avançada">
+              <div class="forensics-drawer-header">
+                <div class="drawer-title-group">
+                  <span class="panel-icon">🧰</span>
+                  <div>
+                    <h3>MALETA FORENSE AVANÇADA</h3>
+                    <span class="forensics-sub-meta" id="forensics-drawer-sub">SEMANA 1 • 0/40 LIBERADAS</span>
+                  </div>
+                </div>
+                <div class="forensics-header-right">
+                  <span class="forensics-energy-badge" id="forensics-energy-badge" title="Energia restante para usar ferramentas forenses neste veículo">⚡ 6/6</span>
+                  <button type="button" id="btn-close-forensics" class="btn btn-xs btn-danger" title="Fechar Maleta Forense (Esc ou F)">
+                    ✕ Fechar
+                  </button>
+                </div>
+              </div>
+
+              <div class="forensics-controls-bar">
+                <input type="text" id="forensics-search" class="forensics-search-input" placeholder="Buscar ferramenta, pista ou alvo (ex: tinta, chassi, pulso, RF)...">
+                <div id="forensics-discipline-tabs" class="forensics-discipline-tabs"></div>
+              </div>
+
+              <div class="forensics-body-split">
+                <div class="forensics-tools-pane">
+                  <div id="forensics-tools-grid" class="forensics-tools-grid"></div>
+                </div>
+                <div class="forensics-log-pane">
+                  <div class="forensics-log-hdr">
+                    <span>📟 MONITOR DE LEITURAS</span>
+                    <span id="forensic-log-count" class="forensic-log-count">0 leituras</span>
+                  </div>
+                  <div id="forensic-log" class="forensic-log">
+                    <div class="forensic-log-empty">
+                      Observe as <strong>pistas de campo</strong> e selecione um instrumento à esquerda para realizar uma perícia neste veículo.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- BARRA DE FERRAMENTAS TÁTICAS DO INSPETOR -->
+          <div class="tools-section">
+            <div id="tools-bar" class="tools-bar">
+              <button id="tool-uv" class="tool-btn" type="button" title="Ativar/Desativar Lanterna UV nos documentos da mesa (Tecla 1)">
+                <span class="tool-ico">🔦</span>
+                <span class="tool-name">Luz UV <kbd>1</kbd></span>
+              </button>
+              <button id="tool-xray" class="tool-btn" type="button" title="Ativar/Desativar Scanner Raio-X no veículo isométrico (Tecla 2)">
+                <span class="tool-ico">☢️</span>
+                <span class="tool-name">Raio-X <kbd>2</kbd></span>
+              </button>
+              <button id="tool-dog" class="tool-btn" type="button" title="Enviar Cão K-9 farejador ao veículo (Tecla 3)">
+                <span class="tool-ico">🐕</span>
+                <span class="tool-name">Cão K-9 <kbd>3</kbd></span>
+              </button>
+              <button id="tool-crowbar" class="tool-btn" type="button" title="Arrombar compartimento trancado ou caixa lacrada (Tecla 4)">
+                <span class="tool-ico">🪛</span>
+                <span class="tool-name">Pé-de-Cabra <kbd>4</kbd></span>
+              </button>
+              <button id="btn-tool-forensics" class="tool-btn tool-btn-forensics" type="button" title="Abrir Maleta Forense Avançada com 40 instrumentos (Tecla F)">
+                <span id="forensics-alert-badge" class="forensics-alert-badge hidden">🚨 0</span>
+                <span class="tool-ico">🧰</span>
+                <span class="tool-name"><span id="btn-forensics-label">Forense (0/40)</span> <kbd>F</kbd></span>
+              </button>
+              <button id="tool-structure" class="tool-btn" type="button" title="Abrir gaveta de carga / inspecionar estrutura do veículo">
+                <span class="tool-ico">📦</span>
+                <span class="tool-name">Carga</span>
+              </button>
+              <button id="tool-decrees-quick" class="tool-btn" type="button" title="Abrir Decretos e Cartaz de Procurado do Dia">
+                <span class="tool-ico">📜</span>
+                <span class="tool-name">Decretos</span>
+              </button>
+              <button id="tool-alarm" class="tool-btn tool-btn-alarm" type="button" title="Acionar Alarme e Travar Cancela contra fugitivos (Espaço)">
+                <span class="tool-ico">🚨</span>
+                <span class="tool-name">ALARME</span>
+              </button>
+            </div>
+            <div id="tool-feedback-log" class="tool-feedback-log">
+              <span class="log-prefix">[SISTEMA]</span> Posto pronto. Aguardando inspeção.
+            </div>
+          </div>
+
+          <!-- CAIXA COMPACTA DO MOTORISTA, BALÃO DE FALA, INTERROGATÓRIO & SUBORNO -->
+          <section id="driver-panel" class="driver-strip-panel">
+            <div class="driver-strip-top">
+              <div id="driver-portrait" class="driver-portrait-frame"></div>
+              <div class="driver-strip-center">
+                <div class="driver-strip-header">
+                  <strong id="driver-header-name">MOTORISTA</strong>
+                  <span class="driver-meta-line" id="driver-meta-line">---</span>
+                  <span class="driver-mood-tag" id="driver-mood-tag">AGUARDANDO</span>
+                </div>
+                <div class="speech-bubble" id="driver-dialogue">
+                  “Bom dia, inspetor. Aqui estão meus documentos.”
+                </div>
+              </div>
+            </div>
+
+            <!-- Card de Suborno -->
+            <div id="bribe-card" class="bribe-card hidden">
+              <div class="bribe-row">
+                <div class="bribe-copy">
+                  <span class="bribe-header">💵 SUBORNO:</span>
+                  <span id="bribe-text">“Inspetor, podemos resolver isso discretamente...”</span>
+                </div>
+                <div class="bribe-actions">
+                  <button id="btn-accept-bribe" class="btn btn-xs btn-gold" type="button">Aceitar R$ 0</button>
+                  <button id="btn-reject-bribe" class="btn btn-xs btn-danger" type="button">Recusar & Denunciar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="interrogation-bar">
+              <button class="btn btn-interrogate" type="button" data-question="destination">🗺️ Destino?</button>
+              <button class="btn btn-interrogate" type="button" data-question="cargo">📦 Carga?</button>
+              <button class="btn btn-interrogate" type="button" data-question="documents">📄 Documentos?</button>
+              <button class="btn btn-interrogate btn-press" type="button" data-question="pressure">⚡ Pressionar!</button>
+            </div>
+          </section>
+
+        </section>
+
+      </main>
+    </section>
+
+    <!-- =========================================================
+         TELA 4: RELATÓRIO DE FIM DE DIA & ECONOMIA FAMILIAR
+    ========================================================== -->
+    <section id="screen-endday" class="screen">
+      <div class="endday-container">
+        <div class="dossier-sheet">
+          <div class="dossier-header">
+            <div>
+              <div class="dossier-kicker">MINISTÉRIO DA SEGURANÇA FRONTEIRIÇA</div>
+              <h2 id="endday-title">RELATÓRIO DE ENCERRAMENTO — DIA 1</h2>
+            </div>
+            <div class="dossier-stamp" id="endday-grade">EM ANÁLISE</div>
+          </div>
+
+          <div class="endday-grid">
+            <div class="endday-card">
+              <h3>💰 BALANÇO DO TURNO</h3>
+              <div id="endday-ledger" class="ledger-list"></div>
+              <div class="ledger-total-row">
+                <span>SALDO ANTES DAS DESPESAS:</span>
+                <strong id="endday-subtotal">R$ 0</strong>
+              </div>
+            </div>
+
+            <div class="endday-card">
+              <h3>🏠 MANUTENÇÃO FAMILIAR</h3>
+              <div class="family-status-box" id="family-status-box">
+                Status da Família: <strong>Estável</strong>
+              </div>
+              <div id="endday-expenses" class="expenses-list"></div>
+              <div class="ledger-total-row final-balance-row">
+                <span>SALDO PROJETADO AMANHÃ:</span>
+                <strong id="endday-projected">R$ 0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="endday-audit-box" class="audit-box hidden"></div>
+
+          <div class="endday-summary-strip">
+            <div class="sum-box">
+              <span class="sum-lbl">ACERTOS NO DIA</span>
+              <span class="sum-val" id="endday-accuracy">0/0</span>
+            </div>
+            <div class="sum-box">
+              <span class="sum-lbl">LEALDADE AO REGIME</span>
+              <span class="sum-val" id="endday-loyalty">75%</span>
+            </div>
+            <div class="sum-box">
+              <span class="sum-lbl">DESCONFIANÇA</span>
+              <span class="sum-val" id="endday-warnings">25%</span>
+            </div>
+          </div>
+
+          <div class="endday-actions">
+            <button id="btn-endday-shop" type="button" class="btn btn-gold btn-lg">
+              <span>🛒 ALMOXARIFADO &amp; UPGRADES (42 ITENS)</span>
+            </button>
+            <button id="btn-endday-postgame" type="button" class="btn btn-gold btn-lg hidden">
+              <span>🏆 UPGRADES, REPAROS &amp; MERCADO NEGRO</span>
+            </button>
+            <button id="btn-next-day" class="btn btn-primary btn-lg">
+              <span>▶ ASSINAR E AVANÇAR PARA O DIA 2</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TELA 5: GAME OVER / DOSSIÊ ENCERRADO
+    ========================================================== -->
+    <section id="screen-gameover" class="screen">
+      <div class="gameover-card">
+        <div class="gameover-stamp" id="gameover-stamp">EXONERADO</div>
+        <h2 id="gameover-title">CARREIRA ENCERRADA PELO ESTADO</h2>
+        <p id="gameover-reason" class="gameover-reason">Você acumulou advertências graves e foi transferido para os campos de reeducação do Norte.</p>
+
+        <div class="gameover-stats" id="gameover-stats"></div>
+
+        <div class="gameover-actions">
+          <button id="btn-gameover-restart" class="btn btn-primary btn-lg">↺ REINICIAR DO DIA 1</button>
+          <button id="btn-gameover-menu" class="btn btn-dark btn-lg">MENU PRINCIPAL</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODAL: TELEGRAMA DO MINISTÉRIO (FEEDBACK PÓS-DECISÃO)
+    ========================================================== -->
+    <div id="modal-telegram" class="modal-backdrop hidden">
+      <div class="telegram-modal">
+        <div class="telegram-top-strip">
+          <span>TELEGRAMA OFICIAL • M.S.F. KRAVÓVIA</span>
+          <span id="telegram-code">REF #001</span>
+        </div>
+        <div class="telegram-verdict-row">
+          <div id="telegram-verdict-badge" class="telegram-verdict ok">INSPEÇÃO CORRETA</div>
+          <div id="telegram-money-delta" class="telegram-money positive">+R$ 35</div>
+        </div>
+        <div class="telegram-comparison">
+          <div><small>SUA DECISÃO:</small> <strong id="telegram-player-action">APROVAR</strong></div>
+          <div><small>DECISÃO ESPERADA:</small> <strong id="telegram-expected-action">APROVAR</strong></div>
+        </div>
+        <div id="telegram-message" class="telegram-message"></div>
+        <div id="telegram-violations" class="telegram-violations"></div>
+        <div class="telegram-footer">
+          <button id="btn-telegram-next" class="btn btn-primary btn-lg">PRÓXIMO VEÍCULO ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: ARQUIVO DE CONTRABANDOS, DECRETOS & VEÍCULOS (220+)
+    ========================================================== -->
+    <div id="modal-catalog" class="modal-backdrop hidden">
+      <div class="catalog-modal">
+        <header class="catalog-header">
+          <div>
+            <h2>📚 ARQUIVO CENTRAL DO MINISTÉRIO</h2>
+            <p id="catalog-subtitle">Base completa de itens, contrabandos, decretos, frota isométrica e 45 meios de inspeção forense</p>
+          </div>
+          <button id="btn-close-catalog" class="btn btn-dark">✕ FECHAR</button>
+        </header>
+
+        <div class="catalog-mode-tabs">
+          <button class="cat-mode-btn active" data-mode="items">📦 ITENS &amp; CONTRABANDOS (<span id="cat-count-items">0</span>)</button>
+          <button class="cat-mode-btn" data-mode="decrees">📜 DECRETOS ESTATAIS (<span id="cat-count-decrees">0</span>)</button>
+          <button class="cat-mode-btn" data-mode="vehicles">🚛 FROTA DE VEÍCULOS (<span id="cat-count-vehicles">0</span>)</button>
+          <button class="cat-mode-btn" data-mode="tools">🔬 FERRAMENTAS (<span id="cat-count-tools">45</span>)</button>
+        </div>
+
+        <div class="catalog-filters" id="catalog-filters">
+          <input type="text" id="catalog-search" class="catalog-input" placeholder="Pesquisar por nome, categoria, modelo, ferramenta, ano ou palavra-chave...">
+          <select id="catalog-category" class="catalog-select">
+            <option value="all">Todas as Categorias</option>
+          </select>
+          <select id="catalog-status" class="catalog-select">
+            <option value="all">Todos os Status</option>
+            <option value="legal">Legais</option>
+            <option value="contraband">Proibidos Permanentes</option>
+            <option value="restricted">Restritos / Sujeitos a Decreto</option>
+            <option value="timed_allow">⏳ Liberação Temporária</option>
+            <option value="timed_ban">⚡ Proibição Temporária</option>
+          </select>
+          <select id="catalog-vehicle-type" class="catalog-select" style="display:none;">
+            <option value="all">Todos os Tipos</option>
+          </select>
+          <select id="catalog-license-class" class="catalog-select" style="display:none;">
+            <option value="all">Todas as CNHs</option>
+            <option value="D1">CNH D1 — Motos</option>
+            <option value="C2">CNH C2 — Automóveis</option>
+            <option value="B2">CNH B2 — Vans / Utilitários</option>
+            <option value="A1">CNH A1 — Caminhões</option>
+            <option value="ESP">CNH ESP — Especial / Militar</option>
+          </select>
+          <select id="catalog-tool-week" class="catalog-select" style="display:none;">
+            <option value="all">Todas as Semanas (Sem. 1–10)</option>
+            <option value="1">Semana 1 — Básico (5)</option>
+            <option value="5">Semana 5 — Forense Documental</option>
+            <option value="6">Semana 6 — Inspeção Mecânica</option>
+            <option value="7">Semana 7 — Ciências &amp; Física</option>
+            <option value="8">Semana 8 — Biometria &amp; Psique</option>
+            <option value="9">Semana 9 — Contraespionagem</option>
+            <option value="10">Semana 10 — Estado de Sítio</option>
+          </select>
+          <select id="catalog-tool-discipline" class="catalog-select" style="display:none;">
+            <option value="all">Todas as Disciplinas</option>
+          </select>
+          <span class="catalog-results-count" id="catalog-results-count">0 resultados</span>
+        </div>
+
+        <div id="catalog-grid" class="catalog-grid"></div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL RÁPIDO: DECRETOS & PROCURADO DO DIA
+    ========================================================== -->
+    <div id="modal-decrees" class="modal-backdrop hidden">
+      <div class="decrees-modal">
+        <header class="decrees-modal-header">
+          <h3>📜 DECRETOS ATIVOS & PROCURADO DO DIA</h3>
+          <button id="btn-close-decrees" class="btn btn-xs btn-dark">✕ FECHAR</button>
+        </header>
+        <div id="modal-decrees-body" class="decrees-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: A VOZ DE KRAVÓVIA — JORNAL COMPLETO (1.000.000+ VARIAÇÕES)
+    ========================================================== -->
+    <div id="modal-newspaper" class="modal-backdrop hidden">
+      <div class="newspaper-modal-shell">
+        <div class="newspaper-modal-toolbar">
+          <div class="np-toolbar-left">
+            <span class="np-toolbar-brand">📰 BANCA ESTATAL • A VOZ DE KRAVÓVIA</span>
+            <span class="np-toolbar-variations" id="np-modal-variations">1.000.000+ variações tipográficas</span>
+          </div>
+          <div class="np-toolbar-actions">
+            <button id="btn-newspaper-extra" type="button" class="btn btn-gold btn-xs">
+              🖨️ IMPRIMIR EDIÇÃO EXTRA
+            </button>
+            <button id="btn-close-newspaper" type="button" class="btn btn-dark btn-xs">
+              ✕ FECHAR
+            </button>
+          </div>
+        </div>
+
+        <div class="newspaper-modal-scroll" id="np-modal-scroll">
+          <article class="newspaper-broadsheet" id="np-modal-sheet">
+            <header class="broadsheet-masthead">
+              <div class="np-meta-row">
+                <span id="np-modal-edition">EDIÇÃO OFICIAL Nº 401</span>
+                <span class="np-motto" id="np-modal-motto">“ORDEM, AÇO E SILÊNCIO”</span>
+                <span id="np-modal-date">28/12/1985</span>
+              </div>
+              <div class="broadsheet-title">A VOZ DE KRAVÓVIA</div>
+              <div class="np-subbar">
+                <span id="np-modal-day-tag">ÓRGÃO OFICIAL DO PARTIDO • DIA 1</span>
+                <span id="np-modal-price-tag">PREÇO: R$ 2 (OU 1 DENÚNCIA DE VIZINHO)</span>
+                <span id="np-modal-variations-sub">TIRAGEM PROCEDURAL: 1.000.000+</span>
+              </div>
+            </header>
+
+            <div id="np-modal-body" class="broadsheet-body"></div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: MURAL DE PROPAGANDAS POLÍTICAS (50% PRÓ vs 50% CONTRA)
+    ========================================================== -->
+    <div id="modal-propaganda" class="modal-backdrop hidden">
+      <div class="propaganda-modal-shell">
+        <header class="propaganda-modal-header">
+          <div class="prop-hdr-title-group">
+            <div class="prop-hdr-kicker">MURO DE CONCRETO • SETOR 4 • GUERRA DE INFORMAÇÃO</div>
+            <h2>📢 MURAL DE PROPAGANDAS &amp; RÁDIO PIRATA</h2>
+            <div class="prop-hdr-stats" id="prop-modal-stats">50% A Favor • 50% Contra • Total: 500.000+ variações</div>
+          </div>
+          <button id="btn-close-propaganda" type="button" class="btn btn-dark btn-xs">✕ FECHAR</button>
+        </header>
+
+        <div class="propaganda-modal-controls">
+          <div class="prop-tone-filters" id="prop-tone-filters" role="group" aria-label="Filtrar por tom">
+            <button type="button" class="prop-tone-btn active" data-prop-tone="any">Todos</button>
+            <button type="button" class="prop-tone-btn" data-prop-tone="chantagem">💀 Chantagem</button>
+            <button type="button" class="prop-tone-btn" data-prop-tone="influencia">🧠 Influência</button>
+            <button type="button" class="prop-tone-btn" data-prop-tone="zombaria">🤡 Zombaria</button>
+            <button type="button" class="prop-tone-btn" data-prop-tone="ameaca">⚠️ Ameaça</button>
+          </div>
+          <div class="prop-gen-actions">
+            <button id="btn-prop-new-pair" type="button" class="btn btn-primary btn-prop-main">
+              📢 GERAR NOVO PAR (PRÓ vs CONTRA)
+            </button>
+            <button id="btn-prop-batch" type="button" class="btn btn-gold btn-xs">
+              📻 LOTE DE 6 PROPAGANDAS
+            </button>
+          </div>
+        </div>
+
+        <div class="propaganda-wall-scroll" id="prop-modal-scroll">
+          <!-- DUELO DE PROPAGANDAS: 2 COLUNAS LADO A LADO -->
+          <div class="prop-duel-grid" id="prop-duel-grid">
+            <!-- Coluna Esquerda: Cartaz Construtivista Estatal -->
+            <article class="prop-poster prop-poster-pro" id="prop-card-pro">
+              <div class="prop-pro-rays" aria-hidden="true"></div>
+              <div class="prop-poster-top">
+                <span class="prop-side-pill pro" id="prop-pro-side">★ A FAVOR DE KRAVÓVIA</span>
+                <span class="prop-meta-badges">
+                  <span class="prop-format-chip" id="prop-pro-format">CARTAZ ESTATAL</span>
+                  <span class="prop-tone-chip" id="prop-pro-tone">🧠 INFLUÊNCIA</span>
+                </span>
+              </div>
+              <div class="prop-pro-emblem">
+                <span class="prop-star">★</span>
+                <span class="prop-sender-line" id="prop-pro-sender">Ministério da Verdade</span>
+              </div>
+              <h3 class="prop-headline" id="prop-pro-headline">CARREGANDO CARTAZ OFICIAL...</h3>
+              <p class="prop-body" id="prop-pro-body">Sintonizando arquivos centrais do Partido.</p>
+              <div class="prop-slogan-box pro">
+                <span class="prop-slogan-quote" id="prop-pro-slogan">“GLÓRIA AO CONCRETO!”</span>
+              </div>
+              <footer class="prop-footer">
+                <span id="prop-pro-footer">Carimbado pelo Ministério.</span>
+                <span class="prop-id-tag" id="prop-pro-id">PROP-PRO-000000</span>
+              </footer>
+            </article>
+
+            <!-- Coluna Direita: Panfleto Clandestino / Pichação -->
+            <article class="prop-poster prop-poster-anti" id="prop-card-anti">
+              <span class="prop-tape prop-tape-tl" aria-hidden="true"></span>
+              <span class="prop-tape prop-tape-tr" aria-hidden="true"></span>
+              <div class="prop-poster-top">
+                <span class="prop-side-pill anti" id="prop-anti-side">✊ CONTRA O REGIME</span>
+                <span class="prop-meta-badges">
+                  <span class="prop-format-chip anti" id="prop-anti-format">PANFLETO CLANDESTINO</span>
+                  <span class="prop-tone-chip anti" id="prop-anti-tone">🤡 ZOMBARIA</span>
+                </span>
+              </div>
+              <div class="prop-anti-emblem">
+                <span class="prop-fist">✊</span>
+                <span class="prop-sender-line anti" id="prop-anti-sender">Resistência de Kravograd</span>
+              </div>
+              <h3 class="prop-headline anti" id="prop-anti-headline">INTERCEPTANDO SINAL PIRATA...</h3>
+              <p class="prop-body anti" id="prop-anti-body">Decodificando panfleto jogado sobre o arame farpado.</p>
+              <div class="prop-slogan-box anti">
+                <span class="prop-slogan-quote anti" id="prop-anti-slogan">“QUEBRE O CARIMBO!”</span>
+              </div>
+              <footer class="prop-footer anti">
+                <span id="prop-anti-footer">Queime após a leitura.</span>
+                <span class="prop-id-tag anti" id="prop-anti-id">PROP-ANTI-000000</span>
+              </footer>
+            </article>
+          </div>
+
+          <!-- LOTE RÁPIDO DE 6 PROPAGANDAS (50% PRÓ / 50% CONTRA) -->
+          <section class="prop-batch-section" id="prop-batch-section">
+            <div class="prop-batch-hdr">
+              <span>📻 TRANSMISSÕES &amp; PANFLETOS RECENTES (LOTE 50/50 — CLIQUE PARA DESTACAR NO MURAL)</span>
+              <span id="prop-batch-balance" class="prop-batch-balance">3 ★ PRÓ • 3 ✊ CONTRA</span>
+            </div>
+            <div id="prop-batch-grid" class="prop-batch-grid"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: O SUBTERRÂNEO — JORNAL CLANDESTINO DA RESISTÊNCIA (5 FACÇÕES RIVAIS)
+    ========================================================== -->
+    <div id="modal-resistance-paper" class="modal-backdrop hidden">
+      <div class="res-paper-shell">
+        <header class="res-paper-header">
+          <div>
+            <div class="res-paper-kicker">IMPRENSA CLANDESTINA • QUEIME APÓS A LEITURA • <span id="res-paper-edition">EDIÇÃO Nº 71</span></div>
+            <h2 class="res-paper-title">🕯️ O SUBTERRÂNEO — JORNAL DA RESISTÊNCIA</h2>
+            <div class="res-paper-sub" id="res-paper-active-contract">Nenhuma proposta de contrabando aceita no momento.</div>
+          </div>
+          <div class="res-paper-actions">
+            <button id="btn-res-paper-extra" type="button" class="btn btn-gold btn-xs">🖨️ NOVA EDIÇÃO CLANDESTINA</button>
+            <button id="btn-close-resistance-paper" type="button" class="btn btn-dark btn-xs">✕ ESCONDER JORNAL</button>
+          </div>
+        </header>
+
+        <div class="res-paper-scroll" id="res-paper-body"></div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: ALMOXARIFADO & UPGRADES DA CABINE / INSPETOR (42 ITENS)
+    ========================================================== -->
+    <div id="modal-shop" class="modal-backdrop hidden">
+      <div class="res-paper-shell pg-shell">
+        <header class="res-paper-header">
+          <div>
+            <div class="res-paper-kicker">ALMOXARIFADO ESTATAL &amp; CLANDESTINO • 42 MELHORIAS</div>
+            <h2 class="res-paper-title">🛒 UPGRADES DA CABINE, INSPETOR &amp; EQUIPAMENTOS</h2>
+            <div class="res-paper-sub" id="shop-header-summary">Saldo: R$ 100 • 0/42 adquiridos</div>
+          </div>
+          <button id="btn-close-shop" type="button" class="btn btn-dark btn-xs">✕ FECHAR</button>
+        </header>
+        <nav class="pg-tabs-bar" id="shop-tabs-bar"></nav>
+        <div class="res-paper-scroll" id="shop-body"></div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: CENTRAL PÓS-GAME, UPGRADES, COMPETIÇÃO, MUSEU & 50 MEDALHAS
+    ========================================================== -->
+    <div id="modal-postgame" class="modal-backdrop hidden">
+      <div class="res-paper-shell pg-shell">
+        <header class="res-paper-header">
+          <div>
+            <div class="res-paper-kicker">MODO COMPETITIVO INFINITO • 30 SISTEMAS DE PÓS-GAME</div>
+            <h2 class="res-paper-title">🏆 CENTRAL DE PÓS-GAME, UPGRADES &amp; RANKING</h2>
+            <div class="res-paper-sub" id="pg-header-summary">Carregando carreira...</div>
+          </div>
+          <button id="btn-close-postgame" type="button" class="btn btn-dark btn-xs">✕ FECHAR</button>
+        </header>
+
+        <nav class="pg-tabs-bar" id="pg-tabs-bar">
+          <button type="button" class="pg-tab active" data-pg-tab="compete">🏆 Competição &amp; Seed</button>
+          <button type="button" class="pg-tab" data-pg-tab="upgrades">🔧 Guarita &amp; Mercado Negro</button>
+          <button type="button" class="pg-tab" data-pg-tab="politics">🏛️ Política &amp; Operações</button>
+          <button type="button" class="pg-tab" data-pg-tab="museum">🏺 Museu &amp; 32 Segredos</button>
+          <button type="button" class="pg-tab" data-pg-tab="medals">🎖️ 50 Medalhas</button>
+        </nav>
+
+        <div class="res-paper-scroll" id="pg-body"></div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: TRIBUNAL DA CORREGEDORIA (ÚLTIMA CHANCE AO ZERAR CONFIANÇA)
+    ========================================================== -->
+    <div id="modal-tribunal" class="modal-backdrop hidden">
+      <div class="res-paper-shell" style="max-width:620px;">
+        <header class="res-paper-header">
+          <div>
+            <div class="res-paper-kicker">AUDIÊNCIA EMERGENCIAL • ÚLTIMA CHANCE DA RUN</div>
+            <h2 class="res-paper-title">⚖️ TRIBUNAL DA CORREGEDORIA</h2>
+            <div class="res-paper-sub">Acerte o protocolo estatal para recuperar +25% de Confiança e evitar prisão imediata!</div>
+          </div>
+        </header>
+        <div class="res-paper-scroll" id="tribunal-body"></div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: BANCADA DE INVESTIGAÇÃO FORENSE INTERATIVA (40 MECÂNICAS)
+    ========================================================== -->
+    <div id="modal-forensic-bench" class="modal-backdrop hidden">
+      <div class="fbench-modal">
+        <header class="fbench-header">
+          <div class="fbench-title-group">
+            <span id="fbench-badge" class="fbench-badge">SEM. 2 • FORENSE DOCUMENTAL</span>
+            <h2 id="fbench-title">🔍 LUPA DE MICROIMPRESSÃO</h2>
+            <p id="fbench-mechanic-type" class="fbench-mechanic-type">Comparação Óptica com Lupa Arrastável</p>
+          </div>
+          <button id="btn-close-fbench" class="btn btn-dark">✕ GUARDAR APARELHO</button>
+        </header>
+
+        <div id="fbench-instructions" class="fbench-instructions">
+          Manuseie o instrumento abaixo e compare os resultados obtidos com o Padrão Oficial KRV-85 ao lado antes de emitir seu laudo.
+        </div>
+
+        <div class="fbench-body">
+          <div class="fbench-stage-col">
+            <div id="fbench-stage" class="fbench-stage-mount"></div>
+          </div>
+
+          <aside id="fbench-sidebar" class="fbench-sidebar">
+            <div class="fbench-card fbench-target-card">
+              <div class="fbench-card-hdr">📋 DADOS DO ALVO EM EXAME</div>
+              <div id="fbench-case-summary" class="fbench-case-summary"></div>
+            </div>
+
+            <div class="fbench-card fbench-ref-card">
+              <div id="fbench-ref-title" class="fbench-card-hdr">📐 PADRÃO OFICIAL KRV-85</div>
+              <ul id="fbench-ref-list" class="fbench-ref-list"></ul>
+            </div>
+          </aside>
+        </div>
+
+        <footer id="fbench-footer" class="fbench-footer">
+          <div class="fbench-progress-wrap">
+            <div class="fbench-progress-track">
+              <div id="fbench-progress-bar" class="fbench-progress-fill" style="width:0%"></div>
+            </div>
+            <span id="fbench-progress-label" class="fbench-progress-label">Execute a inspeção no instrumento (0%)…</span>
+          </div>
+
+          <div class="fbench-verdict-actions">
+            <button id="btn-fbench-verdict-clean" class="btn fbench-verdict-btn clean" disabled>
+              ✓ ATESTAR CONFORMIDADE
+            </button>
+            <button id="btn-fbench-verdict-fraud" class="btn fbench-verdict-btn fraud" disabled>
+              🚨 REGISTRAR IRREGULARIDADE
+            </button>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ORDEM EXATA DOS SCRIPTS (SEM ES MODULES) -->
+  <script src="js/data-items.js"></script>
+  <script src="js/data-items-extended.js"></script>
+  <script src="js/data-decrees.js"></script>
+  <script src="js/data-vehicles.js"></script>
+  <script src="js/data-newspaper.js"></script>
+  <script src="js/data-propaganda.js"></script>
+  <script src="js/data-resistance-paper.js"></script>
+  <script src="js/data-faction-perks.js"></script>
+  <script src="js/postgame-expansion.js"></script>
+  <script src="js/data-shop-upgrades.js"></script>
+  <script src="js/data-notes.js"></script>
+  <script src="js/data-dialogues.js"></script>
+  <script src="js/data-tools.js"></script>
+  <script src="js/forensic-games-a.js"></script>
+  <script src="js/forensic-games-b.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="../js/portrait.js"></script>
+  <script src="js/pr-bridge.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

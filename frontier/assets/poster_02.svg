@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="#1b1d22"/>
+  <rect x="16" y="16" width="568" height="768" fill="none" stroke="#e8dcc2" stroke-width="8"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#b91c1c" stroke-width="3"/>
+
+  <!-- Top Kicker Bar -->
+  <rect x="28" y="28" width="544" height="44" fill="#e8dcc2"/>
+  <text x="300" y="57" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="18" fill="#1c1917" letter-spacing="2.2">UNIDADE TÁTICA K-9 • SETOR 4</text>
+
+  <!-- Main Title -->
+  <text x="300" y="136" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="56" fill="#b91c1c" letter-spacing="2">NENHUM CONTRABANDO</text>
+  <text x="300" y="192" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="52" fill="#e8dcc2" letter-spacing="2">PASSARÁ</text>
+  <line x1="56" y1="208" x2="544" y2="208" stroke="#b91c1c" stroke-width="5"/>
+
+  <!-- Bespoke Constructivist Artwork -->
+  
+      <!-- UV spotlight beam -->
+      <polygon points="85,220 580,360 580,580 85,270" fill="#7c3aed" opacity="0.34"/>
+      <polygon points="85,235 580,400 580,530 85,260" fill="#c4b5fd" opacity="0.22"/>
+      <!-- Iron gate bars -->
+      <g stroke="#3f3f46" stroke-width="8">
+        <line x1="120" y1="220" x2="120" y2="590"/><line x1="200" y1="220" x2="200" y2="590"/>
+        <line x1="280" y1="220" x2="280" y2="590"/><line x1="360" y1="220" x2="360" y2="590"/>
+        <line x1="440" y1="220" x2="440" y2="590"/><line x1="520" y1="220" x2="520" y2="590"/>
+      </g>
+      <!-- Heroic K-9 Shepherd silhouette -->
+      <path d="M160,570 L205,430 L245,355 L260,295 L288,330 L325,290 L330,348 L405,372 L420,395 L370,418 L345,442 L390,570 Z" fill="#e8dcc2" stroke="#b91c1c" stroke-width="6"/>
+      <circle cx="332" cy="366" r="7" fill="#b91c1c"/>
+      <polygon points="240,425 360,410 365,432 238,447" fill="#b91c1c"/>
+      <polygon points="300.0,416.0 302.9,424.0 311.4,424.3 304.8,429.5 307.1,437.7 300.0,433.0 292.9,437.7 295.2,429.5 288.6,424.3 297.1,424.0" fill="#f59e0b"/>
+
+  <!-- Bottom Slogan Banner -->
+  <rect x="28" y="654" width="544" height="62" fill="#b91c1c"/>
+  <text x="300" y="694" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" fill="#fffbeb" letter-spacing="1.5">FARO DE AÇO E LUZ ULTRAVIOLETA</text>
+
+  <!-- Footer -->
+  <rect x="28" y="716" width="544" height="56" fill="#e8dcc2"/>
+  <text x="300" y="751" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="16" fill="#f59e0b" letter-spacing="2">★ REPÚBLICA SUPREMA DE KRAVÓVIA • 1985 ★</text>
+
+  <!-- Aged Paper Grain Overlay -->
+  <rect width="600" height="800" filter="url(#grain)" pointer-events="none"/>
+</svg>

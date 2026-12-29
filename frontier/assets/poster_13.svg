@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="#1c1917"/>
+  <rect x="16" y="16" width="568" height="768" fill="none" stroke="#e8dcc2" stroke-width="8"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#b91c1c" stroke-width="3"/>
+
+  <!-- Top Kicker Bar -->
+  <rect x="28" y="28" width="544" height="44" fill="#e8dcc2"/>
+  <text x="300" y="57" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="18" fill="#1c1917" letter-spacing="2.2">CONTRAESPIONAGEM • ALERTA PERMANENTE</text>
+
+  <!-- Main Title -->
+  <text x="300" y="136" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="56" fill="#b91c1c" letter-spacing="2">O INIMIGO</text>
+  <text x="300" y="192" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="52" fill="#e8dcc2" letter-spacing="2">OUVE TUDO</text>
+  <line x1="56" y1="208" x2="544" y2="208" stroke="#b91c1c" stroke-width="5"/>
+
+  <!-- Bespoke Constructivist Artwork -->
+  
+      <polygon points="300,410 1200.0,410.0 1186.3,566.3" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 1145.7,717.8 1079.4,860.0" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 989.4,988.5 878.5,1099.4" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 750.0,1189.4 607.8,1255.7" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 456.3,1296.3 300.0,1310.0" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 143.7,1296.3 -7.8,1255.7" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 -150.0,1189.4 -278.5,1099.4" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 -389.4,988.5 -479.4,860.0" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 -545.7,717.8 -586.3,566.3" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 -600.0,410.0 -586.3,253.7" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 -545.7,102.2 -479.4,-40.0" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 -389.4,-168.5 -278.5,-279.4" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 -150.0,-369.4 -7.8,-435.7" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 143.7,-476.3 300.0,-490.0" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 456.3,-476.3 607.8,-435.7" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 750.0,-369.4 878.5,-279.4" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 989.4,-168.5 1079.4,-40.0" fill="#b91c1c" opacity="0.18"/><polygon points="300,410 1145.7,102.2 1186.3,253.7" fill="#b91c1c" opacity="0.18"/>
+      <!-- Shadowy Trench-Coat Spy Silhouette -->
+      <path d="M235,345 L365,345 L415,595 L185,595 Z" fill="#09090b" stroke="#b91c1c" stroke-width="5"/>
+      <ellipse cx="300" cy="285" rx="92" ry="20" fill="#09090b" stroke="#e8dcc2" stroke-width="4"/>
+      <path d="M245,280 L262,225 L338,225 L355,280 Z" fill="#09090b" stroke="#e8dcc2" stroke-width="4"/>
+      <!-- Glowing Suspicious Eyes -->
+      <polygon points="262,315 290,320 265,328" fill="#d97706"/>
+      <polygon points="338,315 310,320 335,328" fill="#d97706"/>
+      <!-- Vintage Rotary Phone Receiver -->
+      <path d="M180,470 Q300,420 420,470 L405,505 Q300,465 195,505 Z" fill="#b91c1c" stroke="#e8dcc2" stroke-width="5"/>
+
+  <!-- Bottom Slogan Banner -->
+  <rect x="28" y="654" width="544" height="62" fill="#b91c1c"/>
+  <text x="300" y="694" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" fill="#fffbeb" letter-spacing="1.5">CUIDADO COM O QUE DIZ AO TELEFONE</text>
+
+  <!-- Footer -->
+  <rect x="28" y="716" width="544" height="56" fill="#e8dcc2"/>
+  <text x="300" y="751" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="16" fill="#d97706" letter-spacing="2">★ REPÚBLICA SUPREMA DE KRAVÓVIA • 1985 ★</text>
+
+  <!-- Aged Paper Grain Overlay -->
+  <rect width="600" height="800" filter="url(#grain)" pointer-events="none"/>
+</svg>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="#e6d6b8"/>
+  <rect x="16" y="16" width="568" height="768" fill="none" stroke="#1c1917" stroke-width="8"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#991b1b" stroke-width="3"/>
+
+  <!-- Top Kicker Bar -->
+  <rect x="28" y="28" width="544" height="44" fill="#1c1917"/>
+  <text x="300" y="57" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="18" fill="#f5e6c8" letter-spacing="2.2">PLANO QUINQUENAL DE KRAVOGRAD</text>
+
+  <!-- Main Title -->
+  <text x="300" y="136" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="56" fill="#991b1b" letter-spacing="2">GLÓRIA AO</text>
+  <text x="300" y="192" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="52" fill="#1c1917" letter-spacing="2">CONCRETO</text>
+  <line x1="56" y1="208" x2="544" y2="208" stroke="#991b1b" stroke-width="5"/>
+
+  <!-- Bespoke Constructivist Artwork -->
+  
+      <polygon points="300,420 1200.0,420.0 1186.3,576.3" fill="#b45309" opacity="0.18"/><polygon points="300,420 1145.7,727.8 1079.4,870.0" fill="#b45309" opacity="0.18"/><polygon points="300,420 989.4,998.5 878.5,1109.4" fill="#b45309" opacity="0.18"/><polygon points="300,420 750.0,1199.4 607.8,1265.7" fill="#b45309" opacity="0.18"/><polygon points="300,420 456.3,1306.3 300.0,1320.0" fill="#b45309" opacity="0.18"/><polygon points="300,420 143.7,1306.3 -7.8,1265.7" fill="#b45309" opacity="0.18"/><polygon points="300,420 -150.0,1199.4 -278.5,1109.4" fill="#b45309" opacity="0.18"/><polygon points="300,420 -389.4,998.5 -479.4,870.0" fill="#b45309" opacity="0.18"/><polygon points="300,420 -545.7,727.8 -586.3,576.3" fill="#b45309" opacity="0.18"/><polygon points="300,420 -600.0,420.0 -586.3,263.7" fill="#b45309" opacity="0.18"/><polygon points="300,420 -545.7,112.2 -479.4,-30.0" fill="#b45309" opacity="0.18"/><polygon points="300,420 -389.4,-158.5 -278.5,-269.4" fill="#b45309" opacity="0.18"/><polygon points="300,420 -150.0,-359.4 -7.8,-425.7" fill="#b45309" opacity="0.18"/><polygon points="300,420 143.7,-466.3 300.0,-480.0" fill="#b45309" opacity="0.18"/><polygon points="300,420 456.3,-466.3 607.8,-425.7" fill="#b45309" opacity="0.18"/><polygon points="300,420 750.0,-359.4 878.5,-269.4" fill="#b45309" opacity="0.18"/><polygon points="300,420 989.4,-158.5 1079.4,-30.0" fill="#b45309" opacity="0.18"/><polygon points="300,420 1145.7,112.2 1186.3,263.7" fill="#b45309" opacity="0.18"/>
+      <!-- Brutalist Towers & Smokestacks -->
+      <rect x="75" y="340" width="95" height="280" fill="#1c1917"/>
+      <rect x="190" y="250" width="135" height="370" fill="#991b1b" stroke="#1c1917" stroke-width="6"/>
+      <rect x="345" y="305" width="100" height="315" fill="#1c1917"/>
+      <rect x="465" y="370" width="60" height="250" fill="#57534e"/>
+      <!-- Windows Grid -->
+      <g fill="#e6d6b8">
+        <rect x="215" y="280" width="22" height="28"/><rect x="247" y="280" width="22" height="28"/><rect x="279" y="280" width="22" height="28"/>
+        <rect x="215" y="325" width="22" height="28"/><rect x="247" y="325" width="22" height="28"/><rect x="279" y="325" width="22" height="28"/>
+        <rect x="215" y="370" width="22" height="28"/><rect x="247" y="370" width="22" height="28"/><rect x="279" y="370" width="22" height="28"/>
+      </g>
+      <polygon points="257.0,181.0 265.2,203.7 289.3,204.5 270.3,219.3 277.0,242.5 257.0,229.0 237.0,242.5 243.7,219.3 224.7,204.5 248.8,203.7" fill="#b45309"/>
+
+  <!-- Bottom Slogan Banner -->
+  <rect x="28" y="654" width="544" height="62" fill="#991b1b"/>
+  <text x="300" y="694" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" fill="#fffbeb" letter-spacing="1.5">CIMENTO CINZA • FUTURO SÓLIDO</text>
+
+  <!-- Footer -->
+  <rect x="28" y="716" width="544" height="56" fill="#1c1917"/>
+  <text x="300" y="751" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="16" fill="#b45309" letter-spacing="2">★ REPÚBLICA SUPREMA DE KRAVÓVIA • 1985 ★</text>
+
+  <!-- Aged Paper Grain Overlay -->
+  <rect width="600" height="800" filter="url(#grain)" pointer-events="none"/>
+</svg>

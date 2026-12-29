@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="800" fill="#18181b"/>
+  <rect x="16" y="16" width="568" height="768" fill="none" stroke="#e8dcc2" stroke-width="8"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#dc2626" stroke-width="3"/>
+
+  <!-- Top Kicker Bar -->
+  <rect x="28" y="28" width="544" height="44" fill="#e8dcc2"/>
+  <text x="300" y="57" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="18" fill="#1c1917" letter-spacing="2.2">DECRETO DEC-105/E • ONDAS CURTAS</text>
+
+  <!-- Main Title -->
+  <text x="300" y="136" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="56" fill="#dc2626" letter-spacing="2">SILÊNCIO</text>
+  <text x="300" y="192" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="52" fill="#e8dcc2" letter-spacing="2">ELETROMAGNÉTICO</text>
+  <line x1="56" y1="208" x2="544" y2="208" stroke="#dc2626" stroke-width="5"/>
+
+  <!-- Bespoke Constructivist Artwork -->
+  
+      <!-- Red Lightning Bolts -->
+      <polygon points="120,230 220,330 175,335 260,440 140,350 185,345" fill="#dc2626"/>
+      <polygon points="480,230 380,330 425,335 340,440 460,350 415,345" fill="#dc2626"/>
+      <!-- Smashed Radio -->
+      <rect x="155" y="455" width="290" height="135" rx="8" fill="#e8dcc2" stroke="#dc2626" stroke-width="7"/>
+      <rect x="180" y="480" width="150" height="85" fill="#18181b"/>
+      <circle cx="385" cy="505" r="22" fill="#dc2626"/>
+      <circle cx="385" cy="555" r="14" fill="#18181b"/>
+      <!-- Giant Clenched Iron Fist -->
+      <path d="M235,230 L365,230 L385,355 L345,425 L255,425 L215,355 Z" fill="#dc2626" stroke="#e8dcc2" stroke-width="7"/>
+      <line x1="265" y1="230" x2="265" y2="330" stroke="#18181b" stroke-width="6"/>
+      <line x1="300" y1="230" x2="300" y2="330" stroke="#18181b" stroke-width="6"/>
+      <line x1="335" y1="230" x2="335" y2="330" stroke="#18181b" stroke-width="6"/>
+
+  <!-- Bottom Slogan Banner -->
+  <rect x="28" y="654" width="544" height="62" fill="#dc2626"/>
+  <text x="300" y="694" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" fill="#fffbeb" letter-spacing="1.5">RÁDIOS PIRATAS SERÃO ESMAGADOS</text>
+
+  <!-- Footer -->
+  <rect x="28" y="716" width="544" height="56" fill="#e8dcc2"/>
+  <text x="300" y="751" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="16" fill="#f59e0b" letter-spacing="2">★ REPÚBLICA SUPREMA DE KRAVÓVIA • 1985 ★</text>
+
+  <!-- Aged Paper Grain Overlay -->
+  <rect width="600" height="800" filter="url(#grain)" pointer-events="none"/>
+</svg>
