@@ -1020,7 +1020,17 @@
   }
 
   function buildSavePayload() {
+    let existingFrontier = null;
+    try {
+      const prevRaw = localStorage.getItem(SAVE_KEY);
+      if (prevRaw) {
+        const prevObj = JSON.parse(prevRaw);
+        if (prevObj && prevObj.frontier) existingFrontier = prevObj.frontier;
+      }
+    } catch (_) {}
+    if (existingFrontier) existingFrontier.credits = state.money;
     return {
+      frontier: existingFrontier,
       day: state.day,
       money: state.money,
       health: state.health,
