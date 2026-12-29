@@ -5439,3 +5439,9 @@ body.double-shift-fatigue .desk-documents {
   box-shadow: 5px 7px 16px rgba(0, 0, 0, 0.65);
   background: #1a1814;
 }
+.edition-card-ocult.suspended {
+  opacity: 0.55;
+  filter: grayscale(0.45);
+  cursor: not-allowed;
+  pointer-events: none;
+}
