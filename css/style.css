@@ -5445,3 +5445,39 @@ body.double-shift-fatigue .desk-documents {
   cursor: not-allowed;
   pointer-events: none;
 }
+
+.dual-game-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.dual-game-card {
+  background: #191d17;
+  border: 3px solid #4c5944;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+.dual-game-card.frontier {
+  border-color: #b58932;
+  background: #211d14;
+}
+.dual-game-badge {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #9cf0a8;
+  line-height: 1.4;
+}
+.dual-game-desc {
+  font-size: 13.5px;
+  color: #d4dcc8;
+  line-height: 1.3;
+}
+@media (max-width: 560px) {
+  .dual-game-grid {
+    grid-template-columns: 1fr;
+  }
+}
