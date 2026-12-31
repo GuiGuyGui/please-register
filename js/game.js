@@ -151,6 +151,7 @@
     homeSecurityLevel: 0, // 🔒 Cofre/Segurança Residencial
     bakerySawdust: false, // 🥖 Pão com Serragem (2x lucro, +Caos)
     dinnerDoneToday: false, // 🍽️ Jantar Secreto em Casa
+    dailyEnddayActions: {}, // 🔒 Trava anti-exploit: ações não-compra só podem ser usadas 1× por noite!
     familyLifeInsurance: false, // 🛡️ Seguro de Vida VIP Familiar
     stampInkLab: false, // 🧪 Oficina de Carimbos & Tintas
     customLaw: null, // 🏛️ Lei Semanal de Lobby Própria
@@ -2716,6 +2717,7 @@
     state.batteryUsedToday = false;
     state.energyCoffeeUsedToday = false;
     state.dinnerDoneToday = false;
+    state.dailyEnddayActions = {};
     if (state.chiefBribePact && state.auditorWatchingLeft > 0) {
       state.auditorWatchingLeft = 0; // Consórcio com Chefe de Setor blinda 1 auditoria!
     }
@@ -9233,20 +9235,23 @@
 
       const facCard = document.createElement('div');
       facCard.className = 'extra-mini-card';
+      const actUsed = k => Boolean(state.dailyEnddayActions && state.dailyEnddayActions[k]);
+      const markAct = k => { if (!state.dailyEnddayActions) state.dailyEnddayActions = {}; state.dailyEnddayActions[k] = true; };
       facCard.innerHTML = `
-        <strong style="color:#9ad1d4;">⚖️ LOBBY &amp; FAVORES DAS 4 FACÇÕES</strong>
+        <strong style="color:#9ad1d4;">⚖️ LOBBY &amp; FAVORES DAS 4 FACÇÕES (1×/NOITE)</strong>
         <div style="font-size:13px;color:#c9d4be;margin:3px 0;">🏛️ GOV: ${state.govRep}% · ☠️ BAND: ${state.outlawRep}% · ✊ REB: ${state.rebelFactionRep}% · ⛪ SEITA: ${state.cultRep}%</div>
         <div style="display:flex;gap:4px;flex-wrap:wrap;">
-          <button type="button" class="pixel-btn primary btn-lob-gov" style="font-size:5.5px;padding:3px 5px;" ${state.money < 40 ? 'disabled' : ''}>🏛️ DOAR (-R$40 → +12%GOV)</button>
-          <button type="button" class="pixel-btn warn-btn btn-lob-band" style="font-size:5.5px;padding:3px 5px;" ${state.money < 40 ? 'disabled' : ''}>☠️ PROTEÇÃO (-R$40 → +12%BAND)</button>
-          <button type="button" class="pixel-btn accent btn-lob-reb" style="font-size:5.5px;padding:3px 5px;" ${state.money < 40 ? 'disabled' : ''}>✊ PANFLETOS (-R$40 → +12%REB)</button>
-          <button type="button" class="pixel-btn btn-lob-cult" style="font-size:5.5px;padding:3px 5px;" ${state.money < 40 ? 'disabled' : ''}>⛪ DÍZIMO (-R$40 → +12%SEITA)</button>
-          <button type="button" class="pixel-btn primary btn-fav-gov" style="font-size:5.5px;padding:3px 5px;" ${(state.govRep || 0) < 25 ? 'disabled' : ''}>🧼 FAVOR GOV (-20%GOV → 0% Calor)</button>
-          <button type="button" class="pixel-btn warn-btn btn-fav-band" style="font-size:5.5px;padding:3px 5px;" ${(state.outlawRep || 0) < 25 ? 'disabled' : ''}>🥊 FAVOR BAND (-20%BAND → Zera Rival!)</button>
+          <button type="button" class="pixel-btn primary btn-lob-gov" style="font-size:5.5px;padding:3px 5px;" ${(state.money < 40 || actUsed('lob_fac')) ? 'disabled' : ''}>${actUsed('lob_fac') ? '✓ LOBBY FEITO' : '🏛️ DOAR (-R$40 → +12%GOV)'}</button>
+          <button type="button" class="pixel-btn warn-btn btn-lob-band" style="font-size:5.5px;padding:3px 5px;" ${(state.money < 40 || actUsed('lob_fac')) ? 'disabled' : ''}>☠️ PROTEÇÃO (-R$40 → +12%BAND)</button>
+          <button type="button" class="pixel-btn accent btn-lob-reb" style="font-size:5.5px;padding:3px 5px;" ${(state.money < 40 || actUsed('lob_fac')) ? 'disabled' : ''}>✊ PANFLETOS (-R$40 → +12%REB)</button>
+          <button type="button" class="pixel-btn btn-lob-cult" style="font-size:5.5px;padding:3px 5px;" ${(state.money < 40 || actUsed('lob_fac')) ? 'disabled' : ''}>⛪ DÍZIMO (-R$40 → +12%SEITA)</button>
+          <button type="button" class="pixel-btn primary btn-fav-gov" style="font-size:5.5px;padding:3px 5px;" ${((state.govRep || 0) < 25 || actUsed('fav_gov')) ? 'disabled' : ''}>${actUsed('fav_gov') ? '✓ FAVOR USADO' : '🧼 FAVOR GOV (-20%GOV → 0% Calor)'}</button>
+          <button type="button" class="pixel-btn warn-btn btn-fav-band" style="font-size:5.5px;padding:3px 5px;" ${((state.outlawRep || 0) < 25 || actUsed('fav_band')) ? 'disabled' : ''}>${actUsed('fav_band') ? '✓ FAVOR USADO' : '🥊 FAVOR BAND (-20%BAND → Zera Rival!)'}</button>
         </div>
       `;
       const donateFac = (g, o, r, c, txt) => {
-        if (state.money < 40) return;
+        if (state.money < 40 || actUsed('lob_fac')) return;
+        markAct('lob_fac');
         state.money -= 40; state.endDayBaseNet -= 40; changeFactionRep(g, o, r, c);
         window.RetroAudio.playBuy(); els.ledgerTotal.textContent = `R$ ${state.money}`;
         els.enddayStatusMsg.textContent = txt; saveProgress(); updateHUD(); renderEnddayHubMenus();
@@ -9256,13 +9261,15 @@
       facCard.querySelector('.btn-lob-reb').addEventListener('click', () => donateFac(0, 0, 12, 0, '✊ Panfletos financiados (+12% REB)!'));
       facCard.querySelector('.btn-lob-cult').addEventListener('click', () => donateFac(0, 0, 0, 12, '⛪ Dízimo entregue (+12% SEITA)!'));
       facCard.querySelector('.btn-fav-gov').addEventListener('click', () => {
-        if ((state.govRep || 0) < 25) return;
+        if ((state.govRep || 0) < 25 || actUsed('fav_gov')) return;
+        markAct('fav_gov');
         changeFactionRep(-20, 0, 0, 0); state.bmHeat = 0; window.RetroAudio.playMatchOk();
         els.enddayStatusMsg.textContent = '🧼 Favor Político cobrado: sua ficha na Corregedoria foi ZERADA!';
         saveProgress(); updateHUD(); renderEnddayHubMenus();
       });
       facCard.querySelector('.btn-fav-band').addEventListener('click', () => {
-        if ((state.outlawRep || 0) < 25) return;
+        if ((state.outlawRep || 0) < 25 || actUsed('fav_band')) return;
+        markAct('fav_band');
         changeFactionRep(0, -20, 0, 0); state.rivalScore = 0; window.RetroAudio.playSiren();
         els.enddayStatusMsg.textContent = '🥊 Capangas intimidaram o Jorginho do Guichê 03 — placar dele zerado!';
         saveProgress(); updateHUD(); renderHomeLobbyMail(); renderEnddayHubMenus();
@@ -9416,14 +9423,14 @@
             <button type="button" class="pixel-btn accent btn-book-prs" style="font-size:6px;padding:4px 5px;" ${(state.hasBookPress || state.money < 240) ? 'disabled' : ''}>${state.hasBookPress ? '✓ 📚 EDITORA (+R$40/d)' : '📚 EDITORA SUBTERRÂNEA (-R$240)'}</button>
             <button type="button" class="pixel-btn btn-park-lot" style="font-size:6px;padding:4px 5px;" ${(state.hasBorderParking || state.money < 210) ? 'disabled' : ''}>${state.hasBorderParking ? '✓ 🅿️ ESTAC./BANHEIRO (+R$35/d)' : '🅿️ LOTE DA FILA (-R$210)'}</button>
             <button type="button" class="pixel-btn warn-btn btn-sawdust" style="font-size:6px;padding:4px 5px;">${state.bakerySawdust ? '✓ 🥖 PÃO S/ SERRAGEM' : '🥖 PÃO C/ SERRAGEM (+R$35/d +Caos)'}</button>
-            <button type="button" class="pixel-btn primary btn-publi" style="font-size:6px;padding:4px 5px;" ${state.money < 65 ? 'disabled' : ''}>📰 PUBLI-EDITORIAL (-R$65 · -15% Calor +10% GOV)</button>
-            <button type="button" class="pixel-btn accent btn-blackmail" style="font-size:6px;padding:4px 5px;" ${(state.ministerClues || 0) <= 0 ? 'disabled' : ''}>🗂️ CHANTAGEAR POLÍTICO (Usa 1 Pista · +R$120)</button>
+            <button type="button" class="pixel-btn primary btn-publi" style="font-size:6px;padding:4px 5px;" ${(state.money < 65 || actUsed('publi')) ? 'disabled' : ''}>${actUsed('publi') ? '✓ PUBLI HOJE' : '📰 PUBLI-EDITORIAL (-R$65 · -15% Calor +10% GOV)'}</button>
+            <button type="button" class="pixel-btn accent btn-blackmail" style="font-size:6px;padding:4px 5px;" ${((state.ministerClues || 0) <= 0 || actUsed('blackmail')) ? 'disabled' : ''}>${actUsed('blackmail') ? '✓ CHANTAGEADO' : '🗂️ CHANTAGEAR POLÍTICO (Usa 1 Pista · +R$120)'}</button>
             <button type="button" class="pixel-btn btn-chief-pact" style="font-size:6px;padding:4px 5px;" ${(state.chiefBribePact || state.money < 140) ? 'disabled' : ''}>${state.chiefBribePact ? '✓ 🤝 PACTO CHEFE (Blinda Auditor)' : '🤝 PACTO CHEFE SETOR (-R$140)'}</button>
             <button type="button" class="pixel-btn primary btn-hack-robo" style="font-size:6px;padding:4px 5px;" ${(state.roboHackedTomorrow || state.money < 70) ? 'disabled' : ''}>${state.roboHackedTomorrow ? '✓ 💻 ROBÔ HACKEADO (+2 amanhã)' : '💻 HACKEAR ROBÔ G-05 (-R$70)'}</button>
-            <button type="button" class="pixel-btn warn-btn btn-sell-sec" style="font-size:6px;padding:4px 5px;">🕵️ VENDER SEGREDO DE ESTADO (+R$180 · +18% Calor)</button>
-            <button type="button" class="pixel-btn btn-arb-hood" style="font-size:6px;padding:4px 5px;">⚖️ MEDIAR BAIRROS (+R$40 · -6% Caos)</button>
+            <button type="button" class="pixel-btn warn-btn btn-sell-sec" style="font-size:6px;padding:4px 5px;" ${actUsed('sell_sec') ? 'disabled' : ''}>${actUsed('sell_sec') ? '✓ SEGREDO VENDIDO' : '🕵️ VENDER SEGREDO DE ESTADO (+R$180 · +18% Calor)'}</button>
+            <button type="button" class="pixel-btn btn-arb-hood" style="font-size:6px;padding:4px 5px;" ${actUsed('arb_hood') ? 'disabled' : ''}>${actUsed('arb_hood') ? '✓ MEDIADO HOJE' : '⚖️ MEDIAR BAIRROS (+R$40 · -6% Caos)'}</button>
             <button type="button" class="pixel-btn accent btn-dir-sub" style="font-size:6px;padding:4px 5px;" ${((state.subordinateStaff || 0) >= 3 || state.money < 220) ? 'disabled' : ''}>🏢 GERIR GUICHÊS 01-03 (${state.subordinateStaff || 0}/3 · -R$220)</button>
-            <button type="button" class="pixel-btn primary btn-pres-run" style="font-size:6px;padding:4px 5px;" ${state.money < 120 ? 'disabled' : ''}>🗳️ CAMPANHA PRESIDENCIAL (${state.presidentialVotes || 0}/100 · -R$120)</button>
+            <button type="button" class="pixel-btn primary btn-pres-run" style="font-size:6px;padding:4px 5px;" ${(state.money < 120 || actUsed('pres_run') || (state.presidentialVotes || 0) >= 100) ? 'disabled' : ''}>${actUsed('pres_run') ? '✓ COMÍCIO HOJE' : `🗳️ CAMPANHA PRESIDENCIAL (${state.presidentialVotes || 0}/100 · -R$120)`}</button>
           </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
             ${(window.AdvancedSystems.CUSTOM_WEEKLY_LAWS || []).map(l => `<button type="button" class="pixel-btn small btn-cust-law" data-id="${l.id}" ${(state.customLaw === l.id || state.money < l.cost) ? 'disabled' : ''}>${state.customLaw === l.id ? '✓ ' : ''}${l.label} (-R$${l.cost})</button>`).join('')}
@@ -9454,11 +9461,16 @@
           els.enddayStatusMsg.textContent = state.bakerySawdust ? '🥖 Pão com serragem ativado (+R$ 35/dia, +4% Caos/dia)!' : '🥖 Qualidade da padaria restaurada!';
           saveProgress(); renderEnddayHubMenus();
         });
-        megaEmp.querySelector('.btn-publi').addEventListener('click', () => spend(65, '📰 Publi-Editorial publicado no Diário do Carimbo (-15% Calor, +10% GOV)!', () => {
-          state.bmHeat = Math.max(0, (state.bmHeat || 0) - 15); changeFactionRep(10, 0, 0, 0);
-        }));
+        megaEmp.querySelector('.btn-publi').addEventListener('click', () => {
+          if (actUsed('publi')) return;
+          spend(65, '📰 Publi-Editorial publicado no Diário do Carimbo (-15% Calor, +10% GOV)!', () => {
+            markAct('publi');
+            state.bmHeat = Math.max(0, (state.bmHeat || 0) - 15); changeFactionRep(10, 0, 0, 0);
+          });
+        });
         megaEmp.querySelector('.btn-blackmail').addEventListener('click', () => {
-          if ((state.ministerClues || 0) <= 0) return;
+          if ((state.ministerClues || 0) <= 0 || actUsed('blackmail')) return;
+          markAct('blackmail');
           state.ministerClues--; state.money += 120; state.endDayBaseNet += 120;
           window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
           els.enddayStatusMsg.textContent = '🗂️ Político chantageado com dossiê (+R$ 120 no caixa)!';
@@ -9467,6 +9479,8 @@
         megaEmp.querySelector('.btn-chief-pact').addEventListener('click', () => spend(140, '🤝 Consórcio fechado com Chefe de Setor (blinda Auditoria Relâmpago)!', () => { state.chiefBribePact = true; }));
         megaEmp.querySelector('.btn-hack-robo').addEventListener('click', () => spend(70, '💻 Robô do Guichê 05 hackeado (+2 acertos automáticos amanhã)!', () => { state.roboHackedTomorrow = true; }));
         megaEmp.querySelector('.btn-sell-sec').addEventListener('click', () => {
+          if (actUsed('sell_sec')) return;
+          markAct('sell_sec');
           state.soldStateSecrets = (state.soldStateSecrets || 0) + 1;
           state.money += 180; state.endDayBaseNet += 180; state.bmHeat = Math.min(100, (state.bmHeat || 0) + 18);
           window.RetroAudio.playCash(); els.ledgerTotal.textContent = `R$ ${state.money}`;
@@ -9474,19 +9488,25 @@
           saveProgress(); updateHUD(); renderEnddayHubMenus();
         });
         megaEmp.querySelector('.btn-arb-hood').addEventListener('click', () => {
+          if (actUsed('arb_hood')) return;
+          markAct('arb_hood');
           state.money += 40; state.endDayBaseNet += 40; state.cityChaos = Math.max(0, (state.cityChaos || 15) - 6);
           window.RetroAudio.playMatchOk(); els.ledgerTotal.textContent = `R$ ${state.money}`;
           els.enddayStatusMsg.textContent = '⚖️ Mediação popular concluída (+R$ 40, -6% Caos Urbano)!';
           saveProgress(); updateHUD(); renderEnddayHubMenus();
         });
         megaEmp.querySelector('.btn-dir-sub').addEventListener('click', () => spend(220, '🏢 Novo oficial contratado sob sua Diretoria (+R$ 32/dia)!', () => { state.subordinateStaff = (state.subordinateStaff || 0) + 1; }));
-        megaEmp.querySelector('.btn-pres-run').addEventListener('click', () => spend(120, '🗳️ Comício presidencial realizado (+25 votos)!', () => {
-          state.presidentialVotes = Math.min(100, (state.presidentialVotes || 0) + 25);
-          if (state.presidentialVotes >= 100) {
-            state.politicalRank = 2; state.money += 500; state.endDayBaseNet += 500;
-            els.enddayStatusMsg.textContent = '👑 ELEITO PRESIDENTE DE BUROCRÁTIA! (+R$ 500 & Imunidade Suprema!)';
-          }
-        }));
+        megaEmp.querySelector('.btn-pres-run').addEventListener('click', () => {
+          if (actUsed('pres_run') || (state.presidentialVotes || 0) >= 100) return;
+          spend(120, '🗳️ Comício presidencial realizado (+25 votos)!', () => {
+            markAct('pres_run');
+            state.presidentialVotes = Math.min(100, (state.presidentialVotes || 0) + 25);
+            if (state.presidentialVotes >= 100) {
+              state.politicalRank = 2; state.money += 500; state.endDayBaseNet += 500;
+              els.enddayStatusMsg.textContent = '👑 ELEITO PRESIDENTE DE BUROCRÁTIA! (+R$ 500 & Imunidade Suprema!)';
+            }
+          });
+        });
         megaEmp.querySelectorAll('.btn-cust-law').forEach(btn => btn.addEventListener('click', () => {
           const l = window.AdvancedSystems.CUSTOM_WEEKLY_LAWS.find(x => x.id === btn.dataset.id);
           if (l) spend(l.cost, `🏛️ Lei de Lobby aprovada: ${l.label}!`, () => { state.customLaw = l.id; });
@@ -9520,17 +9540,20 @@
       els.clinicBody.innerHTML = '';
       const clCard = document.createElement('div');
       clCard.className = 'extra-mini-card';
+      const clUsed = k => Boolean(state.dailyEnddayActions && state.dailyEnddayActions[k]);
+      const markCl = k => { if (!state.dailyEnddayActions) state.dailyEnddayActions = {}; state.dailyEnddayActions[k] = true; };
       clCard.innerHTML = `
-        <strong style="color:#ff9e9e;">🏥 CLÍNICA, TERAPIA &amp; DESINTOXICAÇÃO</strong>
+        <strong style="color:#ff9e9e;">🏥 CLÍNICA, TERAPIA &amp; DESINTOXICAÇÃO (1×/NOITE)</strong>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
-          <button type="button" class="pixel-btn primary btn-cl-check" style="font-size:6px;padding:4px 6px;" ${state.money < 45 ? 'disabled' : ''}>🩺 CHECK-UP (-R$45 · +40%❤️ &amp; Cura Visão)</button>
-          <button type="button" class="pixel-btn accent btn-cl-ther" style="font-size:6px;padding:4px 6px;" ${state.money < 38 ? 'disabled' : ''}>🛋️ TERAPIA FAMÍLIA (-R$38 · +20%Fam)</button>
-          <button type="button" class="pixel-btn warn-btn btn-cl-detox" style="font-size:6px;padding:4px 6px;" ${(state.money < 35 || (state.addiction || 0) <= 0) ? 'disabled' : ''}>💉 DESINTOXICAR (-R$35 · Zera Vício ${state.addiction || 0}%)</button>
-          <button type="button" class="pixel-btn btn-cl-mass" style="font-size:6px;padding:4px 6px;" ${state.money < 32 ? 'disabled' : ''}>💆 MASSAGEM (-R$32 · +35%🧠)</button>
+          <button type="button" class="pixel-btn primary btn-cl-check" style="font-size:6px;padding:4px 6px;" ${(state.money < 45 || clUsed('cl_check')) ? 'disabled' : ''}>${clUsed('cl_check') ? '✓ CHECK-UP FEITO' : '🩺 CHECK-UP (-R$45 · +40%❤️ &amp; Cura Visão)'}</button>
+          <button type="button" class="pixel-btn accent btn-cl-ther" style="font-size:6px;padding:4px 6px;" ${(state.money < 38 || clUsed('cl_ther')) ? 'disabled' : ''}>${clUsed('cl_ther') ? '✓ TERAPIA FEITA' : '🛋️ TERAPIA FAMÍLIA (-R$38 · +20%Fam)'}</button>
+          <button type="button" class="pixel-btn warn-btn btn-cl-detox" style="font-size:6px;padding:4px 6px;" ${(state.money < 35 || (state.addiction || 0) <= 0 || clUsed('cl_detox')) ? 'disabled' : ''}>${clUsed('cl_detox') ? '✓ DESINTOXICADO' : `💉 DESINTOXICAR (-R$35 · Zera Vício ${state.addiction || 0}%)`}</button>
+          <button type="button" class="pixel-btn btn-cl-mass" style="font-size:6px;padding:4px 6px;" ${(state.money < 32 || clUsed('cl_mass')) ? 'disabled' : ''}>${clUsed('cl_mass') ? '✓ MASSAGEM FEITA' : '💆 MASSAGEM (-R$32 · +35%🧠)'}</button>
         </div>
       `;
       clCard.querySelector('.btn-cl-check').addEventListener('click', () => {
-        if (state.money < 45) return;
+        if (state.money < 45 || clUsed('cl_check')) return;
+        markCl('cl_check');
         state.money -= 45; state.endDayBaseNet -= 45; state.health = Math.min(100, state.health + 40);
         state.injuredBlur = false; document.body.classList.remove('injured-blur');
         window.RetroAudio.playMatchOk(); els.ledgerTotal.textContent = `R$ ${state.money}`;
@@ -9538,7 +9561,8 @@
         saveProgress(); updateHUD(); renderEnddayHubMenus();
       });
       clCard.querySelector('.btn-cl-ther').addEventListener('click', () => {
-        if (state.money < 38) return;
+        if (state.money < 38 || clUsed('cl_ther')) return;
+        markCl('cl_ther');
         state.money -= 38; state.endDayBaseNet -= 38;
         state.family.forEach(m => { if (!m.lost) m.comfort = Math.min(100, m.comfort + 20); });
         window.RetroAudio.playMatchOk(); els.ledgerTotal.textContent = `R$ ${state.money}`;
@@ -9546,14 +9570,16 @@
         saveProgress(); updateHUD(); renderFamilyPanel(); renderEnddayHubMenus();
       });
       clCard.querySelector('.btn-cl-detox').addEventListener('click', () => {
-        if (state.money < 35) return;
+        if (state.money < 35 || clUsed('cl_detox')) return;
+        markCl('cl_detox');
         state.money -= 35; state.endDayBaseNet -= 35; state.addiction = 0;
         window.RetroAudio.playMatchOk(); els.ledgerTotal.textContent = `R$ ${state.money}`;
         els.enddayStatusMsg.textContent = '💉 Desintoxicação concluída! Seu Vício foi zerado (0%)!';
         saveProgress(); updateHUD(); renderEnddayHubMenus();
       });
       clCard.querySelector('.btn-cl-mass').addEventListener('click', () => {
-        if (state.money < 32) return;
+        if (state.money < 32 || clUsed('cl_mass')) return;
+        markCl('cl_mass');
         state.money -= 32; state.endDayBaseNet -= 32; state.sanity = Math.min(100, state.sanity + 35);
         window.RetroAudio.playMatchOk(); els.ledgerTotal.textContent = `R$ ${state.money}`;
         els.enddayStatusMsg.textContent = '💆 Massagem clandestina concluída (+35% 🧠 Sanidade)!';
@@ -9978,15 +10004,18 @@
         const statusTxt = inCrisis ? `🔥 CAOS (${Math.round(localHeat)}%)` : `✅ ESTÁVEL (${Math.round(localHeat)}%)`;
         const tile = document.createElement('div');
         tile.className = `city-district-tile ${inCrisis ? 'crisis' : ''}`;
+        const calmUsed = Boolean(state.dailyEnddayActions && state.dailyEnddayActions['calm_' + idx]);
         tile.innerHTML = `
           <div><strong>${dist.icon} ${dist.name}</strong></div>
           <div style="color:${inCrisis ? '#ff8b7a' : '#82f0a9'};">${statusTxt}</div>
-          ${inCrisis ? `<button type="button" class="pixel-btn primary btn-dist-calm" style="font-size:5.5px;padding:3px 5px;" ${state.money < 45 ? 'disabled' : ''}>🚔 ACALMAR (-R$ 45)</button>` : ''}
+          ${inCrisis ? `<button type="button" class="pixel-btn primary btn-dist-calm" style="font-size:5.5px;padding:3px 5px;" ${(state.money < 45 || calmUsed) ? 'disabled' : ''}>${calmUsed ? '✓ REFORÇO ENVIADO' : '🚔 ACALMAR (-R$ 45)'}</button>` : ''}
         `;
         const calmBtn = tile.querySelector('.btn-dist-calm');
         if (calmBtn) {
           calmBtn.addEventListener('click', () => {
-            if (state.money < 45) return;
+            if (state.money < 45 || (state.dailyEnddayActions && state.dailyEnddayActions['calm_' + idx])) return;
+            if (!state.dailyEnddayActions) state.dailyEnddayActions = {};
+            state.dailyEnddayActions['calm_' + idx] = true;
             state.money -= 45;
             state.endDayBaseNet -= 45;
             state.cityChaos = Math.max(0, (state.cityChaos || 15) - 18);
@@ -10009,16 +10038,19 @@
       rivalCard.className = 'story-arc-row';
       const myPts = state.correctCount || 0;
       const rPts = state.rivalScore || 0;
+      const rivUsed = Boolean(state.dailyEnddayActions && state.dailyEnddayActions.rival_act);
       rivalCard.innerHTML = `
-        <div><strong>⚔️ GUICHÊ 03 (Jorginho)</strong> · Você: <strong>${myPts}</strong> vs Ele: <strong>${rPts}</strong></div>
+        <div><strong>⚔️ GUICHÊ 03 (Jorginho)</strong> · Você: <strong>${myPts}</strong> vs Ele: <strong>${rPts}</strong> ${rivUsed ? '<span style="color:#ffd86b;">(1×/noite feita)</span>' : ''}</div>
         <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
-          <button type="button" class="pixel-btn warn-btn btn-riv-sab" style="font-size:5.5px;padding:3px 5px;" ${state.money < 25 ? 'disabled' : ''}>🧴 SABOTAR (-R$ 25)</button>
-          <button type="button" class="pixel-btn primary btn-riv-rep" style="font-size:5.5px;padding:3px 5px;">🕵️ DENUNCIAR</button>
-          <button type="button" class="pixel-btn accent btn-riv-deal" style="font-size:5.5px;padding:3px 5px;">🤝 ESQUEMA (+R$ 55)</button>
+          <button type="button" class="pixel-btn warn-btn btn-riv-sab" style="font-size:5.5px;padding:3px 5px;" ${(state.money < 25 || rivUsed) ? 'disabled' : ''}>🧴 SABOTAR (-R$ 25)</button>
+          <button type="button" class="pixel-btn primary btn-riv-rep" style="font-size:5.5px;padding:3px 5px;" ${rivUsed ? 'disabled' : ''}>🕵️ DENUNCIAR</button>
+          <button type="button" class="pixel-btn accent btn-riv-deal" style="font-size:5.5px;padding:3px 5px;" ${rivUsed ? 'disabled' : ''}>🤝 ESQUEMA (+R$ 55)</button>
         </div>
       `;
       rivalCard.querySelector('.btn-riv-sab').addEventListener('click', () => {
-        if (state.money < 25) return;
+        if (state.money < 25 || (state.dailyEnddayActions && state.dailyEnddayActions.rival_act)) return;
+        if (!state.dailyEnddayActions) state.dailyEnddayActions = {};
+        state.dailyEnddayActions.rival_act = true;
         state.money -= 25; state.endDayBaseNet -= 25;
         state.rivalScore = Math.max(0, (state.rivalScore || 0) - 5);
         state.bmHeat = Math.min(100, (state.bmHeat || 0) + 5);
@@ -10028,6 +10060,9 @@
         saveProgress(); updateHUD(); renderHomeLobbyMail();
       });
       rivalCard.querySelector('.btn-riv-rep').addEventListener('click', () => {
+        if (state.dailyEnddayActions && state.dailyEnddayActions.rival_act) return;
+        if (!state.dailyEnddayActions) state.dailyEnddayActions = {};
+        state.dailyEnddayActions.rival_act = true;
         state.rivalScore = Math.max(0, (state.rivalScore || 0) - 3);
         changeFactionRep(5, 0);
         if (state.storyArcs) state.storyArcs.ia_agent = Math.min(3, (state.storyArcs.ia_agent || 0) + 1);
@@ -10035,6 +10070,9 @@
         saveProgress(); updateHUD(); renderHomeLobbyMail();
       });
       rivalCard.querySelector('.btn-riv-deal').addEventListener('click', () => {
+        if (state.dailyEnddayActions && state.dailyEnddayActions.rival_act) return;
+        if (!state.dailyEnddayActions) state.dailyEnddayActions = {};
+        state.dailyEnddayActions.rival_act = true;
         state.money += 55; state.endDayBaseNet += 55;
         state.bmHeat = Math.min(100, (state.bmHeat || 0) + 10);
         if (state.storyArcs) state.storyArcs.cartel_boss = Math.min(3, (state.storyArcs.cartel_boss || 0) + 1);

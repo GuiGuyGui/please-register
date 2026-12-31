@@ -48,7 +48,7 @@ window.PortraitRenderer = (() => {
     const isMobster = Boolean(options.isMobster);
 
     const hairStyle = isFemale
-      ? pick([2, 2, 5, 5, 1, 4, 6])
+      ? pick([2, 2, 5, 8, 8, 9, 9, 10])
       : pick([0, 1, 3, 4, 6, 7]);
 
     const coat = isMobster
@@ -83,8 +83,8 @@ window.PortraitRenderer = (() => {
       bandage: !isMobster && Math.random() < 0.08,
       cigarette: isMobster || Math.random() < 0.16,
       eyepatch: !isFemale && glassesType === 'none' && Math.random() < 0.07,
-      makeup: isFemale && Math.random() < 0.55,
-      earrings: isFemale && Math.random() < 0.48,
+      makeup: isFemale && Math.random() < 0.78,
+      earrings: isFemale && Math.random() < 0.76,
       eyeBags: Math.random() < 0.45,
       headWidth: pick([-1, 0, 1]),
       expression: isMobster ? 'menacing' : 'neutral'
@@ -141,79 +141,135 @@ window.PortraitRenderer = (() => {
 
     const isFemale = gender === 'F';
 
-    // --- OMBROS E CASACO (80x80) COM CONTORNO ---
-    px(ctx, 11, 58, 58, 22, OUTLINE);
-    px(ctx, 7, 63, 66, 17, OUTLINE);
-    px(ctx, 13, 59, 54, 21, coat.base);
-    px(ctx, 9, 64, 62, 16, coat.base);
+    // --- OMBROS, SILHUETA E BUSTO FEMININO vs. OMBROS LARGOS MASCULINOS ---
+    if (isFemale) {
+      // Silhueta feminina mais delicada (ombros mais estreitos e caimento suave)
+      px(ctx, 16, 59, 48, 21, OUTLINE);
+      px(ctx, 12, 64, 56, 16, OUTLINE);
+      px(ctx, 18, 60, 44, 20, coat.base);
+      px(ctx, 14, 65, 52, 15, coat.base);
+      px(ctx, 14, 65, 6, 15, coat.dark);
+      px(ctx, 60, 65, 6, 15, coat.dark);
+      px(ctx, 19, 60, 10, 2, coat.accent);
+      px(ctx, 51, 60, 10, 2, coat.accent);
 
-    // Sombreamento + dithering nos ombros
-    px(ctx, 9, 64, 7, 16, coat.dark);
-    px(ctx, 64, 64, 7, 16, coat.dark);
-    ditherRect(ctx, 16, 64, 4, 16, coat.dark);
-    ditherRect(ctx, 60, 64, 4, 16, coat.dark);
-    // Luz superior nos ombros
-    px(ctx, 14, 59, 13, 2, coat.accent);
-    px(ctx, 53, 59, 13, 2, coat.accent);
+      // Decote elegante em V / gola feminina + colar sutil
+      px(ctx, 31, 58, 18, 6, skin.base);
+      px(ctx, 34, 64, 12, 4, skin.base);
+      px(ctx, 37, 68, 6, 2, skin.shadow);
+      px(ctx, 31, 61, 18, 1, '#e6c25a');
+      px(ctx, 39, 62, 2, 2, '#fff0b3');
 
-    if (outfitStyle === 'suit') {
-      px(ctx, 30, 57, 20, 23, '#e3ddd0');
-      px(ctx, 26, 59, 5, 19, coat.dark);
-      px(ctx, 49, 59, 5, 19, coat.dark);
-      px(ctx, 25, 59, 1, 18, OUTLINE);
-      px(ctx, 54, 59, 1, 18, OUTLINE);
-      // Gravata detalhada
-      px(ctx, 37, 59, 6, 4, tieColor);
-      px(ctx, 38, 63, 4, 17, tieColor);
-      px(ctx, 38, 63, 1, 17, 'rgba(255,255,255,0.18)');
-      // Botão/Broche no peito
-      px(ctx, 56, 67, 4, 3, '#c99738');
-      px(ctx, 57, 68, 2, 1, '#fff0b3');
-    } else if (outfitStyle === 'turtleneck') {
-      px(ctx, 29, 54, 22, 9, OUTLINE);
-      px(ctx, 30, 55, 20, 8, coat.dark);
-      px(ctx, 31, 56, 18, 2, coat.accent);
-      px(ctx, 31, 60, 18, 1, coat.accent);
-    } else if (outfitStyle === 'scarf') {
-      px(ctx, 26, 55, 28, 9, OUTLINE);
-      px(ctx, 27, 56, 26, 7, scarfColor);
-      px(ctx, 29, 58, 22, 2, 'rgba(255,255,255,0.18)');
-      px(ctx, 44, 63, 7, 15, OUTLINE);
-      px(ctx, 45, 63, 5, 14, scarfColor);
-    } else if (outfitStyle === 'coat') {
-      px(ctx, 24, 54, 8, 13, coat.dark);
-      px(ctx, 48, 54, 8, 13, coat.dark);
-      px(ctx, 32, 59, 16, 21, '#cfc8b4');
-      px(ctx, 39, 63, 2, 2, OUTLINE);
-      px(ctx, 39, 71, 2, 2, OUTLINE);
+      // Contorno e sombreamento de busto feminino (claro e elegante em pixel art)
+      px(ctx, 21, 67, 15, 9, coat.accent);
+      px(ctx, 44, 67, 15, 9, coat.accent);
+      px(ctx, 23, 66, 11, 2, 'rgba(255,255,255,0.22)');
+      px(ctx, 46, 66, 11, 2, 'rgba(255,255,255,0.22)');
+      px(ctx, 21, 75, 15, 2, coat.dark);
+      px(ctx, 44, 75, 15, 2, coat.dark);
+      px(ctx, 36, 70, 8, 7, coat.dark);
+      px(ctx, 20, 77, 40, 3, coat.dark);
     } else {
-      // Suspensórios
-      px(ctx, 18, 60, 44, 20, '#dbd4be');
-      px(ctx, 25, 60, 5, 20, coat.dark);
-      px(ctx, 50, 60, 5, 20, coat.dark);
-      px(ctx, 26, 68, 3, 2, '#c99738');
-      px(ctx, 51, 68, 3, 2, '#c99738');
+      // Ombros largos masculinos
+      px(ctx, 11, 58, 58, 22, OUTLINE);
+      px(ctx, 7, 63, 66, 17, OUTLINE);
+      px(ctx, 13, 59, 54, 21, coat.base);
+      px(ctx, 9, 64, 62, 16, coat.base);
+
+      px(ctx, 9, 64, 7, 16, coat.dark);
+      px(ctx, 64, 64, 7, 16, coat.dark);
+      ditherRect(ctx, 16, 64, 4, 16, coat.dark);
+      ditherRect(ctx, 60, 64, 4, 16, coat.dark);
+      px(ctx, 14, 59, 13, 2, coat.accent);
+      px(ctx, 53, 59, 13, 2, coat.accent);
+
+      if (outfitStyle === 'suit') {
+        px(ctx, 30, 57, 20, 23, '#e3ddd0');
+        px(ctx, 26, 59, 5, 19, coat.dark);
+        px(ctx, 49, 59, 5, 19, coat.dark);
+        px(ctx, 25, 59, 1, 18, OUTLINE);
+        px(ctx, 54, 59, 1, 18, OUTLINE);
+        px(ctx, 37, 59, 6, 4, tieColor);
+        px(ctx, 38, 63, 4, 17, tieColor);
+        px(ctx, 38, 63, 1, 17, 'rgba(255,255,255,0.18)');
+        px(ctx, 56, 67, 4, 3, '#c99738');
+        px(ctx, 57, 68, 2, 1, '#fff0b3');
+      } else if (outfitStyle === 'turtleneck') {
+        px(ctx, 29, 54, 22, 9, OUTLINE);
+        px(ctx, 30, 55, 20, 8, coat.dark);
+        px(ctx, 31, 56, 18, 2, coat.accent);
+        px(ctx, 31, 60, 18, 1, coat.accent);
+      } else if (outfitStyle === 'scarf') {
+        px(ctx, 26, 55, 28, 9, OUTLINE);
+        px(ctx, 27, 56, 26, 7, scarfColor);
+        px(ctx, 29, 58, 22, 2, 'rgba(255,255,255,0.18)');
+        px(ctx, 44, 63, 7, 15, OUTLINE);
+        px(ctx, 45, 63, 5, 14, scarfColor);
+      } else if (outfitStyle === 'coat') {
+        px(ctx, 24, 54, 8, 13, coat.dark);
+        px(ctx, 48, 54, 8, 13, coat.dark);
+        px(ctx, 32, 59, 16, 21, '#cfc8b4');
+        px(ctx, 39, 63, 2, 2, OUTLINE);
+        px(ctx, 39, 71, 2, 2, OUTLINE);
+      } else {
+        px(ctx, 18, 60, 44, 20, '#dbd4be');
+        px(ctx, 25, 60, 5, 20, coat.dark);
+        px(ctx, 50, 60, 5, 20, coat.dark);
+        px(ctx, 26, 68, 3, 2, '#c99738');
+        px(ctx, 51, 68, 3, 2, '#c99738');
+      }
     }
 
-    // --- PESCOÇO ---
-    px(ctx, 32, 49, 16, 11, OUTLINE);
-    px(ctx, 33, 49, 14, 10, skin.shadow);
-    px(ctx, 34, 49, 12, 8, skin.base);
-    px(ctx, 33, 49, 14, 3, skin.deep);
+    // --- PESCOÇO (mais fino em mulheres) ---
+    if (isFemale) {
+      px(ctx, 34, 49, 12, 11, OUTLINE);
+      px(ctx, 35, 49, 10, 10, skin.shadow);
+      px(ctx, 36, 49, 8, 8, skin.base);
+      px(ctx, 35, 49, 10, 3, skin.deep);
+    } else {
+      px(ctx, 32, 49, 16, 11, OUTLINE);
+      px(ctx, 33, 49, 14, 10, skin.shadow);
+      px(ctx, 34, 49, 12, 8, skin.base);
+      px(ctx, 33, 49, 14, 3, skin.deep);
+    }
 
-    // --- CABELO TRASEIRO ---
+    // --- CABELO TRASEIRO (LONGOS & VOLUMOSOS FEMININOS) ---
     if (hairStyle === 2) {
-      px(ctx, 19, 21, 42, 39, OUTLINE);
-      px(ctx, 20, 22, 40, 37, hair.base);
-      px(ctx, 21, 26, 4, 28, hair.hi);
-      px(ctx, 55, 26, 3, 28, hair.dark);
+      // Cabelo longo liso abaixo dos ombros
+      px(ctx, 17, 20, 46, 47, OUTLINE);
+      px(ctx, 18, 21, 44, 45, hair.base);
+      px(ctx, 19, 25, 5, 36, hair.hi);
+      px(ctx, 56, 25, 4, 36, hair.dark);
     } else if (hairStyle === 5) {
-      // Coque elegante + volume lateral
-      px(ctx, 29, 8, 22, 11, OUTLINE);
-      px(ctx, 30, 9, 20, 9, hair.base);
-      px(ctx, 33, 10, 12, 3, hair.hi);
-      px(ctx, 21, 19, 38, 28, OUTLINE);
-      px(ctx, 22, 20, 36, 26, hair.base);
+      // Coque alto elegante + mechas laterais longas
+      px(ctx, 28, 7, 24, 12, OUTLINE);
+      px(ctx, 29, 8, 22, 10, hair.base);
+      px(ctx, 33, 9, 12, 3, hair.hi);
+      px(ctx, 19, 19, 42, 35, OUTLINE);
+      px(ctx, 20, 20, 40, 33, hair.base);
+    } else if (hairStyle === 8) {
+      // Cabelo longo ondulado caindo sobre o busto/ombros
+      px(ctx, 15, 19, 50, 54, OUTLINE);
+      px(ctx, 16, 20, 48, 52, hair.base);
+      px(ctx, 18, 24, 6, 44, hair.hi);
+      px(ctx, 56, 24, 5, 44, hair.dark);
+      px(ctx, 14, 44, 6, 24, hair.base);
+      px(ctx, 60, 44, 6, 24, hair.base);
+    } else if (hairStyle === 9) {
+      // Duas tranças / maria-chiquinhas longas
+      px(ctx, 18, 20, 44, 32, OUTLINE);
+      px(ctx, 19, 21, 42, 30, hair.base);
+      px(ctx, 14, 42, 11, 32, OUTLINE);
+      px(ctx, 15, 43, 9, 30, hair.base);
+      px(ctx, 16, 46, 3, 24, hair.hi);
+      px(ctx, 55, 42, 11, 32, OUTLINE);
+      px(ctx, 56, 43, 9, 30, hair.base);
+      px(ctx, 57, 46, 3, 24, hair.hi);
+    } else if (hairStyle === 10) {
+      // Chanel/Bob feminino com volume nos ombros
+      px(ctx, 17, 19, 46, 36, OUTLINE);
+      px(ctx, 18, 20, 44, 34, hair.base);
+      px(ctx, 19, 24, 5, 26, hair.hi);
     }
 
     // --- DIMENSÕES DA CABEÇA ---
@@ -331,6 +387,15 @@ window.PortraitRenderer = (() => {
       px(ctx, 32, 9, 16, 10, hair.base);
       px(ctx, 35, 10, 9, 3, hair.hi);
       px(ctx, hx, 18, hw, 3, hair.base);
+    } else if (hairStyle === 8 || hairStyle === 9 || hairStyle === 10) {
+      // Franja lateral / franja cheia feminina com brilho
+      px(ctx, hx - 3, 13, hw + 6, 9, OUTLINE);
+      px(ctx, hx - 2, 14, hw + 4, 8, hair.base);
+      px(ctx, hx - 2, 21, 5, 28, hair.base);
+      px(ctx, hx + hw - 3, 21, 5, 28, hair.base);
+      px(ctx, hx + 2, 21, 14, 4, hair.base);
+      if (hairStyle === 10) px(ctx, hx + 14, 21, hw - 16, 4, hair.base);
+      px(ctx, hx + 5, 15, hw - 10, 2, hair.hi);
     }
 
     // --- SOBRANCELHAS ---
@@ -358,7 +423,9 @@ window.PortraitRenderer = (() => {
     px(ctx, 29, 31, 7, 1, OUTLINE);
     px(ctx, 44, 31, 7, 1, OUTLINE);
     if (isFemale) {
+      px(ctx, 27, 30, 2, 2, OUTLINE);
       px(ctx, 28, 31, 1, 2, OUTLINE);
+      px(ctx, 51, 30, 2, 2, OUTLINE);
       px(ctx, 51, 31, 1, 2, OUTLINE);
     }
 
