@@ -153,12 +153,18 @@ window.PortraitRenderer = (() => {
       px(ctx, 19, 60, 10, 2, coat.accent);
       px(ctx, 51, 60, 10, 2, coat.accent);
 
-      // Decote elegante em V / gola feminina + colar sutil
-      px(ctx, 31, 58, 18, 6, skin.base);
-      px(ctx, 34, 64, 12, 4, skin.base);
-      px(ctx, 37, 68, 6, 2, skin.shadow);
-      px(ctx, 31, 61, 18, 1, '#e6c25a');
-      px(ctx, 39, 62, 2, 2, '#fff0b3');
+      // Decote / gola feminina variada (V-neck com colar, cachecol ou blusa social)
+      if (outfitStyle === 'scarf') {
+        px(ctx, 27, 55, 26, 8, OUTLINE);
+        px(ctx, 28, 56, 24, 6, scarfColor);
+        px(ctx, 30, 58, 20, 2, 'rgba(255,255,255,0.2)');
+      } else {
+        px(ctx, 31, 58, 18, 6, skin.base);
+        px(ctx, 34, 64, 12, 4, skin.base);
+        px(ctx, 37, 68, 6, 2, skin.shadow);
+        px(ctx, 31, 61, 18, 1, '#e6c25a');
+        px(ctx, 39, 62, 2, 2, '#fff0b3');
+      }
 
       // Contorno e sombreamento de busto feminino (claro e elegante em pixel art)
       px(ctx, 21, 67, 15, 9, coat.accent);

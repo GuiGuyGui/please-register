@@ -1119,11 +1119,11 @@ body.gun-armed .booth-window {
 
 .citizen-stage {
   position: absolute;
-  bottom: 62px;
+  bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 176px;
-  height: 176px;
+  width: 204px;
+  height: 204px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1146,8 +1146,9 @@ body.gun-armed .booth-window {
 }
 
 #citizen-canvas {
-  width: 172px;
-  height: 172px;
+  width: 200px;
+  height: 200px;
+  display: block;
 }
 
 /* OVERLAY RAIO-X */
