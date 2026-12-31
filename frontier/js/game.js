@@ -1284,7 +1284,8 @@
       shopOwned: state.shopOwned || {},
       pgUpgrades: state.pgUpgrades || {},
       pgMutators: state.pgMutators || {},
-      pgSectorZero: Boolean(state.pgSectorZero)
+      pgSectorZero: Boolean(state.pgSectorZero),
+      frontierHub: state.frontierHub || {}
     };
     if (window.PRBridge && typeof window.PRBridge.saveUnifiedFrontier === 'function') {
       window.PRBridge.saveUnifiedFrontier(payload);
@@ -1643,6 +1644,7 @@
         state.discoveredFactions = Array.isArray(saved.discoveredFactions) ? saved.discoveredFactions.slice() : [];
         state.shopOwned = Object.assign({}, saved.shopOwned || {});
         state.pgUpgrades = Object.assign({}, saved.pgUpgrades || {});
+        state.frontierHub = Object.assign({}, saved.frontierHub || {});
         state.pgMutators = Object.assign({}, saved.pgMutators || {});
         state.pgSectorZero = Boolean(saved.pgSectorZero);
         if (saved.inShift && saved.vehicleIndex > 0) {
@@ -4522,7 +4524,9 @@
     $('family-status-box').innerHTML = 'Status da Família: <strong>' + (famNotes.length ? famNotes.join(' • ') : 'Saudável e abrigada') + '</strong>';
 
     currentExpensesState = { rent: true, heat: true, food: true, medicine: state.family.sick };
+    state.frontierHubDaily = {};
     renderExpensesChecklist();
+    renderFrontierBetweenHub();
 
     $('endday-accuracy').textContent = state.dayStats.correct + ' / ' + totalV + ' (' + accPct + '%)';
     $('endday-loyalty').textContent = Math.round(state.loyalty) + '%';
@@ -4579,6 +4583,134 @@
     projEl.className = proj < 0 ? 'negative' : '';
   }
 
+  function renderFrontierBetweenHub(statusMsg) {
+    var host = $('frontier-between-hub');
+    if (!host) return;
+    if (!state.frontierHub) state.frontierHub = {};
+    if (!state.frontierHubDaily) state.frontierHubDaily = {};
+    var h = state.frontierHub;
+    var d = state.frontierHubDaily;
+    var houseLvl = h.houseLvl || 0;
+    var k9Lvl = h.k9Lvl || 0;
+    var gateLvl = h.gateLvl || 0;
+    var houseNames = ['Barração da Rodovia', 'Casa de Alvenaria (-25% Aluguel)', 'Sobrado c/ Lareira (Imune a Frio)'];
+    var houseCost = houseLvl === 0 ? 160 : 320;
+    var k9Cost = k9Lvl === 0 ? 110 : (k9Lvl === 1 ? 180 : 260);
+    var gateCost = gateLvl === 0 ? 150 : 280;
+
+    host.innerHTML =
+      (statusMsg ? '<div class="fbh-status">' + escapeHtml(statusMsg) + '</div>' : '') +
+      '<div class="fbh-card">' +
+        '<h4>🏠 FAMÍLIA &amp; CASA DA FRONTEIRA</h4>' +
+        '<div>Moradia: <strong>' + houseNames[houseLvl] + '</strong></div>' +
+        '<div class="fbh-btns">' +
+          '<button type="button" class="fbh-btn" id="fbh-house" ' + ((houseLvl >= 2 || state.credits < houseCost) ? 'disabled' : '') + '>' + (houseLvl >= 2 ? '✓ Sobrado Máximo' : ('🏗️ Melhorar Casa (-R$ ' + houseCost + ')')) + '</button>' +
+          '<button type="button" class="fbh-btn" id="fbh-supper" ' + ((d.supper || state.credits < 22) ? 'disabled' : '') + '>' + (d.supper ? '✓ Ceia Servida Hoje' : '🍲 Ceia Quente (-R$ 22 · Zera Fome/Frio/Gripe)') + '</button>' +
+          '<button type="button" class="fbh-btn" id="fbh-talk" ' + (d.talk ? 'disabled' : '') + '>' + (d.talk ? '✓ Conversou Hoje' : '👨‍👩‍👧‍👦 Cuidar &amp; Conversar c/ Família (+4% Lealdade)') + '</button>' +
+          '<button type="button" class="fbh-btn" id="fbh-rations" ' + ((d.rations || state.credits < 18) ? 'disabled' : '') + '>' + (d.rations ? '✓ Mantimentos Comprados' : '📦 Mantimentos Clandestinos (-R$ 18 · -R$15 Comida)') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="fbh-card">' +
+        '<h4>🚧 GUARITA, CANCELA &amp; CÃO K-9</h4>' +
+        '<div>Cão K-9: <strong>Nv.' + k9Lvl + '/3</strong> · Guarita: <strong>Nv.' + gateLvl + '/2</strong></div>' +
+        '<div class="fbh-btns">' +
+          '<button type="button" class="fbh-btn" id="fbh-k9" ' + ((k9Lvl >= 3 || state.credits < k9Cost) ? 'disabled' : '') + '>' + (k9Lvl >= 3 ? '✓ Cão K-9 Elite Máximo' : ('🐕 Treinar Cão K-9 (-R$ ' + k9Cost + ' · +R$20/dia)')) + '</button>' +
+          '<button type="button" class="fbh-btn" id="fbh-gate" ' + ((gateLvl >= 2 || state.credits < gateCost) ? 'disabled' : '') + '>' + (gateLvl >= 2 ? '✓ Guarita Blindada Máxima' : ('🚧 Blindar Guarita/Cancela (-R$ ' + gateCost + ' · +5% Leald./d)')) + '</button>' +
+          '<button type="button" class="fbh-btn" id="fbh-cal" ' + ((d.cal || state.credits < 25) ? 'disabled' : '') + '>' + (d.cal ? '✓ Scanner Calibrado' : '🔧 Calibrar Raio-X/Placas (-R$ 25 · +R$35 amanhã)') + '</button>' +
+          '<button type="button" class="fbh-btn" id="fbh-sgt" ' + ((d.sgt || state.credits < 30) ? 'disabled' : '') + '>' + (d.sgt ? '✓ Sargento Agradado' : '👮 Café pro Sargento (-R$ 30 · +8% Lealdade)') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="fbh-card">' +
+        '<h4>⛽ RODOVIA &amp; SUBMUNDO DA FRONTEIRA</h4>' +
+        '<div>Negócios ativos: <strong>' + ((h.gasStation ? 1 : 0) + (h.tireShop ? 1 : 0) + (h.truckInn ? 1 : 0)) + '/3</strong></div>' +
+        '<div class="fbh-btns">' +
+          '<button type="button" class="fbh-btn" id="fbh-gas" ' + ((h.gasStation || state.credits < 240) ? 'disabled' : '') + '>' + (h.gasStation ? '✓ ⛽ Posto Rodoviário (+R$45/d)' : '⛽ Comprar Posto Gasolina (-R$ 240 · +R$45/d)') + '</button>' +
+          '<button type="button" class="fbh-btn" id="fbh-tire" ' + ((h.tireShop || state.credits < 190) ? 'disabled' : '') + '>' + (h.tireShop ? '✓ 🔧 Borracharia 24h (+R$35/d)' : '🔧 Comprar Borracharia 24h (-R$ 190 · +R$35/d)') + '</button>' +
+          '<button type="button" class="fbh-btn" id="fbh-inn" ' + ((h.truckInn || state.credits < 320) ? 'disabled' : '') + '>' + (h.truckInn ? '✓ 🛏️ Pousada Caminhoneiros (+R$60/d)' : '🛏️ Comprar Pousada (-R$ 320 · +R$60/d)') + '</button>' +
+          '<button type="button" class="fbh-btn" id="fbh-toll" ' + (d.toll ? 'disabled' : '') + '>' + (d.toll ? '✓ Pedágio Paralelo Feito' : '🚚 Esquema Pedágio Paralelo (+R$ 55 · -6% Leald.)') + '</button>' +
+          '<button type="button" class="fbh-btn" id="fbh-radio" ' + ((d.radio || state.credits < 20) ? 'disabled' : '') + '>' + (d.radio ? '✓ Escuta Feita Hoje' : '📻 Escuta Contrabandistas (-R$ 20 · +R$45 amanhã)') + '</button>' +
+        '</div>' +
+      '</div>';
+
+    var refreshEnd = function (msg) {
+      $('endday-subtotal').textContent = 'R$ ' + state.credits;
+      $('endday-loyalty').textContent = Math.round(state.loyalty) + '%';
+      $('endday-warnings').textContent = Math.max(0, 100 - Math.round(state.loyalty)) + '%';
+      renderExpensesChecklist();
+      saveProgress();
+      renderFrontierBetweenHub(msg);
+    };
+    var bind = function (id, fn) { var el = $(id); if (el) el.addEventListener('click', fn); };
+
+    bind('fbh-house', function () {
+      if (houseLvl >= 2 || state.credits < houseCost) return;
+      state.credits -= houseCost; h.houseLvl = houseLvl + 1;
+      getAudio().playCoin(); refreshEnd('🏗️ Casa da Fronteira melhorada para ' + houseNames[h.houseLvl] + '!');
+    });
+    bind('fbh-supper', function () {
+      if (d.supper || state.credits < 22) return;
+      d.supper = true; state.credits -= 22;
+      state.family.hungryDays = 0; state.family.coldDays = 0; state.family.sick = false;
+      $('family-status-box').innerHTML = 'Status da Família: <strong>Aquecida, alimentada e saudável!</strong>';
+      getAudio().playCoin(); refreshEnd('🍲 Ceia quente servida! Fome, frio e doença zerados!');
+    });
+    bind('fbh-talk', function () {
+      if (d.talk) return;
+      d.talk = true; state.loyalty = Math.min(100, (state.loyalty || 75) + 4);
+      getAudio().playClick(); refreshEnd('👨‍👩‍👧‍👦 Sua família agradeceu o carinho! Moral renovada (+4% Lealdade).');
+    });
+    bind('fbh-rations', function () {
+      if (d.rations || state.credits < 18) return;
+      d.rations = true; state.credits -= 18; h.nextFoodBonus = 15;
+      getAudio().playClick(); refreshEnd('📦 Mantimentos clandestinos guardados (+R$ 15 de economia amanhã)!');
+    });
+    bind('fbh-k9', function () {
+      if (k9Lvl >= 3 || state.credits < k9Cost) return;
+      state.credits -= k9Cost; h.k9Lvl = k9Lvl + 1;
+      getAudio().playCoin(); refreshEnd('🐕 Cão K-9 treinado para Nível ' + h.k9Lvl + ' (+R$ ' + (h.k9Lvl * 20) + '/dia em apreensões)!');
+    });
+    bind('fbh-gate', function () {
+      if (gateLvl >= 2 || state.credits < gateCost) return;
+      state.credits -= gateCost; h.gateLvl = gateLvl + 1;
+      getAudio().playCoin(); refreshEnd('🚧 Guarita & Cancela blindadas (Nv.' + h.gateLvl + ')!');
+    });
+    bind('fbh-cal', function () {
+      if (d.cal || state.credits < 25) return;
+      d.cal = true; state.credits -= 25; h.nextShiftBonus = (h.nextShiftBonus || 0) + 35;
+      getAudio().playClick(); refreshEnd('🔧 Raio-X e Scanner calibrados (+R$ 35 de bônus amanhã)!');
+    });
+    bind('fbh-sgt', function () {
+      if (d.sgt || state.credits < 30) return;
+      d.sgt = true; state.credits -= 30; state.loyalty = Math.min(100, (state.loyalty || 75) + 8);
+      getAudio().playCoin(); refreshEnd('👮 Sargento da Cancela satisfeito (+8% Lealdade ao Regime)!');
+    });
+    bind('fbh-gas', function () {
+      if (h.gasStation || state.credits < 240) return;
+      state.credits -= 240; h.gasStation = true;
+      getAudio().playCoin(); refreshEnd('⛽ Posto de Gasolina na Rodovia comprado (+R$ 45/dia)!');
+    });
+    bind('fbh-tire', function () {
+      if (h.tireShop || state.credits < 190) return;
+      state.credits -= 190; h.tireShop = true;
+      getAudio().playCoin(); refreshEnd('🔧 Borracharia & Guincho 24h comprada (+R$ 35/dia)!');
+    });
+    bind('fbh-inn', function () {
+      if (h.truckInn || state.credits < 320) return;
+      state.credits -= 320; h.truckInn = true;
+      getAudio().playCoin(); refreshEnd('🛏️ Pousada dos Caminhoneiros comprada (+R$ 60/dia)!');
+    });
+    bind('fbh-toll', function () {
+      if (d.toll) return;
+      d.toll = true; state.credits += 55; state.loyalty = Math.max(0, (state.loyalty || 75) - 6);
+      getAudio().playCoin(); refreshEnd('🚚 Pedágio paralelo cobrado (+R$ 55 no caixa unificado, -6% Lealdade)!');
+    });
+    bind('fbh-radio', function () {
+      if (d.radio || state.credits < 20) return;
+      d.radio = true; state.credits -= 20; h.nextShiftBonus = (h.nextShiftBonus || 0) + 45;
+      getAudio().playClick(); refreshEnd('📻 Frequência dos contrabandistas interceptada (+R$ 45 amanhã)!');
+    });
+  }
+
   function confirmEndDayAndAdvance() {
     getAudio().playStamp('approve');
 
@@ -4588,12 +4720,20 @@
     }
 
     var totalSpent = 0;
-    if (currentExpensesState.rent) { totalSpent += 40; state.family.unpaidRentDays = 0; } else { state.family.unpaidRentDays += 1; }
-    if (currentExpensesState.heat) { totalSpent += 25; state.family.coldDays = 0; } else { state.family.coldDays += 1; }
-    if (currentExpensesState.food) { totalSpent += 30; state.family.hungryDays = 0; } else { state.family.hungryDays += 1; }
+    var h = state.frontierHub || {};
+    var houseRentMult = (h.houseLvl || 0) >= 2 ? 0.6 : ((h.houseLvl || 0) === 1 ? 0.75 : 1);
+    if (currentExpensesState.rent) { totalSpent += Math.round(40 * houseRentMult); state.family.unpaidRentDays = 0; } else { state.family.unpaidRentDays += 1; }
+    if (currentExpensesState.heat || (h.houseLvl || 0) >= 2) { totalSpent += (h.houseLvl || 0) >= 2 ? 0 : 25; state.family.coldDays = 0; } else { state.family.coldDays += 1; }
+    if (currentExpensesState.food) { totalSpent += Math.max(5, 30 - (h.nextFoodBonus || 0)); state.family.hungryDays = 0; } else { state.family.hungryDays += 1; }
     if (state.family.sick && currentExpensesState.medicine) { totalSpent += 35; state.family.sick = false; }
+    h.nextFoodBonus = 0;
 
-    state.credits -= totalSpent;
+    // Renda passiva da Rodovia, K-9 e bônus calibrados da Fronteira!
+    var passiveGain = ((h.k9Lvl || 0) * 20) + (h.gasStation ? 45 : 0) + (h.tireShop ? 35 : 0) + (h.truckInn ? 60 : 0) + (h.nextShiftBonus || 0);
+    h.nextShiftBonus = 0;
+    if ((h.gateLvl || 0) > 0) state.loyalty = Math.min(100, (state.loyalty || 75) + (h.gateLvl * 5));
+
+    state.credits = state.credits - totalSpent + passiveGain;
 
     if ((state.family.coldDays >= 1 && state.family.hungryDays >= 1) || state.family.coldDays >= 2 || state.family.hungryDays >= 2) {
       state.family.sick = true;
